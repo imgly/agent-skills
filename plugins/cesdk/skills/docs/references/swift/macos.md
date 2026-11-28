@@ -116,6 +116,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Customization](https://img.ly/docs/cesdk/next/macos/user-interface/customization-72b2f8/)
   - [Movement Constraints](https://img.ly/docs/cesdk/next/macos/user-interface/customization/movement-constraints-8f3a2c/)
+  - [Upscale Constraints](https://img.ly/docs/cesdk/next/macos/user-interface/customization/upscale-constraints-5d7365/)
+  - [Size Constraints](https://img.ly/docs/cesdk/next/macos/user-interface/customization/size-constraints-de35f3/)
   - [Drag & Drop](https://img.ly/docs/cesdk/next/macos/user-interface/customization/drag-and-drop-d4a97b/)
 - [Build Your Own UI](https://img.ly/docs/cesdk/next/macos/user-interface/build-your-own-ui-fe7527/)
 
@@ -216,6 +218,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Trim](https://img.ly/docs/cesdk/next/macos/edit-video/trim-4f688b/)
 - [Force Trim](https://img.ly/docs/cesdk/next/macos/edit-video/force-trim-3c1e8a/)
 - [Split](https://img.ly/docs/cesdk/next/macos/edit-video/split-464167/)
+- [Play in Reverse](https://img.ly/docs/cesdk/next/macos/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/macos/edit-video/join-and-arrange-3bbc30/)
 - [Transform](https://img.ly/docs/cesdk/next/macos/edit-video/transform-369f28/)
   - [Overview](https://img.ly/docs/cesdk/next/macos/edit-video/transform/overview-22ed11/)
@@ -262,6 +265,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Effects](https://img.ly/docs/cesdk/next/macos/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/macos/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/macos/text/adjust-spacing-c1a3b6/)
+- [Hyphenation](https://img.ly/docs/cesdk/next/macos/text/hyphenation-11f186/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/macos/text/custom-fonts-9565b3/)
 - [Language Support](https://img.ly/docs/cesdk/next/macos/text/language-support-a0f010/)
 
@@ -285,6 +289,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Overview](https://img.ly/docs/cesdk/next/macos/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/macos/create-composition/multi-page-4d2b50/)
+- [Folded Cards](https://img.ly/docs/cesdk/next/macos/create-composition/folded-cards-452148/)
+- [Photobook Spreads](https://img.ly/docs/cesdk/next/macos/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/macos/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/macos/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/next/macos/create-composition/add-background-375a47/)
@@ -315,6 +321,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Use Templates Overview](https://img.ly/docs/cesdk/next/macos/use-templates/overview-ae74e1/)
 - [Template Library](https://img.ly/docs/cesdk/next/macos/use-templates/library-b3c704/)
 - [Apply a Template](https://img.ly/docs/cesdk/next/macos/use-templates/apply-template-35c73e/)
+- [Page Templates](https://img.ly/docs/cesdk/next/macos/use-templates/page-templates-p4g7e1/)
 - [Generate From Template](https://img.ly/docs/cesdk/next/macos/use-templates/generate-334e15/)
 - [Replace Content](https://img.ly/docs/cesdk/next/macos/use-templates/replace-content-4c482b/)
 - [Programmatic](https://img.ly/docs/cesdk/next/macos/use-templates/programmatic-9349f3/)
@@ -380,6 +387,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Animators](https://img.ly/docs/cesdk/next/macos/animation/text-animators-97387e/)
 - [Motion Paths](https://img.ly/docs/cesdk/next/macos/animation/motion-paths-7c619f/)
 - [Motion Blur](https://img.ly/docs/cesdk/next/macos/animation/motion-blur-122f43/)
+- [Page Camera](https://img.ly/docs/cesdk/next/macos/animation/page-camera-3c0e7b/)
+- [Depth and Perspective](https://img.ly/docs/cesdk/next/macos/animation/depth-and-perspective-d3e9a7/)
 - [Anchor, Skew and Auto-Orient](https://img.ly/docs/cesdk/next/macos/animation/anchor-skew-auto-orient-ede5e9/)
 
 #### [Rules](https://img.ly/docs/cesdk/next/macos/rules-1427c0/)
@@ -424,6 +433,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.87](https://img.ly/docs/cesdk/next/macos/to-v1-87-0bbae1/)
 
+#### [To v1.88](https://img.ly/docs/cesdk/next/macos/to-v1-88-1c21c3/)
+
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/next/macos/cocoapods-spec-repository-ade324/)
 
 
@@ -461,3 +472,5 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 ## Pages Outside the Navigation
 
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/next/macos/equal-distance-snapping-e9d15a/)
+- [Resume a Video Export](https://img.ly/docs/cesdk/next/macos/export-save-publish/export/resume-video-export-03a8e8/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/macos/filters-and-effects/custom-shaders-3853ab/)

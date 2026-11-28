@@ -346,6 +346,31 @@ saveToArchive(options?: SaveToArchiveOptions): Promise<Blob>
 
 **Returns:** A promise that resolves with a Blob on success or an error on failure.
 
+### getEmbeddedFonts()
+
+Lists the font files that `saveToArchive` bundles for the current scene, with the names and license data of each
+font.
+The names come from the name table of each font: `copyright` (name ID 0), `license` (ID 13) and `licenseUrl`
+(ID 14). The list follows the setting `archival/bundleOnlyUsedFontVariants` as `saveToArchive` does, and is
+sorted by URI. It holds the fonts of the text blocks and of the settings that the archive bundles. The call loads
+each font file that has not loaded yet. A file that does not load is left out, as the archive leaves it out. A
+file that loads but is not a font is listed with empty names. The call rejects when there is no current scene.
+```javascript
+const fonts = await engine.scene.getEmbeddedFonts();
+for (const { uri, info } of fonts) {
+  console.log(uri, info.family, info.license, info.licenseUrl);
+}
+```
+
+```typescript
+getEmbeddedFonts(options?: AbortOptions): Promise<EmbeddedFont[]>
+```
+
+**Parameters:**
+- `options` - An `abortSignal` that stops the load of the fonts.
+
+**Returns:** A promise resolving to the fonts of the scene.
+
 ## Scene Creation
 
 ### create()
@@ -362,7 +387,8 @@ create(sceneLayout?: SceneLayout, options?: CreateSceneOptions): DesignBlockId
 ```
 
 **Parameters:**
-- `sceneLayout` - The layout of the scene.
+- `sceneLayout` - The layout of the scene. The stack values are deprecated: create the scene
+with `'Free'` and call `setAutoLayout` on it instead.
 - `options` - Optional parameters for the scene. Properties:
   - `page` - Page options. Properties:
     - `size` - The size of the page.
@@ -390,6 +416,10 @@ createFromImage(url: string, dpi?: number, pixelScaleFactor?: number, sceneLayou
 - `url` - The image URL.
 - `dpi` - The scene's DPI.
 - `pixelScaleFactor` - The display's pixel scale factor.
+- `sceneLayout` - The layout of the scene. The stack values are deprecated: create the scene
+with `'Free'` and call `setAutoLayout` on it instead.
+- `spacing` - The spacing between the pages of a stack layout.
+- `spacingInScreenSpace` - Whether the spacing is in screen space.
 - `options` - An `abortSignal` that stops the download of the image. The current scene stays
 then.
 
@@ -566,7 +596,7 @@ removeMarker(index: number): void
 **Parameters:**
 - `index` - The index of the marker in the list that `getMarkers` returns.
 
-### getLayout()
+### getLayout() *(deprecated)*
 
 Get the layout of the current scene.
 ```javascript
@@ -579,7 +609,7 @@ getLayout(): SceneLayout
 
 **Returns:** The current layout of the scene.
 
-### setLayout()
+### setLayout() *(deprecated)*
 
 Set the layout of the current scene.
 This will handle all necessary conversions including creating or destroying stack blocks
@@ -596,6 +626,39 @@ setLayout(layout: SceneLayout): void
 
 **Parameters:**
 - `layout` - The new layout for the scene.
+
+### getAutoLayout()
+
+Get the direction in which a scene arranges its pages.
+```javascript
+const direction = engine.scene.getAutoLayout(); // 'Vertical', 'Horizontal', 'Depth' or null
+```
+
+```typescript
+getAutoLayout(id?: DesignBlockId): SceneAutoLayoutDirection | null
+```
+
+**Parameters:**
+- `id` - The scene. Defaults to the current scene.
+
+**Returns:** The direction, or `null` when the pages stay at free positions.
+
+### setAutoLayout()
+
+Arranges the pages of the scene one after another along the direction, or leaves them at free
+positions when `null`. Switching to free placement keeps each page at its position on the canvas.
+```javascript
+engine.scene.setAutoLayout('Vertical');
+engine.scene.setAutoLayout(null); // free placement
+```
+
+```typescript
+setAutoLayout(direction: SceneAutoLayoutDirection | null, id?: DesignBlockId): void
+```
+
+**Parameters:**
+- `direction` - The direction, or `null` for free placement.
+- `id` - The scene. Defaults to the current scene.
 
 ## Template Operations
 
@@ -642,6 +705,109 @@ applyTemplateFromURL(url: string, options?: AbortOptions): Promise<void>
 stays then.
 
 **Returns:** A Promise that resolves once the template was applied or rejects if there was an error.
+
+### insertPageTemplateFromString()
+
+Inserts the page of a page template into the current scene.
+A page template is a blocks string or a scene file. A blocks string holds one page as its only
+root block, as `engine.block.saveToString` writes it. Of a scene file, the first page is used.
+The new page takes the page dimensions of the scene, and its content adjusts to them. A scene
+without page dimensions keeps the size of the template. The design unit and the text sizes of
+the template convert to those of the scene. Its typefaces join the scene. In a free layout, the
+new page is placed next to the page before it.
+A scene file also brings its variables. The scene gains only those that a block of the new page
+binds or a text of it names. The scene keeps its own variables, value sets and active set. When
+the scene holds a variable of the same name with another type, the new page loses its bindings
+to it. The other pages, the settings, the spot colors and the color profiles of a scene file are
+not used.
+Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+const page = await engine.scene.insertPageTemplateFromString(
+  await engine.block.saveToString([templatePage])
+);
+```
+
+```typescript
+insertPageTemplateFromString(content: string, options?: PageTemplatePlacement | null): Promise<DesignBlockId>
+```
+
+**Parameters:**
+- `content` - The blocks string or the scene file of the page template.
+- `options` - `index` is the position of the new page among the pages of the scene, as
+`getPages` lists them, from 0 to the number of pages. Blocks that are no page, such as the
+camera, do not count. Without it, the new page follows the last page.
+
+**Returns:** A Promise that resolves with the new page, or rejects with an error. On an error the
+scene keeps no block of the template.
+
+### insertPageTemplateFromURL()
+
+Inserts the page of the page template at `url` into the current scene, as
+`insertPageTemplateFromString` does.
+Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+const page = await engine.scene.insertPageTemplateFromURL(
+  'https://example.com/page.blocks',
+  { index: 0 }
+);
+```
+
+```typescript
+insertPageTemplateFromURL(url: string, options?: (PageTemplatePlacement & AbortOptions) | null): Promise<DesignBlockId>
+```
+
+**Parameters:**
+- `url` - The URL of the blocks file or the scene file of the page template.
+- `options` - `index` as for `insertPageTemplateFromString`. The index is
+checked again when the fetch ends. An `abortSignal` stops the fetch, and the scene stays
+unchanged then.
+
+**Returns:** A Promise that resolves with the new page, or rejects with an error.
+
+### applyPageTemplateFromString()
+
+Replaces the content of a page with the page of a page template.
+The page keeps its id, its parent, its position among its siblings and its size. It also keeps
+its name, its stroke, margins, bleed, title, duration and other properties. Its children are
+destroyed. The children of the template replace them, adjusted to the size of the page. Its
+fill becomes a copy of the template's fill, with the template's fill enabled state. No other
+property of the template page is used. Sources, units, text sizes, typefaces and variables
+follow `insertPageTemplateFromString`.
+Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+await engine.scene.applyPageTemplateFromString(page, template);
+```
+
+```typescript
+applyPageTemplateFromString(page: DesignBlockId, content: string): Promise<void>
+```
+
+**Parameters:**
+- `page` - The page to replace the content of.
+- `content` - The blocks string or the scene file of the page template.
+
+**Returns:** A Promise that resolves once the template was applied, or rejects with an error. On an
+error the page is unchanged.
+
+### applyPageTemplateFromURL()
+
+Replaces the content of a page with the page of the page template at `url`, as
+`applyPageTemplateFromString` does.
+Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+await engine.scene.applyPageTemplateFromURL(page, 'https://example.com/page.blocks');
+```
+
+```typescript
+applyPageTemplateFromURL(page: DesignBlockId, url: string, options?: AbortOptions): Promise<void>
+```
+
+**Parameters:**
+- `page` - The page to replace the content of. It is checked again when the fetch ends.
+- `url` - The URL of the blocks file or the scene file of the page template.
+- `options` - An `abortSignal` that stops the fetch. The page stays unchanged then.
+
+**Returns:** A Promise that resolves once the template was applied, or rejects with an error.
 
 ## Page Management
 
@@ -803,26 +969,34 @@ zoomToBlock(id: DesignBlockId, paddingLeft?: number, paddingTop?: number, paddin
 
 ### enableZoomAutoFit()
 
-Continually adjusts the zoom level to fit the width or height of a block's axis-aligned bounding box.
+Continually adjusts the zoom level to fit the width and height of the axis-aligned bounding box of one block or
+of several blocks, and keeps the camera centred on them.
 This only shows an effect if the zoom level is not handled/overwritten by the UI.
-Without padding, this results in a tight view on the block.
+Without padding, this results in a tight view on the blocks. A scene stands for its visible content, so passing
+the scene fits all its pages, also in free layout. The fit follows the blocks as they move or change size. A
+destroyed block leaves the fit, and the fit ends with the last block.
+A scene has one zoom auto-fit, so this call replaces the previous one.
 Calling `setZoomLevel` or `zoomToBlock` disables the continuous adjustment.
+The camera moves to the centre when the fit starts, and again when a block or the viewport changes. A pan in
+between stays.
 ```javascript
 // Follow page with padding of 20px in both directions
 engine.scene.enableZoomAutoFit(page, 'Both', 20.0, 20.0, 20.0, 20.0);
+// Fit all pages of the scene
+engine.scene.enableZoomAutoFit(scene, 'Both', 20.0, 20.0, 20.0, 20.0);
 ```
 
 ```typescript
-enableZoomAutoFit(id: DesignBlockId, axis: 'Both', paddingLeft?: number, paddingTop?: number, paddingRight?: number, paddingBottom?: number): void
+enableZoomAutoFit(id: DesignBlockId | DesignBlockId[], axis: 'Both', paddingLeft?: number, paddingTop?: number, paddingRight?: number, paddingBottom?: number): void
 ```
 
 **Parameters:**
-- `id` - The block for which the zoom is adjusted.
-- `axis` - The block axis for which the zoom is adjusted.
-- `paddingLeft` - Optional padding in screen pixels to the left of the block.
-- `paddingTop` - Optional padding in screen pixels to the top of the block.
-- `paddingRight` - Optional padding in screen pixels to the right of the block.
-- `paddingBottom` - Optional padding in screen pixels to the bottom of the block.
+- `id` - The block, the scene, or a non-empty list of blocks for which the zoom is adjusted.
+- `axis` - The axes of the bounding box for which the zoom is adjusted.
+- `paddingLeft` - Optional padding in screen pixels to the left of the blocks.
+- `paddingTop` - Optional padding in screen pixels to the top of the blocks.
+- `paddingRight` - Optional padding in screen pixels to the right of the blocks.
+- `paddingBottom` - Optional padding in screen pixels to the bottom of the blocks.
 
 ### disableZoomAutoFit()
 
@@ -836,7 +1010,7 @@ disableZoomAutoFit(blockOrScene: DesignBlockId): void
 ```
 
 **Parameters:**
-- `blockOrScene` - The scene or a block in the scene for which to disable zoom auto-fit.
+- `blockOrScene` - The scene or a block of the zoom auto-fit. Either one disables the whole fit.
 
 ### isZoomAutoFitEnabled()
 
@@ -855,11 +1029,250 @@ isZoomAutoFitEnabled(blockOrScene: DesignBlockId): boolean
 **Returns:** True if the given block has auto-fit set or the scene contains a block for which auto-fit is set, false
 otherwise.
 
+### setCameraPositionClamp()
+
+Sets or removes the camera position clamp of a scene. The clamp replaces
+any earlier one in the scene and takes priority over clamp camera
+commands.
+```javascript
+engine.scene.setCameraPositionClamp(scene, {
+  blocks: [page],
+  padding: { left: 10, top: 10, right: 10, bottom: 10 }
+});
+```
+Note that the call runs an update when a block is on a page that you
+created and that no update laid out yet.
+Note that in page carousel mode the engine owns the position clamp, so the
+call changes nothing.
+
+```typescript
+setCameraPositionClamp(scene: DesignBlockId, clamp: CameraPositionClamp | null): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `clamp` - The clamp, or null to remove the clamp.
+
+### getCameraPositionClamp()
+
+Gets the camera position clamp of a scene.
+
+```typescript
+getCameraPositionClamp(scene: DesignBlockId): CameraPositionClamp | null
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The clamp, or null when the scene has no position clamp.
+
+### setCameraZoomClamp()
+
+Sets or removes the camera zoom clamp of a scene. The clamp replaces any
+earlier one in the scene.
+```javascript
+engine.scene.setCameraZoomClamp(scene, {
+  blocks: [page],
+  minZoomLimit: 0.125,
+  maxZoomLimit: 8
+});
+```
+
+```typescript
+setCameraZoomClamp(scene: DesignBlockId, clamp: CameraZoomClamp | null): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `clamp` - The clamp, or null to remove the clamp. At least one limit
+is not negative, and the minimum is not larger than the maximum.
+
+### getCameraZoomClamp()
+
+Gets the camera zoom clamp of a scene.
+
+```typescript
+getCameraZoomClamp(scene: DesignBlockId): CameraZoomClamp | null
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The clamp, or null when the scene has no zoom clamp.
+
+### getCameraPosition()
+
+Gets the camera position of a scene: the scene point at the centre of the
+safe area.
+Note that the call runs an update when the layout is pending.
+```javascript
+const { x, y } = engine.scene.getCameraPosition(scene);
+```
+
+```typescript
+getCameraPosition(scene: DesignBlockId): Vec2
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The x and y coordinates in design units.
+
+### setCameraPosition()
+
+Moves the camera of a scene so that the centre of the safe area shows a
+scene point. The zoom stays. The camera position clamp of the scene
+applies at the next update, so the position can change again. The call
+disables the zoom auto-fit of the scene.
+```javascript
+engine.scene.setCameraPosition(scene, 100, 200);
+```
+
+```typescript
+setCameraPosition(scene: DesignBlockId, x: number, y: number): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `x` - The x coordinate in design units.
+- `y` - The y coordinate in design units.
+
+### setCameraResizeAnchor()
+
+Sets the point of the viewport that keeps showing the same scene point
+when the viewport resizes. The camera moves in the update of the resize,
+before the camera position clamp applies. The zoom stays. A zoom auto-fit
+moves the camera after the anchor. The anchor is not saved with the scene.
+```javascript
+engine.scene.setCameraResizeAnchor(scene, 'TopLeft');
+```
+
+```typescript
+setCameraResizeAnchor(scene: DesignBlockId, anchor: CameraResizeAnchor): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `anchor` - The anchor. `Center` is the default.
+
+### getCameraResizeAnchor()
+
+Gets the resize anchor of the camera of a scene.
+```javascript
+const anchor = engine.scene.getCameraResizeAnchor(scene);
+```
+
+```typescript
+getCameraResizeAnchor(scene: DesignBlockId): CameraResizeAnchor
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The anchor.
+
+### getVisibleRect()
+
+Gets the part of a scene that the safe area of the viewport shows.
+Note that the call runs an update when the layout is pending.
+```javascript
+const [x, y, width, height] = engine.scene.getVisibleRect(scene);
+```
+
+```typescript
+getVisibleRect(scene: DesignBlockId): XYWH
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The x, y, width and height of the rectangle in design units.
+
+### viewportToScene()
+
+Converts a viewport point to a scene point. The viewport space is the
+space of `block.getScreenSpaceBoundingBoxXYWH`.
+Note that the call runs an update when the layout is pending.
+```javascript
+const scenePoint = engine.scene.viewportToScene(scene, 10, 20);
+```
+
+```typescript
+viewportToScene(scene: DesignBlockId, x: number, y: number): Vec2
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `x` - The x coordinate in viewport points.
+- `y` - The y coordinate in viewport points.
+
+**Returns:** The x and y coordinates in design units.
+
+### sceneToViewport()
+
+Converts a scene point to a viewport point. The inverse of
+`viewportToScene`.
+Note that the call runs an update when the layout is pending.
+```javascript
+const viewportPoint = engine.scene.sceneToViewport(scene, 100, 200);
+```
+
+```typescript
+sceneToViewport(scene: DesignBlockId, x: number, y: number): Vec2
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `x` - The x coordinate in design units.
+- `y` - The y coordinate in design units.
+
+**Returns:** The x and y coordinates in viewport points.
+
+### zoomAtViewportPoint()
+
+Sets the zoom level of a scene and keeps the scene point under a viewport
+point in place, as a pinch does. The camera position clamp of the scene
+applies at the next update. The call disables the zoom auto-fit of the
+scene.
+```javascript
+engine.scene.zoomAtViewportPoint(scene, 2, 100, 50);
+```
+
+```typescript
+zoomAtViewportPoint(scene: DesignBlockId, zoomLevel: number, x: number, y: number): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `zoomLevel` - The zoom level, as `setZoomLevel` takes it.
+- `x` - The x coordinate in viewport points.
+- `y` - The y coordinate in viewport points.
+
+### zoomToBlocks()
+
+Sets the zoom and position of the camera to show several blocks of one
+scene, as `zoomToBlock` does for one block. It is set asynchronously to
+ensure that the block dimensions are known.
+```javascript
+await engine.scene.zoomToBlocks([block1, block2], { padding: 20 });
+```
+
+```typescript
+zoomToBlocks(ids: DesignBlockId[], options?: Pick<ZoomOptions, 'padding'>): Promise<void>
+```
+
+**Parameters:**
+- `ids` - The blocks to show. All are in the same scene.
+- `options` - The padding in screen pixels around the blocks.
+
+**Returns:** A promise that resolves once the zoom was set or rejects with an
+error otherwise.
+
 ## Experimental Features
 
 Experimental features that may change or be removed in future versions.
 
-### unstable_enableCameraPositionClamping()
+### unstable_enableCameraPositionClamping() *(deprecated)*
 
 Continually ensures the camera position to be within the width and height of the blocks axis-aligned bounding box.
 Disables any previously set camera position clamping in the scene and also takes priority over clamp camera commands.
@@ -885,7 +1298,7 @@ unstable_enableCameraPositionClamping(ids: DesignBlockId[], paddingLeft?: number
 - `scaledPaddingRight` - Optional padding in screen pixels to the right of the block that scales with the zoom level until five times the initial value.
 - `scaledPaddingBottom` - Optional padding in screen pixels to the bottom of the block that scales with the zoom level until five times the initial value.
 
-### unstable_disableCameraPositionClamping()
+### unstable_disableCameraPositionClamping() *(deprecated)*
 
 Disables any previously set position clamping for the current scene.
 ```javascript
@@ -899,7 +1312,7 @@ unstable_disableCameraPositionClamping(blockOrScene?: number | null): void
 **Parameters:**
 - `blockOrScene` - Optionally, the scene or a block in the scene for which to query the position clamping.
 
-### unstable_isCameraPositionClampingEnabled()
+### unstable_isCameraPositionClampingEnabled() *(deprecated)*
 
 Queries whether position clamping is enabled.
 ```javascript
@@ -916,7 +1329,7 @@ unstable_isCameraPositionClampingEnabled(blockOrScene?: number | null): boolean
 **Returns:** True if the given block has position clamping set or the scene contains a block for which position clamping is set, false
 otherwise.
 
-### unstable_enableCameraZoomClamping()
+### unstable_enableCameraZoomClamping() *(deprecated)*
 
 Continually ensures the zoom level of the camera in the active scene to be in the given range.
 ```javascript
@@ -937,7 +1350,7 @@ unstable_enableCameraZoomClamping(ids: DesignBlockId[], minZoomLimit?: number, m
 - `paddingRight` - Optional padding in screen pixels to the right of the block. Only applied when the block is not a camera.
 - `paddingBottom` - Optional padding in screen pixels to the bottom of the block. Only applied when the block is not a camera.
 
-### unstable_disableCameraZoomClamping()
+### unstable_disableCameraZoomClamping() *(deprecated)*
 
 Disables any previously set zoom clamping for the current scene.
 ```javascript
@@ -951,7 +1364,7 @@ unstable_disableCameraZoomClamping(blockOrScene?: number | null): void
 **Parameters:**
 - `blockOrScene` - Optionally, the scene or a block for which to query the zoom clamping.
 
-### unstable_isCameraZoomClampingEnabled()
+### unstable_isCameraZoomClampingEnabled() *(deprecated)*
 
 Queries whether zoom clamping is enabled.
 ```javascript
@@ -1003,6 +1416,33 @@ onActiveChanged(callback: () => void): (() => void)
 
 **Parameters:**
 - `callback` - This function is called at the end of the engine update, if the active scene has changed.
+
+**Returns:** A method to unsubscribe.
+
+### onNewerFormat()
+
+Subscribe to loads of content saved in a newer format.
+The engine still loads such content, but drops each property it does not know, and a later save keeps none of
+them. Undo and redo never fire this event.
+```javascript
+const unsubscribe = engine.scene.onNewerFormat(({ kind, minReaderVersion, engineVersion }) => {
+  console.warn(`This ${kind} needs format ${minReaderVersion}; this engine reads ${engineVersion}.`);
+});
+```
+
+```typescript
+onNewerFormat(callback: (event: {
+        kind: string;
+        minReaderVersion: string;
+        engineVersion: string;
+    }) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - This function is called at the end of the engine update, if a scene or block string that was
+loaded since the last update names a format newer than this engine reads without loss. `kind` is `"scene"` or
+`"blocks"`, `minReaderVersion` is the oldest format version that reads the content without loss, and
+`engineVersion` is the newest format version of the same kind that this engine reads.
 
 **Returns:** A method to unsubscribe.
 

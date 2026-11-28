@@ -18,6 +18,18 @@ abstract fun addMarker(name: String, time: Double, duration: Double = 0.0)
 
 Add a marker to the end of the current scene's marker list. Markers name points or spans on the scene timeline. Several markers may share a name.
 
+### applyPageTemplate
+
+```kotlin
+abstract suspend fun applyPageTemplate(page: DesignBlock, template: String)
+```
+
+```kotlin
+abstract suspend fun applyPageTemplate(page: DesignBlock, templateUri: Uri)
+```
+
+Replaces the content of a page with the page of a page template. The page keeps its id, its parent, its position among its siblings and its size. It also keeps its name, its stroke, margins, bleed, title, duration and other properties. Its children are destroyed. The children of the template replace them, adjusted to the size of the page. Its fill becomes a copy of the template's fill, with the template's fill enabled state. No other property of the template page is used. Sources, units, text sizes, typefaces and variables follow insertPageTemplate. Children whose "lifecycle/destroy" scope is off are destroyed too, as when a template replaces the whole scene. Adds one undo step. Always perf…
+
 ### applyTemplate
 
 ```kotlin
@@ -64,7 +76,7 @@ Create a new scene, along with its own camera.
 abstract fun disableCameraPositionClamping()
 ```
 
-Disables any previously set position clamping for the current scene.
+Disables any previously set position clamping for the current scene. Deprecated: use setCameraPositionClamp with null instead.
 
 ### disableCameraZoomClamping
 
@@ -72,7 +84,7 @@ Disables any previously set position clamping for the current scene.
 abstract fun disableCameraZoomClamping()
 ```
 
-Disables previously set zoom clamping for the current scene.
+Disables previously set zoom clamping for the current scene. Deprecated: use setCameraZoomClamp with null instead.
 
 ### disableZoomAutoFit
 
@@ -104,7 +116,11 @@ Continually ensures the zoom level of the camera in the active scene to be in th
 abstract fun enableZoomAutoFit(block: DesignBlock, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
 ```
 
-Continually adjusts the zoom level to fit the width or height of a block's axis-aligned bounding box. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. No more than one block per scene can have zoom auto-fit enabled. Calling setZoomLevel or zoomToBlock disables the continuous adjustment.
+```kotlin
+abstract fun enableZoomAutoFit(blocks: List<DesignBlock>, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
+```
+
+Continually adjusts the zoom level to fit the width or height of a block's axis-aligned bounding box. The camera stays centred on the block on the fitted axis. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. A scene stands for its visible content. A scene has one zoom auto-fit, so this call replaces the previous one. Calling setZoomLevel or zoomToBlock disables the continuous adjustment. The camera moves to the centre when the fit starts, and again when the block or the viewport changes. A pan in between stays.
 
 ### findNearestToViewPortCenterByKind
 
@@ -135,6 +151,14 @@ abstract fun getAngleUnit(): AngleUnit
 
 Returns the angle unit of the current scene.
 
+### getAutoLayout
+
+```kotlin
+abstract fun getAutoLayout(scene: DesignBlock): SceneAutoLayoutDirection?
+```
+
+Get the direction along which the scene arranges its pages one after another. Throws for an invalid block or a block that is not a scene.
+
 ### getCMYKProfileInfo
 
 ```kotlin
@@ -143,6 +167,38 @@ abstract fun getCMYKProfileInfo(): CMYKProfileInfo
 > **Deprecated:** Use getDocumentColorProfileInfo with Default/CMYK instead. Replace with `import ly.img.engine.ProfileSlot import ly.img.engine.ProfileRole import ly.img.engine.ProfileColorSpace; getDocumentColorProfileInfo(ProfileSlot(ProfileRole.DEFAULT, ProfileColorSpace.CMYK))`.
 
 What the document stores about its CMYK profile. Reports the profile that the document names, whether it is loaded, still loading, or failed to load. The fallback profile is not reported. Await EditorApi.loadColorProfiles to learn whether the profile that renders is usable.
+
+### getCameraPositionClamp
+
+```kotlin
+abstract fun getCameraPositionClamp(scene: DesignBlock): CameraPositionClamp?
+```
+
+Gets the camera position clamp of a scene.
+
+### getCameraPosition
+
+```kotlin
+abstract fun getCameraPosition(scene: DesignBlock): PointF
+```
+
+Gets the camera position of a scene: the scene point at the centre of the safe area. Note that the call runs an update when the layout is pending.
+
+### getCameraResizeAnchor
+
+```kotlin
+abstract fun getCameraResizeAnchor(scene: DesignBlock): CameraResizeAnchor
+```
+
+Gets the resize anchor of the camera of a scene.
+
+### getCameraZoomClamp
+
+```kotlin
+abstract fun getCameraZoomClamp(scene: DesignBlock): CameraZoomClamp?
+```
+
+Gets the camera zoom clamp of a scene.
 
 ### getColorRenderingIntent
 
@@ -184,6 +240,14 @@ abstract fun getDocumentColorProfileInfo(slot: ProfileSlot): DocumentColorProfil
 
 Returns a slot's reference without loading it. Fallback profiles are not reported.
 
+### getEmbeddedFonts
+
+```kotlin
+abstract suspend fun getEmbeddedFonts(scene: DesignBlock): List<EmbeddedFont>
+```
+
+Lists the font files that saveToArchive bundles for the scene, with the names and license data of each font. The names come from the name table of each font: FontInfo.copyright (name ID 0), FontInfo.license (ID 13) and FontInfo.licenseUrl (ID 14). The list follows the setting archival/bundleOnlyUsedFontVariants as saveToArchive does, and is sorted by URI. It holds the fonts of the text blocks and of the settings that the archive bundles. The call loads each font file that has not loaded yet. A file that does not load is left out, as the archive leaves it out. A file that loads but is not a font is listed with empty names. The call throws when scene is not a valid scene.
+
 ### getFontSizeUnit
 
 ```kotlin
@@ -197,6 +261,7 @@ Returns the font-size unit of the current scene.
 ```kotlin
 abstract fun getLayout(): SceneLayout
 ```
+> **Deprecated:** Use getAutoLayout instead. Replace with `getAutoLayout(requireNotNull(get()))`.
 
 Get the current scene layout.
 
@@ -215,6 +280,14 @@ abstract fun getPages(): List<DesignBlock>
 ```
 
 Get the sorted list of pages in the scene.
+
+### getVisibleRect
+
+```kotlin
+abstract fun getVisibleRect(scene: DesignBlock): RectF
+```
+
+Gets the part of a scene that the safe area of the viewport shows. Note that the call runs an update when the layout is pending.
 
 ### getZoomLevel
 
@@ -239,6 +312,18 @@ abstract fun immediateZoomToBlock(block: DesignBlock, paddingLeft: Float = 0.0f,
 ```
 
 Sets the zoom and focus to show a block. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. It is set immediately and assumes that the block dimensions are known. The block should not be in pending state and it's layout should be up to date.
+
+### insertPageTemplate
+
+```kotlin
+abstract suspend fun insertPageTemplate(template: String, index: Int? = null): DesignBlock
+```
+
+```kotlin
+abstract suspend fun insertPageTemplate(templateUri: Uri, index: Int? = null): DesignBlock
+```
+
+Inserts the page of a page template into the current scene. A page template is a blocks string or a scene file. A blocks string holds one page as its only root block, as BlockApi.saveToString writes it. Of a scene file, the first page is used. The new page takes the page dimensions of the scene, and its content adjusts to them. A scene without page dimensions keeps the size of the template. The design unit and the text sizes of the template convert to those of the scene. Its typefaces join the scene. In a free layout, the new page is placed next to the page before it. A scene file also brings its variables. The scene gains only those that a block of the new page binds or a text of it names.…
 
 ### isBlackPointCompensationEnabled
 
@@ -300,6 +385,14 @@ abstract fun onActiveChanged(): Flow<Unit>
 
 Subscribe to changes to be called whenever the active scene changes. This may happen upon scene load or creation of a new scene.
 
+### onNewerFormat
+
+```kotlin
+abstract fun onNewerFormat(): Flow<NewerFormat>
+```
+
+Subscribe to loads of a scene or block string that names a newer format than this engine reads without loss. The load still succeeds, but the engine drops each property it does not know, and a later save keeps none of them. An event arrives at the end of the engine update that follows the load. Undo and redo never send one.
+
 ### onZoomLevelChanged
 
 ```kotlin
@@ -357,6 +450,14 @@ abstract suspend fun saveToString(scene: DesignBlock, options: SaveToStringOptio
 
 Serializes the current scene into a string. Selection is discarded. If a resource uri has a scheme that is not in allowedResourceSchemes, an exception will be thrown. The source set entries that the engine makes are buffer:// resources that only this engine holds. The save leaves them out, even when the allowed resource schemes hold "buffer", and each fill keeps them.
 
+### sceneToViewport
+
+```kotlin
+abstract fun sceneToViewport(scene: DesignBlock, x: Float, y: Float): PointF
+```
+
+Converts a scene point to a viewport point. The inverse of viewportToScene. Note that the call runs an update when the layout is pending.
+
 ### setAngleUnit
 
 ```kotlin
@@ -364,6 +465,14 @@ abstract fun setAngleUnit(angleUnit: AngleUnit)
 ```
 
 Sets the unit in which angles are interpreted on the current scene: the values of every angle property for BlockApi.setFloat / BlockApi.getFloat (rotation, transform/skew, effect/linear_wipe/angle, ...), their keyframe values, and BlockApi.setRotation / BlockApi.getRotation. The engine stores angles in radians and scene files keep their format; this only affects how values are interpreted at the API boundary. AngleUnit.RADIAN is the default. CE.SDK uses radians for every angle property in memory and in the API. The AngleUnit.DEGREE unit is a compatibility option for older integrations, and the CE.SDK editor UI expects radians. motionBlur/shutterAngle, motionBlur/shutterPhase and the rotate…
+
+### setAutoLayout
+
+```kotlin
+abstract fun setAutoLayout(scene: DesignBlock, direction: SceneAutoLayoutDirection?)
+```
+
+Arranges the pages of the scene one after another along the direction, or leaves them at free positions when direction is null. Switching to free placement keeps each page at its position on the canvas. Throws for an invalid block or a block that is not a scene.
 
 ### setBlackPointCompensationEnabled
 
@@ -390,6 +499,38 @@ abstract suspend fun setCMYKProfile(uri: Uri)
 > **Deprecated:** Use setDocumentColorProfile with Default/CMYK instead. Replace with `import ly.img.engine.ProfileSlot import ly.img.engine.ProfileRole import ly.img.engine.ProfileColorSpace; setDocumentColorProfile(ProfileSlot(ProfileRole.DEFAULT, ProfileColorSpace.CMYK), uri)`.
 
 Loads the ICC profile at uri and makes it the CMYK profile of the document. Assigns to the slot with role Default and color space CMYK. The profile is document state: it is saved with the scene and bundled into an archive. It converts CMYK colors, the CMYK approximations of spot colors, and CMYK images without an embedded profile, while scene/colorConversionMode is Managed. An image with its own profile keeps using that profile.
+
+### setCameraPositionClamp
+
+```kotlin
+abstract fun setCameraPositionClamp(scene: DesignBlock, clamp: CameraPositionClamp?)
+```
+
+Sets or removes the camera position clamp of a scene. The clamp replaces any earlier one in the scene and takes priority over clamp camera commands.
+
+### setCameraPosition
+
+```kotlin
+abstract fun setCameraPosition(scene: DesignBlock, x: Float, y: Float)
+```
+
+Moves the camera of a scene so that the centre of the safe area shows a scene point. The zoom stays. The camera position clamp of the scene applies at the next update, so the position can change again. The call disables the zoom auto-fit of the scene.
+
+### setCameraResizeAnchor
+
+```kotlin
+abstract fun setCameraResizeAnchor(scene: DesignBlock, anchor: CameraResizeAnchor)
+```
+
+Sets the point of the viewport that keeps showing the same scene point when the viewport resizes. The camera moves in the update of the resize, before the camera position clamp applies. The zoom stays. A zoom auto-fit moves the camera after the anchor. The anchor is not saved with the scene.
+
+### setCameraZoomClamp
+
+```kotlin
+abstract fun setCameraZoomClamp(scene: DesignBlock, clamp: CameraZoomClamp?)
+```
+
+Sets or removes the camera zoom clamp of a scene. The clamp replaces any earlier one in the scene.
 
 ### setColorRenderingIntent
 
@@ -444,6 +585,7 @@ Sets the unit in which font sizes for BlockApi.setTextFontSize / BlockApi.getTex
 ```kotlin
 abstract fun setLayout(layout: SceneLayout)
 ```
+> **Deprecated:** Use setAutoLayout instead. Replace with `setAutoLayout(requireNotNull(get()), direction)`.
 
 Set the scene layout. This will handle all necessary conversions including creating or destroying stack blocks and reparenting pages as needed. When transitioning from stack layouts (VerticalStack, HorizontalStack, DepthStack) to Free layout, the global positions of pages are preserved to maintain their visual appearance in the scene.
 
@@ -455,6 +597,22 @@ abstract fun setZoomLevel(level: Float)
 
 Set the zoom level of the scene, e.g., for headless versions. This only shows an effect if the zoom level is not handled/overwritten by the UI. Setting a zoom level of 2F results in one dot in the design to be two pixels on the screen.
 
+### viewportToScene
+
+```kotlin
+abstract fun viewportToScene(scene: DesignBlock, x: Float, y: Float): PointF
+```
+
+Converts a viewport point to a scene point. The viewport space is the space of BlockApi.getScreenSpaceBoundingBoxRect. Note that the call runs an update when the layout is pending.
+
+### zoomAtViewportPoint
+
+```kotlin
+abstract fun zoomAtViewportPoint(scene: DesignBlock, zoomLevel: Float, x: Float, y: Float)
+```
+
+Sets the zoom level of a scene and keeps the scene point under a viewport point in place, as a pinch does. The camera position clamp of the scene applies at the next update. The call disables the zoom auto-fit.
+
 ### zoomToBlock
 
 ```kotlin
@@ -462,3 +620,11 @@ abstract suspend fun zoomToBlock(block: DesignBlock, paddingLeft: Float = 0.0f, 
 ```
 
 Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. It is set asynchronous to ensure that the block dimensions are known.
+
+### zoomToBlocks
+
+```kotlin
+abstract suspend fun zoomToBlocks(blocks: List<DesignBlock>, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
+```
+
+Sets the zoom and position of the camera to show several blocks of one scene, as zoomToBlock does for one block. It is set asynchronously to ensure that the block dimensions are known.

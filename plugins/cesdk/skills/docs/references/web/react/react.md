@@ -75,6 +75,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Editor State](https://img.ly/docs/cesdk/next/react/concepts/edit-modes-1f5b6c/)
 
+#### [Host Input and Interactions](https://img.ly/docs/cesdk/next/react/concepts/host-input-352221/)
+
 #### [Templating](https://img.ly/docs/cesdk/next/react/concepts/templating-f94385/)
 
 #### [Import and Export](https://img.ly/docs/cesdk/next/react/concepts/import-export-0ebbd8/)
@@ -233,6 +235,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Auto-Resize](https://img.ly/docs/cesdk/next/react/automation/auto-resize-4c2d58/)
 - [Data Merge](https://img.ly/docs/cesdk/next/react/automation/data-merge-ae087c/)
 - [Design Generation](https://img.ly/docs/cesdk/next/react/automation/design-generation-98a99e/)
+- [Run Scripts in a Sandbox](https://img.ly/docs/cesdk/next/react/automation/sandbox-dyji5b/)
 
 #### [User Interface](https://img.ly/docs/cesdk/next/react/user-interface-5a089a/)
 
@@ -252,6 +255,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Crop Presets](https://img.ly/docs/cesdk/next/react/user-interface/customization/crop-presets-f94f26/)
   - [Force Crop](https://img.ly/docs/cesdk/next/react/user-interface/customization/force-crop-c2854e/)
   - [Movement Constraints](https://img.ly/docs/cesdk/next/react/user-interface/customization/movement-constraints-8f3a2c/)
+  - [Upscale Constraints](https://img.ly/docs/cesdk/next/react/user-interface/customization/upscale-constraints-5d7365/)
+  - [Size Constraints](https://img.ly/docs/cesdk/next/react/user-interface/customization/size-constraints-de35f3/)
   - [Drag & Drop](https://img.ly/docs/cesdk/next/react/user-interface/customization/drag-and-drop-d4a97b/)
   - [Color Palette](https://img.ly/docs/cesdk/next/react/user-interface/customization/color-palette-429fd9/)
   - [Disable or Enable Features](https://img.ly/docs/cesdk/next/react/user-interface/customization/disable-or-enable-f058e2/)
@@ -259,6 +264,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Dock](https://img.ly/docs/cesdk/next/react/user-interface/customization/dock-cb916c/)
   - [Panel](https://img.ly/docs/cesdk/next/react/user-interface/customization/panel-7ce1ee/)
   - [Layer & Page List](https://img.ly/docs/cesdk/next/react/user-interface/customization/layer-list-3f7a21/)
+  - [Variables Panel](https://img.ly/docs/cesdk/next/react/user-interface/customization/variables-panel-rld2lf/)
   - [Inspector Bar](https://img.ly/docs/cesdk/next/react/user-interface/customization/inspector-bar-8ca1cd/)
   - [Canvas Menu](https://img.ly/docs/cesdk/next/react/user-interface/customization/canvas-menu-0d2b5b/)
   - [Clip Context Menu](https://img.ly/docs/cesdk/next/react/-f8e7d6/)
@@ -294,6 +300,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Import a Design](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design-73b9c5/)
   - [From InDesign](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design/from-indesign-ba3988/)
   - [From Photoshop](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design/from-photoshop-cca6bb/)
+  - [From Figma](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design/from-figma-9f10ef/)
   - [From PowerPoint](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design/from-powerpoint-b129e3/)
   - [From PDF](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design/from-pdf-e2edab/)
   - [From Archive](https://img.ly/docs/cesdk/next/react/open-the-editor/import-design/from-archive-dde9fa/)
@@ -355,6 +362,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [To WebP](https://img.ly/docs/cesdk/next/react/export-save-publish/export/to-webp-aef6f4/)
 - [To HTML5](https://img.ly/docs/cesdk/next/react/export-save-publish/export/to-html5-76d2ab/)
 - [To IDML](https://img.ly/docs/cesdk/next/react/export-save-publish/export/to-idml-5c1a8f/)
+- [To PSD](https://img.ly/docs/cesdk/next/react/export-save-publish/export/to-psd-bc27e9/)
+- [To Figma](https://img.ly/docs/cesdk/next/react/export-save-publish/export/to-figma-005734/)
 - [To Raw Data](https://img.ly/docs/cesdk/next/react/export-save-publish/export/to-raw-data-abd7da/)
 - [Compress](https://img.ly/docs/cesdk/next/react/export-save-publish/export/compress-29105e/)
 - [With a Color Mask](https://img.ly/docs/cesdk/next/react/export-save-publish/export/with-color-mask-4f868f/)
@@ -391,6 +400,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Control Audio and Video](https://img.ly/docs/cesdk/next/react/create-video/control-daba54/)
 - [Trim](https://img.ly/docs/cesdk/next/react/edit-video/trim-4f688b/)
 - [Split](https://img.ly/docs/cesdk/next/react/edit-video/split-464167/)
+- [Play in Reverse](https://img.ly/docs/cesdk/next/react/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/react/edit-video/join-and-arrange-3bbc30/)
 - [Transform](https://img.ly/docs/cesdk/next/react/edit-video/transform-369f28/)
   - [Move](https://img.ly/docs/cesdk/next/react/edit-video/transform/move-aa9d89/)
@@ -402,6 +412,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Apply Transitions](https://img.ly/docs/cesdk/next/react/create-video/apply-transitions-146026/)
 - [Add Captions](https://img.ly/docs/cesdk/next/react/edit-video/add-captions-f67565/)
 - [Update Caption Presets](https://img.ly/docs/cesdk/next/react/create-video/update-caption-presets-e9c385/)
+- [Highlight Spoken Words in Captions](https://img.ly/docs/cesdk/next/react/create-video/highlight-caption-words-f37ced/)
 - [Add Watermark](https://img.ly/docs/cesdk/next/react/edit-video/add-watermark-762ce6/)
 - [Redaction](https://img.ly/docs/cesdk/next/react/edit-video/redaction-cf6d03/)
 - [Editing Overview](https://img.ly/docs/cesdk/next/react/overview-7d12d5/)
@@ -432,6 +443,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Effects](https://img.ly/docs/cesdk/next/react/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/react/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/react/text/adjust-spacing-c1a3b6/)
+- [Hyphenation](https://img.ly/docs/cesdk/next/react/text/hyphenation-11f186/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/react/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/next/react/text/variable-fonts-32e788/)
 - [Language Support](https://img.ly/docs/cesdk/next/react/text/language-support-a0f010/)
@@ -457,6 +469,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Overview](https://img.ly/docs/cesdk/next/react/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/react/create-composition/multi-page-4d2b50/)
+- [Folded Cards](https://img.ly/docs/cesdk/next/react/create-composition/folded-cards-452148/)
+- [Photobook Spreads](https://img.ly/docs/cesdk/next/react/create-composition/photobook-spreads-c1fe9f/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/react/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/next/react/create-composition/add-background-375a47/)
 - [Position and Align](https://img.ly/docs/cesdk/next/react/create-composition/position-and-align-cc6b6a/)
@@ -487,6 +501,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Use Templates Overview](https://img.ly/docs/cesdk/next/react/use-templates/overview-ae74e1/)
 - [Template Library](https://img.ly/docs/cesdk/next/react/use-templates/library-b3c704/)
 - [Apply a Template](https://img.ly/docs/cesdk/next/react/use-templates/apply-template-35c73e/)
+- [Page Templates](https://img.ly/docs/cesdk/next/react/use-templates/page-templates-p4g7e1/)
 - [Generate From Template](https://img.ly/docs/cesdk/next/react/use-templates/generate-334e15/)
 - [Replace Content](https://img.ly/docs/cesdk/next/react/use-templates/replace-content-4c482b/)
 - [Programmatic](https://img.ly/docs/cesdk/next/react/use-templates/programmatic-9349f3/)
@@ -553,6 +568,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Animators](https://img.ly/docs/cesdk/next/react/animation/text-animators-97387e/)
 - [Motion Paths](https://img.ly/docs/cesdk/next/react/animation/motion-paths-7c619f/)
 - [Motion Blur](https://img.ly/docs/cesdk/next/react/animation/motion-blur-122f43/)
+- [Page Camera](https://img.ly/docs/cesdk/next/react/animation/page-camera-3c0e7b/)
+- [Depth and Perspective](https://img.ly/docs/cesdk/next/react/animation/depth-and-perspective-d3e9a7/)
 - [Anchor, Skew and Auto-Orient](https://img.ly/docs/cesdk/next/react/animation/anchor-skew-auto-orient-ede5e9/)
 
 #### [Rules](https://img.ly/docs/cesdk/next/react/rules-1427c0/)
@@ -645,6 +662,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.87](https://img.ly/docs/cesdk/next/react/to-v1-87-0bbae1/)
 
+#### [To v1.88](https://img.ly/docs/cesdk/next/react/to-v1-88-1c21c3/)
+
 
 ---
 
@@ -681,4 +700,5 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Auto Layout](https://img.ly/docs/cesdk/next/react/create-composition/auto-layout-c7e41a/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/next/react/equal-distance-snapping-e9d15a/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/react/filters-and-effects/custom-shaders-3853ab/)
 - [React Canva Clone](https://img.ly/docs/cesdk/next/react/prebuilt-solutions/canva-clone-19de75/)

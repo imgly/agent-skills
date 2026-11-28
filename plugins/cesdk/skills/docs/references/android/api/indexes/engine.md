@@ -1,7 +1,8 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 354 generated API digests.
+Complete catalog of 397 generated API digests.
 
+- [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
 - [AnimationEasingType](<../engine/ly.img.engine/-animation-easing-type.md>) — `ly.img.engine`
 - [AnimationType](<../engine/ly.img.engine/-animation-type.md>) — `ly.img.engine`
@@ -75,6 +76,8 @@ Complete catalog of 354 generated API digests.
 - [AudioTrackInfo](<../engine/ly.img.engine/-audio-track-info.md>) — `ly.img.engine`
 - [BlendMode](<../engine/ly.img.engine/-blend-mode.md>) — `ly.img.engine`
 - [BlockApi](<../engine/ly.img.engine/-block-api.md>) — `ly.img.engine`
+- [BlockClick](<../engine/ly.img.engine/-block-click.md>) — `ly.img.engine`
+- [BlockEdit](<../engine/ly.img.engine/-block-edit.md>) — `ly.img.engine`
 - [BlockMatte](<../engine/ly.img.engine/-block-matte.md>) — `ly.img.engine`
 - [BlockState](<../engine/ly.img.engine/-block-state.md>) — `ly.img.engine`
 - [BlockState.Error](<../engine/ly.img.engine/-block-state/-error.md>) — `ly.img.engine`
@@ -90,16 +93,30 @@ Complete catalog of 354 generated API digests.
 - [BooleanOperation](<../engine/ly.img.engine/-boolean-operation.md>) — `ly.img.engine`
 - [CMYKColor](<../engine/ly.img.engine/-c-m-y-k-color.md>) — `ly.img.engine`
 - [CMYKProfileInfo](<../engine/ly.img.engine/-c-m-y-k-profile-info.md>) — `ly.img.engine`
+- [CameraPadding](<../engine/ly.img.engine/-camera-padding.md>) — `ly.img.engine`
+- [CameraPositionClamp](<../engine/ly.img.engine/-camera-position-clamp.md>) — `ly.img.engine`
+- [CameraResizeAnchor](<../engine/ly.img.engine/-camera-resize-anchor.md>) — `ly.img.engine`
+- [CameraZoomClamp](<../engine/ly.img.engine/-camera-zoom-clamp.md>) — `ly.img.engine`
+- [CaptionMerge](<../engine/ly.img.engine/-caption-merge.md>) — `ly.img.engine`
 - [CharacterInkBox](<../engine/ly.img.engine/-character-ink-box.md>) — `ly.img.engine`
 - [ClipInitialDurationMode](<../engine/ly.img.engine/-clip-initial-duration-mode.md>) — `ly.img.engine`
 - [Color](<../engine/ly.img.engine/-color.md>) — `ly.img.engine`
 - [Color.Companion](<../engine/ly.img.engine/-color/-companion.md>) — `ly.img.engine`
 - [ColorRenderingIntent](<../engine/ly.img.engine/-color-rendering-intent.md>) — `ly.img.engine`
 - [ColorSpace](<../engine/ly.img.engine/-color-space.md>) — `ly.img.engine`
+- [CombineOptions](<../engine/ly.img.engine/-combine-options.md>) — `ly.img.engine`
 - [CompressionFormat](<../engine/ly.img.engine/-compression-format.md>) — `ly.img.engine`
 - [CompressionLevel](<../engine/ly.img.engine/-compression-level.md>) — `ly.img.engine`
 - [CompressionOptions](<../engine/ly.img.engine/-compression-options.md>) — `ly.img.engine`
 - [ContentFillMode](<../engine/ly.img.engine/-content-fill-mode.md>) — `ly.img.engine`
+- [CustomShaderChannelDefinition](<../engine/ly.img.engine/-custom-shader-channel-definition.md>) — `ly.img.engine`
+- [CustomShaderChannelSource](<../engine/ly.img.engine/-custom-shader-channel-source.md>) — `ly.img.engine`
+- [CustomShaderFilter](<../engine/ly.img.engine/-custom-shader-filter.md>) — `ly.img.engine`
+- [CustomShaderFormat](<../engine/ly.img.engine/-custom-shader-format.md>) — `ly.img.engine`
+- [CustomShaderInputBinding](<../engine/ly.img.engine/-custom-shader-input-binding.md>) — `ly.img.engine`
+- [CustomShaderPassDefinition](<../engine/ly.img.engine/-custom-shader-pass-definition.md>) — `ly.img.engine`
+- [CustomShaderProgramDefinition](<../engine/ly.img.engine/-custom-shader-program-definition.md>) — `ly.img.engine`
+- [CustomShaderWrap](<../engine/ly.img.engine/-custom-shader-wrap.md>) — `ly.img.engine`
 - [CutoutOperation](<../engine/ly.img.engine/-cutout-operation.md>) — `ly.img.engine`
 - [CutoutType](<../engine/ly.img.engine/-cutout-type.md>) — `ly.img.engine`
 - [DefaultAssetSource \[deprecated\]](<../engine/ly.img.engine/-default-asset-source.md>) — `ly.img.engine`
@@ -120,7 +137,7 @@ Complete catalog of 354 generated API digests.
 - [DesignBlockType.Page](<../engine/ly.img.engine/-design-block-type/-page.md>) — `ly.img.engine`
 - [DesignBlockType.PageSlice](<../engine/ly.img.engine/-design-block-type/-page-slice.md>) — `ly.img.engine`
 - [DesignBlockType.Scene](<../engine/ly.img.engine/-design-block-type/-scene.md>) — `ly.img.engine`
-- [DesignBlockType.Stack](<../engine/ly.img.engine/-design-block-type/-stack.md>) — `ly.img.engine`
+- [DesignBlockType.Stack \[deprecated\]](<../engine/ly.img.engine/-design-block-type/-stack.md>) — `ly.img.engine`
 - [DesignBlockType.Text](<../engine/ly.img.engine/-design-block-type/-text.md>) — `ly.img.engine`
 - [DesignBlockType.Track](<../engine/ly.img.engine/-design-block-type/-track.md>) — `ly.img.engine`
 - [DesignUnit](<../engine/ly.img.engine/-design-unit.md>) — `ly.img.engine`
@@ -138,6 +155,7 @@ Complete catalog of 354 generated API digests.
 - [EffectType.Companion](<../engine/ly.img.engine/-effect-type/-companion.md>) — `ly.img.engine`
 - [EffectType.CornerPin](<../engine/ly.img.engine/-effect-type/-corner-pin.md>) — `ly.img.engine`
 - [EffectType.CrossCut](<../engine/ly.img.engine/-effect-type/-cross-cut.md>) — `ly.img.engine`
+- [EffectType.CustomShader](<../engine/ly.img.engine/-effect-type/-custom-shader.md>) — `ly.img.engine`
 - [EffectType.DisplacementMap](<../engine/ly.img.engine/-effect-type/-displacement-map.md>) — `ly.img.engine`
 - [EffectType.DotPattern](<../engine/ly.img.engine/-effect-type/-dot-pattern.md>) — `ly.img.engine`
 - [EffectType.DuoToneFilter](<../engine/ly.img.engine/-effect-type/-duo-tone-filter.md>) — `ly.img.engine`
@@ -171,6 +189,7 @@ Complete catalog of 354 generated API digests.
 - [EffectType.VenetianBlinds](<../engine/ly.img.engine/-effect-type/-venetian-blinds.md>) — `ly.img.engine`
 - [EffectType.Vignette](<../engine/ly.img.engine/-effect-type/-vignette.md>) — `ly.img.engine`
 - [EffectType.WaveWarp](<../engine/ly.img.engine/-effect-type/-wave-warp.md>) — `ly.img.engine`
+- [EmbeddedFont](<../engine/ly.img.engine/-embedded-font.md>) — `ly.img.engine`
 - [Engine](<../engine/ly.img.engine/-engine.md>) — `ly.img.engine`
 - [Engine.Companion](<../engine/ly.img.engine/-engine/-companion.md>) — `ly.img.engine`
 - [EngineErrorCode](<../engine/ly.img.engine/-engine-error-code.md>) — `ly.img.engine`
@@ -216,6 +235,9 @@ Complete catalog of 354 generated API digests.
 - [HorizontalBlockAlignment](<../engine/ly.img.engine/-horizontal-block-alignment.md>) — `ly.img.engine`
 - [HorizontalContentFillAlignment](<../engine/ly.img.engine/-horizontal-content-fill-alignment.md>) — `ly.img.engine`
 - [HorizontalTextAlignment \[deprecated\]](<../engine/ly.img.engine/-horizontal-text-alignment.md>) — `ly.img.engine`
+- [InteractionKind](<../engine/ly.img.engine/-interaction-kind.md>) — `ly.img.engine`
+- [InteractionModifiers](<../engine/ly.img.engine/-interaction-modifiers.md>) — `ly.img.engine`
+- [JoinVideosProgress](<../engine/ly.img.engine/-join-videos-progress.md>) — `ly.img.engine`
 - [Keyframe](<../engine/ly.img.engine/-keyframe.md>) — `ly.img.engine`
 - [KeyframeEasing](<../engine/ly.img.engine/-keyframe-easing.md>) — `ly.img.engine`
 - [KeyframeEasing.Bezier](<../engine/ly.img.engine/-keyframe-easing/-bezier.md>) — `ly.img.engine`
@@ -250,6 +272,7 @@ Complete catalog of 354 generated API digests.
 - [MovementConstraintScope.Block](<../engine/ly.img.engine/-movement-constraint-scope/-block.md>) — `ly.img.engine`
 - [MovementConstraintScope.BlockType](<../engine/ly.img.engine/-movement-constraint-scope/-block-type.md>) — `ly.img.engine`
 - [MovementConstraintScope.Scene](<../engine/ly.img.engine/-movement-constraint-scope/-scene.md>) — `ly.img.engine`
+- [NewerFormat](<../engine/ly.img.engine/-newer-format.md>) — `ly.img.engine`
 - [ObjectType](<../engine/ly.img.engine/-object-type.md>) — `ly.img.engine`
 - [OpenTypeFeature](<../engine/ly.img.engine/-open-type-feature.md>) — `ly.img.engine`
 - [OutputProfileMode](<../engine/ly.img.engine/-output-profile-mode.md>) — `ly.img.engine`
@@ -261,9 +284,19 @@ Complete catalog of 354 generated API digests.
 - [PropertyType](<../engine/ly.img.engine/-property-type.md>) — `ly.img.engine`
 - [RGBAColor](<../engine/ly.img.engine/-r-g-b-a-color.md>) — `ly.img.engine`
 - [ResolvedMovementConstraint](<../engine/ly.img.engine/-resolved-movement-constraint.md>) — `ly.img.engine`
+- [ResolvedUpscaleConstraint](<../engine/ly.img.engine/-resolved-upscale-constraint.md>) — `ly.img.engine`
+- [RunningSandbox](<../engine/ly.img.engine/-running-sandbox.md>) — `ly.img.engine`
+- [SandboxApi](<../engine/ly.img.engine/-sandbox-api.md>) — `ly.img.engine`
+- [SandboxLimits](<../engine/ly.img.engine/-sandbox-limits.md>) — `ly.img.engine`
+- [SandboxModule](<../engine/ly.img.engine/-sandbox-module.md>) — `ly.img.engine`
+- [SandboxOptions](<../engine/ly.img.engine/-sandbox-options.md>) — `ly.img.engine`
+- [SandboxPolicy](<../engine/ly.img.engine/-sandbox-policy.md>) — `ly.img.engine`
+- [SandboxRegistration](<../engine/ly.img.engine/-sandbox-registration.md>) — `ly.img.engine`
+- [SandboxState](<../engine/ly.img.engine/-sandbox-state.md>) — `ly.img.engine`
 - [SaveToArchiveOptions](<../engine/ly.img.engine/-save-to-archive-options.md>) — `ly.img.engine`
 - [SaveToStringOptions](<../engine/ly.img.engine/-save-to-string-options.md>) — `ly.img.engine`
 - [SceneApi](<../engine/ly.img.engine/-scene-api.md>) — `ly.img.engine`
+- [SceneAutoLayoutDirection](<../engine/ly.img.engine/-scene-auto-layout-direction.md>) — `ly.img.engine`
 - [SceneLayout](<../engine/ly.img.engine/-scene-layout.md>) — `ly.img.engine`
 - [SceneMarker](<../engine/ly.img.engine/-scene-marker.md>) — `ly.img.engine`
 - [ScriptStyle](<../engine/ly.img.engine/-script-style.md>) — `ly.img.engine`
@@ -284,6 +317,7 @@ Complete catalog of 354 generated API digests.
 - [ShapeType.Rect](<../engine/ly.img.engine/-shape-type/-rect.md>) — `ly.img.engine`
 - [ShapeType.Star](<../engine/ly.img.engine/-shape-type/-star.md>) — `ly.img.engine`
 - [ShapeType.VectorPath](<../engine/ly.img.engine/-shape-type/-vector-path.md>) — `ly.img.engine`
+- [SizeConstraint](<../engine/ly.img.engine/-size-constraint.md>) — `ly.img.engine`
 - [SizeMode](<../engine/ly.img.engine/-size-mode.md>) — `ly.img.engine`
 - [SortingOrder](<../engine/ly.img.engine/-sorting-order.md>) — `ly.img.engine`
 - [Source](<../engine/ly.img.engine/-source.md>) — `ly.img.engine`
@@ -308,6 +342,9 @@ Complete catalog of 354 generated API digests.
 - [TextRange](<../engine/ly.img.engine/-text-range.md>) — `ly.img.engine`
 - [TextRenderDiagnostics](<../engine/ly.img.engine/-text-render-diagnostics.md>) — `ly.img.engine`
 - [TextRunInfo](<../engine/ly.img.engine/-text-run-info.md>) — `ly.img.engine`
+- [TextTiming](<../engine/ly.img.engine/-text-timing.md>) — `ly.img.engine`
+- [TimeBase](<../engine/ly.img.engine/-time-base.md>) — `ly.img.engine`
+- [TouchHandling](<../engine/ly.img.engine/-touch-handling.md>) — `ly.img.engine`
 - [TrackMode](<../engine/ly.img.engine/-track-mode.md>) — `ly.img.engine`
 - [TransitionType](<../engine/ly.img.engine/-transition-type.md>) — `ly.img.engine`
 - [TransitionType.Chop](<../engine/ly.img.engine/-transition-type/-chop.md>) — `ly.img.engine`
@@ -319,6 +356,7 @@ Complete catalog of 354 generated API digests.
 - [TransitionType.CrossSpin](<../engine/ly.img.engine/-transition-type/-cross-spin.md>) — `ly.img.engine`
 - [TransitionType.CrossWarp](<../engine/ly.img.engine/-transition-type/-cross-warp.md>) — `ly.img.engine`
 - [TransitionType.CrossZoom](<../engine/ly.img.engine/-transition-type/-cross-zoom.md>) — `ly.img.engine`
+- [TransitionType.CustomShader](<../engine/ly.img.engine/-transition-type/-custom-shader.md>) — `ly.img.engine`
 - [TransitionType.DiagonalSplice](<../engine/ly.img.engine/-transition-type/-diagonal-splice.md>) — `ly.img.engine`
 - [TransitionType.Fade](<../engine/ly.img.engine/-transition-type/-fade.md>) — `ly.img.engine`
 - [TransitionType.FadeToBlack](<../engine/ly.img.engine/-transition-type/-fade-to-black.md>) — `ly.img.engine`
@@ -335,10 +373,15 @@ Complete catalog of 354 generated API digests.
 - [TypefaceResolver](<../engine/ly.img.engine/-typeface-resolver.md>) — `ly.img.engine`
 - [TypefaceResolver.Companion](<../engine/ly.img.engine/-typeface-resolver/-companion.md>) — `ly.img.engine`
 - [UnstableEngineApi](<../engine/ly.img.engine/-unstable-engine-api.md>) — `ly.img.engine`
+- [UpscaleConstraintRule](<../engine/ly.img.engine/-upscale-constraint-rule.md>) — `ly.img.engine`
+- [UpscaleConstraintScope](<../engine/ly.img.engine/-upscale-constraint-scope.md>) — `ly.img.engine`
+- [UpscaleConstraintScope.Block](<../engine/ly.img.engine/-upscale-constraint-scope/-block.md>) — `ly.img.engine`
+- [UpscaleConstraintScope.Scene](<../engine/ly.img.engine/-upscale-constraint-scope/-scene.md>) — `ly.img.engine`
 - [UriResolverAsync](<../engine/ly.img.engine/-uri-resolver-async.md>) — `ly.img.engine`
 - [UriResolverAsync.Companion](<../engine/ly.img.engine/-uri-resolver-async/-companion.md>) — `ly.img.engine`
 - [ValueSetId](<../engine/ly.img.engine/-value-set-id.md>) — `ly.img.engine`
 - [VariableApi](<../engine/ly.img.engine/-variable-api.md>) — `ly.img.engine`
+- [VariableBinding](<../engine/ly.img.engine/-variable-binding.md>) — `ly.img.engine`
 - [VariableTarget](<../engine/ly.img.engine/-variable-target.md>) — `ly.img.engine`
 - [VariableTarget.Default](<../engine/ly.img.engine/-variable-target/-default.md>) — `ly.img.engine`
 - [VariableTarget.ValueSet](<../engine/ly.img.engine/-variable-target/-value-set.md>) — `ly.img.engine`

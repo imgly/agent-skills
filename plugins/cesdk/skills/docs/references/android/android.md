@@ -106,6 +106,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [T-Shirt Designer](https://img.ly/docs/cesdk/next/android/starterkits/t-shirt-designer-jwinqr/)
 
+#### [Photobook Editor](https://img.ly/docs/cesdk/next/android/starterkits/photobook-editor-pbedit/)
+
 #### [Custom Built UIs](https://img.ly/docs/cesdk/next/android/starterkits/custom-built-uis-5a5cc4/)
 
 - [Memories UI](https://img.ly/docs/cesdk/next/android/starterkits/memories-mmrs01/)
@@ -150,6 +152,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Crop Presets](https://img.ly/docs/cesdk/next/android/user-interface/customization/crop-presets-f94f26/)
   - [Force Crop](https://img.ly/docs/cesdk/next/android/user-interface/customization/force-crop-c2854e/)
   - [Movement Constraints](https://img.ly/docs/cesdk/next/android/user-interface/customization/movement-constraints-8f3a2c/)
+  - [Upscale Constraints](https://img.ly/docs/cesdk/next/android/user-interface/customization/upscale-constraints-5d7365/)
+  - [Size Constraints](https://img.ly/docs/cesdk/next/android/user-interface/customization/size-constraints-de35f3/)
   - [Drag & Drop](https://img.ly/docs/cesdk/next/android/user-interface/customization/drag-and-drop-d4a97b/)
   - [Color Palette](https://img.ly/docs/cesdk/next/android/user-interface/customization/color-palette-429fd9/)
   - [Rearrange Buttons](https://img.ly/docs/cesdk/next/android/user-interface/customization/rearrange-buttons-97022a/)
@@ -159,6 +163,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Inspector Bar](https://img.ly/docs/cesdk/next/android/user-interface/customization/inspector-bar-8ca1cd/)
   - [Canvas Menu](https://img.ly/docs/cesdk/next/android/user-interface/customization/canvas-menu-0d2b5b/)
   - [Video Timeline](https://img.ly/docs/cesdk/next/android/user-interface/customization/video-timeline-7a0400/)
+  - [Editor Layout](https://img.ly/docs/cesdk/next/android/user-interface/customization/editor-layout-b9aa97/)
   - [Hide Elements](https://img.ly/docs/cesdk/next/android/user-interface/customization/hide-elements-fe945c/)
 - [UI Extensions](https://img.ly/docs/cesdk/next/android/user-interface/ui-extensions-d194d1/)
   - [Add New Button](https://img.ly/docs/cesdk/next/android/user-interface/ui-extensions/add-new-button-74884d/)
@@ -283,6 +288,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Trim](https://img.ly/docs/cesdk/next/android/edit-video/trim-4f688b/)
 - [Force Trim](https://img.ly/docs/cesdk/next/android/edit-video/force-trim-3c1e8a/)
 - [Split](https://img.ly/docs/cesdk/next/android/edit-video/split-464167/)
+- [Play in Reverse](https://img.ly/docs/cesdk/next/android/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/android/edit-video/join-and-arrange-3bbc30/)
 - [Transform](https://img.ly/docs/cesdk/next/android/edit-video/transform-369f28/)
   - [Move](https://img.ly/docs/cesdk/next/android/edit-video/transform/move-aa9d89/)
@@ -295,6 +301,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Add Captions](https://img.ly/docs/cesdk/next/android/edit-video/add-captions-f67565/)
 - [Edit Captions](https://img.ly/docs/cesdk/next/android/edit-video/edit-captions-ed9c17/)
 - [Update Caption Presets](https://img.ly/docs/cesdk/next/android/create-video/update-caption-presets-e9c385/)
+- [Highlight Spoken Words in Captions](https://img.ly/docs/cesdk/next/android/create-video/highlight-caption-words-f37ced/)
 - [Add Watermark](https://img.ly/docs/cesdk/next/android/edit-video/add-watermark-762ce6/)
 - [Annotation](https://img.ly/docs/cesdk/next/android/edit-video/annotation-e9cbad/)
 - [Redaction](https://img.ly/docs/cesdk/next/android/edit-video/redaction-cf6d03/)
@@ -331,6 +338,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Effects](https://img.ly/docs/cesdk/next/android/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/android/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/android/text/adjust-spacing-c1a3b6/)
+- [Hyphenation](https://img.ly/docs/cesdk/next/android/text/hyphenation-11f186/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/android/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/next/android/text/variable-fonts-32e788/)
 - [Language Support](https://img.ly/docs/cesdk/next/android/text/language-support-a0f010/)
@@ -354,6 +362,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Overview](https://img.ly/docs/cesdk/next/android/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/android/create-composition/multi-page-4d2b50/)
+- [Folded Cards](https://img.ly/docs/cesdk/next/android/create-composition/folded-cards-452148/)
+- [Photobook Spreads](https://img.ly/docs/cesdk/next/android/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/android/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/android/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/next/android/create-composition/add-background-375a47/)
@@ -384,6 +394,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Use Templates Overview](https://img.ly/docs/cesdk/next/android/use-templates/overview-ae74e1/)
 - [Template Library](https://img.ly/docs/cesdk/next/android/use-templates/library-b3c704/)
 - [Apply a Template](https://img.ly/docs/cesdk/next/android/use-templates/apply-template-35c73e/)
+- [Page Templates](https://img.ly/docs/cesdk/next/android/use-templates/page-templates-p4g7e1/)
 - [Generate From Template](https://img.ly/docs/cesdk/next/android/use-templates/generate-334e15/)
 - [Replace Content](https://img.ly/docs/cesdk/next/android/use-templates/replace-content-4c482b/)
 - [Programmatic](https://img.ly/docs/cesdk/next/android/use-templates/programmatic-9349f3/)
@@ -450,6 +461,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Animators](https://img.ly/docs/cesdk/next/android/animation/text-animators-97387e/)
 - [Motion Paths](https://img.ly/docs/cesdk/next/android/animation/motion-paths-7c619f/)
 - [Motion Blur](https://img.ly/docs/cesdk/next/android/animation/motion-blur-122f43/)
+- [Page Camera](https://img.ly/docs/cesdk/next/android/animation/page-camera-3c0e7b/)
+- [Depth and Perspective](https://img.ly/docs/cesdk/next/android/animation/depth-and-perspective-d3e9a7/)
 - [Anchor, Skew and Auto-Orient](https://img.ly/docs/cesdk/next/android/animation/anchor-skew-auto-orient-ede5e9/)
 - [Programmatic](https://img.ly/docs/cesdk/next/android/animation/programmatic-eb359c/)
 
@@ -538,6 +551,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.87](https://img.ly/docs/cesdk/next/android/to-v1-87-0bbae1/)
 
+#### [To v1.88](https://img.ly/docs/cesdk/next/android/to-v1-88-1c21c3/)
+
 
 ---
 
@@ -573,3 +588,5 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 ## Pages Outside the Navigation
 
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/next/android/equal-distance-snapping-e9d15a/)
+- [Resume a Video Export](https://img.ly/docs/cesdk/next/android/export-save-publish/export/resume-video-export-03a8e8/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/android/filters-and-effects/custom-shaders-3853ab/)

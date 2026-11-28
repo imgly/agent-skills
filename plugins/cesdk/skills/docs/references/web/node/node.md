@@ -32,6 +32,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Quickstart Node.js](https://img.ly/docs/cesdk/next/node/get-started/vanilla-n1234a/)
 
+#### [Cloud (Node.js)](https://img.ly/docs/cesdk/next/node/get-started/cloud-container-cldctr/)
+
 #### [Quickstart Deno](https://img.ly/docs/cesdk/next/node/get-started/deno-m2345b/)
 
 #### [Quickstart Bun](https://img.ly/docs/cesdk/next/node/get-started/bun-l3456c/)
@@ -118,6 +120,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Data Merge](https://img.ly/docs/cesdk/next/node/automation/data-merge-ae087c/)
 - [Design Generation](https://img.ly/docs/cesdk/next/node/automation/design-generation-98a99e/)
 - [Multiple Image Generation](https://img.ly/docs/cesdk/next/node/automation/multi-image-generation-2a0de4/)
+- [Run Scripts in a Sandbox](https://img.ly/docs/cesdk/next/node/automation/sandbox-dyji5b/)
 
 #### [Open the Editor](https://img.ly/docs/cesdk/next/node/open-the-editor-23a1db/)
 
@@ -208,6 +211,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Control Audio and Video](https://img.ly/docs/cesdk/next/node/create-video/control-daba54/)
 - [Trim](https://img.ly/docs/cesdk/next/node/edit-video/trim-4f688b/)
 - [Split](https://img.ly/docs/cesdk/next/node/edit-video/split-464167/)
+- [Play in Reverse](https://img.ly/docs/cesdk/next/node/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/node/edit-video/join-and-arrange-3bbc30/)
 - [Transform](https://img.ly/docs/cesdk/next/node/edit-video/transform-369f28/)
   - [Move](https://img.ly/docs/cesdk/next/node/edit-video/transform/move-aa9d89/)
@@ -217,6 +221,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Scale](https://img.ly/docs/cesdk/next/node/edit-video/transform/scale-f75c8a/)
   - [Flip](https://img.ly/docs/cesdk/next/node/edit-video/transform/flip-a603b0/)
 - [Add Captions](https://img.ly/docs/cesdk/next/node/edit-video/add-captions-f67565/)
+- [Highlight Spoken Words in Captions](https://img.ly/docs/cesdk/next/node/create-video/highlight-caption-words-f37ced/)
 - [Add Watermark](https://img.ly/docs/cesdk/next/node/edit-video/add-watermark-762ce6/)
 - [Redaction](https://img.ly/docs/cesdk/next/node/edit-video/redaction-cf6d03/)
 - [Editing Overview](https://img.ly/docs/cesdk/next/node/overview-7d12d5/)
@@ -234,6 +239,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Effects](https://img.ly/docs/cesdk/next/node/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/node/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/node/text/adjust-spacing-c1a3b6/)
+- [Hyphenation](https://img.ly/docs/cesdk/next/node/text/hyphenation-11f186/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/node/text/custom-fonts-9565b3/)
 - [Language Support](https://img.ly/docs/cesdk/next/node/text/language-support-a0f010/)
 
@@ -256,6 +262,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Overview](https://img.ly/docs/cesdk/next/node/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/node/create-composition/multi-page-4d2b50/)
+- [Folded Cards](https://img.ly/docs/cesdk/next/node/create-composition/folded-cards-452148/)
+- [Photobook Spreads](https://img.ly/docs/cesdk/next/node/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/node/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/node/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/next/node/create-composition/add-background-375a47/)
@@ -403,6 +411,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.87](https://img.ly/docs/cesdk/next/node/to-v1-87-0bbae1/)
 
+#### [To v1.88](https://img.ly/docs/cesdk/next/node/to-v1-88-1c21c3/)
+
 
 ---
 
@@ -444,6 +454,11 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Fade Audio In and Out](https://img.ly/docs/cesdk/next/node/create-audio/audio/fade-a4d7e2/)
 - [Loop Audio](https://img.ly/docs/cesdk/next/node/create-audio/audio/loop-937be7/)
 - [Auto Layout](https://img.ly/docs/cesdk/next/node/create-composition/auto-layout-c7e41a/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/node/filters-and-effects/custom-shaders-3853ab/)
+- [Node.js - AWS ECS on Fargate](https://img.ly/docs/cesdk/next/node/get-started/cloud-aws-ecs-fargate-cldecs/)
+- [Node.js - Azure Container Apps](https://img.ly/docs/cesdk/next/node/get-started/cloud-azure-container-apps-cldazr/)
+- [Node.js - Google Cloud Run](https://img.ly/docs/cesdk/next/node/get-started/cloud-google-cloud-run-cldgcr/)
+- [Node.js - Kubernetes](https://img.ly/docs/cesdk/next/node/get-started/cloud-kubernetes-cldk8s/)
 - [Node.js - AWS Lambda](https://img.ly/docs/cesdk/next/node/get-started/vanilla-aws-lambda-fee18b/)
 - [Node.js - Clone GitHub Project](https://img.ly/docs/cesdk/next/node/get-started/vanilla-clone-github-project-n1fe4a/)
 - [Refresh Assets](https://img.ly/docs/cesdk/next/node/import-media/asset-library/refresh-assets-382060/)

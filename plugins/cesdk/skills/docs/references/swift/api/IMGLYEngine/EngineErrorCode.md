@@ -155,6 +155,12 @@ case assetFilterPropertyUnknown
 case assetFilterRootNotArray
 ```
 
+### EngineErrorCode.assetFilterTooDeep
+
+```swift
+case assetFilterTooDeep
+```
+
 ### EngineErrorCode.assetFilterUnrecognizedDiscriminator
 
 ```swift
@@ -1031,6 +1037,12 @@ case blockAnimationNoEasingProperty
 case blockAnimationNoEasingPropertyOnBlock
 ```
 
+### EngineErrorCode.blockAnimationNoFollowTextTimingsProperty
+
+```swift
+case blockAnimationNoFollowTextTimingsProperty
+```
+
 ### EngineErrorCode.blockAnimationNoOverlapProperty
 
 ```swift
@@ -1235,16 +1247,52 @@ case blockCameraDestructionNotAllowed
 case blockCameraTransformLock
 ```
 
+### EngineErrorCode.blockCaptionIndexInvalid
+
+```swift
+case blockCaptionIndexInvalid
+```
+
+### EngineErrorCode.blockCaptionNoPrevious
+
+```swift
+case blockCaptionNoPrevious
+```
+
+### EngineErrorCode.blockCaptionPartTooShort
+
+```swift
+case blockCaptionPartTooShort
+```
+
 ### EngineErrorCode.blockCaptionsDisabled
 
 ```swift
 case blockCaptionsDisabled
 ```
 
+### EngineErrorCode.blockCaptionTextNotDivisible
+
+```swift
+case blockCaptionTextNotDivisible
+```
+
+### EngineErrorCode.blockCaptionTimeOutside
+
+```swift
+case blockCaptionTimeOutside
+```
+
 ### EngineErrorCode.blockCaptionTracksDisabled
 
 ```swift
 case blockCaptionTracksDisabled
+```
+
+### EngineErrorCode.blockChildContainsParent
+
+```swift
+case blockChildContainsParent
 ```
 
 ### EngineErrorCode.blockChildrenIndexOutOfBounds
@@ -1353,6 +1401,18 @@ case blockContentFillAlignmentUnsupported
 
 ```swift
 case blockContentFillModeUnsupported
+```
+
+### EngineErrorCode.blockConvertNothingVisible
+
+```swift
+case blockConvertNothingVisible
+```
+
+### EngineErrorCode.blockConvertTextFontLoading
+
+```swift
+case blockConvertTextFontLoading
 ```
 
 ### EngineErrorCode.blockCreationNotAllowed
@@ -1619,6 +1679,12 @@ case blockKeyframesEmpty
 case blockKeyframesEnumOutOfRange
 ```
 
+### EngineErrorCode.blockKeyframesHoldInReversedVideo
+
+```swift
+case blockKeyframesHoldInReversedVideo
+```
+
 ### EngineErrorCode.blockKeyframesMixedColorSpaces
 
 ```swift
@@ -1659,6 +1725,30 @@ case blockKeyframesScaleAxesDiffer
 
 ```swift
 case blockKeyframesSpatialTangentUnsupported
+```
+
+### EngineErrorCode.blockKeyframesTimeAfterVideoPass
+
+```swift
+case blockKeyframesTimeAfterVideoPass
+```
+
+### EngineErrorCode.blockKeyframesTimeBaseNeedsKeyframes
+
+```swift
+case blockKeyframesTimeBaseNeedsKeyframes
+```
+
+### EngineErrorCode.blockKeyframesTimeBaseNeedsVideo
+
+```swift
+case blockKeyframesTimeBaseNeedsVideo
+```
+
+### EngineErrorCode.blockKeyframesTimeNotShown
+
+```swift
+case blockKeyframesTimeNotShown
 ```
 
 ### EngineErrorCode.blockKeyframesTimeOutOfRange
@@ -1811,6 +1901,24 @@ case blockNoShapeProperty
 case blockNoSize
 ```
 
+### EngineErrorCode.blockNotABlurBlock
+
+```swift
+case blockNotABlurBlock
+```
+
+### EngineErrorCode.blockNotACaption
+
+```swift
+case blockNotACaption
+```
+
+### EngineErrorCode.blockNotACombination
+
+```swift
+case blockNotACombination
+```
+
 ### EngineErrorCode.blockNotAComponent
 
 ```swift
@@ -1829,10 +1937,22 @@ case blockNotACutoutBlock
 case blockNotADesignBlock
 ```
 
+### EngineErrorCode.blockNotAnEffectBlock
+
+```swift
+case blockNotAnEffectBlock
+```
+
 ### EngineErrorCode.blockNotAnInstance
 
 ```swift
 case blockNotAnInstance
+```
+
+### EngineErrorCode.blockNotASubshape
+
+```swift
+case blockNotASubshape
 ```
 
 ### EngineErrorCode.blockNotATextBlock
@@ -1863,6 +1983,12 @@ case blockNotAVideoFillBlock
 
 ```swift
 case blockNotComponentCapable
+```
+
+### EngineErrorCode.blockNotConvertibleToShape
+
+```swift
+case blockNotConvertibleToShape
 ```
 
 ### EngineErrorCode.blockNotKnownBlockType
@@ -1941,6 +2067,12 @@ case blockOperationPreconditionFailed
 
 ```swift
 case blockOpNeedsTwoBlocks
+```
+
+### EngineErrorCode.blockPageCameraValueInvalid
+
+```swift
+case blockPageCameraValueInvalid
 ```
 
 ### EngineErrorCode.blockPageSliceInVideoScene
@@ -2165,6 +2297,18 @@ case blockScopesUnsupported
 case blockSelectionDisabled
 ```
 
+### EngineErrorCode.blockShadowNoiseInvalid
+
+```swift
+case blockShadowNoiseInvalid
+```
+
+### EngineErrorCode.blockShadowSpreadInvalid
+
+```swift
+case blockShadowSpreadInvalid
+```
+
 ### EngineErrorCode.blockShadowXBlurInvalid
 
 ```swift
@@ -2271,6 +2415,12 @@ case blockSubshapeIndexOutOfBounds
 
 ```swift
 case blockSubshapeNotAShape
+```
+
+### EngineErrorCode.blockSubshapeNotOfBlock
+
+```swift
+case blockSubshapeNotOfBlock
 ```
 
 ### EngineErrorCode.blockSubshapesUnsupported
@@ -2513,6 +2663,24 @@ case blockTextRangeNegative
 case blockTextRangeToOutOfRange
 ```
 
+### EngineErrorCode.blockTextTimingRangeInvalid
+
+```swift
+case blockTextTimingRangeInvalid
+```
+
+### EngineErrorCode.blockTextTimingsOverlap
+
+```swift
+case blockTextTimingsOverlap
+```
+
+### EngineErrorCode.blockTextTimingStartNotFinite
+
+```swift
+case blockTextTimingStartNotFinite
+```
+
 ### EngineErrorCode.blockTextTooManyOpentypeSettings
 
 ```swift
@@ -2559,6 +2727,12 @@ case blockThresholdNotFinite
 
 ```swift
 case blockTransformLockedAnchorOrSkew
+```
+
+### EngineErrorCode.blockTransformLockedDepth
+
+```swift
+case blockTransformLockedDepth
 ```
 
 ### EngineErrorCode.blockTransformLockedFillParent
@@ -2615,6 +2789,12 @@ case blockTransitionBlockInvalid
 case blockTransitionBlockNotATransition
 ```
 
+### EngineErrorCode.blockTransitionMaxDurationRatioInvalid
+
+```swift
+case blockTransitionMaxDurationRatioInvalid
+```
+
 ### EngineErrorCode.blockTransitionTypeNotRegistered
 
 ```swift
@@ -2667,6 +2847,12 @@ case blockTypeCannotBeSelected
 
 ```swift
 case blockTypeCannotHaveAnchorOrSkew
+```
+
+### EngineErrorCode.blockTypeCannotHaveDepth
+
+```swift
+case blockTypeCannotHaveDepth
 ```
 
 ### EngineErrorCode.blockTypeCannotHaveRotation
@@ -3515,6 +3701,42 @@ case computeColorSpaceUnsupportedByEngine
 case computeContextCreateFnNotFound
 ```
 
+### EngineErrorCode.computeCustomShaderCompileFailed
+
+```swift
+case computeCustomShaderCompileFailed
+```
+
+### EngineErrorCode.computeCustomShaderInvalidDefinition
+
+```swift
+case computeCustomShaderInvalidDefinition
+```
+
+### EngineErrorCode.computeCustomShaderInvalidSource
+
+```swift
+case computeCustomShaderInvalidSource
+```
+
+### EngineErrorCode.computeCustomShaderProgramExists
+
+```swift
+case computeCustomShaderProgramExists
+```
+
+### EngineErrorCode.computeCustomShaderProgramInUse
+
+```swift
+case computeCustomShaderProgramInUse
+```
+
+### EngineErrorCode.computeCustomShaderProgramNotFound
+
+```swift
+case computeCustomShaderProgramNotFound
+```
+
 ### EngineErrorCode.computeD3D12ContextCreateFailed
 
 ```swift
@@ -3635,6 +3857,30 @@ case computeMp4TimescaleZero
 case computeOpfsReadFailed
 ```
 
+### EngineErrorCode.computeShaderPassCompileFailed
+
+```swift
+case computeShaderPassCompileFailed
+```
+
+### EngineErrorCode.computeShaderPassInvalid
+
+```swift
+case computeShaderPassInvalid
+```
+
+### EngineErrorCode.computeShaderPassRenderFailed
+
+```swift
+case computeShaderPassRenderFailed
+```
+
+### EngineErrorCode.computeShaderPassUnsupported
+
+```swift
+case computeShaderPassUnsupported
+```
+
 ### EngineErrorCode.computeSkiaGlInterfaceInvalid
 
 ```swift
@@ -3749,6 +3995,12 @@ case editorAvOperationBlockTypeUnsupported
 case editorAvOperationVideoOnly
 ```
 
+### EngineErrorCode.editorBlockNoContentStartSupport
+
+```swift
+case editorBlockNoContentStartSupport
+```
+
 ### EngineErrorCode.editorBlockNoDuration
 
 ```swift
@@ -3807,6 +4059,12 @@ case editorBlockNoTimeRemapSupport
 
 ```swift
 case editorBlockNoTrimSupport
+```
+
+### EngineErrorCode.editorBlockPlayedOnGroupClock
+
+```swift
+case editorBlockPlayedOnGroupClock
 ```
 
 ### EngineErrorCode.editorCameraClampAcrossScenes
@@ -3983,6 +4241,24 @@ case editorGlobalScopeInvalidValue
 case editorHistoryHandleInvalid
 ```
 
+### EngineErrorCode.editorInteractionAlreadyActive
+
+```swift
+case editorInteractionAlreadyActive
+```
+
+### EngineErrorCode.editorInteractionHandleNotAvailable
+
+```swift
+case editorInteractionHandleNotAvailable
+```
+
+### EngineErrorCode.editorInteractionNotActive
+
+```swift
+case editorInteractionNotActive
+```
+
 ### EngineErrorCode.editorMemoryQueryUnavailable
 
 ```swift
@@ -4133,6 +4409,12 @@ case editorSceneSizeUnavailable
 case editorSceneUnknownBlockType
 ```
 
+### EngineErrorCode.editorSelectionRectEmpty
+
+```swift
+case editorSelectionRectEmpty
+```
+
 ### EngineErrorCode.editorSettingEnumValueNotFound
 
 ```swift
@@ -4169,10 +4451,28 @@ case editorSettingTypeUnsupported
 case editorSettingValueBelowMinimum
 ```
 
+### EngineErrorCode.editorSizeConstraintInvalid
+
+```swift
+case editorSizeConstraintInvalid
+```
+
 ### EngineErrorCode.editorSplitBlockFailed
 
 ```swift
 case editorSplitBlockFailed
+```
+
+### EngineErrorCode.editorTextCompositionActive
+
+```swift
+case editorTextCompositionActive
+```
+
+### EngineErrorCode.editorTextPointOutsideText
+
+```swift
+case editorTextPointOutsideText
 ```
 
 ### EngineErrorCode.editorThumbnailSamplesInvalid
@@ -4185,6 +4485,12 @@ case editorThumbnailSamplesInvalid
 
 ```swift
 case editorTouchRotateTooManyPoints
+```
+
+### EngineErrorCode.editorTransitionMaxDurationRatioInvalid
+
+```swift
+case editorTransitionMaxDurationRatioInvalid
 ```
 
 ### EngineErrorCode.editorTrimOffsetUndefined
@@ -4203,6 +4509,12 @@ case editorUnitConversionFailed
 
 ```swift
 case editorUnsupportedSerializationFormat
+```
+
+### EngineErrorCode.editorUpscaleConstraintInvalid
+
+```swift
+case editorUpscaleConstraintInvalid
 ```
 
 ### EngineErrorCode.editorValueNotFinite
@@ -4229,6 +4541,12 @@ case editorVectorNoControlPointSelected
 case editorVectorNodeNotDeletable
 ```
 
+### EngineErrorCode.editorVectorNoDrawSession
+
+```swift
+case editorVectorNoDrawSession
+```
+
 ### EngineErrorCode.editorVectorNoNodeSelected
 
 ```swift
@@ -4239,6 +4557,18 @@ case editorVectorNoNodeSelected
 
 ```swift
 case editorVectorNoPathEditing
+```
+
+### EngineErrorCode.editorVectorNoSegmentSelected
+
+```swift
+case editorVectorNoSegmentSelected
+```
+
+### EngineErrorCode.editorVectorSegmentNotDeletable
+
+```swift
+case editorVectorSegmentNotDeletable
 ```
 
 ### EngineErrorCode.editorVideoDecodeFailed
@@ -4265,6 +4595,12 @@ case editorVideoFetchFailed
 case editorVideoNotLoaded
 ```
 
+### EngineErrorCode.editorZoomAutoFitEmptyBlocks
+
+```swift
+case editorZoomAutoFitEmptyBlocks
+```
+
 ### EngineErrorCode.editorZoomAutoFitNotEnabled
 
 ```swift
@@ -4275,6 +4611,18 @@ case editorZoomAutoFitNotEnabled
 
 ```swift
 case editorZoomBlockNotLayouted
+```
+
+### EngineErrorCode.editorZoomBlocksAcrossScenes
+
+```swift
+case editorZoomBlocksAcrossScenes
+```
+
+### EngineErrorCode.editorZoomBlocksEmpty
+
+```swift
+case editorZoomBlocksEmpty
 ```
 
 ### EngineErrorCode.editorZoomNoCamera
@@ -4497,6 +4845,12 @@ case encodeAudioUnsupportedExportFormat
 
 ```swift
 case encodeAudioWavTooLong
+```
+
+### EngineErrorCode.encodeAv1EncodingModeInvalid
+
+```swift
+case encodeAv1EncodingModeInvalid
 ```
 
 ### EngineErrorCode.encodeBlockMustBePage
@@ -4895,6 +5249,12 @@ case encodeResourceLoadFailedWithReason
 case encodeResultBufferFailed
 ```
 
+### EngineErrorCode.encodeStagedResultTooLarge
+
+```swift
+case encodeStagedResultTooLarge
+```
+
 ### EngineErrorCode.encodeStreamExportMimeTypeInvalid
 
 ```swift
@@ -5027,12 +5387,6 @@ case encodeVideoExportOptionsNotObject
 case encodeVideoExportOptionsParseFailed
 ```
 
-### EngineErrorCode.encodeVideoFillAudioRequiresMp4
-
-```swift
-case encodeVideoFillAudioRequiresMp4
-```
-
 ### EngineErrorCode.encodeVideoFillInvalid
 
 ```swift
@@ -5061,6 +5415,24 @@ case encodeVideoFrameRateInvalid
 
 ```swift
 case encodeVideoHasNoAudioTracks
+```
+
+### EngineErrorCode.encodeVideoJoinAudioInvalid
+
+```swift
+case encodeVideoJoinAudioInvalid
+```
+
+### EngineErrorCode.encodeVideoJoinMimeTypeInvalid
+
+```swift
+case encodeVideoJoinMimeTypeInvalid
+```
+
+### EngineErrorCode.encodeVideoJoinPartInvalid
+
+```swift
+case encodeVideoJoinPartInvalid
 ```
 
 ### EngineErrorCode.encodeVideoMimeNotMp4
@@ -5465,6 +5837,90 @@ case mediaUpscaleSurfaceCreateFailed
 case mediaVideoFetchFailed
 ```
 
+### EngineErrorCode.sandboxAborted
+
+```swift
+case sandboxAborted
+```
+
+### EngineErrorCode.sandboxCallbackFailed
+
+```swift
+case sandboxCallbackFailed
+```
+
+### EngineErrorCode.sandboxCallFailed
+
+```swift
+case sandboxCallFailed
+```
+
+### EngineErrorCode.sandboxCompileFailed
+
+```swift
+case sandboxCompileFailed
+```
+
+### EngineErrorCode.sandboxDisposed
+
+```swift
+case sandboxDisposed
+```
+
+### EngineErrorCode.sandboxEvaluationFailed
+
+```swift
+case sandboxEvaluationFailed
+```
+
+### EngineErrorCode.sandboxExportNotCallable
+
+```swift
+case sandboxExportNotCallable
+```
+
+### EngineErrorCode.sandboxExportNotFound
+
+```swift
+case sandboxExportNotFound
+```
+
+### EngineErrorCode.sandboxExportNotReadable
+
+```swift
+case sandboxExportNotReadable
+```
+
+### EngineErrorCode.sandboxInterrupted
+
+```swift
+case sandboxInterrupted
+```
+
+### EngineErrorCode.sandboxInvalidLimits
+
+```swift
+case sandboxInvalidLimits
+```
+
+### EngineErrorCode.sandboxInvalidPolicyRule
+
+```swift
+case sandboxInvalidPolicyRule
+```
+
+### EngineErrorCode.sandboxOutOfMemory
+
+```swift
+case sandboxOutOfMemory
+```
+
+### EngineErrorCode.sandboxStackOverflow
+
+```swift
+case sandboxStackOverflow
+```
+
 ### EngineErrorCode.sceneArchivalRequestFailed
 
 ```swift
@@ -5775,6 +6231,24 @@ case sceneNotSceneType
 
 ```swift
 case sceneNotValid
+```
+
+### EngineErrorCode.scenePageTemplateIndexOutOfBounds
+
+```swift
+case scenePageTemplateIndexOutOfBounds
+```
+
+### EngineErrorCode.scenePageTemplateNotOnePage
+
+```swift
+case scenePageTemplateNotOnePage
+```
+
+### EngineErrorCode.scenePageTemplateTargetNotPage
+
+```swift
+case scenePageTemplateTargetNotPage
 ```
 
 ### EngineErrorCode.scenePersistenceNoUrl
@@ -6201,6 +6675,12 @@ case utilsMkvSegmentCreateFailed
 
 ```swift
 case utilsMkvSegmentLoadFailed
+```
+
+### EngineErrorCode.utilsMp3MuxFailed
+
+```swift
+case utilsMp3MuxFailed
 ```
 
 ### EngineErrorCode.utilsMp4AudioCodecUnsupported

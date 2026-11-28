@@ -35,6 +35,14 @@ abstract suspend fun addImageFileUriToSourceSet(block: DesignBlock, property: St
 
 Add a source to the sourceSet property of the given block. If there already exists in source set an image with the same width, that existing image will be replaced. If the source set is or gets empty, the crop and content fill mode of the associated block will be set to the default values. Note: This fetches the resource from the given URI to obtain the image dimensions. It is recommended to use setSourceSet if the dimension is known.
 
+### addToCombination
+
+```kotlin
+abstract fun addToCombination(block: DesignBlock, blocks: List<DesignBlock>): List<DesignBlock>
+```
+
+Adds blocks and parts to a combination as its topmost parts, in their order on the page. Each block becomes a part as with combine with CombineOptions.editable, and keeps its place on the canvas. A combination among the blocks becomes a nested part. The combination keeps its look and its size modes, and a frame that fits its outline fits the new one. The blocks are destroyed. A block with children cannot join, because its children would go with it. A part of any combination moves here, also from or to another level of the same one. It keeps its id and its place on the canvas, and its placement keyframes move with it. A combination that loses its last part goes. For the fill rule of a combin…
+
 ### addVideoFileUriToSourceSet
 
 ```kotlin
@@ -73,7 +81,7 @@ Align multiple blocks vertically within their bounding box or a single block to 
 abstract fun appendChild(parent: DesignBlock, child: DesignBlock)
 ```
 
-Appends a new or existing child to a block's children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or duplicate returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: "editor/add"
+Appends a new or existing child to a block's children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or duplicate returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: "editor/add"
 
 ### appendEffect
 
@@ -166,10 +174,10 @@ Moves main components into a new container as variants of one component.
 ### combine
 
 ```kotlin
-abstract fun combine(blocks: List<DesignBlock>, op: BooleanOperation): DesignBlock
+abstract fun combine(blocks: List<DesignBlock>, op: BooleanOperation, options: CombineOptions = CombineOptions()): DesignBlock
 ```
 
-Perform a boolean operation on the given blocks. All blocks must be combinable. See isCombinable. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a Union, Intersection or XOR, the operation is performed pair-wise starting with the element with the highest sort order. When performing a Difference, the operation is performed pair-wise starting with the element with the lowest sort order. Required scopes: "lifecycle/duplicate", "lifecycle/destroy"
+Perform a boolean operation on the given blocks. All blocks must be combinable. See isCombinable. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a Union or XOR, the operation is performed pair-wise starting with the frontmost block. When performing a Difference or an Intersection, the operation is performed pair-wise starting with the bottommost block. The prioritized block is the block where the operation starts, and for Merge the frontmost block. Merge performs no boolean operation. The outline of each block stays a contour of its own, bottom first, and the new vector path h…
 
 ### convertToComponent
 
@@ -178,6 +186,14 @@ abstract fun convertToComponent(block: DesignBlock)
 ```
 
 Makes a block a main component, so that instances can follow it.
+
+### convertToShape
+
+```kotlin
+abstract fun convertToShape(block: DesignBlock): DesignBlock
+```
+
+Replaces a text block, or a graphic with a stroke, with vector path shapes. The letters of a text become their outlines, and a stroke becomes a shape of its own. A hidden fill gives no shape. Each shape keeps the position, the rotation, the flips and the frame of the block. Its frame grows only to cover a stroke beyond the frame. When both the fill and the stroke show, and they differ, the result is a group: the fill shape below the stroke shape. The group takes the opacity, the blend mode and a uniform blur in the Block mode, so they apply to both shapes at once. The fill shape takes the drop shadow, because a group has none, and any other blur, which blurs only the fill. So the part of th…
 
 ### createAnimation
 
@@ -280,7 +296,7 @@ Create a new fill, fails if type is unknown.
 abstract fun createFromSVG(svg: String): DesignBlock
 ```
 
-Create editable graphic blocks from SVG markup, such as the SVG code that Adobe Illustrator copies. Each shape of the SVG becomes a graphic block with a vector path shape, its fill color or gradient, and its stroke. More than one block goes into a group. Embedded images, text, filters, masks and patterns have no shape. Each such part becomes a graphic block with an image fill of only that part. The blocks are not attached to a parent. An SVG user unit is a pixel in a scene measured in pixels. In a scene measured in millimeters or inches it is a point, as Adobe Illustrator writes it.
+Create editable graphic blocks from SVG markup, such as the SVG code that Adobe Illustrator copies. Each shape of the SVG becomes a graphic block with a vector path shape, its fill color or gradient, and its stroke. Each text in one color on a straight line becomes a text block in its font family. More than one block goes into a group. Embedded images, filters, masks, patterns and other text have no block of their own. Each such part becomes a graphic block with an image fill of only that part. A text whose font has not loaded yet is placed with the metrics of the default font, so it can move slightly when its font arrives. The blocks are not attached to a parent. An SVG user unit is a pixe…
 
 ### createInstance
 
@@ -288,7 +304,7 @@ Create editable graphic blocks from SVG markup, such as the SVG code that Adobe 
 abstract fun createInstance(component: DesignBlock): DesignBlock
 ```
 
-Creates an instance of a main component. Attach it with appendChild. An instance follows every property that it does not override. Its children cannot be added, reordered or destroyed. Hide a child with setVisible.
+Creates an instance of a main component. Attach it with appendChild. An instance follows every property that it does not override. It does not follow the parts of a combination, nor the size of an axis that fits them. Its children cannot be added, reordered or destroyed. Hide a child with setVisible.
 
 ### createMask
 
@@ -333,7 +349,7 @@ Create a new text animator block. A text animator changes the glyphs of a text b
 abstract fun createTransition(type: TransitionType): DesignBlock
 ```
 
-Creates a new transition, fails if type is unknown. Its transition/overlap value is initialized from the current clip/defaultTransitionOverlapEnabled editor setting. The created block is standalone until assigned to a clip with setTransition. Once assigned, it is owned by that clip: it is destroyed together with the clip, and the engine also destroys it automatically when the two clips stop being timeline-adjacent on the track (e.g. after a manual gap is introduced).
+Creates a new transition, fails if type is unknown. Its transition/overlap value is initialized from the current clip/defaultTransitionOverlapEnabled editor setting, and its transition/maxDurationRatio from clip/defaultTransitionMaxDurationRatio. The created block is standalone until assigned to a clip or a page with setTransition. Once assigned, it is owned by that block and destroyed together with it. The engine also destroys it when the two clips stop being timeline-adjacent on the track, such as after a manual gap. A page keeps its transition.
 
 ### create
 
@@ -354,7 +370,7 @@ Create a new block. New text and graphic blocks use clip/defaultDurationValue (5
 abstract fun destroy(block: DesignBlock)
 ```
 
-Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. This holds for the last page slice too: its page becomes an empty page without page slices, at the same size. To keep the content, move the page slice out with movePageSliceOutOfPage first. Destroying a page slice runs an internal update. Required scope: "lifecycle/destroy"
+Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. This holds for the last page slice too: its page becomes an empty page without page slices, at the same size. To keep the content, move the page slice out with movePageSliceOutOfPage first. Destroying a page slice runs an internal update. A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed (BLOCK.INSTANCE_STRUCTURE_LOCKED). Destroying the scene removes each custom shader program that no remaining block uses. Required scope: "lifecycle/destroy"
 
 ### detachInstance
 
@@ -492,6 +508,14 @@ abstract fun findAllComponentProperties(component: DesignBlock): List<String>
 
 Gets the sorted names of the published properties of a main component.
 
+### findAllCustomShaderPrograms
+
+```kotlin
+abstract fun findAllCustomShaderPrograms(): List<String>
+```
+
+Return registered program IDs in sorted order.
+
 ### findAllInExclusionAreas
 
 ```kotlin
@@ -523,6 +547,14 @@ abstract fun findAllProperties(block: DesignBlock): List<String>
 ```
 
 Get all available properties of a block.
+
+### findAllReferencedVariables
+
+```kotlin
+abstract fun findAllReferencedVariables(block: DesignBlock): List<String>
+```
+
+Get the names of the text variables that a block reads. Doesn't check the block's children or its variable bindings. A text or caption block reads the name in each {{ }} token of its text and of the keyframes of its text: the content of the token without the whitespace around it. A page reads the names in its two title templates, which the engine evaluates. A title token or statement can hold an expression, such as {{ default(name, "none") }} or {% if name %}, and the title reads the names in it. A title token whose content is the name of a text variable reads that variable. The names that a for or set statement of a title provides are left out. So are "scene_root" and the names that start…
 
 ### findAllSelected
 
@@ -563,6 +595,22 @@ abstract fun findAll(): List<DesignBlock>
 ```
 
 Return all blocks currently known to the engine.
+
+### findBlocksAtScreenPoint
+
+```kotlin
+abstract fun findBlocksAtScreenPoint(x: Float, y: Float): List<DesignBlock>
+```
+
+Find the blocks under a point on the screen, as a click there would hit them. The screen space is the one of getScreenSpaceBoundingBoxRect. Hidden and generated blocks are not hit. A transparent pixel or a bounding box hit sorts behind a conclusive hit. Fails if no scene exists.
+
+### findBlocksByColor
+
+```kotlin
+abstract fun findBlocksByColor(block: DesignBlock, color: Color): List<DesignBlock>
+```
+
+Find the blocks in the subtree of a block that use a color. The search reads the same properties as getUsedColors and compares colors the same way.
 
 ### findByKind
 
@@ -616,6 +664,22 @@ abstract fun findByType(type: String): List<DesignBlock>
 > **Deprecated:** Use type safe overloads instead. Replace with `this.findByType()`.
 
 Finds all design blocks with the given type.
+
+### findLockingVariableBinding
+
+```kotlin
+abstract fun findLockingVariableBinding(block: DesignBlock, edit: BlockEdit): VariableBinding?
+```
+
+Find the variable binding that makes the engine refuse an edit of a block. A setter that makes the edit fails with BLOCK.PROPERTY_BOUND for the same property and variable. The result is the first locking binding: other bindings can lock the edit too. Scopes and the transform lock are not checked. "Below" means a block at any depth below the block. - BlockEdit.MOVE: "position/x" or "position/y" of the block is bound, or of a block below a group. setPositionX and setPositionY refuse the bound axis, and both axes of a group. - BlockEdit.MOVE_X: "position/x" of the block is bound, or what locks BlockEdit.MOVE of a group. setPositionX refuses. BlockEdit.MOVE_Y does the same for "position/y" and…
+
+### flattenCombination
+
+```kotlin
+abstract fun flattenCombination(block: DesignBlock)
+```
+
+Replaces the compound shape of a combination with one vector path of its outline. The block keeps its id, name, look, frame, rotation, own keyframes and animations. The parts are destroyed. The outline keeps the shape that it has at the current time. So the keyframes of the compound shape, of its parts at every level and of their modifiers go. An axis in the Auto mode keeps its laid-out length in the Absolute mode. A block that is not attached to a scene, such as a copy from duplicate that is not attached, flattens too. Its outline is then drawn in the coordinate space of its compound shape. The call fails when the block is not a combination or its outline is empty. Nothing changes then. A…
 
 ### flipCropHorizontal
 
@@ -673,6 +737,14 @@ abstract fun getAVResourceTotalDuration(block: DesignBlock): Double
 
 Get the duration in seconds of the video or audio resource that is attached to the given block.
 
+### getActiveSubshape
+
+```kotlin
+abstract fun getActiveSubshape(block: DesignBlock): DesignBlock?
+```
+
+Gets the subshape of a block's compound shape that the transform handles edit.
+
 ### getAnimatedProperties
 
 ```kotlin
@@ -714,6 +786,14 @@ abstract fun getBackgroundColor(block: DesignBlock): RGBAColor
 
 Get the background color of the given design block.
 
+### getBindableVariableType
+
+```kotlin
+abstract fun getBindableVariableType(block: DesignBlock, property: String): VariableType?
+```
+
+Get the type of the variables that setVariableBinding binds to a property of a block. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". String variables bind to no property.
+
 ### getBlendMode
 
 ```kotlin
@@ -725,7 +805,7 @@ Get the blend mode of the given design block.
 ### getBlur
 
 ```kotlin
-abstract fun getBlur(block: DesignBlock): DesignBlock
+abstract fun getBlur(block: DesignBlock): DesignBlock?
 ```
 
 Get the blur block of the given design block. For example, a graphic has no blur right after create(DesignBlockType.Graphic), although isBlurEnabled returns true.
@@ -834,6 +914,30 @@ abstract fun getCropTranslationY(block: DesignBlock): Float
 
 Get the crop translation in y direction of the given design block.
 
+### getCustomShaderInputs
+
+```kotlin
+abstract fun getCustomShaderInputs(effect: DesignBlock): List<CustomShaderInputBinding>
+```
+
+Return the named inputs of a custom_shader effect.
+
+### getCustomShaderProgramId
+
+```kotlin
+abstract fun getCustomShaderProgramId(effect: DesignBlock): String
+```
+
+Return the program ID of a custom_shader effect or a custom-shader transition, or an empty string when it has no assignment.
+
+### getCustomShaderProgram
+
+```kotlin
+abstract fun getCustomShaderProgram(id: String): CustomShaderProgramDefinition
+```
+
+Return a copy of a registered program definition. An unknown ID causes an error.
+
 ### getDominantColors
 
 ```kotlin
@@ -904,7 +1008,7 @@ Get the drop shadow's y offset of the given design block.
 abstract fun getDuration(block: DesignBlock): Double
 ```
 
-Get the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. For a scene, the sum of the durations of its pages, without the pages hidden with setVisible. Note: The duration is ignored when the scene is not in Video mode.
+Get the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. For a scene, the length of its video: the durations of its pages without the pages hidden with setVisible, less the overlap of each page transition. Note: The duration is ignored when the scene is not in Video mode.
 
 ### getEffectSource
 
@@ -957,7 +1061,7 @@ Get the fill color of the given design block.
 ### getFill
 
 ```kotlin
-abstract fun getFill(block: DesignBlock): DesignBlock
+abstract fun getFill(block: DesignBlock): DesignBlock?
 ```
 
 Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after create(DesignBlockType.Graphic), although isFillEnabled returns true.
@@ -1069,7 +1173,7 @@ Query a block's height.
 ### getInAnimation
 
 ```kotlin
-abstract fun getInAnimation(block: DesignBlock): DesignBlock
+abstract fun getInAnimation(block: DesignBlock): DesignBlock?
 ```
 
 Get the "in" animation of the given block.
@@ -1090,13 +1194,29 @@ abstract fun getKeyframeMode(block: DesignBlock, property: String): TrackMode
 
 Get the mode of the keyframe track of a block property. Throws BLOCK.KEYFRAMES_NO_TRACK when the property has no keyframes, or BLOCK.KEYFRAMES_PROPERTY_NOT_ANIMATABLE when isPropertyAnimatable also returns false.
 
+### getKeyframeTimeAt
+
+```kotlin
+abstract fun getKeyframeTimeAt(block: DesignBlock, time: Float): Float
+```
+
+Get the keyframe time that a block shows at a time of its playback. On TimeBase.BLOCK this is the time itself. On TimeBase.MEDIA it is the time of the video that the block shows then, so it follows the trim, the speed and the looping of the video. Throws BLOCK.KEYFRAMES_TIME_OUT_OF_RANGE for a time outside 0, 1. On TimeBase.MEDIA it throws BLOCK.KEYFRAMES_TIME_BASE_NEEDS_VIDEO for a block that shows no video, and EDITOR.VIDEO_NOT_LOADED before its video loads.
+
+### getKeyframeTimeBase
+
+```kotlin
+abstract fun getKeyframeTimeBase(block: DesignBlock): TimeBase
+```
+
+Get the clock that the keyframes of a block run over.
+
 ### getKeyframes
 
 ```kotlin
 abstract fun getKeyframes(block: DesignBlock, property: String): List<Keyframe>
 ```
 
-Get the keyframes of a block property, sorted by time. Throws BLOCK.KEYFRAMES_PROPERTY_NOT_ANIMATABLE when the property has no keyframes and isPropertyAnimatable returns false.
+Get the keyframes of a block property, sorted by time. The times are on the clock of the block, as getKeyframeTimeBase returns it. getTimeOfKeyframe converts one to a playback time of the block. Throws BLOCK.KEYFRAMES_PROPERTY_NOT_ANIMATABLE when the property has no keyframes and isPropertyAnimatable returns false.
 
 ### getKind
 
@@ -1109,7 +1229,7 @@ Get the kind of the given block, fails if the block is invalid.
 ### getLoopAnimation
 
 ```kotlin
-abstract fun getLoopAnimation(block: DesignBlock): DesignBlock
+abstract fun getLoopAnimation(block: DesignBlock): DesignBlock?
 ```
 
 Get the "loop" animation of the given block.
@@ -1174,7 +1294,7 @@ Get the opacity of the given design block.
 ### getOutAnimation
 
 ```kotlin
-abstract fun getOutAnimation(block: DesignBlock): DesignBlock
+abstract fun getOutAnimation(block: DesignBlock): DesignBlock?
 ```
 
 Gets the "out" animation of the given block.
@@ -1218,6 +1338,22 @@ abstract fun getPlaybackTime(block: DesignBlock): Double
 ```
 
 Get the playback time of the given block. During an export, this returns the time of the playhead and not the time of the exported frame.
+
+### getPlayedDuration
+
+```kotlin
+abstract fun getPlayedDuration(block: DesignBlock): Double
+```
+
+Get how long the given block plays on its page. The duration of the block, cut to the time in which each track and group around it plays, as playback does. It is 0 for a block that its groups cut off entirely. Runs an internal update that lays out pending changes.
+
+### getPlayedTimeOffset
+
+```kotlin
+abstract fun getPlayedTimeOffset(block: DesignBlock): Double
+```
+
+Get the time on the page at which the given block starts to play. A time offset is relative to the parent. This adds the offsets of the tracks and groups around the block, and takes away the content start of each group. It counts a negative offset as 0, as playback does. A block that its groups cut off entirely plays nothing. Its time then lies at the start or the end of the time its groups play. Runs an internal update that lays out pending changes.
 
 ### getPositionXMode
 
@@ -1273,12 +1409,12 @@ Query a block's rotation in the scene's angle unit (radians by default, see Scen
 abstract fun getScreenSpaceBoundingBoxRect(blocks: List<DesignBlock>): RectF
 ```
 
-Get the position and size of the axis-aligned bounding box for the given blocks in screen space.
+Get the position and size of the axis-aligned bounding box for the given blocks in screen space. A subshape of a block in the scene, at any depth of nested compound shapes, counts with the box in which the block draws it.
 
 ### getShape
 
 ```kotlin
-abstract fun getShape(block: DesignBlock): DesignBlock
+abstract fun getShape(block: DesignBlock): DesignBlock?
 ```
 
 Returns the block containing the shape properties of the given block. For example, a graphic has no shape right after create(DesignBlockType.Graphic).
@@ -1643,6 +1779,14 @@ abstract fun getTextScriptStyles(block: DesignBlock, from: Int = -1, to: Int = -
 
 Returns the ordered list of unique script styles of the text in the selected range.
 
+### getTextTimings
+
+```kotlin
+abstract fun getTextTimings(block: DesignBlock): List<TextTiming>
+```
+
+Gets the timed ranges of a text, as they apply to its current text.
+
 ### getTextVariationAxes
 
 ```kotlin
@@ -1667,6 +1811,14 @@ abstract fun getTextVisibleLineCount(block: DesignBlock): Int
 
 Returns the number of visible lines in the given text block.
 
+### getTimeOfKeyframe
+
+```kotlin
+abstract fun getTimeOfKeyframe(block: DesignBlock, keyframeTime: Float): Float
+```
+
+Get the first time of its playback at which a block shows a keyframe time, the inverse of getKeyframeTimeAt. A looping video shows the keyframe time again later. Throws BLOCK.KEYFRAMES_TIME_NOT_SHOWN for a keyframe time that the block never shows: before its start, after its end, or trimmed away. Throws BLOCK.KEYFRAMES_TIME_OUT_OF_RANGE for a time that is not finite. On TimeBase.MEDIA the errors of getKeyframeTimeAt apply too.
+
 ### getTimeOffset
 
 ```kotlin
@@ -1689,7 +1841,7 @@ Returns the block whose transform the given block follows.
 abstract fun getTransition(block: DesignBlock): DesignBlock
 ```
 
-Gets the outgoing transition assigned to a clip.
+Gets the outgoing transition assigned to a clip or a page.
 
 ### getTrimLength
 
@@ -1746,6 +1898,14 @@ abstract fun getUri(block: DesignBlock, property: String): Uri
 ```
 
 Get the value of a uri property of the given design block.
+
+### getUsedColors
+
+```kotlin
+abstract fun getUsedColors(block: DesignBlock): List<Color>
+```
+
+Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the children keep their order. Note that…
 
 ### getVariableBinding
 
@@ -1818,7 +1978,7 @@ Query a block's width.
 abstract fun group(blocks: List<DesignBlock>): DesignBlock
 ```
 
-Group blocks together. The group becomes the blocks' new parent and takes the first block's parent as its own. Grouping does not change the children's positions: they stay relative to the group's parent, not to the group. In nested groups, they stay relative to the first ancestor that is not a group. The engine computes the group's position and size from the children's combined bounds. Moving the group moves all of its children by the same offset. The blocks keep their times on the timeline. The group spans from the earliest start to the latest end of the blocks, and their time offsets become relative to the group.
+Group blocks together. The group becomes the blocks' new parent and takes the first block's parent as its own. Grouping does not change the children's positions: they stay relative to the group's parent, not to the group. In nested groups, they stay relative to the first ancestor that is not a group. The engine computes the group's position and size from the children's combined bounds. Moving the group moves all of its children by the same offset. The blocks keep their times on the timeline. The group spans from the earliest start to the latest end of the blocks, and their time offsets become relative to the group. A block in a group with a playback/contentStart first drops the part before…
 
 ### hasMetadata
 
@@ -1842,7 +2002,7 @@ Returns whether a block has its own anchor. Setting transform/anchor/x or transf
 abstract fun insertChild(parent: DesignBlock, child: DesignBlock, index: Int)
 ```
 
-Insert a new or existing child at a certain position in the parent's children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or duplicate returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: "editor/add" For a scene that arranges its pages, the index counts the children without the camera.
+Insert a new or existing child at a certain position in the parent's children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or duplicate returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: "editor/add" For a scene that arranges its pages, the index counts the children without the camera.
 
 ### insertEffect
 
@@ -1874,7 +2034,7 @@ Inserts a modifier at the given index into the modifiers of a shape. The same mo
 abstract fun insertSubshape(block: DesignBlock, subshapeBlock: DesignBlock, index: Int)
 ```
 
-Inserts a subshape at the given index of a compound shape. The subshape at index 0 is the base, and each later subshape combines with the result so far by shape/compound/mode. The placement properties of the subshape (shape/position/x, shape/width, shape/rotation, ...) place it in the compound's coordinate space. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: "shape/change"
+Inserts a subshape at the given index of a compound shape. A compound shape in a component instance keeps its subshapes: edit the component instead. The subshape at index 0 is the base, and each later subshape combines with the result so far by shape/compound/mode. The placement properties of the subshape (shape/position/x, shape/width, shape/rotation, ...) place it in the compound's coordinate space. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: "shape/change"
 
 ### insertTextAnimator
 
@@ -1883,6 +2043,14 @@ abstract fun insertTextAnimator(block: DesignBlock, animatorBlock: DesignBlock, 
 ```
 
 Inserts a text animator at the given index into the text animators of a block. A text animator belongs to one block at a time. Required scope: "appearance/animation"
+
+### insertTextAtCursor
+
+```kotlin
+abstract fun insertTextAtCursor(text: String)
+```
+
+Insert text at the cursor of the edited text block, as typing does, and replace the selection. The edits form one undo step with the typing of the same edit session, when the Text edit mode ends. Unlike a typed space, the text starts no numbered list.
 
 ### isAVResourceLoaded
 
@@ -1938,7 +2106,7 @@ Query if the background of the given design block is enabled.
 abstract fun isBlurEnabled(block: DesignBlock): Boolean
 ```
 
-Query if blur is enabled for the given block. The flag does not depend on an attached blur block. It defaults to true, so a fresh graphic reports its blur as enabled while getBlur returns an invalid block.
+Query if blur is enabled for the given block. The flag does not depend on an attached blur block. It defaults to true, so a fresh graphic reports its blur as enabled while getBlur returns null.
 
 ### isClipped
 
@@ -1954,7 +2122,15 @@ Query a block's clipped state. If true, the block should clip
 abstract fun isCombinable(blocks: List<DesignBlock>): Boolean
 ```
 
-Checks whether blocks could be combined. Only graphics blocks and text blocks can be combined. All blocks must have the "lifecycle/duplicate" scope enabled.
+Checks whether blocks could be combined. Only graphics blocks, text blocks and exclusion areas can be combined. An exclusion area combines only with another exclusion area. All blocks must have the "lifecycle/duplicate" scope enabled. A block with children cannot be combined, because its children would go with it.
+
+### isCombination
+
+```kotlin
+abstract fun isCombination(block: DesignBlock): Boolean
+```
+
+Checks whether a block is a combination: a design block whose shape is a compound shape. The result of combine with CombineOptions.editable is one, and so is every other block with a compound shape. Pass the design block, not its compound shape.
 
 ### isComponent
 
@@ -1963,6 +2139,14 @@ abstract fun isComponent(block: DesignBlock): Boolean
 ```
 
 Checks whether a block is a main component.
+
+### isConvertibleToShape
+
+```kotlin
+abstract fun isConvertibleToShape(block: DesignBlock): Boolean
+```
+
+Checks whether a block can be converted to a shape with convertToShape. A text block can, unless it shows a background, and so can a graphic with a shape and a visible stroke. The block must have the "lifecycle/duplicate" and "lifecycle/destroy" scopes enabled. A combination cannot be converted; flatten it first with flattenCombination.
 
 ### isCropAspectRatioLocked
 
@@ -2002,7 +2186,7 @@ Queries whether an effect block is enabled and therefore applies its effect.
 abstract fun isFillEnabled(block: DesignBlock): Boolean
 ```
 
-Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while getFill returns an invalid block.
+Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while getFill returns null.
 
 ### isFlipHorizontal
 
@@ -2035,6 +2219,14 @@ abstract fun isGroupable(blocks: List<DesignBlock>): Boolean
 ```
 
 Confirms that a given set of blocks can be grouped together. A caption or a caption track cannot be grouped, because a caption plays from the caption track of its page.
+
+### isHovered
+
+```kotlin
+abstract fun isHovered(block: DesignBlock): Boolean
+```
+
+Get the hover state of a block. Fails for invalid blocks.
 
 ### isIncludedInExport
 
@@ -2200,7 +2392,7 @@ Query a block's transform locked state. If true, the block's transform can't be 
 ### isValid
 
 ```kotlin
-abstract fun isValid(block: DesignBlock): Boolean
+abstract fun isValid(block: DesignBlock?): Boolean
 ```
 
 Check if a block is valid. A block becomes invalid once it has been destroyed.
@@ -2220,6 +2412,14 @@ abstract fun isVisible(block: DesignBlock): Boolean
 ```
 
 Query a block's visibility. Reports the visibility you set, not the current view. A page that single page mode takes out of view stays visible; use getCurrentPages to read the view.
+
+### joinVideos
+
+```kotlin
+abstract suspend fun joinVideos(partUris: List<Uri>, audioUri: Uri? = null, mimeType: MimeType = MimeType.MP4, progressCallback: ((JoinVideosProgress) -> Unit)? = null): ByteBuffer
+```
+
+Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode. Export the ranges with exportVideo, for example in parallel engines, and the audio of the whole range once with exportAudio as MimeType.AUDIO_MP4. A part that a crash or a cancel stopped is exported again, and the finished parts are kept. Cancelling the coroutine stops the join.
 
 ### loadFromArchive
 
@@ -2245,13 +2445,21 @@ abstract suspend fun loadFromURL(url: Uri): List<DesignBlock>
 
 Loads existing blocks from a URL. The URL should point to a blocks file within an unzipped archive directory previously saved with saveToArchive. The blocks are not attached by default and won't be visible until attached to a page or the scene. The UUID of the loaded blocks is replaced with a new one.
 
+### mergeCaptionWithPrevious
+
+```kotlin
+abstract fun mergeCaptionWithPrevious(block: DesignBlock, keepCurrent: Boolean = false): CaptionMerge
+```
+
+Merges a caption with the caption before it in its parent. The merged text is the previous text, one space when both texts are not empty, and the text of the caption. The merged caption starts where the previous one starts and lasts until the later of the two ends. Each word keeps its time on the timeline. The other caption is destroyed. The call adds one undo step. Styles set on a range of the text, such as a color, stay on their words.
+
 ### movePageSliceIntoPage
 
 ```kotlin
 abstract fun movePageSliceIntoPage(pageOrPageSlice: DesignBlock, page: DesignBlock, index: Int, options: MovePageSliceOptions = MovePageSliceOptions()): DesignBlock
 ```
 
-Moves a page without page slices, or a page slice of another page, into a page with page slices. The content of the moved page or page slice moves along and keeps its ids. A moved page slice keeps its id. A page becomes a new page slice, and its id becomes invalid. The page slice keeps its size along the axis of page and takes the shared size across it. The moved content is placed above the content of page, in its own order. When the move takes the last page slice of its page, that page stays as an empty page without page slices. The move fails when a content block would change the page slice that owns it. Conversion keeps the supported appearance keyframes. Tracks of a page slice use the p…
+Moves a page without page slices, or a page slice of another page, into a page with page slices. The content of the moved page or page slice moves along and keeps its ids. A moved page slice keeps its id. A page becomes a new page slice, and its id becomes invalid. The page slice keeps its size along the axis of page and takes the shared size across it. The moved content is placed above the content of page, in its own order. When the move takes the last page slice of its page, that page stays as an empty page without page slices. The move fails when a content block would change the page slice that owns it. The moved page or page slice keeps its shape, its effects, its blur and its drop shad…
 
 ### movePageSliceOutOfPage
 
@@ -2259,7 +2467,15 @@ Moves a page without page slices, or a page slice of another page, into a page w
 abstract fun movePageSliceOutOfPage(pageSlice: DesignBlock, index: Int, options: MovePageSliceOptions = MovePageSliceOptions()): DesignBlock
 ```
 
-Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when MovePageSliceOptions.convertSourceToPage acts, and a white fill when it does not. When the move takes the last page slice, the source stays as an empty page without page slices. Conversion keeps the supported appearance keyframes. Tracks of a page slice use the playback clock of its page. Conversion refuses preset animations and other tracks, such as geometry and c…
+Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when MovePageSliceOptions.convertSourceToPage acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the Block mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the m…
+
+### onClickedWithCount
+
+```kotlin
+abstract fun onClickedWithCount(): Flow<BlockClick>
+```
+
+Subscribe to block click events with the number of cohesive clicks or taps. Note: BlockClick is emitted at the end of the engine update if a block has been clicked. Its BlockClick.clickCount is 1 for a single click or tap, 2 for the second click of a double click, and so on. Clicks count together when each follows the previous one within 500 ms and 30 px, or 60 px for taps. Note that the engine cannot know that a single tap stays single. To act only on a confirmed single tap, wait 500 ms after a count of 1 and drop the action when a count of 2 arrives for the block.
 
 ### onClicked
 
@@ -2275,7 +2491,7 @@ Subscribe to block click events. Note: DesignBlock is emitted at the end of the 
 abstract fun onSelectionChanged(): Flow<Unit>
 ```
 
-Subscribe to changes in the current set of selected blocks.
+Subscribe to changes in the current set of selected blocks. A pick, a change or the end of the active subshape of the selected block counts as a change. See getActiveSubshape.
 
 ### onStateChanged
 
@@ -2291,7 +2507,31 @@ Subscribe to changes to the state of a block. Like getState, the state of a bloc
 abstract fun referencesAnyVariables(block: DesignBlock): Boolean
 ```
 
-Checks whether the given block references any text variables. Doesn't check the block's children or its variable bindings.
+Checks whether the given block references any text variables. Doesn't check the block's children or its variable bindings. Note that it reads only the static text of a text or caption block. findAllReferencedVariables lists every name that the text, the text keyframes and the page titles of a block read.
+
+### registerCustomShaderProgram
+
+```kotlin
+abstract fun registerCustomShaderProgram(id: String, definition: CustomShaderProgramDefinition)
+```
+
+Register a GLSL ES program at runtime. An existing ID causes an error. Definitions contain ordered buffers and a final Image pass, with four channels per pass. Registration validates the source and GPU programs before publishing the definition. A CPU context runs it on the raster pipeline, which has no integer shift or integer modulo. A program that the context cannot run returns a capability error. Loops stop after 65536 iterations per pixel and pass, counted across all loops. The program belongs to the scene. Creating a scene in place of the current one removes the programs, and loading a scene replaces them with its own. Destroying the scene removes each program that no remaining block u…
+
+### releaseCombination
+
+```kotlin
+abstract fun releaseCombination(block: DesignBlock, parts: List<DesignBlock>? = null): List<DesignBlock>
+```
+
+Takes parts out of a combination and makes each a block again, where the part is on the canvas. Each part becomes the shape of a new block with the look of the combination. That block is a graphic, or an exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part, such as a line, draws with a centre stroke. When the combination has no stroke, the block gets one in the first color of the fil…
+
+### removeCustomShaderProgram
+
+```kotlin
+abstract fun removeCustomShaderProgram(id: String)
+```
+
+Remove a program. Unknown IDs and programs referenced by any effect or transition cause an error. Detached and disabled effects and detached transitions also retain their program references.
 
 ### removeEffect
 
@@ -2347,7 +2587,7 @@ Remove the block as duration source block for the page. If a scene or page given
 abstract fun removeSubshape(block: DesignBlock, index: Int)
 ```
 
-Removes the subshape at the given index of a compound shape. The subshape is not destroyed. Required scope: "shape/change"
+Removes the subshape at the given index of a compound shape. The subshape is not destroyed. A compound shape in a component instance keeps its subshapes: edit the component instead. Required scope: "shape/change"
 
 ### removeTextAnimator
 
@@ -2371,7 +2611,7 @@ Removes selected range of text of the given text block. Required scope: "text/ed
 abstract fun removeTransition(block: DesignBlock)
 ```
 
-Removes the outgoing transition of a clip. The removed transition block is detached but not destroyed automatically. Removing from a clip without an assigned transition is a no-op.
+Removes the outgoing transition of a clip or a page. The removed transition block is detached but not destroyed automatically. Removing from a block without an assigned transition is a no-op.
 
 ### removeVariableBinding
 
@@ -2380,6 +2620,30 @@ abstract fun removeVariableBinding(block: DesignBlock, property: String)
 ```
 
 Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound.
+
+### replaceColor
+
+```kotlin
+abstract fun replaceColor(block: DesignBlock, from: Color, to: Color)
+```
+
+Replace a color everywhere getUsedColors finds it in a block and all its descendants. A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are "fill/change" for the fill, the text runs and the background color, "text/character" for the text run background colors, "stroke/change" for the stroke and its stroke fill, and "appearance/shadow". A property that a variable binds also keeps its color. Note that all writes form one undo step. A color that no block uses changes nothing and adds no undo step.
+
+### replaceCustomShaderProgram
+
+```kotlin
+abstract fun replaceCustomShaderProgram(id: String, definition: CustomShaderProgramDefinition)
+```
+
+Replace a registered program at runtime. An unknown ID causes an error. A failed replacement preserves the existing definition and every live instance. Successful replacement invalidates the feedback state of its instances. Note that a definition that an assigned effect or transition cannot run causes an error, see setCustomShaderProgram.
+
+### replaceSubshape
+
+```kotlin
+abstract fun replaceSubshape(subshapeBlock: DesignBlock, newSubshapeBlock: DesignBlock)
+```
+
+Replaces a subshape of a compound shape, at any depth of nested compound shapes. The new subshape takes the index, the box and the placement with its keyframes. It also takes the name and the active state. The properties of the old outline, such as its corner radius, and its modifiers do not move. The old subshape is not destroyed. A shape has one owner, so the new subshape is detached from its previous block or compound shape. For the fill rule of a compound shape with a single part, see releaseCombination. Line shapes are not supported. The call fails when the shape tree would nest more than 128 shapes. A combination in a component instance keeps its parts (BLOCK.INSTANCE_STRUCTURE_LOCKED…
 
 ### replaceTextWithHTML
 
@@ -2449,6 +2713,30 @@ abstract fun scale(block: DesignBlock, scale: Float, @FloatRange(from = 0.0, to 
 
 Scales the block and all of its children proportionally around the specified relative anchor point. This updates the position, size and style properties (e.g. stroke width) of the block and its children. With the setting features/implicitUpdatesEnabled off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, every child of it and each transform parent. That update also lays out every other pending change. Required scope: "layer/resize" Scaling a page slice changes its size, and the page places its page slices again. A scale of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID.
 
+### selectBlocksInScreenRect
+
+```kotlin
+abstract fun selectBlocksInScreenRect(x: Float, y: Float, width: Float, height: Float, addToSelection: Boolean = false): List<DesignBlock>
+```
+
+Select the blocks in a rectangle on the screen, as a marquee drag over it would. Scopes, pages, groups and the selectable flags apply as for a marquee. The screen space is the one of findBlocksAtScreenPoint.
+
+### selectTextLineAtScreenPoint
+
+```kotlin
+abstract fun selectTextLineAtScreenPoint(x: Float, y: Float)
+```
+
+Select the visual line at a point on the screen, as a triple click there does in the Text edit mode. The screen space is the one of findBlocksAtScreenPoint. A line break at the end of the line stays out of the selection.
+
+### selectTextWordAtScreenPoint
+
+```kotlin
+abstract fun selectTextWordAtScreenPoint(x: Float, y: Float)
+```
+
+Select the word at a point on the screen, as a double click there does in the Text edit mode. The screen space is the one of findBlocksAtScreenPoint.
+
 ### select
 
 ```kotlin
@@ -2472,6 +2760,14 @@ abstract fun sendToBack(block: DesignBlock)
 ```
 
 Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy.
+
+### setActiveSubshape
+
+```kotlin
+abstract fun setActiveSubshape(block: DesignBlock, subshapeBlock: DesignBlock?)
+```
+
+Edits one subshape of a block's compound shape with the transform handles, in place of the block. The call selects the block and deselects every other block. The selection frame and the handles then move, resize and rotate the subshape, and the block stays in place. The engine does not save the active subshape. A change of it makes no undo step. When none stays active, an undo restores the one of its step with the selection. A deselection of the block ends it, and so does an edit mode other than Transform and Vector, such as Crop. The call checks no scope, as select does. The gestures and the calls that change a subshape need "shape/change".
 
 ### setAlwaysOnBottom
 
@@ -2554,13 +2850,21 @@ abstract fun setBoolean(block: DesignBlock, property: String, value: Boolean)
 
 Set a boolean property of the given design block to the given value.
 
+### setCaptionStart
+
+```kotlin
+abstract fun setCaptionStart(block: DesignBlock, timeOffset: Double)
+```
+
+Moves the start of a caption and keeps its end, as a trim of the start does. Each word keeps its time on the timeline, so a later start gives the words earlier times. A word before the new start keeps a negative time. The call adds one undo step. Unlike setTimeOffset, which moves the whole caption with its end and its words, this call keeps the end.
+
 ### setClipped
 
 ```kotlin
 abstract fun setClipped(block: DesignBlock, clipped: Boolean)
 ```
 
-Update a block's clipped state. Required scope: "layer/clipping"
+Update a block's clipped state. A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them. Required scope: "layer/clipping"
 
 ### setColor
 
@@ -2658,6 +2962,22 @@ abstract fun setCropTranslationY(block: DesignBlock, translationY: Float)
 
 Set the crop translation in y direction of the given design block. Required scope: "layer/crop"
 
+### setCustomShaderInputs
+
+```kotlin
+abstract fun setCustomShaderInputs(effect: DesignBlock, inputs: List<CustomShaderInputBinding>)
+```
+
+Replace the named inputs of a custom_shader effect. Each source must identify an existing image fill, video fill or audio block. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets feedback state. An effect takes at most one audio block. The shader reads its sound in iAudioLevel, iAudioSpectrum[32] and iAudioWaveform[64], before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it.
+
+### setCustomShaderProgram
+
+```kotlin
+abstract fun setCustomShaderProgram(effect: DesignBlock, id: String)
+```
+
+Assign a registered program to a custom_shader effect or a custom-shader transition. An empty ID clears the assignment. A successful change resets the instance's feedback state. Note that a transition runs each frame without state. Its passes read the CustomShaderChannelSource.TRANSITION_OUTGOING and CustomShaderChannelSource.TRANSITION_INCOMING clips, earlier passes of the same frame and the eased progress in iProgress. A program with other channel sources causes an error for a transition. A program that reads a transition clip causes an error for an effect. The audio uniforms of a transition read 0. Note that a transition without a program, or with a program that cannot run, draws the out…
+
 ### setDouble
 
 ```kotlin
@@ -2728,7 +3048,7 @@ Set the drop shadow's y offset of the given design block. Required scope: "appea
 abstract fun setDuration(block: DesignBlock, duration: Double)
 ```
 
-Set the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. If a duration is set on the page block, it becomes the duration source block. Note: The duration is ignored when the scene is not in "Video" mode. Note: This also adjusts the trim for non looping blocks. Note: A clip on a track without automatic offsets keeps its transitions. The next clip of each transition moves, with the clips that transitions join after it, until the overlap equals the transition duration again. The overlap is at most half of either clip. With transition/overlap disabled, or with a group clip on either side, the clips meet at the c…
+Set the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. If a duration is set on the page block, it becomes the duration source block. Note: The duration is ignored when the scene is not in "Video" mode. Note: This also adjusts the trim for non looping blocks. Note: A clip on a track without automatic offsets keeps its transitions. The next clip of each transition moves, with the clips that transitions join after it, until the overlap equals the transition duration again. The overlap is at most transition/maxDurationRatio of either clip, half by default. With transition/overlap disabled, or with a group clip…
 
 ### setEffectEnabled
 
@@ -2768,7 +3088,7 @@ Enable or disable the fill of the given design block. Required scope: "fill/chan
 abstract fun setFillOverprint(block: DesignBlock, overprint: Boolean)
 ```
 
-Mark the fill of the given design block as overprint for PDF export. The flag is only honored by the PDF writer when the fill uses a spot color (Separation/DeviceN). For process-color fills it is a silent no-op. On-screen rendering ignores the flag.
+Mark the fill of the given design block as overprint for PDF export. The PDF writer honors the flag for a spot color fill and for an opaque image fill. The image must draw without opacity, blend mode, effects, blur or a drop shadow. Any other fill ignores it. On-screen rendering ignores the flag.
 
 ### setFillSolidColor
 
@@ -2848,7 +3168,15 @@ Set a block's mode for its height. A switch between Absolute and Percent keeps t
 abstract fun setHeight(block: DesignBlock, value: Float, maintainCrop: Boolean = false)
 ```
 
-Update a block's height and optionally maintain the crop. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode Cover is only kept if the features/transformEditsRetainCoverMode setting is enabled, otherwise it will change to Crop. If the size of a group is changed, both dimensions are modified and the aspect ratio of t…
+Update a block's height and optionally maintain the crop. A height in the mode SizeMode.AUTO of a block with a compound shape stretches the shape. The mode stays SizeMode.AUTO. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode Cover is only kept if the features/transformEditsRetainCoverMode setting is enabled, othe…
+
+### setHovered
+
+```kotlin
+abstract fun setHovered(block: DesignBlock, hovered: Boolean)
+```
+
+Show or remove the hover highlight on a block, as a pointer over it would. Setting it to true removes the hover from every other block. Fails for invalid blocks and for blocks that cannot be selected. Note: The next pointer move over the canvas replaces this hover with the block under the pointer.
 
 ### setInAnimation
 
@@ -2856,7 +3184,7 @@ Update a block's height and optionally maintain the crop. A new height of a page
 abstract fun setInAnimation(block: DesignBlock, animation: DesignBlock)
 ```
 
-Sets the "in" animation for the given block. The animation is removed from every other block that uses it.
+Sets the "in" animation for the given block. The animation is removed from every other block that uses it. When the "in" and "out" animations together are longer than the block, both shrink in proportion to fit.
 
 ### setIncludedInExport
 
@@ -2882,13 +3210,21 @@ abstract fun setInt(block: DesignBlock, property: String, value: Int)
 
 Set an int property of the given design block to the given value.
 
+### setKeyframeTimeBase
+
+```kotlin
+abstract fun setKeyframeTimeBase(block: DesignBlock, timeBase: TimeBase)
+```
+
+Set the clock that the keyframes of a block run over. On TimeBase.BLOCK, keyframe times are normalized over the block's playback duration. On TimeBase.MEDIA, they are normalized over the total duration of the video that the block shows, so each keyframe stays on its video frame when the video is trimmed, split, sped up or loops. The clock covers every keyframe track of the block. Its fill, shape and effects keep their own clock. Removing the last track of the block sets its clock back to TimeBase.BLOCK. A switch moves the keyframe times, so each keyframe stays at its moment in the first pass of the clip through its video. A switch before the video loads throws EDITOR.VIDEO_NOT_LOADED. A swi…
+
 ### setKeyframes
 
 ```kotlin
 abstract fun setKeyframes(block: DesignBlock, property: String, keyframes: List<Keyframe>, mode: TrackMode = TrackMode.ABSOLUTE)
 ```
 
-Replace the keyframe track of a block property. Keyframe times are normalized over the duration of the block, from 0 to 1. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the design unit also converts the keyframes of length and position properties, such as corner radii and position. Rotating or flipping the block turns or mirrors the keyframes of its position, rotation and skew with it. A group's keyframes turn with the group. A turn other than a half turn joins position…
+Replace the keyframe track of a block property. Keyframe times are normalized over the clock of the block, 0 at its start and 1 at its end. The clock is the duration of the block, or its video after setKeyframeTimeBase. A time before 0 or after 1 lies outside the block. A split leaves such keyframes on each half, so the segment across the cut keeps its curve. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the design unit also converts the keyframes of length and position…
 
 ### setKind
 
@@ -2968,7 +3304,7 @@ Set the opacity of the given design block. Required scope: "layer/opacity"
 abstract fun setOutAnimation(block: DesignBlock, animation: DesignBlock)
 ```
 
-Sets the "out" animation for the given block. The animation is removed from every other block that uses it.
+Sets the "out" animation for the given block. The animation is removed from every other block that uses it. When the "in" and "out" animations together are longer than the block, both shrink in proportion to fit.
 
 ### setPageDurationSource
 
@@ -3096,7 +3432,7 @@ Update the selection state of a block. Fails for invalid blocks. Note: Previousl
 abstract fun setShape(block: DesignBlock, shape: DesignBlock)
 ```
 
-Sets the block containing the shape properties of the given block. Note: The previous shape block is not destroyed automatically. A page with page slices takes only a rect shape. Required scope: "shape/change"
+Sets the block containing the shape properties of the given block. Note: The previous shape block is not destroyed automatically. A page with page slices takes only a rect shape. A page slice takes no line shape. The shape of a block in a component instance, and each part of it, cannot become the shape of another block (BLOCK.INSTANCE_STRUCTURE_LOCKED). Edit the component instead. A new shape can replace the compound shape of a block whose width or height mode is Auto. That axis then keeps its laid-out length in the Absolute mode. Note that this triggers an internal update. Required scope: "shape/change"
 
 ### setSoloPlaybackEnabled
 
@@ -3282,6 +3618,14 @@ abstract fun setTextColor(block: DesignBlock, color: Color, from: Int = -1, to: 
 
 Changes the color of the text in the selected range to the given color. Required scope: "fill/change"
 
+### setTextCursorAtScreenPoint
+
+```kotlin
+abstract fun setTextCursorAtScreenPoint(x: Float, y: Float)
+```
+
+Place the text cursor at a point on the screen, as a press there does in the Text edit mode. The screen space is the one of findBlocksAtScreenPoint.
+
 ### setTextCursorRange
 
 ```kotlin
@@ -3410,6 +3754,14 @@ abstract fun setTextScriptStyle(block: DesignBlock, scriptStyle: ScriptStyle, fr
 
 Sets the given script style for the selected range of text. Superscript and subscript text is scaled down and shifted off the regular baseline. The block properties "text/superscriptFontScale", "text/superscriptVerticalShift", "text/subscriptFontScale" and "text/subscriptVerticalShift" adjust the scale and shift. Required scope: "text/character"
 
+### setTextTimings
+
+```kotlin
+abstract fun setTextTimings(block: DesignBlock, timings: List<TextTiming>)
+```
+
+Sets when the ranges of a text are spoken, such as one range per word of a caption. A text animator whose text_animator/selectorTiming is Past, Current or Future selects the ranges by these times. The times stay with their words when the text changes. A word replaced by one other word keeps the time of the word it replaced. An inserted word has no time, and a deleted word loses its time. split keeps each word's time on the timeline. Moving the block moves its times with it. The times count from the start of the block. After a trim of the start by d seconds, set the times again with d subtracted. The engine does not time new words. After a rewrite of the text, such as a corrected transcript,…
+
 ### setTextVariationAxes
 
 ```kotlin
@@ -3448,7 +3800,7 @@ Makes a block follow the transform of another block, or stops it from following 
 abstract fun setTransition(block: DesignBlock, transition: DesignBlock)
 ```
 
-Assigns the outgoing transition of a clip. A previously assigned transition block is detached but not destroyed automatically. Fails if the given transition block is invalid or already assigned to another clip. Both the clip and its following clip on the track must support transitions, see supportsTransition. To clear a clip's transition, use removeTransition instead. With transition/overlap=false, transitions preserve clip timing and hold endpoint frames across the cut. The property is saved in scenes, and older scenes without it use true. A group clip on either side ignores transition/overlap: the clips meet at the cut, and the saved value stays.
+Assigns the outgoing transition of a clip or a page. A previously assigned transition block is detached but not destroyed automatically. Fails if the given transition block is invalid or already assigned to another block. Both the clip and its following clip on the track must support transitions, see supportsTransition. To clear a transition, use removeTransition instead. With transition/overlap=false, transitions preserve clip timing and hold endpoint frames across the cut. The property is saved in scenes, and older scenes without it use true. A group clip on either side ignores transition/overlap: the clips meet at the cut, and the saved value stays.
 
 ### setTrimLength
 
@@ -3488,7 +3840,7 @@ Set a uri property of the given design block to the given value.
 abstract fun setVariableBinding(block: DesignBlock, property: String, key: String)
 ```
 
-Bind a block property to a color, number, image or typeface variable, and apply the variable's current value. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". A direct write to a bound property fails with BLOCK.PROPERTY_BOUND until the binding is removed. A bound typeface also locks setTypeface and setFont. On a text block, a variable bound to "fill/solid/color" or the font size sets every run of the text, and setTextColor or setTextFontSize fails for any range. Keyframes, undo…
+Bind a block property to a color, number, image or typeface variable, and apply the variable's current value. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". A direct write to a bound property fails with BLOCK.PROPERTY_BOUND until the binding is removed. A bound typeface also locks setTypeface and setFont. On a text block, a variable bound to "fill/solid/color" or the font size sets every run of the text, and setTextColor or setTextFontSize fails for any range. Keyframes, undo……
 
 ### setVariantProperty
 
@@ -3536,7 +3888,23 @@ Set a block's mode for its width. A switch between Absolute and Percent keeps th
 abstract fun setWidth(block: DesignBlock, value: Float, maintainCrop: Boolean = false)
 ```
 
-Update a block's width and optionally maintain the crop. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode Cover is only kept if the features/transformEditsRetainCoverMode setting is enabled, otherwise it will change to Crop. If the size of a group is changed, both dimensions are modified and the aspect ratio of the g…
+Update a block's width and optionally maintain the crop. A width in the mode SizeMode.AUTO of a block with a compound shape stretches the shape. The mode stays SizeMode.AUTO. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode Cover is only kept if the features/transformEditsRetainCoverMode setting is enabled, otherwise…
+
+### splitCaptionAtTime
+
+```kotlin
+abstract fun splitCaptionAtTime(block: DesignBlock, atTime: Double, minimumDuration: Double = 0.1): DesignBlock
+```
+
+Splits a caption at a time into two captions, and cuts its text before a word. The caption ends at atTime. A duplicate after it in its parent starts there and gets the text from the cut on. Each word keeps its time on the timeline. The call adds one undo step. Unlike split, which gives both halves the whole text, this call also cuts the text. Styles set on a range of the text, such as a color, stay on their words. Note: With word times, the text is cut before the first word that starts at atTime or later, else before the last word. The first word always stays in the first part. Without word times, the text is cut at the word gap nearest to the place that is in proportion to atTime.
+
+### splitCaption
+
+```kotlin
+abstract fun splitCaption(block: DesignBlock, textIndex: Int, minimumDuration: Double = 0.1): DesignBlock
+```
+
+Splits the text of a caption at a text index into two captions. The caption keeps the text before the index. A duplicate after it in its parent gets the text from the index on, and the rest of the time. Each word keeps its time on the timeline. The call adds one undo step. Unlike split, which cuts the time and gives both halves the whole text, this call cuts the text. Styles set on a range of the text, such as a color, stay on their words. Note: The first part ends where the first timed word at or after the index starts, at least minimumDuration away from both ends. Without such a word, the duration divides in proportion to the characters of each part.
 
 ### split
 
@@ -3544,7 +3912,7 @@ Update a block's width and optionally maintain the crop. A new width of a page w
 abstract fun split(block: DesignBlock, atTime: Double, options: SplitOptions = SplitOptions()): DesignBlock
 ```
 
-Split a block at the specified time. The original block will be trimmed to end at the split time, and the returned duplicate will start at the split time and continue to the original end time.
+Split a block at the specified time. The original block will be trimmed to end at the split time, and the returned duplicate will start at the split time and continue to the original end time. The second half of a group holds every child and continues where the first half ends. It plays the children from the time of the cut. The split sets its playback/contentStart and changes no child. On a group with group/composition set, the time of the cut is on the group's clock. A block with a negative time offset starts at 0 after the split, where it plays. The split cuts the keyframe tracks of the block and of its fill, shape and effects, so each half plays its part of them. Their keyframe times ca…
 
 ### supportsAnimation
 
@@ -3569,6 +3937,14 @@ abstract fun supportsBlendMode(block: DesignBlock): Boolean
 ```
 
 Query if the given block has a blend mode.
+
+### supportsBlurType
+
+```kotlin
+abstract fun supportsBlurType(block: DesignBlock, type: BlurType): Boolean
+```
+
+Checks whether the block accepts a blur of the given type. Every block that supports blur accepts every blur type. A group, a text and a caption blur their whole rendering.
 
 ### supportsBlur
 
@@ -3728,7 +4104,7 @@ Returns whether the block has a time offset property.
 abstract fun supportsTransition(block: DesignBlock): Boolean
 ```
 
-Checks whether a clip can own an outgoing clip-to-clip transition. Clips inside a video track qualify, group clips included. Audio, caption and cutout blocks report false, and so do blocks outside a video track. A group that holds only audio blocks reports false too.
+Checks whether a clip can own an outgoing clip-to-clip transition, or a page an outgoing page transition. Clips inside a video track qualify, group clips included, and so does every page of a scene, in every scene mode. Audio, caption and cutout blocks report false, and so do other blocks outside a video track. A group that holds only audio blocks reports false too.
 
 ### supportsTrim
 
@@ -3784,4 +4160,4 @@ Toggles the text decoration underline of the given block. Required scope: "text/
 abstract fun ungroup(block: DesignBlock)
 ```
 
-Ungroups a group. The children keep their times on the timeline, so their time offsets become relative to their new parent. A caption goes onto the first caption track of the page instead, at its time, and takes the track's animations. Ungrouping creates the caption track when the page has none.
+Ungroups a group. The children keep their times on the timeline, so their time offsets become relative to their new parent. A group with a playback/contentStart cuts off the part before that time from each child that crosses it. A child whose video or audio has not loaded keeps that part. A caption goes onto the first caption track of the page instead, at its time, and takes the track's animations. Ungrouping creates the caption track when the page has none.
