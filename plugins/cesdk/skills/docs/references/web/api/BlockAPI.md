@@ -1644,11 +1644,15 @@ getVideoHeight(id: DesignBlockId): number
 ### generateVideoThumbnailSequence()
 
 Generate a sequence of thumbnails for the given video fill or design block.
-Note: Only one request per block runs at a time. A second request for the same block waits
-for the first to finish instead of failing.
-Note: For a video fill, cancelling has no effect once the first frame has been scheduled —
-the remaining frames are still delivered. Cancel before the first frame arrives, or ignore
-results from a request you have abandoned. Design block sequences cancel at any time.
+Note: Only one request per design block runs at a time. A second request for the same block
+waits for the first to finish instead of failing.
+Note: Thumbnails decode no video while a video export runs or the app is paused.
+Requests for video fills decode at most two video files at a time, and other files wait in
+the order of their requests. Requests for one file share its decoder and its decoded frames.
+Block thumbnails decode first. Frames can arrive in any order.
+Note: In a browser, a request for a video fill fails with `CODEC.VIDEO_DECODER_REFUSED` when
+the browser gives no video decoder for 5 seconds. Request the frames again later.
+Note: A cancel stops the frames that have not arrived yet.
 Note: A frame arrives at the end of an engine update. An engine call inside `onFrame` sees the
 scene without the state that the thumbnail renders with. For an argument that this call
 rejects, `onFrame` runs before the call returns.
@@ -6621,9 +6625,7 @@ Create cutout operations and path-based modifications.
 
 Creates a cutout block from the contours of other blocks.
 The path is derived from either existing vector paths or by vectorizing the block's appearance.
-Performs an internal update to lay out pending changes, because the cutout reads the blocks' layout. With the
-setting `features/implicitUpdatesEnabled` off, the update runs only when a passed block has no layout, and it then
-lays out all pending changes. A block with no layout on a page that single page mode hides returns an error.
+Performs an internal update to lay out pending changes, as the overload with options does.
 
 ```typescript
 createCutoutFromBlocks(ids: DesignBlockId[], vectorizeDistanceThreshold?: number, simplifyDistanceThreshold?: number, useExistingShapeInformation?: boolean): DesignBlockId
@@ -7637,6 +7639,39 @@ getTypeface(id: DesignBlockId): Typeface
 - `id` - The text block whose typeface should be queried.
 
 **Returns:** the typeface property of the text block.
+
+### setTextAllowedTypefaces()
+
+Sets the typefaces that a font change may give a text block.
+`setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays
+as it is. An empty list allows every typeface. Required scope: 'text/character'.
+```javascript
+engine.block.setTextAllowedTypefaces(text, ['Roboto', 'Inter']);
+```
+
+```typescript
+setTextAllowedTypefaces(id: DesignBlockId, typefaceNames: string[]): void
+```
+
+**Parameters:**
+- `id` - The text block.
+- `typefaceNames` - The names of the allowed typefaces, as `Typeface.name` holds them.
+
+### getTextAllowedTypefaces()
+
+Gets the typefaces that a font change may give a text block. Font pickers offer only these.
+```javascript
+const allowed = engine.block.getTextAllowedTypefaces(text);
+```
+
+```typescript
+getTextAllowedTypefaces(id: DesignBlockId): string[]
+```
+
+**Parameters:**
+- `id` - The text block.
+
+**Returns:** The names of the allowed typefaces. An empty list allows every typeface.
 
 ### getTypefaces()
 

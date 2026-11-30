@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 397 generated API digests.
+Complete catalog of 400 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -386,6 +386,8 @@ Complete catalog of 397 generated API digests.
 - [VariableTarget.Default](<../engine/ly.img.engine/-variable-target/-default.md>) — `ly.img.engine`
 - [VariableTarget.ValueSet](<../engine/ly.img.engine/-variable-target/-value-set.md>) — `ly.img.engine`
 - [VariableType](<../engine/ly.img.engine/-variable-type.md>) — `ly.img.engine`
+- [VariableUse](<../engine/ly.img.engine/-variable-use.md>) — `ly.img.engine`
+- [VariableUseKind](<../engine/ly.img.engine/-variable-use-kind.md>) — `ly.img.engine`
 - [VariationAxis](<../engine/ly.img.engine/-variation-axis.md>) — `ly.img.engine`
 - [VariationAxisValue](<../engine/ly.img.engine/-variation-axis-value.md>) — `ly.img.engine`
 - [Vector2](<../engine/ly.img.engine/-vector2.md>) — `ly.img.engine`
@@ -397,5 +399,6 @@ Complete catalog of 397 generated API digests.
 - [VideoBitrate.System](<../engine/ly.img.engine/-video-bitrate/-system.md>) — `ly.img.engine`
 - [VideoCodec](<../engine/ly.img.engine/-video-codec.md>) — `ly.img.engine`
 - [VideoThumbnailResult](<../engine/ly.img.engine/-video-thumbnail-result.md>) — `ly.img.engine`
+- [ZoomAutoFitAnimation](<../engine/ly.img.engine/-zoom-auto-fit-animation.md>) — `ly.img.engine`
 - [ZoomAutoFitAxis](<../engine/ly.img.engine/-zoom-auto-fit-axis.md>) — `ly.img.engine`
 - [ly.img.engine.*](<../engine/ly.img.engine/index.md>) — `ly.img.engine`

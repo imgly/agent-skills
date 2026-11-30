@@ -243,7 +243,7 @@ Creates new caption blocks from the given file. Cancelling the coroutine stops t
 ### createCutoutFromBlocks
 
 ```kotlin
-abstract fun createCutoutFromBlocks(blocks: List<DesignBlock>, vectorizeDistanceThreshold: Float = 2.0f, simplifyDistanceThreshold: Float = 4.0f, useExistingShapeInformation: Boolean = true): DesignBlock
+abstract fun createCutoutFromBlocks(blocks: List<DesignBlock>, vectorizeDistanceThreshold: Float = 2.0f, simplifyDistanceThreshold: Float = 4.0f, useExistingShapeInformation: Boolean = true, renderRatio: Float = 1.0f): DesignBlock
 ```
 
 Create a cutout block whose path will be the contour of the given blocks. The cutout path for each block is derived from one of the two ways: - Blocks that have already have a vector path (shapes, SVG-based text or stickers). - Blocks that don't have a vector path are vectorized and then, optionally, simplified to eliminate jaggedness (images).
@@ -727,7 +727,7 @@ Generate a thumbnail sequence for the given audio block or video fill. A thumbna
 abstract fun generateVideoThumbnailSequence(block: DesignBlock, thumbnailHeight: Int, timeBegin: Double, timeEnd: Double, numberOfFrames: Int): Flow<VideoThumbnailResult>
 ```
 
-Generate a thumbnail sequence for the given video fill or design block. Note: Only one request per block runs at a time. A second request for the same block waits for the first to finish instead of failing. Note: For a video fill, cancelling has no effect once the first frame has been scheduled — the engine still produces the remaining frames. Cancelling the collecting coroutine stops your collector from seeing them. Design block sequences cancel at any time. Note: A frame arrives at the end of an engine update, after the update that rendered it. Note: Collect on the main thread; collection throws otherwise.
+Generate a thumbnail sequence for the given video fill or design block. Note: Only one request per design block runs at a time. A second request for the same block waits for the first to finish instead of failing. Note: Thumbnails decode no video while a video export runs or the app is paused. Requests for video fills decode at most two video files at a time, and other files wait in the order of their requests. Requests for one file share its decoder and its decoded frames. Block thumbnails decode first. Frames can arrive in any order. Note: Cancelling the collecting coroutine stops the frames that have not arrived yet. Note: A frame arrives at the end of an engine update, after the update…
 
 ### getAVResourceTotalDuration
 
@@ -1562,6 +1562,14 @@ abstract fun getSubshapes(block: DesignBlock): List<DesignBlock>
 ```
 
 Get the subshapes of a compound shape, in the order in which they combine.
+
+### getTextAllowedTypefaces
+
+```kotlin
+abstract fun getTextAllowedTypefaces(block: DesignBlock): List<String>
+```
+
+Returns the typefaces that a font change may give the text block. Font pickers offer only these.
 
 ### getTextAnimators
 
@@ -3585,6 +3593,14 @@ abstract fun setStrokeWidth(block: DesignBlock, width: Float)
 ```
 
 Set the stroke width of the given design block. When the dash pattern is a preset's pattern at the old width, it is scaled to the new width. Any other dash pattern keeps its lengths. Required scope: "stroke/change"
+
+### setTextAllowedTypefaces
+
+```kotlin
+abstract fun setTextAllowedTypefaces(block: DesignBlock, typefaceNames: List<String>)
+```
+
+Sets the typefaces that a font change may give the text block. setFont, setTypeface and a bound typeface variable then throw for any other typeface. The current font stays as it is. Required scope: "text/character"
 
 ### setTextBackgroundColor
 

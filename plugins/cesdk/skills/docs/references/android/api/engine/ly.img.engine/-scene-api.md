@@ -117,7 +117,15 @@ abstract fun enableZoomAutoFit(block: DesignBlock, axis: ZoomAutoFitAxis, paddin
 ```
 
 ```kotlin
+abstract fun enableZoomAutoFit(block: DesignBlock, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f, animation: ZoomAutoFitAnimation)
+```
+
+```kotlin
 abstract fun enableZoomAutoFit(blocks: List<DesignBlock>, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
+```
+
+```kotlin
+abstract fun enableZoomAutoFit(blocks: List<DesignBlock>, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f, animation: ZoomAutoFitAnimation)
 ```
 
 Continually adjusts the zoom level to fit the width or height of a block's axis-aligned bounding box. The camera stays centred on the block on the fitted axis. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. A scene stands for its visible content. A scene has one zoom auto-fit, so this call replaces the previous one. Calling setZoomLevel or zoomToBlock disables the continuous adjustment. The camera moves to the centre when the fit starts, and again when the block or the viewport changes. A pan in between stays.

@@ -1545,6 +1545,22 @@ findAllMediaURIs(): string[]
 
 **Returns:** The URLs of all media resources referenced in the scene, deduplicated.
 
+### findAllResourceURIs()
+
+Get the URIs of all resources that the scene references, fonts included.
+Unlike {@link findAllMediaURIs}, this covers every block type and every URI scheme: images,
+videos, audio, the font files of the typefaces that text blocks use, and the color profiles. Buffer and bundle URIs
+are included, so filter by scheme where only remote files matter. Every listed URI can be moved
+with {@link relocateResource}, for example to move a scene from a staging to a production
+server. The fonts of the engine settings are not listed, because `relocateResource` does not
+move them.
+
+```typescript
+findAllResourceURIs(): string[]
+```
+
+**Returns:** The URIs, deduplicated and sorted.
+
 ### getResourceData()
 
 Provides the data of a resource at the given URL.

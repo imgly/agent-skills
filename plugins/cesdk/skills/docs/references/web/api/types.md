@@ -80,7 +80,7 @@ Types: Settings, SettingKey, SettingValueType
 
 ## variable
 
-Types: VariableType, ValueSetId, VariableTarget, VariableOptions, BlockEdit, VariableBinding
+Types: VariableType, ValueSetId, VariableTarget, VariableOptions, BlockEdit, VariableBinding, VariableUseKind, VariableUse, FindVariableUsesOptions, DetachVariableUsesOptions
 
 ---
 

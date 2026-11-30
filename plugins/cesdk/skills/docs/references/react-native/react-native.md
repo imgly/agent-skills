@@ -335,6 +335,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Designs](https://img.ly/docs/cesdk/dev/react-native/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/react-native/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/dev/react-native/text/auto-size-5331b3/)
+- [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/dev/react-native/text/font-size-limits-dec4a0/)
 - [Text Effects](https://img.ly/docs/cesdk/dev/react-native/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/dev/react-native/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/dev/react-native/text/adjust-spacing-c1a3b6/)

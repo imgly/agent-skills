@@ -2687,6 +2687,12 @@ case blockTextTimingStartNotFinite
 case blockTextTooManyOpentypeSettings
 ```
 
+### EngineErrorCode.blockTextTypefaceNotAllowed
+
+```swift
+case blockTextTypefaceNotAllowed
+```
+
 ### EngineErrorCode.blockTextTypefaceUpdateFailed
 
 ```swift
@@ -5823,6 +5829,12 @@ case mediaThumbnailAllocFailed
 
 ```swift
 case mediaThumbnailHeightInvalid
+```
+
+### EngineErrorCode.mediaThumbnailSourceChanged
+
+```swift
+case mediaThumbnailSourceChanged
 ```
 
 ### EngineErrorCode.mediaThumbnailUpscaleFailed

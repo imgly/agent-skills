@@ -161,6 +161,14 @@ Destroy the given history, returns an error if the handle doesn’t refer to a h
 
 Returns all media URIs referenced by blocks in the scene. An array of deduplicated media URIs.
 
+### findAllResourceURIs()
+
+```swift
+@MainActor func findAllResourceURIs() throws -> [URL]
+```
+
+Returns the URIs of all resources that the scene references, fonts included. An array of the deduplicated URIs, sorted.
+
 ### findAllScopes()
 
 ```swift

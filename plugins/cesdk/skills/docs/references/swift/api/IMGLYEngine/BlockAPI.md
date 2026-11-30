@@ -273,10 +273,10 @@ Create a new blur, fails if type is unknown. `type`
 
 Creates new caption blocks from the given file. `uri`
 
-### createCutoutFromBlocks(ids:vectorizeDistanceThreshold:simplifyDistanceThreshold:useExistingShapeInformation:)
+### createCutoutFromBlocks(ids:vectorizeDistanceThreshold:simplifyDistanceThreshold:useExistingShapeInformation:renderRatio:)
 
 ```swift
-@MainActor func createCutoutFromBlocks(ids: [DesignBlockID], vectorizeDistanceThreshold: Float, simplifyDistanceThreshold: Float, useExistingShapeInformation: Bool) throws -> DesignBlockID
+@MainActor func createCutoutFromBlocks(ids: [DesignBlockID], vectorizeDistanceThreshold: Float = 2, simplifyDistanceThreshold: Float = 4, useExistingShapeInformation: Bool = true, renderRatio: Float = 1) throws -> DesignBlockID
 ```
 
 Creates a cutout whose path will be the contour of the given blocks. The cutout path for each element is derived from one two ways: `ids`
@@ -1692,6 +1692,14 @@ Get the stroke width of the given design block. `id`
 ```
 
 Get the subshapes of a compound shape, in the order in which they combine. `id`
+
+### getTextAllowedTypefaces(_:)
+
+```swift
+@MainActor func getTextAllowedTypefaces(_ id: DesignBlockID) throws -> [String]
+```
+
+Returns the typefaces that a font change may give the text block. Font pickers offer only these. `id`
 
 ### getTextAnimators(_:)
 
@@ -3710,6 +3718,14 @@ Set the stroke style of the given design block. Required scope: “stroke/change
 ```
 
 Set the stroke width of the given design block. When the dash pattern is a preset’s pattern at the old width, it is scaled to the new width. Any other dash pattern keeps its lengths. Required scope: “stroke/change” `id`
+
+### setTextAllowedTypefaces(_:typefaceNames:)
+
+```swift
+@MainActor func setTextAllowedTypefaces(_ id: DesignBlockID, typefaceNames: [String]) throws
+```
+
+Sets the typefaces that a font change may give the text block. `setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays as it is. `id`
 
 ### setTextBackgroundColor(_:color:in:)
 

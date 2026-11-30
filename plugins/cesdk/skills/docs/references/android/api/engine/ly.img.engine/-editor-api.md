@@ -160,6 +160,14 @@ abstract fun findAllMediaURIs(): List<Uri>
 
 Returns all media URIs referenced by blocks in the scene. Note: This function retrieves URIs from image fills, video fills, and audio blocks, including their source sets. Only returns valid media URIs (http://, https://, file://), excluding transient resources like buffer URIs. Useful for determining which media files are referenced by a scene (e.g., for cleanup operations, CDN management).
 
+### findAllResourceURIs
+
+```kotlin
+abstract fun findAllResourceURIs(): List<Uri>
+```
+
+Returns the URIs of all resources that the scene references, fonts included. Unlike findAllMediaURIs, this covers every block type and every URI scheme: images, videos, audio, the font files of the typefaces that text blocks use, and the color profiles. Buffer and bundle URIs are included, so filter by scheme where only remote files matter. Every listed URI can be moved with relocateResource, for example to move a scene from a staging to a production server. The fonts of the engine settings are not listed, because relocateResource does not move them.
+
 ### findAllScopes
 
 ```kotlin
