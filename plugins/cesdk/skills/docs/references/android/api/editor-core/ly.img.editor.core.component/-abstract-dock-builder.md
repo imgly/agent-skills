@@ -32,7 +32,7 @@ open override fun build(scope: Scope, id: EditorComponentId, modifier: Modifier,
 open override var decoration: ScopedDecoration<Scope>
 ```
 
-Decoration of this component. Useful when you want to add custom background, foreground, shadow, paddings etc. Default value is Dock.Companion.DefaultDecoration.
+Decoration of this component. Useful when you want to add custom background, foreground, shadow, paddings etc. Default value is Dock.Companion.DefaultDecoration. Note that the dock renders nothing, not even its decoration, while listBuilder builds no item.
 
 ### horizontalArrangement
 
