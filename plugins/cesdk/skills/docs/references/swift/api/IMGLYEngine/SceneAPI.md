@@ -175,7 +175,7 @@ Returns the angle unit of the current scene. The current angle unit.
 @MainActor func getAutoLayout() throws -> SceneAutoLayoutDirection?
 ```
 
-Get the direction along which the current scene arranges its pages. The direction, or `nil` when the pages stay at free positions.
+Get the direction along which the current scene arranges its pages. Throws when there is no current scene. The direction, or `nil` when the pages stay at free positions.
 
 ### getCameraPosition(_:)
 
@@ -547,7 +547,7 @@ Sets the unit in which angles are interpreted on the current scene: the values o
 @MainActor func setAutoLayout(_ direction: SceneAutoLayoutDirection?) throws
 ```
 
-Arranges the pages of the current scene one after another along the direction, or leaves them at free positions when `nil`. Switching to free placement keeps each page at its position on the canvas. `direction`
+Arranges the pages of the current scene one after another along the direction, or leaves them at free positions when `nil`. Switching to free placement keeps each page at its position on the canvas. Throws when there is no current scene. `direction`
 
 ### setBlackPointCompensationEnabled(_:)
 

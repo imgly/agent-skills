@@ -157,6 +157,10 @@ Returns the angle unit of the current scene.
 abstract fun getAutoLayout(scene: DesignBlock): SceneAutoLayoutDirection?
 ```
 
+```kotlin
+abstract fun getAutoLayout(): SceneAutoLayoutDirection?
+```
+
 Get the direction along which the scene arranges its pages one after another. Throws for an invalid block or a block that is not a scene.
 
 ### getCMYKProfileInfo
@@ -261,7 +265,7 @@ Returns the font-size unit of the current scene.
 ```kotlin
 abstract fun getLayout(): SceneLayout
 ```
-> **Deprecated:** Use getAutoLayout instead. Replace with `getAutoLayout(requireNotNull(get()))`.
+> **Deprecated:** Use getAutoLayout instead. Replace with `getAutoLayout()`.
 
 Get the current scene layout.
 
@@ -472,6 +476,10 @@ Sets the unit in which angles are interpreted on the current scene: the values o
 abstract fun setAutoLayout(scene: DesignBlock, direction: SceneAutoLayoutDirection?)
 ```
 
+```kotlin
+abstract fun setAutoLayout(direction: SceneAutoLayoutDirection?)
+```
+
 Arranges the pages of the scene one after another along the direction, or leaves them at free positions when direction is null. Switching to free placement keeps each page at its position on the canvas. Throws for an invalid block or a block that is not a scene.
 
 ### setBlackPointCompensationEnabled
@@ -585,7 +593,7 @@ Sets the unit in which font sizes for BlockApi.setTextFontSize / BlockApi.getTex
 ```kotlin
 abstract fun setLayout(layout: SceneLayout)
 ```
-> **Deprecated:** Use setAutoLayout instead. Replace with `setAutoLayout(requireNotNull(get()), direction)`.
+> **Deprecated:** Use setAutoLayout instead. Replace with `setAutoLayout(direction)`.
 
 Set the scene layout. This will handle all necessary conversions including creating or destroying stack blocks and reparenting pages as needed. When transitioning from stack layouts (VerticalStack, HorizontalStack, DepthStack) to Free layout, the global positions of pages are preserved to maintain their visual appearance in the scene.
 

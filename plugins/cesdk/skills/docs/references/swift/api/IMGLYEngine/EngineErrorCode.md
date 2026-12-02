@@ -5819,6 +5819,12 @@ case mediaThumbnailAllocFailed
 case mediaThumbnailHeightInvalid
 ```
 
+### EngineErrorCode.mediaThumbnailSourceChanged
+
+```swift
+case mediaThumbnailSourceChanged
+```
+
 ### EngineErrorCode.mediaThumbnailUpscaleFailed
 
 ```swift

@@ -727,7 +727,7 @@ Generate a thumbnail sequence for the given audio block or video fill. A thumbna
 abstract fun generateVideoThumbnailSequence(block: DesignBlock, thumbnailHeight: Int, timeBegin: Double, timeEnd: Double, numberOfFrames: Int): Flow<VideoThumbnailResult>
 ```
 
-Generate a thumbnail sequence for the given video fill or design block. Note: Only one request per block runs at a time. A second request for the same block waits for the first to finish instead of failing. Note: For a video fill, cancelling has no effect once the first frame has been scheduled — the engine still produces the remaining frames. Cancelling the collecting coroutine stops your collector from seeing them. Design block sequences cancel at any time. Note: A frame arrives at the end of an engine update, after the update that rendered it. Note: Collect on the main thread; collection throws otherwise.
+Generate a thumbnail sequence for the given video fill or design block. Note: Only one request per design block runs at a time. A second request for the same block waits for the first to finish instead of failing. Note: Thumbnails decode no video while a video export runs or the app is paused. Requests for video fills decode at most two video files at a time, and other files wait in the order of their requests. Requests for one file share its decoder and its decoded frames. Block thumbnails decode first. Frames can arrive in any order. Note: Cancelling the collecting coroutine stops the frames that have not arrived yet. Note: A frame arrives at the end of an engine update, after the update…
 
 ### getAVResourceTotalDuration
 
