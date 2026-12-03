@@ -165,6 +165,10 @@ Returns the angle unit of the current scene.
 abstract fun getAutoLayout(scene: DesignBlock): SceneAutoLayoutDirection?
 ```
 
+```kotlin
+abstract fun getAutoLayout(): SceneAutoLayoutDirection?
+```
+
 Get the direction along which the scene arranges its pages one after another. Throws for an invalid block or a block that is not a scene.
 
 ### getCMYKProfileInfo
@@ -269,7 +273,7 @@ Returns the font-size unit of the current scene.
 ```kotlin
 abstract fun getLayout(): SceneLayout
 ```
-> **Deprecated:** Use getAutoLayout instead. Replace with `getAutoLayout(requireNotNull(get()))`.
+> **Deprecated:** Use getAutoLayout instead. Replace with `getAutoLayout()`.
 
 Get the current scene layout.
 
@@ -385,6 +389,18 @@ abstract suspend fun load(sceneUri: Uri, overrideEditorConfig: Boolean = false, 
 
 Load the contents of a scene file. A damaged scene, such as one with a missing key or a value of the wrong type, throws. A damaged block throws after the open scene is cleared, so load another scene after that error.
 
+### mergeScene
+
+```kotlin
+abstract suspend fun mergeScene(scene: String, time: Double? = null, pageIndex: Int? = null): List<DesignBlock>
+```
+
+```kotlin
+abstract suspend fun mergeScene(sceneUri: Uri, time: Double? = null, pageIndex: Int? = null): List<DesignBlock>
+```
+
+Adds the content of another scene to the current scene: at the start, at the end, or at a time. With time, the first page of the other scene goes into the timeline of the current page at that time. A clip that plays across the time splits there. Every block at or after the time moves later by the duration of the other page. The clips of the other page's background track join the background track. Its captions join the first caption track. Its other tracks and blocks become children of the page. With pageIndex, every page of the other scene is inserted at that index, in its order.
+
 ### onActiveChanged
 
 ```kotlin
@@ -478,6 +494,10 @@ Sets the unit in which angles are interpreted on the current scene: the values o
 
 ```kotlin
 abstract fun setAutoLayout(scene: DesignBlock, direction: SceneAutoLayoutDirection?)
+```
+
+```kotlin
+abstract fun setAutoLayout(direction: SceneAutoLayoutDirection?)
 ```
 
 Arranges the pages of the scene one after another along the direction, or leaves them at free positions when direction is null. Switching to free placement keeps each page at its position on the canvas. Throws for an invalid block or a block that is not a scene.
@@ -593,7 +613,7 @@ Sets the unit in which font sizes for BlockApi.setTextFontSize / BlockApi.getTex
 ```kotlin
 abstract fun setLayout(layout: SceneLayout)
 ```
-> **Deprecated:** Use setAutoLayout instead. Replace with `setAutoLayout(requireNotNull(get()), direction)`.
+> **Deprecated:** Use setAutoLayout instead. Replace with `setAutoLayout(direction)`.
 
 Set the scene layout. This will handle all necessary conversions including creating or destroying stack blocks and reparenting pages as needed. When transitioning from stack layouts (VerticalStack, HorizontalStack, DepthStack) to Free layout, the global positions of pages are preserved to maintain their visual appearance in the scene.
 

@@ -66,6 +66,10 @@ Types: RoleString
 
 Types: SceneMarker
 
+## sceneMergePlacement
+
+Types: SceneMergePlacement
+
 ## scope
 
 Types: Scope

@@ -1247,6 +1247,12 @@ case blockCameraDestructionNotAllowed
 case blockCameraTransformLock
 ```
 
+### EngineErrorCode.blockCaptionFormatUnsupported
+
+```swift
+case blockCaptionFormatUnsupported
+```
+
 ### EngineErrorCode.blockCaptionIndexInvalid
 
 ```swift
@@ -1913,6 +1919,12 @@ case blockNotABlurBlock
 case blockNotACaption
 ```
 
+### EngineErrorCode.blockNotACaptionTrack
+
+```swift
+case blockNotACaptionTrack
+```
+
 ### EngineErrorCode.blockNotACombination
 
 ```swift
@@ -2535,6 +2547,12 @@ case blockTextInvalidBaselineShift
 
 ```swift
 case blockTextInvalidFontSize
+```
+
+### EngineErrorCode.blockTextInvalidHorizontalScale
+
+```swift
+case blockTextInvalidHorizontalScale
 ```
 
 ### EngineErrorCode.blockTextInvalidKerning
@@ -6195,6 +6213,36 @@ case sceneMediaUriNotFound
 
 ```swift
 case sceneMediaUriParseFailed
+```
+
+### EngineErrorCode.sceneMergeOptionNotForMode
+
+```swift
+case sceneMergeOptionNotForMode
+```
+
+### EngineErrorCode.sceneMergeOptionsExclusive
+
+```swift
+case sceneMergeOptionsExclusive
+```
+
+### EngineErrorCode.sceneMergeResourceUnavailable
+
+```swift
+case sceneMergeResourceUnavailable
+```
+
+### EngineErrorCode.sceneMergeTargetChanged
+
+```swift
+case sceneMergeTargetChanged
+```
+
+### EngineErrorCode.sceneMergeTimeOutOfRange
+
+```swift
+case sceneMergeTimeOutOfRange
 ```
 
 ### EngineErrorCode.sceneMustExist

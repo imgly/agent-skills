@@ -312,6 +312,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/dev/flutter/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/dev/flutter/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/dev/flutter/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/dev/flutter/create-video/merge-scenes-5e9a1d/)
 - [Transform](https://img.ly/docs/cesdk/dev/flutter/edit-video/transform-369f28/)
   - [Overview](https://img.ly/docs/cesdk/dev/flutter/edit-video/transform/overview-22ed11/)
   - [Move](https://img.ly/docs/cesdk/dev/flutter/edit-video/transform/move-aa9d89/)

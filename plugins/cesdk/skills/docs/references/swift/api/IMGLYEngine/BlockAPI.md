@@ -113,6 +113,14 @@ Appends a subshape to a compound shape. A shape has one owner, so the subshape i
 
 Appends a text animator to the text animators of a block. A text animator belongs to one block at a time. Required scope: “appearance/animation” `id`
 
+### awaitDrawn(_:)
+
+```swift
+@MainActor func awaitDrawn(_ id: DesignBlockID) async throws -> Bool
+```
+
+Waits until the canvas has drawn a block with all of its content. `id`
+
 ### BlockAPI.Worker
 
 ```swift
@@ -534,6 +542,14 @@ Exports multiple design blocks as audio files and returns a Combine publisher. A
 ```
 
 Exports a design block as an audio file and returns a Combine publisher. `id`
+
+### exportCaptions(_:mimeType:)
+
+```swift
+@MainActor func exportCaptions(_ id: DesignBlockID, mimeType: CaptionMIMEType = .srt) throws -> String
+```
+
+Writes the captions of a caption track as a SubRip (SRT) or WebVTT file. Each cue starts and ends where its caption plays on the page, so the file fits a video export of the page. A hidden or empty caption, and the part of a caption after the end of the page, are left out. A hidden caption track still exports its cues. WebVTT keeps the word timings of each caption as inline timestamps. One caption track holds the captions of one language: read `caption/languageTag` to name the file. To keep the captions out of the video, call `setIncludedInExport(track, enabled: false)` before the video export. `id`
 
 ### exportPreview(_:)
 
@@ -1813,6 +1829,14 @@ Returns the ordered unique list of font weights of the text in the selected rang
 
 Returns the paragraph-level horizontal alignment override for a specific paragraph, or the block-level alignment for negative paragraph indices. `id`
 
+### getTextHorizontalScales(_:in:)
+
+```swift
+@MainActor func getTextHorizontalScales(_ id: DesignBlockID, in subrange: Range<String.Index>? = nil) throws -> [Float]
+```
+
+Returns the unique horizontal scale factors across the grapheme range, in text order. `id`
+
 ### getTextKernings(_:in:)
 
 ```swift
@@ -2901,6 +2925,14 @@ Updates the sorting order of this block and all of its manually created and subj
 
 Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. `id`
 
+### separateAudio(_:options:)
+
+```swift
+@MainActor func separateAudio(_ id: DesignBlockID, options: SeparateAudioOptions = .init()) throws -> [DesignBlockID]
+```
+
+Move the audio of a video clip into new audio blocks and mute the clip. `id`
+
 ### setActiveSubshape(_:subshapeID:)
 
 ```swift
@@ -3822,6 +3854,14 @@ Sets the given weight and style for the selected range of text in one step. Each
 ```
 
 Sets the paragraph-level horizontal alignment override for one or all paragraphs of a text block. Required scope: “text/character” `id`
+
+### setTextHorizontalScale(_:scale:in:)
+
+```swift
+@MainActor func setTextHorizontalScale(_ id: DesignBlockID, scale: Float, in subrange: Range<String.Index>? = nil) throws
+```
+
+Sets the horizontal scale of the glyphs in a grapheme range. Stretches or compresses the glyphs, their letter spacing and their kerning horizontally. The font size and the line height do not change. Text typed into the range takes the same scale. Required scope: “text/character” `id`
 
 ### setTextKerning(_:kerning:in:)
 

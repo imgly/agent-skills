@@ -764,6 +764,64 @@ unchanged then.
 
 **Returns:** A Promise that resolves with the new page, or rejects with an error.
 
+### mergeSceneFromString()
+
+Adds the content of another scene to the current scene: at the start, at the end, or at a time.
+With `options.time`, the first page of the other scene goes into the timeline of the current
+page at that time. A clip that plays across the time splits there. Every block at or after the
+time moves later by the duration of the other page. The clips of the other page's background
+track join the background track. Its captions join the first caption track. Its other tracks
+and blocks become children of the page.
+With `options.pageIndex`, every page of the other scene is inserted at that index, in its
+order.
+Without both, the scene decides. A scene in the `'Video'` mode adds the other page after the
+end of its timeline. So does a scene without a mode whose current page holds a background track. Any other
+scene adds the pages after the last page. A scene in the `'Design'` mode refuses the time, and
+one in the `'Video'` mode refuses the page index.
+Units, page dimensions, typefaces and variables follow `insertPageTemplateFromString`. A file
+that the other scene holds only in the memory of another engine, a `buffer://` URI, fails the
+merge. Save that scene with a persistence callback first.
+Commits pending edits as an undo step first, so that an error reverts only the edits of the
+merge. Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+// Put an intro before the video.
+await engine.scene.mergeSceneFromString(intro, { time: 0 });
+// Add an outro after the end.
+await engine.scene.mergeSceneFromString(outro);
+```
+
+```typescript
+mergeSceneFromString(content: string, options?: SceneMergePlacement | null): Promise<DesignBlockId[]>
+```
+
+**Parameters:**
+- `content` - The scene file of the other scene, as `saveToString` writes it.
+- `options` - `time` for a video scene, `pageIndex` for a design scene. Without both, the
+content goes after the end.
+
+**Returns:** A Promise that resolves with the new top-level blocks: the new pages in a design
+scene, or the blocks that the video page gained. On an error, the scene is unchanged.
+
+### mergeSceneFromURL()
+
+Adds the content of the scene file at `url` to the current scene, as `mergeSceneFromString`
+does.
+Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+await engine.scene.mergeSceneFromURL('https://example.com/outro.scene');
+```
+
+```typescript
+mergeSceneFromURL(url: string, options?: (SceneMergePlacement & AbortOptions) | null): Promise<DesignBlockId[]>
+```
+
+**Parameters:**
+- `url` - The URL of the scene file. An archive URL is not supported.
+- `options` - `time` or `pageIndex` as for `mergeSceneFromString`, checked again when the
+fetch ends. An `abortSignal` stops the fetch, and the scene stays unchanged then.
+
+**Returns:** A Promise that resolves with the new top-level blocks, or rejects with an error.
+
 ### applyPageTemplateFromString()
 
 Replaces the content of a page with the page of a page template.

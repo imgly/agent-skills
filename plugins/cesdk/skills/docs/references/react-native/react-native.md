@@ -298,6 +298,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/dev/react-native/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/dev/react-native/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/dev/react-native/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/dev/react-native/create-video/merge-scenes-5e9a1d/)
 - [Apply Transitions](https://img.ly/docs/cesdk/dev/react-native/create-video/apply-transitions-146026/)
 - [Edit Captions](https://img.ly/docs/cesdk/dev/react-native/edit-video/edit-captions-ed9c17/)
 - [Update Caption Presets](https://img.ly/docs/cesdk/dev/react-native/create-video/update-caption-presets-e9c385/)

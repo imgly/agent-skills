@@ -1060,6 +1060,15 @@ fun NavigationBar.Button.rememberUndo(builder: NavigationBar.ButtonBuilder.() ->
 
 A composable helper function that creates and remembers an Button that does undo operation in the editor via ly.img.engine.EditorApi.undo engine API. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
 
+### rememberVideoProject
+
+```kotlin
+@Composable
+fun Timeline.AddClipOption.Companion.rememberVideoProject(builder: Timeline.AddClipOptionBuilder.() -> Unit = {}): Timeline.AddClipOption
+```
+
+A composable helper function that creates and remembers the "Add Clip" entry that opens the system document picker for a saved scene file and merges its content into the scene at the playhead. A failed merge leaves the scene unchanged and reaches ly.img.editor.core.configuration.EditorConfiguration.onError. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions.
+
 ### rememberVoiceoverRecord
 
 ```kotlin
@@ -1447,6 +1456,14 @@ val NavigationBar.Button.Id.undo: EditorComponentId
 ```
 
 The id of the navigation bar button returned by NavigationBar.Button.rememberUndo.
+
+### videoProject
+
+```kotlin
+val Timeline.AddClipOption.Id.videoProject: EditorComponentId
+```
+
+The id of the option returned by Timeline.AddClipOption.Companion.rememberVideoProject.
 
 ### voiceoverRecord
 

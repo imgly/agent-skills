@@ -402,6 +402,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/dev/nuxtjs/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/dev/nuxtjs/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/dev/nuxtjs/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/dev/nuxtjs/create-video/merge-scenes-5e9a1d/)
 - [Transform](https://img.ly/docs/cesdk/dev/nuxtjs/edit-video/transform-369f28/)
   - [Move](https://img.ly/docs/cesdk/dev/nuxtjs/edit-video/transform/move-aa9d89/)
   - [Crop](https://img.ly/docs/cesdk/dev/nuxtjs/edit-video/transform/crop-8b1741/)
@@ -422,6 +423,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Add Sound Effects](https://img.ly/docs/cesdk/dev/nuxtjs/create-audio/audio/add-sound-effects-9e984e/)
 - [Add Music](https://img.ly/docs/cesdk/dev/nuxtjs/create-audio/audio/add-music-5b182c/)
+- [Record Voiceover](https://img.ly/docs/cesdk/dev/nuxtjs/create-audio/audio/record-voiceover-07e8e1/)
 - [Adjust Volume](https://img.ly/docs/cesdk/dev/nuxtjs/create-audio/audio/adjust-volume-7ecc4a/)
 - [Fade In and Out](https://img.ly/docs/cesdk/dev/nuxtjs/create-audio/audio/fade-a4d7e2/)
 - [Adjust Speed](https://img.ly/docs/cesdk/dev/nuxtjs/create-audio/audio/adjust-speed-908d57/)

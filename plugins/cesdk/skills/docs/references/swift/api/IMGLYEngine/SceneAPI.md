@@ -175,7 +175,7 @@ Returns the angle unit of the current scene. The current angle unit.
 @MainActor func getAutoLayout() throws -> SceneAutoLayoutDirection?
 ```
 
-Get the direction along which the current scene arranges its pages. The direction, or `nil` when the pages stay at free positions.
+Get the direction along which the current scene arranges its pages. Throws when there is no current scene. The direction, or `nil` when the pages stay at free positions.
 
 ### getCameraPosition(_:)
 
@@ -401,6 +401,22 @@ Load a scene from the URL to the scene file. The scene file will be fetched asyn
 
 Load the contents of a scene previously saved as an archive. The archive file will be fetched asynchronously by the engine. `url`
 
+### merge(from:time:pageIndex:)-100tb
+
+```swift
+@discardableResult @MainActor func merge(from string: String, time: Double? = nil, pageIndex: Int? = nil) async throws -> [DesignBlockID]
+```
+
+Adds the content of another scene to the current scene: at the start, at the end, or at a time. With `time`, the first page of the other scene goes into the timeline of the current page at that time. A clip that plays across the time splits there. Every block at or after the time moves later by the duration of the other page. The clips of the other page’s background track join the background track. Its captions join the first caption track. Its other tracks and blocks become children of the page. With `pageIndex`, every page of the other scene is inserted at that index, in its order. Without both, the scene decides. A scene in the `Video` mode adds the other page after the end of its timeli…
+
+### merge(from:time:pageIndex:)-6mnac
+
+```swift
+@discardableResult @MainActor func merge(from url: URL, time: Double? = nil, pageIndex: Int? = nil) async throws -> [DesignBlockID]
+```
+
+Adds the content of the scene file at `url` to the current scene, as `merge(from:time:pageIndex:)` with a string does. `url`
+
 ### onActiveChanged
 
 ```swift
@@ -547,7 +563,7 @@ Sets the unit in which angles are interpreted on the current scene: the values o
 @MainActor func setAutoLayout(_ direction: SceneAutoLayoutDirection?) throws
 ```
 
-Arranges the pages of the current scene one after another along the direction, or leaves them at free positions when `nil`. Switching to free placement keeps each page at its position on the canvas. `direction`
+Arranges the pages of the current scene one after another along the direction, or leaves them at free positions when `nil`. Switching to free placement keeps each page at its position on the canvas. Throws when there is no current scene. `direction`
 
 ### setBlackPointCompensationEnabled(_:)
 

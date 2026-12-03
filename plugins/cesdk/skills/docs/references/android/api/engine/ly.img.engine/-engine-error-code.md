@@ -1254,6 +1254,12 @@ const val BLOCK_CAMERA_TRANSFORM_LOCK: String
 const val BLOCK_CAPTIONS_DISABLED: String
 ```
 
+### BLOCK_CAPTION_FORMAT_UNSUPPORTED
+
+```kotlin
+const val BLOCK_CAPTION_FORMAT_UNSUPPORTED: String
+```
+
 ### BLOCK_CAPTION_INDEX_INVALID
 
 ```kotlin
@@ -1876,6 +1882,12 @@ const val BLOCK_NOT_A_BLUR_BLOCK: String
 
 ```kotlin
 const val BLOCK_NOT_A_CAPTION: String
+```
+
+### BLOCK_NOT_A_CAPTION_TRACK
+
+```kotlin
+const val BLOCK_NOT_A_CAPTION_TRACK: String
 ```
 
 ### BLOCK_NOT_A_COMBINATION
@@ -2536,6 +2548,12 @@ const val BLOCK_TEXT_INVALID_BASELINE_SHIFT: String
 
 ```kotlin
 const val BLOCK_TEXT_INVALID_FONT_SIZE: String
+```
+
+### BLOCK_TEXT_INVALID_HORIZONTAL_SCALE
+
+```kotlin
+const val BLOCK_TEXT_INVALID_HORIZONTAL_SCALE: String
 ```
 
 ### BLOCK_TEXT_INVALID_KERNING
@@ -6196,6 +6214,36 @@ const val SCENE_MEDIA_URI_NOT_FOUND: String
 
 ```kotlin
 const val SCENE_MEDIA_URI_PARSE_FAILED: String
+```
+
+### SCENE_MERGE_OPTIONS_EXCLUSIVE
+
+```kotlin
+const val SCENE_MERGE_OPTIONS_EXCLUSIVE: String
+```
+
+### SCENE_MERGE_OPTION_NOT_FOR_MODE
+
+```kotlin
+const val SCENE_MERGE_OPTION_NOT_FOR_MODE: String
+```
+
+### SCENE_MERGE_RESOURCE_UNAVAILABLE
+
+```kotlin
+const val SCENE_MERGE_RESOURCE_UNAVAILABLE: String
+```
+
+### SCENE_MERGE_TARGET_CHANGED
+
+```kotlin
+const val SCENE_MERGE_TARGET_CHANGED: String
+```
+
+### SCENE_MERGE_TIME_OUT_OF_RANGE
+
+```kotlin
+const val SCENE_MERGE_TIME_OUT_OF_RANGE: String
 ```
 
 ### SCENE_MUST_EXIST

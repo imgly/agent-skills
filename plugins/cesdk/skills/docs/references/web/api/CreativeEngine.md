@@ -41,6 +41,9 @@ get element(): HTMLCreativeEngineCanvasElement | undefined
 ### dispose()
 
 Dispose the engine and clean up all resources.
+A call that still waits on the engine, such as a load or an export, rejects with an
+`EngineError` of code `ASYNC.OPERATION_CANCELLED`. A video or audio export that is still
+rendering stops.
 
 ```typescript
 dispose(): void

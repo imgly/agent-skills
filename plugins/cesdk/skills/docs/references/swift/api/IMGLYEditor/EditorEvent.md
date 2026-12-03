@@ -48,6 +48,14 @@ static func addFromPhotoRoll(addToBackgroundTrack: Bool = false) -> Self
 
 Creates an [`EditorEvent`](../editorevent.md) to add assets from the photo roll. `addToBackgroundTrack`
 
+### addFromSceneFile
+
+```swift
+static var addFromSceneFile: EditorEvents.AddFrom.SceneFile { get }
+```
+
+Creates an [`EditorEvent`](../editorevent.md) that opens the file picker for a saved scene file, the format `engine.scene.saveToString()` writes. The picked scene is merged into the current page at its playback time. The created [`EditorEvents.AddFrom.SceneFile`](../editorevents/addfrom/scenefile.md) event.
+
 ### addFromSystemCamera(to:addToBackgroundTrack:)
 
 ```swift

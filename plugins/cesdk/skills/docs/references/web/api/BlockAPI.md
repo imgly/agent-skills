@@ -435,6 +435,30 @@ resource fails to load, or when the file of an image fill cannot be decoded. Of 
 load checks the smallest raster entry or the largest SVG entry. It does not check a CMYK JPEG that
 has no color profile of its own. The state of each block then reports the result.
 
+### awaitDrawn()
+
+Waits until the canvas has drawn a block with all of its content.
+The wait ends with the first frame after this call that the canvas draws on the screen, while that frame draws
+the block and no block of its hierarchy that it draws is pending, such as an image, a font or a video frame
+that still loads. The call asks for a frame, so a scene that is already drawn and idle resolves after the next
+draw. An `update()` without a draw, an export or a thumbnail does not end the wait. An engine that no canvas
+draws never resolves, so end the wait with the `abortSignal` then. An open wait keeps the engine updating.
+A block that the viewport culls is not drawn, so the wait resolves `false` and does not wait for the block to
+scroll into view. A block with an error state is not pending, so the wait resolves `true`. A block that
+`setState` holds as pending keeps the wait open until that state ends, or until an abort.
+
+```typescript
+awaitDrawn(id: DesignBlockId, options?: AbortOptions): Promise<boolean>
+```
+
+**Parameters:**
+- `id` - The block to wait for, such as a page.
+- `options` - An `abortSignal` that ends the wait.
+
+**Returns:** A Promise that resolves `true` when the frame draws the block, and `false` when it does not: the
+  viewport culls it, it or a parent is hidden, it is not part of the scene that the engine draws, or it is
+  destroyed during the wait. It rejects when the block is invalid, or when the signal aborts.
+
 ## Block Fills
 
 Create, configure, and manage block fills, including solid colors, gradients, and images.
@@ -844,6 +868,12 @@ Masks are dependent image assets. Scene and block strings store their URLs and m
 Use `onDisallowedResourceScheme` to persist mask bytes and return durable URLs, or save an archive that includes them.
 Allowing the buffer scheme does not persist bytes; the destination engine must restore those buffers separately.
 Missing or mismatched masks fail to decode.
+The engine owns the bytes of an ICC profile and reuses identical content. It frees the profile buffer when no
+image, undo step or export uses it. Scene and block strings store the profile URL, not its bytes, so persist the
+bytes as for a mask. A write to a profile buffer makes the profile fail its hash check. An image whose profile
+buffer the engine freed draws with the default profile of the color space that its JPEG declares, and logs a
+warning. When the image bytes are in a buffer, a load gives the image that color space. An image at another URL
+keeps its definition. So restore the buffers of a scene string before you load it.
 
 ```typescript
 unstable_setImportedImageDefinition(id: DesignBlockId, definition: ImportedImageDefinitionInput): void
@@ -935,6 +965,31 @@ createAudiosFromVideo(videoFillBlock: DesignBlockId, options?: AudioFromVideoOpt
 - `options` - Options for the audio extraction operation.
 
 **Returns:** An array of handles for the newly created audio blocks, one per track.
+
+### separateAudio()
+
+Moves the audio of a video clip into new audio blocks and mutes the clip.
+Each audio block plays the part of its track that the clip plays, at the same time on the page. It copies the
+trim, playback speed, reversed playback, looping, volume and audio fades of the video. A group that hides the
+start or the end of the clip hides it in the audio too. The audio blocks go into `options.parent` at
+`options.index`. The call adds no undo step.
+```javascript
+// Separate every audio track of the clip into the page of the clip
+const audioBlocks = engine.block.separateAudio(videoBlock);
+// Separate the first track into a track block, at the start, with a name
+const [audioBlock] = engine.block.separateAudio(videoBlock, { trackIndex: 0, parent: track, index: 0, name: 'Audio' });
+```
+Note: The audio blocks can still load after this call returns, as with `createAudioFromVideo`.
+
+```typescript
+separateAudio(block: DesignBlockId, options?: SeparateAudioOptions): DesignBlockId[]
+```
+
+**Parameters:**
+- `block` - The clip with a video fill.
+- `options` - Which track to separate, where the audio blocks go and their name.
+
+**Returns:** The new audio blocks in track order.
 
 ### getAudioInfoFromVideo()
 
@@ -1289,6 +1344,30 @@ mergeCaptionWithPrevious(id: DesignBlockId, options?: MergeCaptionOptions): Capt
 - `options` - Which of the two captions stays.
 
 **Returns:** The caption that stays, and the UTF-16 index where the text of the merged caption starts in it.
+
+### exportCaptions()
+
+Writes the captions of a caption track as a SubRip (SRT) or WebVTT file.
+Each cue starts and ends where its caption plays on the page, so the file fits a video export of the page. A
+hidden or empty caption, and the part of a caption after the end of the page, are left out.
+A hidden caption track still exports its cues. WebVTT keeps the word
+timings of each caption as inline timestamps. One caption track holds the captions of one language: read
+`caption/languageTag` to name the file. To keep the captions out of the video, call
+`setIncludedInExport(track, false)` before the video export.
+```javascript
+const srt = engine.block.exportCaptions(captionTrack, 'text/srt');
+const blob = new Blob([srt], { type: 'text/srt' });
+```
+
+```typescript
+exportCaptions(id: DesignBlockId, mimeType?: CaptionMimeType): string
+```
+
+**Parameters:**
+- `id` - The caption track, or a caption on it.
+- `mimeType` - The file format. Defaults to `'text/srt'`.
+
+**Returns:** The file in UTF-8.
 
 ### setCaptionStart()
 
@@ -2159,6 +2238,8 @@ Grouping does not change the children's positions: they stay relative to the gro
 not to the group. In nested groups, they stay relative to the first ancestor that is not a
 group. The engine computes the group's position and size from the children's combined bounds.
 Moving the group moves all of its children by the same offset.
+The new group denies each scope that the current role denies for one of the blocks,
+so a group never allows a move or a delete that a block denies.
 ```javascript
 if (engine.block.isGroupable([block1, block2])) {
   const group = engine.block.group([block1, block2]);
@@ -2186,6 +2267,7 @@ Note that ungrouping destroys each child that the group played nothing of, when 
 allows a destroy. Such a child ends before the content start, or starts where the group stops playing.
 A child that another block follows or uses as a matte or an effect source stays, and so does every
 child while `playback/showAllBlocks` is on.
+Ungrouping removes the group, so it needs the group's `lifecycle/destroy` scope.
 ```javascript
 engine.block.ungroup(group);
 ```
@@ -7124,6 +7206,43 @@ const kernings = engine.block.getTextKernings(text); // e.g. [0] or [0.1, 0]
 
 ```typescript
 getTextKernings(id: DesignBlockId, from?: number, to?: number): number[]
+```
+
+**Parameters:**
+- `id` - The text block to query.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+### setTextHorizontalScale()
+
+Sets the horizontal scale of the glyphs in a grapheme range.
+Stretches or compresses the glyphs, their letter spacing and their kerning horizontally.
+The font size and the line height do not change. Text typed into the range takes the same scale.
+```javascript
+engine.block.setTextHorizontalScale(text, 2); // make the glyphs twice as wide
+engine.block.setTextHorizontalScale(text, 0.8, 0, 5); // compress the first 5 graphemes
+engine.block.setTextHorizontalScale(text, 1); // draw the glyphs as designed
+```
+
+```typescript
+setTextHorizontalScale(id: DesignBlockId, scale: number, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block to modify.
+- `scale` - The factor from 0.01 to 10. 1 draws the glyphs as designed.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+### getTextHorizontalScales()
+
+Returns the unique horizontal scale factors across the grapheme range, in text order.
+```javascript
+const scales = engine.block.getTextHorizontalScales(text); // e.g. [1] or [2, 1]
+```
+
+```typescript
+getTextHorizontalScales(id: DesignBlockId, from?: number, to?: number): number[]
 ```
 
 **Parameters:**

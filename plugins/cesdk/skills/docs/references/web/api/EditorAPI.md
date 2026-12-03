@@ -1443,7 +1443,7 @@ supported result confirms known format/codec-family support, not every
 profile or a later import. Starts no codec probes; unmeasured families
 remain unchecked. Host-provided editable document importers are separate.
 Engine updates drive pending work. A call that still waits when the engine
-is disposed settles only when its `abortSignal` aborts.
+is disposed rejects with an `EngineError` of code `ASYNC.OPERATION_CANCELLED`.
 
 ```typescript
 checkFileSupport(uri: string, options?: AbortOptions): Promise<FileSupport>

@@ -123,6 +123,14 @@ abstract fun appendTextAnimator(block: DesignBlock, animatorBlock: DesignBlock)
 
 Appends a text animator to the text animators of a block. A text animator belongs to one block at a time. Required scope: "appearance/animation"
 
+### awaitDrawn
+
+```kotlin
+abstract suspend fun awaitDrawn(block: DesignBlock): Boolean
+```
+
+Waits until the canvas has drawn a block with all of its content. The wait ends with the first frame after this call that the engine draws to its surface, while that frame draws block and no block of its hierarchy that it draws is pending, such as an image, a font or a video frame that still loads. The call asks for a frame, so a scene that is already drawn and idle answers after the next drawn frame. An update without a drawn frame, an export or a thumbnail does not end the wait. Note: An engine that draws no frames, such as one without a bound surface, never answers. Cancel the coroutine then, for example with withTimeout. An open wait keeps the engine updating. Note: A block that the vie…
+
 ### bringForward
 
 ```kotlin
@@ -431,6 +439,14 @@ abstract suspend fun exportAudio(blocks: List<DesignBlock>, mimeType: MimeType =
 ```
 
 Exports the audio of a design block as an audio file of the given mime type. A page mixes the audio of all its blocks, a track mixes its children, and an audio block or a block with a video fill exports its own audio. A scene exports its first page. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. It holds only the buffers that the exported scene uses, so create any other buffer on it here. A later export of a scene without video or audio can reuse that engine with the resources it loaded, so onPreExport ru…
+
+### exportCaptions
+
+```kotlin
+abstract fun exportCaptions(block: DesignBlock, mimeType: CaptionMimeType = CaptionMimeType.SRT): String
+```
+
+Writes the captions of a caption track as a SubRip (SRT) or WebVTT file. Each cue starts and ends where its caption plays on the page, so the file fits a video export of the page. A hidden or empty caption, and the part of a caption after the end of the page, are left out. A hidden caption track still exports its cues. WebVTT keeps the word timings of each caption as inline timestamps. One caption track holds the captions of one language: read caption/languageTag to name the file. To keep the captions out of the video, call setIncludedInExport with false on the track before the video export.
 
 ### exportPreview
 
@@ -1683,6 +1699,14 @@ abstract fun getTextHorizontalAlignment(block: DesignBlock, paragraphIndex: Int 
 
 Returns the paragraph-level horizontal alignment override for a specific paragraph, or the block-level alignment for negative paragraph indices.
 
+### getTextHorizontalScales
+
+```kotlin
+abstract fun getTextHorizontalScales(block: DesignBlock, from: Int = -1, to: Int = -1): List<Float>
+```
+
+Returns the unique horizontal scale factors across the grapheme range, in text order.
+
 ### getTextKernings
 
 ```kotlin
@@ -2769,6 +2793,14 @@ abstract fun sendToBack(block: DesignBlock)
 
 Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy.
 
+### separateAudio
+
+```kotlin
+abstract fun separateAudio(block: DesignBlock, options: SeparateAudioOptions = SeparateAudioOptions()): List<DesignBlock>
+```
+
+Move the audio of a video clip into new audio blocks and mute the clip. Each audio block plays the part of its track that the clip plays, at the same time on the page. It copies the trim, playback speed, reversed playback, looping, volume and audio fades of the video. A group that hides the start or the end of the clip hides it in the audio too. The audio blocks go into options.parent at options.index. The call adds no undo step.
+
 ### setActiveSubshape
 
 ```kotlin
@@ -3697,6 +3729,14 @@ abstract fun setTextHorizontalAlignment(block: DesignBlock, alignment: Horizonta
 ```
 
 Sets the paragraph-level horizontal alignment override for one or all paragraphs of a text block. Required scope: "text/character"
+
+### setTextHorizontalScale
+
+```kotlin
+abstract fun setTextHorizontalScale(block: DesignBlock, scale: Float, from: Int = -1, to: Int = -1)
+```
+
+Sets the horizontal scale of the glyphs in a grapheme range. Stretches or compresses the glyphs, their letter spacing and their kerning horizontally. The font size and the line height do not change. Text typed into the range takes the same scale. Required scope: "text/character"
 
 ### setTextKerning
 

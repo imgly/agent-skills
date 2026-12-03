@@ -290,6 +290,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/dev/android/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/dev/android/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/dev/android/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/dev/android/create-video/merge-scenes-5e9a1d/)
 - [Transform](https://img.ly/docs/cesdk/dev/android/edit-video/transform-369f28/)
   - [Move](https://img.ly/docs/cesdk/dev/android/edit-video/transform/move-aa9d89/)
   - [Crop](https://img.ly/docs/cesdk/dev/android/edit-video/transform/crop-8b1741/)
