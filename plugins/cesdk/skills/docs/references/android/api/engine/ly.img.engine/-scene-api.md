@@ -204,6 +204,14 @@ abstract fun getCameraResizeAnchor(scene: DesignBlock): CameraResizeAnchor
 
 Gets the resize anchor of the camera of a scene.
 
+### getCameraState
+
+```kotlin
+abstract fun getCameraState(scene: DesignBlock): CameraState
+```
+
+Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area and the viewport size. Lengths are in dp, without the device pixel ratio. Note that the call runs an update when the layout is pending.
+
 ### getCameraZoomClamp
 
 ```kotlin
@@ -293,6 +301,14 @@ abstract fun getPages(): List<DesignBlock>
 
 Get the sorted list of pages in the scene.
 
+### getScrollableRect
+
+```kotlin
+abstract fun getScrollableRect(scene: DesignBlock): RectF?
+```
+
+Gets the area that the visible rectangle can move in under the camera position clamp of a scene, at the current zoom. It is in design units, in the space of getVisibleRect. Note that the call runs an update when the layout is pending.
+
 ### getVisibleRect
 
 ```kotlin
@@ -307,7 +323,7 @@ Gets the part of a scene that the safe area of the viewport shows. Note that the
 abstract fun getZoomLevel(): Float
 ```
 
-Get the zoom level of the scene or for a camera in the scene. Returns the current zoom level of the scene in unit dpx/dot. A zoom level of 2F results in one dot in the design to be two pixels on the screen.
+Get the zoom level of the scene or for a camera in the scene. Returns the current zoom level of the scene in unit dpx/dot. A zoom level of 2F results in one dot in the design to be two pixels on the screen. A dot is a pixel of the design at the scene's DPI. For the zoom percentage that the editor shows, divide the zoom level by the screen density.
 
 ### get
 
@@ -409,6 +425,22 @@ abstract fun onActiveChanged(): Flow<Unit>
 
 Subscribe to changes to be called whenever the active scene changes. This may happen upon scene load or creation of a new scene.
 
+### onCameraChanged
+
+```kotlin
+abstract fun onCameraChanged(): Flow<CameraState>
+```
+
+Subscribe to changes to the camera: a pan, a zoom, a resize of the viewport or a change of the safe area insets. The flow emits once per engine update in which the camera changed, with the camera as getCameraState returns it.
+
+### onCurrentPageChanged
+
+```kotlin
+abstract fun onCurrentPageChanged(): Flow<Unit>
+```
+
+Subscribe to changes of the current page or the shown pages. An event arrives at the end of an engine update in which the result of getCurrentPage or getCurrentPages changed, or a new scene became active. Scrolling, zooming, selecting a block on another page, setCurrentPages and removing the current page can each send one. It works with and without single page mode. Subscribing performs an internal update, so the event compares against the settled current page.
+
 ### onNewerFormat
 
 ```kotlin
@@ -422,6 +454,7 @@ Subscribe to loads of a scene or block string that names a newer format than thi
 ```kotlin
 abstract fun onZoomLevelChanged(): Flow<Unit>
 ```
+> **Deprecated:** Use onCameraChanged instead. Replace with `onCameraChanged()`.
 
 Subscribe to changes to the zoom level.
 
@@ -542,7 +575,7 @@ Sets or removes the camera position clamp of a scene. The clamp replaces any ear
 abstract fun setCameraPosition(scene: DesignBlock, x: Float, y: Float)
 ```
 
-Moves the camera of a scene so that the centre of the safe area shows a scene point. The zoom stays. The camera position clamp of the scene applies at the next update, so the position can change again. The call disables the zoom auto-fit of the scene.
+Moves the camera of a scene so that the centre of the safe area shows a scene point. The zoom stays. The camera position clamp of the scene applies at the next update, so the position can change again. The call disables the zoom auto-fit of the scene. To centre on a block, use setCameraView(scene, CameraTarget(centerOn = block)).
 
 ### setCameraResizeAnchor
 
@@ -551,6 +584,14 @@ abstract fun setCameraResizeAnchor(scene: DesignBlock, anchor: CameraResizeAncho
 ```
 
 Sets the point of the viewport that keeps showing the same scene point when the viewport resizes. The camera moves in the update of the resize, before the camera position clamp applies. The zoom stays. A zoom auto-fit moves the camera after the anchor. The anchor is not saved with the scene.
+
+### setCameraView
+
+```kotlin
+abstract suspend fun setCameraView(scene: DesignBlock, target: CameraTarget, animation: CameraAnimation? = null): CameraMoveResult
+```
+
+Moves the camera to a position or onto a block, and to a zoom level, at once or with an animation. The camera position and zoom clamps of the scene limit the target before the animation starts. A position or a block disables the zoom auto-fit, as setCameraPosition does. A zoom level disables it too. A zoom without a position keeps the content at the centre of the view in place, as setZoomLevel does. Any other change of the camera position or zoom ends a running animation. The calls setZoomLevel, setCameraPosition, zoomAtViewportPoint, zoomToBlock, another setCameraView and stopCameraAnimation end it. A touch, a pinch, a wheel that moves the camera and an undo that restores the camera end it…
 
 ### setCameraZoomClamp
 
@@ -625,6 +666,14 @@ abstract fun setZoomLevel(level: Float)
 
 Set the zoom level of the scene, e.g., for headless versions. This only shows an effect if the zoom level is not handled/overwritten by the UI. Setting a zoom level of 2F results in one dot in the design to be two pixels on the screen.
 
+### stopCameraAnimation
+
+```kotlin
+abstract fun stopCameraAnimation(scene: DesignBlock)
+```
+
+Ends a running camera animation where the camera is now. Its setCameraView call returns CameraMoveResult.INTERRUPTED. Does nothing when no animation runs. An animated zoom auto-fit ends with its animation, as after a touch.
+
 ### viewportToScene
 
 ```kotlin
@@ -644,10 +693,10 @@ Sets the zoom level of a scene and keeps the scene point under a viewport point 
 ### zoomToBlock
 
 ```kotlin
-abstract suspend fun zoomToBlock(block: DesignBlock, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
+abstract suspend fun zoomToBlock(block: DesignBlock, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f, animation: CameraAnimation? = null)
 ```
 
-Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. It is set asynchronous to ensure that the block dimensions are known.
+Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. It is set asynchronous to ensure that the block dimensions are known. To centre on a block and keep the zoom, use setCameraView(scene, CameraTarget(centerOn = block)).
 
 ### zoomToBlocks
 

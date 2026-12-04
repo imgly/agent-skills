@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 410 generated API digests.
+Complete catalog of 416 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -97,9 +97,13 @@ Complete catalog of 410 generated API digests.
 - [BooleanOperation](<../engine/ly.img.engine/-boolean-operation.md>) — `ly.img.engine`
 - [CMYKColor](<../engine/ly.img.engine/-c-m-y-k-color.md>) — `ly.img.engine`
 - [CMYKProfileInfo](<../engine/ly.img.engine/-c-m-y-k-profile-info.md>) — `ly.img.engine`
+- [CameraAnimation](<../engine/ly.img.engine/-camera-animation.md>) — `ly.img.engine`
+- [CameraMoveResult](<../engine/ly.img.engine/-camera-move-result.md>) — `ly.img.engine`
 - [CameraPadding](<../engine/ly.img.engine/-camera-padding.md>) — `ly.img.engine`
 - [CameraPositionClamp](<../engine/ly.img.engine/-camera-position-clamp.md>) — `ly.img.engine`
 - [CameraResizeAnchor](<../engine/ly.img.engine/-camera-resize-anchor.md>) — `ly.img.engine`
+- [CameraState](<../engine/ly.img.engine/-camera-state.md>) — `ly.img.engine`
+- [CameraTarget](<../engine/ly.img.engine/-camera-target.md>) — `ly.img.engine`
 - [CameraZoomClamp](<../engine/ly.img.engine/-camera-zoom-clamp.md>) — `ly.img.engine`
 - [CaptionMerge](<../engine/ly.img.engine/-caption-merge.md>) — `ly.img.engine`
 - [CaptionMimeType](<../engine/ly.img.engine/-caption-mime-type.md>) — `ly.img.engine`
@@ -286,6 +290,7 @@ Complete catalog of 410 generated API digests.
 - [OpenTypeFeature](<../engine/ly.img.engine/-open-type-feature.md>) — `ly.img.engine`
 - [OutputProfileMode](<../engine/ly.img.engine/-output-profile-mode.md>) — `ly.img.engine`
 - [PathVertex](<../engine/ly.img.engine/-path-vertex.md>) — `ly.img.engine`
+- [PdfXConformance](<../engine/ly.img.engine/-pdf-x-conformance.md>) — `ly.img.engine`
 - [PositionMode](<../engine/ly.img.engine/-position-mode.md>) — `ly.img.engine`
 - [ProfileColorSpace](<../engine/ly.img.engine/-profile-color-space.md>) — `ly.img.engine`
 - [ProfileRole](<../engine/ly.img.engine/-profile-role.md>) — `ly.img.engine`
@@ -295,6 +300,7 @@ Complete catalog of 410 generated API digests.
 - [ResolvedMovementConstraint](<../engine/ly.img.engine/-resolved-movement-constraint.md>) — `ly.img.engine`
 - [ResolvedUpscaleConstraint](<../engine/ly.img.engine/-resolved-upscale-constraint.md>) — `ly.img.engine`
 - [RunningSandbox](<../engine/ly.img.engine/-running-sandbox.md>) — `ly.img.engine`
+- [SafeAreaInsets](<../engine/ly.img.engine/-safe-area-insets.md>) — `ly.img.engine`
 - [SandboxApi](<../engine/ly.img.engine/-sandbox-api.md>) — `ly.img.engine`
 - [SandboxLimits](<../engine/ly.img.engine/-sandbox-limits.md>) — `ly.img.engine`
 - [SandboxModule](<../engine/ly.img.engine/-sandbox-module.md>) — `ly.img.engine`

@@ -199,8 +199,9 @@ Find every use of the variables in the scene, in one walk.
 A use is a property bound to a variable, on a block or on a part that it owns, such as a fill,
 a shape, an effect or a mask. It is also a key that a text, a text keyframe or a page title
 reads. A key is listed whether a variable of that key exists or not, so the uses of a removed
-variable show. There is one use per block, property, keyframe, kind and key: a text that reads
-a key twice gives one use.
+variable show. A token also reads a text variable whose key differs from its content only in
+an unneeded emoji variation selector. There is one use per block, property, keyframe, kind and
+key: a text that reads a key twice gives one use.
 ```javascript
 // The design blocks that show the variable 'price'
 const blocks = new Set(
@@ -225,9 +226,10 @@ expression, then in the order of the text. Empty when no scene exists.
 Move the uses of a key to an existing variable.
 Each property bound to `from` that binds the type of `to` is bound to `to`, and takes the value
 that `to` shows. For a text variable `to`, each `{{from}}` token of a text, a text keyframe and
-a page title becomes `{{to}}`, as `rename` rewrites it. The uses that need another type stay,
-and so do title expressions. A variable named `from` stays, and `from` can be a key that no
-variable has.
+a page title becomes `{{to}}`, as `rename` rewrites it. A token whose content differs from
+`from` only in an unneeded emoji variation selector moves too. The uses that need another type
+stay, and so do title expressions. A variable named `from` stays, and `from` can be a key that
+no variable has.
 The call writes the bound properties. So it can run an internal update, as
 `engine.block.setVariableBinding` can.
 ```javascript
@@ -247,8 +249,9 @@ moveUses(from: string, to: string): void
 Detach the uses of a key.
 Each property bound to it is unbound and keeps the value that it shows. Each `{{key}}` token of
 a text, a text keyframe and a page title becomes the plain text `key`. It does not become the
-value of the variable: `'Dear {{name}}'` becomes `'Dear name'`. Title expressions stay, and so
-does a variable of this key.
+value of the variable: `'Dear {{name}}'` becomes `'Dear name'`. A token whose content differs
+from `key` only in an unneeded emoji variation selector becomes that content. Title expressions
+stay, and so does a variable of this key.
 ```javascript
 // Unbind the color properties of 'brand', and keep its text tokens
 engine.variable.detachUses('brand', { type: 'Color' });

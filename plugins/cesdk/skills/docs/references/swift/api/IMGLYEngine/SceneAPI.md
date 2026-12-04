@@ -201,6 +201,14 @@ Gets the camera position clamp of a scene. `scene`
 
 Gets the resize anchor of the camera of a scene. `scene`
 
+### getCameraState(_:)
+
+```swift
+@MainActor func getCameraState(_ scene: DesignBlockID) throws -> CameraState
+```
+
+Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area and the viewport size. `scene`
+
 ### getCameraZoomClamp(_:)
 
 ```swift
@@ -301,6 +309,14 @@ Get the markers of the current scene in the order they were added. The markers o
 
 Get the sorted list of pages in the scene. The sorted list of pages in the scene.
 
+### getScrollableRect(_:)
+
+```swift
+@MainActor func getScrollableRect(_ scene: DesignBlockID) throws -> CGRect?
+```
+
+Gets the area that the visible rectangle can move in under the camera position clamp of a scene, at the current zoom. It is in design units, in the space of `getVisibleRect(_:)`. `scene`
+
 ### getVisibleRect(_:)
 
 ```swift
@@ -315,7 +331,7 @@ Gets the part of a scene that the safe area of the viewport shows. `scene`
 @MainActor func getZoom() throws -> Float
 ```
 
-Query a camera zoom level of the active scene. Returns the current zoom level of the scene in unit 1/px, i.e., how large a pixel of the camera resolution is shown on the screen. A zoom level of 2.0f results in one pixel in the design to be two pixels on the screen.
+Query a camera zoom level of the active scene. Returns the current zoom level of the scene in device pixels per dot, a pixel of the design at the scene’s DPI. A zoom level of 2.0f shows one dot as two device pixels. For the zoom percentage that the editor shows, divide the zoom level by the screen scale.
 
 ### immediateZoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:forceUpdate:)
 
@@ -433,6 +449,22 @@ Subscribe to changes to the active scene rendered by the engine.
 
 Subscribe to changes to the active scene rendered by the engine.
 
+### onCameraChanged
+
+```swift
+@MainActor var onCameraChanged: AsyncStream<CameraState> { get }
+```
+
+Subscribe to changes of the camera of the active scene. The event fires once per engine update in which the camera changed, in the update that draws the frame. A pan, a zoom, a viewport resize and a change of the safe area insets change the camera.
+
+### onCameraChangedPublisher
+
+```swift
+@MainActor var onCameraChangedPublisher: AnyPublisher<CameraState, Never> { get }
+```
+
+Subscribe to changes of the camera of the active scene. The event fires once per engine update in which the camera changed, in the update that draws the frame. A pan, a zoom, a viewport resize and a change of the safe area insets change the camera.
+
 ### onCarouselPageChanged
 
 ```swift
@@ -448,6 +480,22 @@ Subscribe to current page change.
 ```
 
 Subscribe to current page change.
+
+### onCurrentPageChanged
+
+```swift
+@MainActor var onCurrentPageChanged: AsyncStream<Void> { get }
+```
+
+Subscribe to changes of the current page or the shown pages. An event arrives at the end of an engine update in which the result of [`getCurrentPage()`](getcurrentpage().md) or [`getCurrentPages()`](getcurrentpages().md) changed, or a new scene became active. Scrolling, zooming, selecting a block on another page, [`setCurrentPages(_:)`](./setcurrentpages(_:).md) and removing the current page can each send one. It works with and without single page mode. Subscribing performs an internal update, so the event compares against the settled current page.
+
+### onCurrentPageChangedPublisher
+
+```swift
+@MainActor var onCurrentPageChangedPublisher: AnyPublisher<Void, Never> { get }
+```
+
+Subscribe to changes of the current page or the shown pages. An event arrives at the end of an engine update in which the result of [`getCurrentPage()`](getcurrentpage().md) or [`getCurrentPages()`](getcurrentpages().md) changed, or a new scene became active. Scrolling, zooming, selecting a block on another page, [`setCurrentPages(_:)`](./setcurrentpages(_:).md) and removing the current page can each send one. It works with and without single page mode. Subscribing performs an internal update, so the event compares against the settled current page.
 
 ### onNewerFormat
 
@@ -467,6 +515,8 @@ Subscribe to loads of a scene or blocks string that a newer engine saved in a fo
 
 ### onZoomLevelChanged
 
+> **Deprecated:** Use 'onCameraChanged' instead. It also reports pans.
+
 ```swift
 @MainActor var onZoomLevelChanged: AsyncStream<Void> { get }
 ```
@@ -474,6 +524,8 @@ Subscribe to loads of a scene or blocks string that a newer engine saved in a fo
 Subscribe to changes to the zoom level.
 
 ### onZoomLevelChangedPublisher
+
+> **Deprecated:** Use 'onCameraChangedPublisher' instead. It also reports pans.
 
 ```swift
 @MainActor var onZoomLevelChangedPublisher: AnyPublisher<Void, Never> { get }
@@ -597,6 +649,14 @@ Sets or removes the camera position clamp of a scene. The clamp replaces any ear
 
 Sets the point of the viewport that keeps showing the same scene point when the viewport resizes. The camera moves in the update of the resize, before the camera position clamp applies. The zoom stays. A zoom auto-fit moves the camera after the anchor. The anchor is not saved with the scene. `scene`
 
+### setCameraView(_:target:animation:)
+
+```swift
+@discardableResult @MainActor func setCameraView(_ scene: DesignBlockID, target: CameraTarget, animation: CameraAnimation? = nil) async throws -> CameraMoveResult
+```
+
+Moves the camera of a scene to a position or onto a block, and to a zoom level, at once or with an animation. `scene`
+
 ### setCameraZoomClamp(_:clamp:)
 
 ```swift
@@ -691,6 +751,14 @@ Set the scene layout. This will handle all necessary conversions including creat
 
 Sets the zoom level of the active scene. A zoom level of 2.0f results in one pixel in the design to be two pixels on the screen. `level`
 
+### stopCameraAnimation(_:)
+
+```swift
+@MainActor func stopCameraAnimation(_ scene: DesignBlockID) throws
+```
+
+Ends a running camera animation of a scene where the camera is now. The pending `setCameraView` call returns `.interrupted`. Does nothing when no animation runs. An animated zoom auto-fit ends with its animation, as after a touch. `scene`
+
 ### unstable_disableCameraPositionClamping()
 
 ```swift
@@ -755,7 +823,7 @@ Converts a viewport point to a scene point. The viewport space is the space of [
 
 Sets the zoom level of a scene and keeps the scene point under a viewport point in place, as a pinch does. The camera position clamp of the scene applies at the next update. The call disables the zoom auto-fit. `scene`
 
-### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:)-27q7z
+### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:)
 
 ```swift
 @MainActor func zoom(to ids: [DesignBlockID], paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0) async throws
@@ -763,10 +831,10 @@ Sets the zoom level of a scene and keeps the scene point under a viewport point 
 
 Sets the zoom and position of the camera to show several blocks of one scene, as `zoom(to:)` does for one block. It is set asynchronously to ensure that the block dimensions are known. `ids`
 
-### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:)-2c0u9
+### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:animation:)
 
 ```swift
-@MainActor func zoom(to id: DesignBlockID, paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0) async throws
+@MainActor func zoom(to id: DesignBlockID, paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0, animation: CameraAnimation? = nil) async throws
 ```
 
-Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. `id`
+Sets the zoom and focus to show a block, at once or with an animation. Without padding, this results in a tight view on the block. `id`

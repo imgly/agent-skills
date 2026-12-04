@@ -4097,6 +4097,12 @@ case editorBlockNoTrimSupport
 case editorBlockPlayedOnGroupClock
 ```
 
+### EngineErrorCode.editorCameraAnimationDurationInvalid
+
+```swift
+case editorCameraAnimationDurationInvalid
+```
+
 ### EngineErrorCode.editorCameraClampAcrossScenes
 
 ```swift
@@ -4143,6 +4149,18 @@ case editorCameraNotValid
 
 ```swift
 case editorCameraPositionClampNotEnabled
+```
+
+### EngineErrorCode.editorCameraTargetAmbiguous
+
+```swift
+case editorCameraTargetAmbiguous
+```
+
+### EngineErrorCode.editorCameraTargetOtherScene
+
+```swift
+case editorCameraTargetOtherScene
 ```
 
 ### EngineErrorCode.editorCameraZoomClampLimitsInvalid
@@ -5241,6 +5259,18 @@ case encodePdfRenderSizeExceedsMax
 
 ```swift
 case encodePdfStagingWriteFailed
+```
+
+### EngineErrorCode.encodePdfxLevelUnsupported
+
+```swift
+case encodePdfxLevelUnsupported
+```
+
+### EngineErrorCode.encodePdfxOutputProfileRequired
+
+```swift
+case encodePdfxOutputProfileRequired
 ```
 
 ### EngineErrorCode.encodePixelBufferUnexpectedSize

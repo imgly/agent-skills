@@ -31,7 +31,7 @@ Destroy a value set and its values. When the set is active, no set is active aft
 @MainActor func detachUses(key: String, type: VariableType? = nil) throws
 ```
 
-Detach the uses of a name. Each property bound to it is unbound and keeps the value that it shows. Each `{{key}}` token of a text, a text keyframe and a page title becomes the plain text `key`. It does not become the value of the variable: “Dear {{name}}” becomes “Dear name”. Title expressions stay. A variable of this name stays. `key`
+Detach the uses of a name. Each property bound to it is unbound and keeps the value that it shows. Each `{{key}}` token of a text, a text keyframe and a page title becomes the plain text `key`. It does not become the value of the variable: “Dear {{name}}” becomes “Dear name”. A token whose content differs from `key` only in an unneeded emoji variation selector becomes that content. Title expressions stay. A variable of this name stays. `key`
 
 ### findAll()
 
@@ -55,7 +55,7 @@ Get the keys of all variables of one type. [`findAll()`](findall().md) returns o
 @MainActor func findAllUses(variable: String? = nil) -> [VariableUse]
 ```
 
-Find every use of the variables in the scene. A use is a bound property of a block. The block can be a part that a design block owns, such as a fill, a shape, an effect or a mask. A use is also a name that a text, a text keyframe or a page title reads. A name is listed whether a variable of that name exists or not, so a use of a removed variable shows. There is one use per block, property, keyframe, kind and name: a text that reads a name twice gives one use. `variable`
+Find every use of the variables in the scene. A use is a bound property of a block. The block can be a part that a design block owns, such as a fill, a shape, an effect or a mask. A use is also a name that a text, a text keyframe or a page title reads. A name is listed whether a variable of that name exists or not, so a use of a removed variable shows. A token also reads a text variable whose name differs from its content only in an unneeded emoji variation selector. There is one use per block, property, keyframe, kind and name: a text that reads a name twice gives one use. `variable`
 
 ### findAllValueSets()
 
@@ -143,7 +143,7 @@ Get the name of a value set. `set`
 @MainActor func moveUses(key: String, to newKey: String) throws
 ```
 
-Move the uses of a name to an existing variable. Each property bound to `key` that binds the type of the `newKey` variable is bound to `newKey`, and takes the value that `newKey` shows. For a text variable `newKey`, each `{{key}}` token of a text, a text keyframe and a page title becomes `{{newKey}}`, as [`rename(key:to:)`](./rename(key:to:).md) rewrites it. The uses that need another type stay, and so do title expressions. A variable named `key` stays, and `key` can be a name with no variable. The call writes the bound properties. So it can run an internal update, as [`set(key:number:target:)`](./set(key:number:target:).md) can. `key`
+Move the uses of a name to an existing variable. Each property bound to `key` that binds the type of the `newKey` variable is bound to `newKey`, and takes the value that `newKey` shows. For a text variable `newKey`, each `{{key}}` token of a text, a text keyframe and a page title becomes `{{newKey}}`, as [`rename(key:to:)`](./rename(key:to:).md) rewrites it. A token whose content differs from `key` only in an unneeded emoji variation selector moves too. The uses that need another type stay, and so do title expressions. A variable named `key` stays, and `key` can be a name with no variable. The call writes the bound properties. So it can run an internal update, as [`set(key:number:target:)`]…
 
 ### remove(key:target:)
 

@@ -990,8 +990,9 @@ setZoomLevel(zoomLevel?: number): void
 
 ### getZoomLevel()
 
-Get the zoom level of the scene or for a camera in the scene in unit `dpx/dot`. A zoom level of 2.0 results in one pixel in the design to be two pixels
-on the screen.
+Get the zoom level of the scene or for a camera in the scene in unit `dpx/dot`: device pixels per dot, a pixel of
+the design at the scene's DPI. At a zoom level of 2.0, one dot is two device pixels. For the zoom percentage that
+the editor shows, divide the zoom level by `window.devicePixelRatio`.
 ```javascript
 const zoomLevel = engine.scene.getZoomLevel();
 ```
@@ -1024,6 +1025,95 @@ zoomToBlock(id: DesignBlockId, paddingLeft?: number, paddingTop?: number, paddin
 - `paddingBottom` - Optional padding in screen pixels to the bottom of the block.
 
 **Returns:** A promise that resolves once the zoom was set or rejects with an error otherwise.
+
+### setCameraView()
+
+Moves the camera to a position or onto a block, and to a zoom level, at once or with an animation.
+The camera position and zoom clamps of the scene limit the target before the camera moves. A position or a zoom
+level disables the zoom auto-fit, as `setCameraPosition` and `setZoomLevel` do. A zoom without a position keeps
+the content at the centre of the view in place.
+Any other change of the camera position or zoom ends a running animation. The calls `setZoomLevel`,
+`setCameraPosition`, `zoomAtViewportPoint`, `zoomToBlock`, another `setCameraView` and `stopCameraAnimation` end
+it. A touch, a pinch, a wheel that moves the camera and an undo that restores the camera end it too. So do a write of a
+camera property, a new design unit and a scene load. A change of the safe area insets, of a clamp or of the
+viewport size does not end it. The zoom auto-fit waits until the animation ends.
+The call runs an update when the layout is pending, and after a move without animation.
+```javascript
+// Centre a block in the view, keeping the zoom level.
+await engine.scene.setCameraView(scene, { centerOn: block }, { animate: true });
+// Zoom to zoom level 2 around the centre of the view.
+await engine.scene.setCameraView(scene, { zoomLevel: 2 }, { animate: true });
+// Show a point of the page at once.
+await engine.scene.setCameraView(scene, { position: { x: 540, y: 540 } });
+```
+
+```typescript
+setCameraView(scene: DesignBlockId, target: CameraTarget, options?: SetCameraViewOptions): Promise<CameraMoveResult>
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `target` - The position or block and the zoom level to move to.
+- `options` - Whether and how to animate.
+
+**Returns:** A promise that resolves with `'Finished'` when the camera arrives, or with `'Interrupted'` when the
+animation ends early. It rejects when the engine is disposed first.
+
+### stopCameraAnimation()
+
+Ends a running camera animation of the scene where the camera is now. Its `setCameraView` promise resolves with
+`'Interrupted'`. Does nothing when no animation runs.
+An animated zoom auto-fit ends with its animation, as after a touch.
+
+```typescript
+stopCameraAnimation(scene: DesignBlockId): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+### getCameraState()
+
+Gets the camera of the scene: its position, zoom level, scale, translation, visible area and viewport size.
+An overlay that draws on top of the canvas maps a scene point to the viewport with `scale` and `translation`.
+```javascript
+const { scale, translation } = engine.scene.getCameraState(scene);
+const viewportX = sceneX * scale + translation.x;
+```
+The call runs an update when the layout is pending.
+
+```typescript
+getCameraState(scene: DesignBlockId): CameraState
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The camera. Every length is in CSS pixels.
+
+### getScrollableRect()
+
+Gets the area that the visible area can move in under the camera position clamp of the scene, at the current
+zoom level. A scrollbar uses it: the visible area is the thumb, and this area is the track.
+```javascript
+const area = engine.scene.getScrollableRect(scene);
+if (area != null) {
+  const [x, , width] = area;
+  const [visibleX, , visibleWidth] = engine.scene.getVisibleRect(scene);
+  const thumbStart = (visibleX - x) / width;
+  const thumbLength = visibleWidth / width;
+}
+```
+The call runs an update when the layout is pending.
+
+```typescript
+getScrollableRect(scene: DesignBlockId): XYWH | null
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The x, y, width and height of the area in design units, or `null` without a camera position clamp.
 
 ### enableZoomAutoFit()
 
@@ -1184,6 +1274,8 @@ applies at the next update, so the position can change again. The call
 disables the zoom auto-fit of the scene.
 ```javascript
 engine.scene.setCameraPosition(scene, 100, 200);
+// To centre a block, or to animate the move, use `setCameraView`.
+await engine.scene.setCameraView(scene, { centerOn: block }, { animate: true });
 ```
 
 ```typescript
@@ -1440,7 +1532,29 @@ unstable_isCameraZoomClampingEnabled(blockOrScene?: number | null): boolean
 
 ## Event Subscriptions
 
-### onZoomLevelChanged()
+### onCameraChanged()
+
+Subscribe to changes of the camera of the active scene: a pan, a zoom, a viewport resize or a change of the safe
+area insets.
+The callback runs once per engine update in which the camera changed, after the camera moved and before the
+frame draws. It gets the same state as `getCameraState`.
+```javascript
+// The overlay has `transform-origin: 0 0`.
+const unsubscribe = engine.scene.onCameraChanged((camera) => {
+  overlay.style.transform = `translate(${camera.translation.x}px, ${camera.translation.y}px) scale(${camera.scale})`;
+});
+```
+
+```typescript
+onCameraChanged(callback: (camera: CameraState) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - Runs with the new camera.
+
+**Returns:** A method to unsubscribe.
+
+### onZoomLevelChanged() *(deprecated)*
 
 Subscribe to changes to the zoom level.
 ```javascript
@@ -1474,6 +1588,31 @@ onActiveChanged(callback: () => void): (() => void)
 
 **Parameters:**
 - `callback` - This function is called at the end of the engine update, if the active scene has changed.
+
+**Returns:** A method to unsubscribe.
+
+### onCurrentPageChanged()
+
+Subscribe to changes of the current page or the shown pages.
+The callback runs at the end of an engine update in which the result of `getCurrentPage` or
+`getCurrentPages` changed, or a new scene became active. Scrolling, zooming, selecting a block on
+another page, `setCurrentPages` and removing the current page can each trigger it. It works with and
+without single page mode. Subscribing performs an internal update, so the event compares against the
+settled current page.
+```javascript
+const unsubscribe = engine.scene.onCurrentPageChanged(() => {
+  const page = engine.scene.getCurrentPages()[0] ?? engine.scene.getCurrentPage();
+  console.log('The page in view is now', page);
+});
+```
+
+```typescript
+onCurrentPageChanged(callback: () => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - This function is called at the end of the engine update, if the current page or the shown pages
+have changed.
 
 **Returns:** A method to unsubscribe.
 

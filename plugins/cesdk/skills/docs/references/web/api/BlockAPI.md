@@ -12,8 +12,8 @@ all four sides. At a fold, that bleed shows the content of the page slice beside
 page slice shows it and its content.
 Performs an internal update to resolve the final layout for the blocks. A PNG, JPEG, WebP, TGA or raw
 export renders all its strips in one engine call on the main thread, so the tab does not respond and does
-not repaint until the export ends. For a large export, use `exportToStream`, or turn on
-`featureFlags.exportWorker` so the export renders in a Web Worker.
+not repaint until the export ends. For a large export, use `exportToStream`, or pass `worker: true`
+so the export renders in a Web Worker.
 A page with `playback/coverTimeEnabled` set exports at its `playback/coverTime`, and its playback time
 does not change. An export of a scene shows each page at its own time.
 
@@ -26,6 +26,20 @@ export(handle: DesignBlockId, options?: ExportOptions): Promise<Blob>
 - `options` - The options for exporting the block type, including mime type and export settings.
 
 **Returns:** A promise that resolves with the exported image or is rejected with an error.
+
+### unstable_createExportSession()
+
+Opens a session that exports many blocks of the current scene in one Web Worker.
+The worker starts one engine and loads the scene once, so a batch of exports costs one engine
+start and one scene load instead of one for each export. Without `Worker` or `OffscreenCanvas`
+support, and in Node.js, the session exports on the main thread from the current scene.
+Call `dispose` when the batch is done.
+
+```typescript
+unstable_createExportSession(): Promise<ExportSession>
+```
+
+**Returns:** A promise that resolves with the session once the worker loaded the scene.
 
 ### exportToStream()
 
@@ -1877,14 +1891,16 @@ referencesAnyVariables(id: DesignBlockId): boolean
 
 Gets the names of the text variables that a block reads.
 A text or caption block reads the name in each `{{ }}` token of its text and of the
-keyframes of its text: the content of the token without the whitespace around it. A page
-reads the names in its two title templates, which the engine evaluates. A title token or
-statement can hold an expression, such as `{{ default(name, "none") }}` or
-`{% if name %}`, and the title reads the names in it. A title token whose content is the
-name of a text variable reads that variable. The names that a `for` or `set` statement of a
-title provides are left out. So are `scene_root` and the names that start with `ubq.`,
-which the engine fills. A name is listed whether a variable of that name exists or not.
-This check does not recurse into children and ignores variable bindings.
+keyframes of its text: the content of the token without the whitespace around it. A token
+also reads a text variable whose name differs from its content only in an unneeded emoji
+variation selector. A page reads the names in its two title templates, which the engine
+evaluates. A title token or statement can hold an expression, such as
+`{{ default(name, "none") }}` or `{% if name %}`, and the title reads the names in it. A
+title token whose content is the name of a text variable reads that variable. The names that
+a `for` or `set` statement of a title provides are left out. So are `scene_root` and the
+names that start with `ubq.`, which the engine fills. A name is listed whether a variable of
+that name exists or not. This check does not recurse into children and ignores variable
+bindings.
 ```javascript
 engine.block.setString(text, 'text/text', 'Dear {{ first }} {{ last }}');
 engine.block.findAllReferencedVariables(text); // ['first', 'last']
@@ -4664,8 +4680,10 @@ float properties. Image variables bind only to `fill/image/imageFileURI`,
 `BLOCK.PROPERTY_BOUND` until the binding is removed. A bound typeface also locks
 `setTypeface` and `setFont`. On a text block, a variable bound to `fill/solid/color` or
 the font size sets every run of the text, and `setTextColor` or `setTextFontSize` fails
-for any range. Keyframes, undo and scene loads still change it. Changing the
-design unit converts a bound length. A number variable whose bound properties all
+for any range. A variable bound to the line height also clears the line height of each
+paragraph of the block, and `setTextLineHeight` fails. The other captions of a caption's
+track take only the line height of the block. Keyframes, undo and scene loads still
+change a bound property. Changing the design unit converts a bound length. A number variable whose bound properties all
 hold its value converts with them. Otherwise the variable keeps its value, and the
 next variable write sets the lengths in the new unit.
 The call writes the property. So it can run an internal update, as
@@ -6808,7 +6826,7 @@ A gray, black or white that covers the largest part of the text is the default c
 applied, and the same rule applies to the background color. A pasted paragraph without a list keeps the list of
 the target paragraph. Without the `text/character` scope, only the text is inserted, with the style at the cursor.
 Without the `fill/change` scope, or when the text color is bound to a variable, no color is pasted. When the font
-size or the typeface of the block is bound to a variable, it is not pasted.
+size, the line height or the typeface of the block is bound to a variable, it is not pasted.
 While the block is being edited and no range is given, the selection is replaced and the cursor moves behind the
 inserted text.
 ```javascript
@@ -7586,6 +7604,8 @@ engine.block.setTextLineHeight(text, 1.5);
 engine.block.setTextLineHeight(text, 1.5, 0);
 engine.block.setTextLineHeight(text, null); // reset all paragraphs to block default
 ```
+The call fails with `BLOCK.PROPERTY_BOUND` while the line height of the block is bound to a
+variable.
 
 ```typescript
 setTextLineHeight(id: DesignBlockId, lineHeight: number | null, paragraphIndex?: number): void
@@ -7593,7 +7613,8 @@ setTextLineHeight(id: DesignBlockId, lineHeight: number | null, paragraphIndex?:
 
 **Parameters:**
 - `id` - The text block to modify.
-- `lineHeight` - The line height multiplier, or `null` to reset to the block-level default.
+- `lineHeight` - The line height multiplier, a finite value above 0, or `null` to reset to
+the block-level default.
 - `paragraphIndex` - The 0-based index of the paragraph to modify. Negative values apply to all paragraphs.
 
 ### getTextLineHeight()

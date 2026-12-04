@@ -9,6 +9,12 @@ class UBQ
 
 ## Members
 
+### cancelPendingCameraMoves()
+
+```swift
+func cancelPendingCameraMoves()
+```
+
 ### create(canvas:audioContext:)
 
 ```swift

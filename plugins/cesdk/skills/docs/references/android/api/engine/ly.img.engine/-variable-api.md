@@ -32,7 +32,7 @@ Destroy a value set and its values. When the set is active, no set is active aft
 abstract fun detachUses(key: String, type: VariableType? = null)
 ```
 
-Detach the uses of a key. Each property bound to it is unbound and keeps the value that it shows. Each {{key}} token of a text, a text keyframe and a page title becomes the plain text key. It does not become the value of the variable: "Dear {{name}}" becomes "Dear name". Title expressions stay. A variable of this key stays.
+Detach the uses of a key. Each property bound to it is unbound and keeps the value that it shows. Each {{key}} token of a text, a text keyframe and a page title becomes the plain text key. It does not become the value of the variable: "Dear {{name}}" becomes "Dear name". A token whose content differs from key only in an unneeded emoji variation selector becomes that content. Title expressions stay. A variable of this key stays.
 
 ### findAllOfType
 
@@ -48,7 +48,7 @@ Get all variables of one type. Note that findAll returns only text variables.
 abstract fun findAllUses(variable: String? = null): List<VariableUse>
 ```
 
-Find every use of the variables in the scene. A use is a bound property of a block. The block can be a part that a design block owns, such as a fill, a shape, an effect or a mask. A use is also a name that a text, a text keyframe or a page title reads. A name is listed whether a variable of that name exists or not, so a use of a removed variable shows. A text that reads a name twice gives one use.
+Find every use of the variables in the scene. A use is a bound property of a block. The block can be a part that a design block owns, such as a fill, a shape, an effect or a mask. A use is also a name that a text, a text keyframe or a page title reads. A name is listed whether a variable of that name exists or not, so a use of a removed variable shows. A token also reads a text variable whose name differs from its content only in an unneeded emoji variation selector. A text that reads a name twice gives one use.
 
 ### findAllValueSets
 
@@ -168,7 +168,7 @@ Get a text variable.
 abstract fun moveUses(from: String, to: String)
 ```
 
-Move the uses of a key to an existing variable. Each property bound to from that binds the type of to is bound to to, and takes the value that to shows. For a text variable to, each {{from}} token of a text, a text keyframe and a page title becomes {{to}}, as rename rewrites it. Only the uses that need the type of to move. The uses that need another type stay, and so do title expressions. A variable named from stays, and from can be a key with no variable. The call writes the bound properties. So it can run an internal update, as setNumber and setImage can.
+Move the uses of a key to an existing variable. Each property bound to from that binds the type of to is bound to to, and takes the value that to shows. For a text variable to, each {{from}} token of a text, a text keyframe and a page title becomes {{to}}, as rename rewrites it. A token whose content differs from from only in an unneeded emoji variation selector moves too. Only the uses that need the type of to move. The uses that need another type stay, and so do title expressions. A variable named from stays, and from can be a key with no variable. The call writes the bound properties. So it can run an internal update, as setNumber and setImage can.
 
 ### remove
 

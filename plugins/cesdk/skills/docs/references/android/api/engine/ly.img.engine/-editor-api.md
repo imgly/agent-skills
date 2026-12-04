@@ -344,6 +344,14 @@ abstract fun getRole(): String
 
 Get the current role of the user
 
+### getSafeAreaInsets
+
+```kotlin
+abstract fun getSafeAreaInsets(): SafeAreaInsets
+```
+
+Get the global safe area insets.
+
 ### getSelectedVectorNodeMirrorMode
 
 ```kotlin
@@ -834,6 +842,14 @@ abstract fun setRole(role: String)
 
 Set the role of the user and apply role-dependent defaults for scopes and settings
 
+### setSafeAreaInsets
+
+```kotlin
+abstract fun setSafeAreaInsets(left: Float? = null, top: Float? = null, right: Float? = null, bottom: Float? = null)
+```
+
+Set the global safe area insets: the canvas edges that your UI covers. Zoom, auto-fit and clamping keep content inside the insets. Panning and pinching do not, and nothing is clipped. Set all to 0 to disable them, the default. The prebuilt editor does not use them.
+
 ### setSelectedVectorNodeMirrorMode
 
 ```kotlin
@@ -1008,7 +1024,7 @@ Enable or disable delete mode for vector editing. When delete mode is active, cl
 abstract fun setVectorEditDrawMode(active: Boolean)
 ```
 
-Enable or disable draw (pen tool) mode for vector editing. When draw mode is active, a click on the canvas places a corner anchor, and a click-drag pulls out symmetric bezier handles. A click on the other end of the drawn path closes it. A click on an end of an open path continues that path, or joins it to the drawn path. Unlike the other vector edit sub-modes, draw mode can be on without an edited element. With an empty selection in vector edit mode, the first click creates a new vector path block. A global editor/add scope of Deny refuses that block. A text baseline can grow at either end, but it never gets another path. Draw mode turns off bend, add and delete mode, and each of them turn…
+Enable or disable draw (pen tool) mode for vector editing. When draw mode is active, a click on the canvas places a corner anchor, and a click-drag pulls out symmetric bezier handles. A click on the other end of the drawn path closes it, also where an anchor of another path is on the same spot. A click on an end of an open path continues that path, or joins it to the drawn path. Unlike the other vector edit sub-modes, draw mode can be on without an edited element. With an empty selection in vector edit mode, the first click creates a new vector path block. A global editor/add scope of Deny refuses that block. A text baseline can grow at either end, but it never gets another path. Draw mode…
 
 ### startAudioOutputDevice
 

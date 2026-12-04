@@ -570,7 +570,7 @@ Get all available properties of a block.
 abstract fun findAllReferencedVariables(block: DesignBlock): List<String>
 ```
 
-Get the names of the text variables that a block reads. Doesn't check the block's children or its variable bindings. A text or caption block reads the name in each {{ }} token of its text and of the keyframes of its text: the content of the token without the whitespace around it. A page reads the names in its two title templates, which the engine evaluates. A title token or statement can hold an expression, such as {{ default(name, "none") }} or {% if name %}, and the title reads the names in it. A title token whose content is the name of a text variable reads that variable. The names that a for or set statement of a title provides are left out. So are "scene_root" and the names that start…
+Get the names of the text variables that a block reads. Doesn't check the block's children or its variable bindings. A text or caption block reads the name in each {{ }} token of its text and of the keyframes of its text: the content of the token without the whitespace around it. A token also reads a text variable whose name differs from its content only in an unneeded emoji variation selector. A page reads the names in its two title templates, which the engine evaluates. A title token or statement can hold an expression, such as {{ default(name, "none") }} or {% if name %}, and the title reads the names in it. A title token whose content is the name of a text variable reads that variable.…
 
 ### findAllSelected
 
@@ -3752,7 +3752,7 @@ Sets kerning for a grapheme range. Applies an additional offset in em units on t
 abstract fun setTextLineHeight(block: DesignBlock, lineHeight: Float?, paragraphIndex: Int = -1)
 ```
 
-Sets the line height multiplier for a specific paragraph or all paragraphs of a text block. Required scope: "text/character"
+Sets the line height multiplier for a specific paragraph or all paragraphs of a text block. Required scope: "text/character" The call fails with BLOCK.PROPERTY_BOUND while the line height of the block is bound to a variable.
 
 ### setTextListLevel
 
@@ -3896,7 +3896,7 @@ Set a uri property of the given design block to the given value.
 abstract fun setVariableBinding(block: DesignBlock, property: String, key: String)
 ```
 
-Bind a block property to a color, number, image or typeface variable, and apply the variable's current value. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". A direct write to a bound property fails with BLOCK.PROPERTY_BOUND until the binding is removed. A bound typeface also locks setTypeface and setFont. On a text block, a variable bound to "fill/solid/color" or the font size sets every run of the text, and setTextColor or setTextFontSize fails for any range. Keyframes, undo……
+Bind a block property to a color, number, image or typeface variable, and apply the variable's current value. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". A direct write to a bound property fails with BLOCK.PROPERTY_BOUND until the binding is removed. A bound typeface also locks setTypeface and setFont. On a text block, a variable bound to "fill/solid/color" or the font size sets every run of the text, and setTextColor or setTextFontSize fails for any range. A variable bound…
 
 ### setVariantProperty
 
