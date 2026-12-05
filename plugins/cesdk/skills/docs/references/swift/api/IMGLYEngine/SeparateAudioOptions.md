@@ -15,7 +15,7 @@
 let alwaysOnTop: Bool
 ```
 
-If true, the audio blocks stay above every other child of `parent`, as with [`setAlwaysOnTop(_:enabled:)`](../blockapi/setalwaysontop(_:enabled:).md).
+If true, the audio blocks stay above every other child of `parent`, as with [`setAlwaysOnTop(_:enabled:)`](../blockapi/setalwaysontop(_:enabled:)-f3wn.md).
 
 ### index
 

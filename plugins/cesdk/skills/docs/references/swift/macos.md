@@ -57,6 +57,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/dev/macos/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/dev/macos/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/dev/macos/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/dev/macos/concepts/pages-7b6bae/)
@@ -68,6 +70,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [Assets](https://img.ly/docs/cesdk/dev/macos/concepts/assets-a84fdd/)
 
 #### [Editor State](https://img.ly/docs/cesdk/dev/macos/concepts/edit-modes-1f5b6c/)
+
+#### [Host Input and Interactions](https://img.ly/docs/cesdk/dev/macos/concepts/host-input-352221/)
 
 #### [Templating](https://img.ly/docs/cesdk/dev/macos/concepts/templating-f94385/)
 
@@ -260,6 +264,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/dev/macos/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/dev/macos/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/dev/macos/text/text-on-path-e3b8a2/)
+- [Text Warp](https://img.ly/docs/cesdk/dev/macos/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/dev/macos/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/macos/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/dev/macos/text/auto-size-5331b3/)

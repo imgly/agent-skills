@@ -48,6 +48,14 @@ A WebM audio file, Opus by default, from BlockApi.exportAudio.
 enum entry BINARY
 ```
 
+### GIF
+
+```kotlin
+enum entry GIF
+```
+
+An animated GIF that loops forever, from BlockApi.exportVideo. It has no audio and at most 50 frames per second.
+
 ### JPEG
 
 ```kotlin

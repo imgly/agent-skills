@@ -132,7 +132,7 @@ An optional target width. If used, the block will be rendered large enough that 
 val timeOffset: Double = 0.0
 ```
 
-The time offset in seconds of the page's timeline from which the video starts. For a scene, the timeline of all its pages. Read by the BlockApi.exportVideo overloads that take no timeOffset parameter. The default value is 0.
+The time offset in seconds of the page's timeline from which the video starts. For a scene, the timeline of all its pages. For a block on a page, the timeline of that page. Read by the BlockApi.exportVideo overloads that take no timeOffset parameter. The default value is 0.
 
 ### videoBitrate
 

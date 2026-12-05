@@ -68,6 +68,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/dev/node/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/dev/node/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/dev/node/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/dev/node/concepts/pages-7b6bae/)

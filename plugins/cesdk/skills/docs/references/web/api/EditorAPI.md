@@ -227,6 +227,83 @@ isInteractionActive(): boolean
 
 **Returns:** True if an interaction runs.
 
+### updateGestureInteraction()
+
+Update the running Gesture interaction with the state of two fingers.
+The first call starts the two-finger part and cancels the one-finger press, as a second finger does. A later
+`updateInteraction` ends the two-finger part, as lifting one finger does. The remaining finger then moves
+nothing until the next press. The next engine update applies the update.
+
+```typescript
+updateGestureInteraction(x: number, y: number, scale: number, rotation: number): void
+```
+
+**Parameters:**
+- `x` - The x coordinate of the centroid of the two fingers.
+- `y` - The y coordinate of the centroid of the two fingers.
+- `scale` - The distance between the fingers divided by that distance when this two-finger part began.
+- `rotation` - The turn of the fingers since this two-finger part began, in radians.
+
+### findInteractionAtScreenPoint()
+
+Find what a press at a screen point starts, as a pointer press of the current pointer type there would.
+A handle of the selection comes first, then the selected block (`Move`, or `TextSelect` in the Text edit
+mode), then `SelectRect` on the empty canvas for the Mouse pointer type. Every other press is a `Gesture`.
+Points are in the screen space of `findBlocksAtScreenPoint`: CSS pixels from the top left of the canvas.
+
+```typescript
+findInteractionAtScreenPoint(x: number, y: number): InteractionTarget
+```
+
+**Parameters:**
+- `x` - The x coordinate of the press.
+- `y` - The y coordinate of the press.
+
+**Returns:** The kind and the handle position to pass to `beginInteraction`.
+
+### tapAtScreenPoint()
+
+Tap or click at a screen point, as a press and a release of the current pointer type there would.
+The selection rules apply as for a pointer: scopes, pages, groups, and entering a group on the second tap.
+A tap on the empty canvas deselects. A second tap within 500 ms counts as a double tap, so it enters the
+Text or Crop edit mode or places the text cursor. Points are in the screen space of
+`findBlocksAtScreenPoint`.
+
+```typescript
+tapAtScreenPoint(x: number, y: number): DesignBlockId[]
+```
+
+**Parameters:**
+- `x` - The x coordinate of the tap.
+- `y` - The y coordinate of the tap.
+
+**Returns:** The selected blocks afterwards.
+
+### setPointerType()
+
+Set the pointer type that the semantic input calls act as.
+`Touch` makes hit areas larger, uses the touch drag and tap thresholds, shows no hover highlight, and lets
+a press stop camera animations. It applies to `findBlocksAtScreenPoint`, `findInteractionAtScreenPoint`,
+`tapAtScreenPoint` and the interactions. A pointer event of the platform input sets the pointer type of its
+own device until this is called again. `Mouse` by default.
+
+```typescript
+setPointerType(type: PointerType): void
+```
+
+**Parameters:**
+- `type` - The pointer type.
+
+### getPointerType()
+
+Query the pointer type that the semantic input calls act as.
+
+```typescript
+getPointerType(): PointerType
+```
+
+**Returns:** The pointer type.
+
 ## Vector Edit
 
 ### hasSelectedVectorNode()
@@ -588,6 +665,7 @@ removeUndoStep(): void
 Undo one step in the active history if an undo step is available.
 Scene edits made since the last undo step are discarded. Call addUndoStep first, so that
 redo can restore them.
+In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
 ```javascript
 engine.editor.undo();
 ```
@@ -601,6 +679,7 @@ undo(): void
 Redo one step in the active history if a redo step is available.
 Scene edits made since the last undo step are discarded. Call addUndoStep first
 to keep them, which clears the redo steps.
+In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
 ```javascript
 engine.editor.redo();
 ```

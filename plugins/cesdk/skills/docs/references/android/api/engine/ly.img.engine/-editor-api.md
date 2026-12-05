@@ -200,6 +200,14 @@ abstract fun findAllTransientResources(): List<Pair<Uri, Int>>
 
 Returns the Uris and sizes of all resources whose data would be lost if the scene was exported. Note: This function is useful for determining which resources need to be relocated (e.g., to a CDN) before exporting a scene since the resources are not included in the exported scene.
 
+### findInteractionAtScreenPoint
+
+```kotlin
+abstract fun findInteractionAtScreenPoint(x: Float, y: Float): InteractionTarget
+```
+
+Find what a press at a screen point starts, as a pointer press of the current pointer type there would. A handle of the selection comes first, then the selected block (InteractionKind.MOVE, or InteractionKind.TEXT_SELECT in the Text edit mode), then InteractionKind.SELECT_RECT on the empty canvas for PointerType.MOUSE. Every other press is a InteractionKind.GESTURE. Points are in the screen space of BlockApi.findBlocksAtScreenPoint.
+
 ### finishVectorDrawPath
 
 ```kotlin
@@ -327,6 +335,14 @@ abstract fun getMovementConstraint(block: DesignBlock): ResolvedMovementConstrai
 ```
 
 Get the effective movement constraint for a block, picking the most specific matching rule: block page slice parent page blockType scene-wide. The returned ResolvedMovementConstraint.overshoot is a fraction of the block's own size.
+
+### getPointerType
+
+```kotlin
+abstract fun getPointerType(): PointerType
+```
+
+Query the pointer type that the semantic input calls act as.
 
 ### getResourceData
 
@@ -672,7 +688,7 @@ Subscribe to changes to the editor state.
 abstract fun redo()
 ```
 
-Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps.
+Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps. In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
 
 ### releaseMemory
 
@@ -718,6 +734,10 @@ Remove the scene-wide default movement constraint. Removing a scope falls throug
 
 ```kotlin
 abstract fun removeSizeConstraint(block: DesignBlock)
+```
+
+```kotlin
+abstract fun removeSizeConstraint(blocks: List<DesignBlock>)
 ```
 
 Remove the size constraint of a block.
@@ -820,6 +840,10 @@ Set a scope to be globally allowed, denied, or deferred to the block-level.
 abstract fun setHighlightingEnabled(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setHighlightingEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Enable or disable selection and hover highlighting for a block.
 
 ### setMovementConstraint
@@ -833,6 +857,14 @@ abstract fun setMovementConstraint(rules: List<MovementConstraintRule>)
 ```
 
 Set a rule that limits how far blocks can be positioned outside their parent page during user interactions (drag, resize, touch gestures, crop, nudge). Programmatic API calls are not affected. MovementConstraintRule.overshoot is a non-negative fraction of the moved block's own size: 0f pins blocks fully inside the page, 0.3f allows 30% to extend past the page bounds. The rule's MovementConstraintRule.scope determines which blocks it applies to.
+
+### setPointerType
+
+```kotlin
+abstract fun setPointerType(type: PointerType)
+```
+
+Set the pointer type that the semantic input calls act as. PointerType.TOUCH makes hit areas larger, uses the touch drag and tap thresholds, shows no hover highlight, and lets a press stop camera animations. PointerType.MOUSE by default. It applies to BlockApi.findBlocksAtScreenPoint, findInteractionAtScreenPoint, tapAtScreenPoint and the interactions. A touch event of the platform input sets the pointer type of its own device until this is called again.
 
 ### setRole
 
@@ -862,6 +894,10 @@ Set the bezier handle mirror mode for the currently selected vector node. Mirror
 
 ```kotlin
 abstract fun setSelectionEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setSelectionEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable selection for a block.
@@ -926,6 +962,10 @@ Set a string setting.
 
 ```kotlin
 abstract fun setSizeConstraint(block: DesignBlock, constraint: SizeConstraint)
+```
+
+```kotlin
+abstract fun setSizeConstraint(blocks: List<DesignBlock>, constraint: SizeConstraint)
 ```
 
 Set the smallest and the largest frame size that user interactions can give a block, in design units. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. A block that is outside its range can move toward it, but not further out. A group, a track or a multi-selection scales by one factor, so the range of each scaled block holds it. The ranges of the children of a group do not. The constraint is saved with the scene. Use removeSizeConstraint to clear it.
@@ -1042,6 +1082,14 @@ abstract fun supportsP3(): Boolean
 
 Returns whether the engine supports displaying and working in the P3 color space on the current device. If supported, the engine can be switched to a P3 color space using the "features/p3WorkingColorSpace" setting.
 
+### tapAtScreenPoint
+
+```kotlin
+abstract fun tapAtScreenPoint(x: Float, y: Float): List<DesignBlock>
+```
+
+Tap or click at a screen point, as a press and a release of the current pointer type there would. The selection rules apply as for a pointer: scopes, pages, groups, and entering a group on the second tap. A tap on the empty canvas deselects. Taps count for BlockApi.onClickedWithCount, and a second tap enters the Text or Crop edit mode or places the text cursor, as a double tap does. Two taps count as a double tap when they are less than 500 ms apart on the system clock. Points are in the screen space of BlockApi.findBlocksAtScreenPoint.
+
 ### toggleSelectedVectorNodeSmooth
 
 ```kotlin
@@ -1056,7 +1104,15 @@ Toggle the currently selected vector node between smooth (bezier handles) and co
 abstract fun undo()
 ```
 
-Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them.
+Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
+
+### updateGestureInteraction
+
+```kotlin
+abstract fun updateGestureInteraction(x: Float, y: Float, scale: Float, rotation: Float)
+```
+
+Update the running InteractionKind.GESTURE interaction with the state of two fingers. The first call starts the two-finger part and cancels the one-finger press, as a second finger does. A later updateInteraction ends the two-finger part, as lifting one finger does. The remaining finger then moves nothing until the next press. The update runs no engine update: the next engine update applies it, as it does for a pointer event.
 
 ### updateInteraction
 

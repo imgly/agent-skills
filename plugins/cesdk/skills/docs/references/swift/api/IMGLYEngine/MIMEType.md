@@ -21,6 +21,14 @@ init?(rawValue: String)
 case binary
 ```
 
+### MIMEType.gif
+
+```swift
+case gif
+```
+
+An animated GIF that loops forever, from `exportVideo`. It has no audio and at most 50 frames per second.
+
 ### MIMEType.jpeg
 
 ```swift

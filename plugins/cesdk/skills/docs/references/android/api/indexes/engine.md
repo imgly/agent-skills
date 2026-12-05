@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 416 generated API digests.
+Complete catalog of 418 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -250,6 +250,7 @@ Complete catalog of 416 generated API digests.
 - [HorizontalTextAlignment \[deprecated\]](<../engine/ly.img.engine/-horizontal-text-alignment.md>) — `ly.img.engine`
 - [InteractionKind](<../engine/ly.img.engine/-interaction-kind.md>) — `ly.img.engine`
 - [InteractionModifiers](<../engine/ly.img.engine/-interaction-modifiers.md>) — `ly.img.engine`
+- [InteractionTarget](<../engine/ly.img.engine/-interaction-target.md>) — `ly.img.engine`
 - [JoinVideosProgress](<../engine/ly.img.engine/-join-videos-progress.md>) — `ly.img.engine`
 - [Keyframe](<../engine/ly.img.engine/-keyframe.md>) — `ly.img.engine`
 - [KeyframeEasing](<../engine/ly.img.engine/-keyframe-easing.md>) — `ly.img.engine`
@@ -291,6 +292,7 @@ Complete catalog of 416 generated API digests.
 - [OutputProfileMode](<../engine/ly.img.engine/-output-profile-mode.md>) — `ly.img.engine`
 - [PathVertex](<../engine/ly.img.engine/-path-vertex.md>) — `ly.img.engine`
 - [PdfXConformance](<../engine/ly.img.engine/-pdf-x-conformance.md>) — `ly.img.engine`
+- [PointerType](<../engine/ly.img.engine/-pointer-type.md>) — `ly.img.engine`
 - [PositionMode](<../engine/ly.img.engine/-position-mode.md>) — `ly.img.engine`
 - [ProfileColorSpace](<../engine/ly.img.engine/-profile-color-space.md>) — `ly.img.engine`
 - [ProfileRole](<../engine/ly.img.engine/-profile-role.md>) — `ly.img.engine`

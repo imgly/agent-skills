@@ -57,6 +57,10 @@ Add a source to the sourceSet property of the given block. If there already exis
 abstract fun adjustCropToFillFrame(block: DesignBlock, minScaleRatio: Float)
 ```
 
+```kotlin
+abstract fun adjustCropToFillFrame(blocks: List<DesignBlock>, minScaleRatio: Float)
+```
+
 Adjust the crop position/scale to at least fill the crop frame. On a page with a bleed, the content also covers the bleed, and the ratio includes the bleed. This needs the setting page/imageFillCoversBleed, which is on by default. Required scope: "layer/crop"
 
 ### alignHorizontally
@@ -137,12 +141,20 @@ Waits until the canvas has drawn a block with all of its content. The wait ends 
 abstract fun bringForward(block: DesignBlock)
 ```
 
+```kotlin
+abstract fun bringForward(blocks: List<DesignBlock>)
+```
+
 Updates the sorting order of this block and all of its superjacent siblings so that the given block has a higher sorting order than the next superjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by.
 
 ### bringToFront
 
 ```kotlin
 abstract fun bringToFront(block: DesignBlock)
+```
+
+```kotlin
+abstract fun bringToFront(blocks: List<DesignBlock>)
 ```
 
 Updates the sorting order of this block and all of its manually created siblings so that the given block has the highest sorting order. If the block is parented to a track, it is first moved up in the hierarchy.
@@ -191,6 +203,10 @@ Perform a boolean operation on the given blocks. All blocks must be combinable. 
 
 ```kotlin
 abstract fun convertToComponent(block: DesignBlock)
+```
+
+```kotlin
+abstract fun convertToComponent(blocks: List<DesignBlock>)
 ```
 
 Makes a block a main component, so that instances can follow it.
@@ -378,12 +394,20 @@ Create a new block. New text and graphic blocks use clip/defaultDurationValue (5
 abstract fun destroy(block: DesignBlock)
 ```
 
+```kotlin
+abstract fun destroy(blocks: List<DesignBlock>)
+```
+
 Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. This holds for the last page slice too: its page becomes an empty page without page slices, at the same size. To keep the content, move the page slice out with movePageSliceOutOfPage first. Destroying a page slice runs an internal update. A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed (BLOCK.INSTANCE_STRUCTURE_LOCKED). Destroying the scene removes each custom shader program that no remaining block uses. Required scope: "lifecycle/destroy"
 
 ### detachInstance
 
 ```kotlin
 abstract fun detachInstance(instance: DesignBlock)
+```
+
+```kotlin
+abstract fun detachInstance(blocks: List<DesignBlock>)
 ```
 
 Turns an instance into plain blocks that no longer follow the main component.
@@ -408,6 +432,10 @@ Distribute multiple blocks vertically within their bounding box so that the spac
 
 ```kotlin
 abstract fun duplicate(block: DesignBlock, attachToParent: Boolean = true): DesignBlock
+```
+
+```kotlin
+abstract fun duplicate(blocks: List<DesignBlock>, attachToParent: Boolean = true): List<DesignBlock>
 ```
 
 Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: "lifecycle/duplicate" If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page, also while features/implicitUpdatesEnabled is off. A block that a page slice owns ge…
@@ -512,6 +540,10 @@ Exports a design block element as a file of the given mime type. The export of a
 
 ```kotlin
 abstract fun fillParent(block: DesignBlock)
+```
+
+```kotlin
+abstract fun fillParent(blocks: List<DesignBlock>)
 ```
 
 Resize and position a block to entirely fill its parent block. The crop values of the block, except for the flip and crop rotation, are reset if it can be cropped. If the size of the block's fill is unknown, the content fill mode is changed from Crop to Cover to prevent invalid crop values. A block that follows a transform parent stops following it. A page slice takes its position from its page, so the call fails with BLOCK.POSITION_PARENT_CONTROLLED on one. Required scope: "layer/move" - "layer/resize"
@@ -628,6 +660,14 @@ abstract fun findBlocksByColor(block: DesignBlock, color: Color): List<DesignBlo
 
 Find the blocks in the subtree of a block that use a color. The search reads the same properties as getUsedColors and compares colors the same way.
 
+### findBlocksWithProperty
+
+```kotlin
+abstract fun findBlocksWithProperty(blocks: List<DesignBlock>, property: String): List<DesignBlock>
+```
+
+Find the blocks of a list that a list call setting a property would take. Keeps each block that has the property and passes every check of that call: its scope, its variable binding and the checks of the setter of the property. A block that the list repeats is kept once. Scopes count only while the debug/enforceScopesInAPIs setting is on.
+
 ### findByKind
 
 ```kotlin
@@ -703,12 +743,20 @@ Replaces the compound shape of a combination with one vector path of its outline
 abstract fun flipCropHorizontal(block: DesignBlock)
 ```
 
+```kotlin
+abstract fun flipCropHorizontal(blocks: List<DesignBlock>)
+```
+
 Adjusts the crop in order to flip the content along its own horizontal axis.
 
 ### flipCropVertical
 
 ```kotlin
 abstract fun flipCropVertical(block: DesignBlock)
+```
+
+```kotlin
+abstract fun flipCropVertical(blocks: List<DesignBlock>)
 ```
 
 Adjusts the crop in order to flip the content along its own vertical axis.
@@ -2020,6 +2068,14 @@ abstract fun hasMetadata(block: DesignBlock, key: String): Boolean
 
 Check if the block has metadata associated with the key.
 
+### hasSameValue
+
+```kotlin
+abstract fun hasSameValue(blocks: List<DesignBlock>, property: String): Boolean
+```
+
+Check whether every block of a list holds the same value of a property. A text block whose runs hold more than one font size (text/fontSize) or text color (fill/solid/color) counts as different, also as the only block of the list. An empty list holds the same value.
+
 ### hasTransformAnchor
 
 ```kotlin
@@ -2579,6 +2635,10 @@ Removes the effect at the given index. Required scope: "appearance/effect"
 abstract fun removeKeyframes(block: DesignBlock, property: String)
 ```
 
+```kotlin
+abstract fun removeKeyframes(blocks: List<DesignBlock>, property: String)
+```
+
 Remove the keyframe track of a block property, so the static value applies again. Does nothing for an animatable property without keyframes. Throws BLOCK.KEYFRAMES_PROPERTY_NOT_ANIMATABLE when the property has no keyframes and isPropertyAnimatable returns false. Required scope: the scopes that setKeyframes needs for the removed track.
 
 ### removeMask
@@ -2595,6 +2655,10 @@ Removes the mask at the given index. The mask block is not destroyed. Required s
 abstract fun removeMetadata(block: DesignBlock, key: String)
 ```
 
+```kotlin
+abstract fun removeMetadata(blocks: List<DesignBlock>, key: String)
+```
+
 Remove metadata associated with the key from the given block.
 
 ### removeModifier
@@ -2609,6 +2673,10 @@ Removes the modifier at the given index from the modifiers of a shape. The modif
 
 ```kotlin
 abstract fun removePageDurationSource(block: DesignBlock)
+```
+
+```kotlin
+abstract fun removePageDurationSource(blocks: List<DesignBlock>)
 ```
 
 Remove the block as duration source block for the page. If a scene or page given set as block, it is deactivated for all blocks in the scene or page.
@@ -2635,6 +2703,10 @@ Removes the text animator at the given index from a block. The text animator is 
 abstract fun removeText(block: DesignBlock, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun removeText(blocks: List<DesignBlock>)
+```
+
 Removes selected range of text of the given text block. Required scope: "text/edit"
 
 ### removeTransition
@@ -2643,12 +2715,20 @@ Removes selected range of text of the given text block. Required scope: "text/ed
 abstract fun removeTransition(block: DesignBlock)
 ```
 
+```kotlin
+abstract fun removeTransition(blocks: List<DesignBlock>)
+```
+
 Removes the outgoing transition of a clip or a page. The removed transition block is detached but not destroyed automatically. Removing from a block without an assigned transition is a no-op.
 
 ### removeVariableBinding
 
 ```kotlin
 abstract fun removeVariableBinding(block: DesignBlock, property: String)
+```
+
+```kotlin
+abstract fun removeVariableBinding(blocks: List<DesignBlock>, property: String)
 ```
 
 Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound.
@@ -2683,12 +2763,20 @@ Replaces a subshape of a compound shape, at any depth of nested compound shapes.
 abstract fun replaceTextWithHTML(block: DesignBlock, html: String, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun replaceTextWithHTML(blocks: List<DesignBlock>, html: String)
+```
+
 Replaces a range of a text block with the text and the formatting of HTML, such as the HTML of a paste. HTML from getTextAsHTML sets every property it carries. Its typeface applies only when a typeface of the scene holds its font file. Otherwise the text keeps the typeface at the cursor, with the weight and style of the source. HTML of another app, such as Google Docs, Word, a web page or an Apple app, sets weight, italic and decorations. It also sets the script style, case, colors, font size, letter spacing, line height, lists and alignment. A CSS px is one pixel of a scene whose font size unit is the pixel. The text takes the first font family of the HTML that a typeface of the asset sour…
 
 ### replaceText
 
 ```kotlin
 abstract fun replaceText(block: DesignBlock, text: String, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun replaceText(blocks: List<DesignBlock>, text: String)
 ```
 
 Inserts the given text into the selected range of the text block. Required scope: "text/edit"
@@ -2699,12 +2787,20 @@ Inserts the given text into the selected range of the text block. Required scope
 abstract fun resetCrop(block: DesignBlock)
 ```
 
+```kotlin
+abstract fun resetCrop(blocks: List<DesignBlock>)
+```
+
 Resets the manually set crop of the given design block. The block's content fill mode is set to ContentFillMode.COVER. If the block has a fill, the crop values are updated so that it covers the block. Required scope: "layer/crop"
 
 ### resetInstance
 
 ```kotlin
 abstract fun resetInstance(instance: DesignBlock)
+```
+
+```kotlin
+abstract fun resetInstance(blocks: List<DesignBlock>)
 ```
 
 Removes all overrides of an instance.
@@ -2741,6 +2837,10 @@ Saves the given blocks to a proprietary string. If given the root of a block hie
 
 ```kotlin
 abstract fun scale(block: DesignBlock, scale: Float, @FloatRange(from = 0.0, to = 1.0)anchorX: Float, @FloatRange(from = 0.0, to = 1.0)anchorY: Float)
+```
+
+```kotlin
+abstract fun scale(blocks: List<DesignBlock>, scale: Float, @FloatRange(from = 0.0, to = 1.0)anchorX: Float, @FloatRange(from = 0.0, to = 1.0)anchorY: Float)
 ```
 
 Scales the block and all of its children proportionally around the specified relative anchor point. This updates the position, size and style properties (e.g. stroke width) of the block and its children. With the setting features/implicitUpdatesEnabled off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, every child of it and each transform parent. That update also lays out every other pending change. Required scope: "layer/resize" Scaling a page slice changes its size, and the page places its page slices again. A scale of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID.
@@ -2783,12 +2883,20 @@ Selects the given block and deselects all other blocks.
 abstract fun sendBackward(block: DesignBlock)
 ```
 
+```kotlin
+abstract fun sendBackward(blocks: List<DesignBlock>)
+```
+
 Updates the sorting order of this block and all of its manually created and subjacent siblings so that the given block will have a lower sorting order than the next subjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by.
 
 ### sendToBack
 
 ```kotlin
 abstract fun sendToBack(block: DesignBlock)
+```
+
+```kotlin
+abstract fun sendToBack(blocks: List<DesignBlock>)
 ```
 
 Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy.
@@ -2815,12 +2923,20 @@ Edits one subshape of a block's compound shape with the transform handles, in pl
 abstract fun setAlwaysOnBottom(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setAlwaysOnBottom(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Update the block's always-on-bottom property. If true, this blocks's global sorting order is automatically adjusted to be lower than all other siblings without this property. If more than one block is set to be always-on-bottom, the child order decides which is on the bottom. A page slice fails with BLOCK.TYPE_CANNOT_BE_ARRANGED, because its place in the page is its reading order.
 
 ### setAlwaysOnTop
 
 ```kotlin
 abstract fun setAlwaysOnTop(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setAlwaysOnTop(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Update the block's always-on-top property. If true, this blocks's global sorting order is automatically adjusted to be higher than all other siblings without this property. If more than one block is set to be always-on-top, the child order decides which is on top. A page slice fails with BLOCK.TYPE_CANNOT_BE_ARRANGED, because its place in the page is its reading order.
@@ -2831,6 +2947,10 @@ Update the block's always-on-top property. If true, this blocks's global sorting
 abstract fun setAudioFadeIn(block: DesignBlock, duration: Double, easing: AnimationEasingType = AnimationEasingType.LINEAR)
 ```
 
+```kotlin
+abstract fun setAudioFadeIn(blocks: List<DesignBlock>, duration: Double, easing: AnimationEasingType = AnimationEasingType.LINEAR)
+```
+
 Set an audio fade-in for the given block. The audio ramps up from silence to the block's volume over the given duration at the start of the block.
 
 ### setAudioFadeOut
@@ -2839,12 +2959,20 @@ Set an audio fade-in for the given block. The audio ramps up from silence to the
 abstract fun setAudioFadeOut(block: DesignBlock, duration: Double, easing: AnimationEasingType = AnimationEasingType.LINEAR)
 ```
 
+```kotlin
+abstract fun setAudioFadeOut(blocks: List<DesignBlock>, duration: Double, easing: AnimationEasingType = AnimationEasingType.LINEAR)
+```
+
 Set an audio fade-out for the given block. The audio ramps down from the block's volume to silence over the given duration at the end of the block.
 
 ### setBackgroundColorEnabled
 
 ```kotlin
 abstract fun setBackgroundColorEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setBackgroundColorEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable the background of the given design block. Required scope: "fill/change"
@@ -2864,12 +2992,20 @@ Set the background color of the given design block. Required scope: "fill/change
 abstract fun setBlendMode(block: DesignBlock, blendMode: BlendMode)
 ```
 
+```kotlin
+abstract fun setBlendMode(blocks: List<DesignBlock>, blendMode: BlendMode)
+```
+
 Set the blend mode of the given design block. Required scope: "layer/blendMode"
 
 ### setBlurEnabled
 
 ```kotlin
 abstract fun setBlurEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setBlurEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable the blur of the given design block.
@@ -2888,6 +3024,10 @@ Connects block's blur to the given blurBlock. Required scope: "appearance/blur"
 abstract fun setBoolean(block: DesignBlock, property: String, value: Boolean)
 ```
 
+```kotlin
+abstract fun setBoolean(blocks: List<DesignBlock>, property: String, value: Boolean)
+```
+
 Set a boolean property of the given design block to the given value.
 
 ### setCaptionStart
@@ -2904,12 +3044,20 @@ Moves the start of a caption and keeps its end, as a trim of the start does. Eac
 abstract fun setClipped(block: DesignBlock, clipped: Boolean)
 ```
 
+```kotlin
+abstract fun setClipped(blocks: List<DesignBlock>, clipped: Boolean)
+```
+
 Update a block's clipped state. A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them. Required scope: "layer/clipping"
 
 ### setColor
 
 ```kotlin
 abstract fun setColor(block: DesignBlock, property: String, value: Color)
+```
+
+```kotlin
+abstract fun setColor(blocks: List<DesignBlock>, property: String, value: Color)
 ```
 
 Set a color property of the given design block to the given value.
@@ -2928,12 +3076,20 @@ Sets a published property on an instance as text. This is an override.
 abstract fun setContentFillHorizontalAlignment(block: DesignBlock, alignment: HorizontalContentFillAlignment)
 ```
 
+```kotlin
+abstract fun setContentFillHorizontalAlignment(blocks: List<DesignBlock>, alignment: HorizontalContentFillAlignment)
+```
+
 Set the horizontal alignment of the content fill inside the block. Only affects ContentFillMode.CONTAIN and ContentFillMode.COVER; has no visible effect in ContentFillMode.CROP, where the user positions the content explicitly. Required scope: "layer/crop"
 
 ### setContentFillMode
 
 ```kotlin
 abstract fun setContentFillMode(block: DesignBlock, mode: ContentFillMode)
+```
+
+```kotlin
+abstract fun setContentFillMode(blocks: List<DesignBlock>, mode: ContentFillMode)
 ```
 
 Set a block's content fill mode. Required scope: "layer/crop"
@@ -2944,12 +3100,20 @@ Set a block's content fill mode. Required scope: "layer/crop"
 abstract fun setContentFillVerticalAlignment(block: DesignBlock, alignment: VerticalContentFillAlignment)
 ```
 
+```kotlin
+abstract fun setContentFillVerticalAlignment(blocks: List<DesignBlock>, alignment: VerticalContentFillAlignment)
+```
+
 Set the vertical alignment of the content fill inside the block. Only affects ContentFillMode.CONTAIN and ContentFillMode.COVER; has no visible effect in ContentFillMode.CROP, where the user positions the content explicitly. Required scope: "layer/crop"
 
 ### setCropAspectRatioLocked
 
 ```kotlin
 abstract fun setCropAspectRatioLocked(block: DesignBlock, locked: Boolean)
+```
+
+```kotlin
+abstract fun setCropAspectRatioLocked(blocks: List<DesignBlock>, locked: Boolean)
 ```
 
 Set whether the crop aspect ratio should be locked for the given block. When enabled, the block will have a FixedAspectRatioTag and crop handles will maintain aspect ratio. When disabled, the FixedAspectRatioTag will be removed and free resizing is allowed. Required scope: "layer/crop"
@@ -2960,12 +3124,20 @@ Set whether the crop aspect ratio should be locked for the given block. When ena
 abstract fun setCropRotation(block: DesignBlock, rotation: Float)
 ```
 
+```kotlin
+abstract fun setCropRotation(blocks: List<DesignBlock>, rotation: Float)
+```
+
 Set the crop rotation of the given design block. Required scope: "layer/crop"
 
 ### setCropScaleRatio
 
 ```kotlin
 abstract fun setCropScaleRatio(block: DesignBlock, scaleRatio: Float)
+```
+
+```kotlin
+abstract fun setCropScaleRatio(blocks: List<DesignBlock>, scaleRatio: Float)
 ```
 
 Set the crop scale ratio of the given design block. This will uniformly scale the content up or down. The center of the scale operation is the center of the crop frame. On a page with a bleed, the ratio and the center of the scale include the bleed. This needs the setting page/imageFillCoversBleed, which is on by default. Required scope: "layer/crop"
@@ -2976,12 +3148,20 @@ Set the crop scale ratio of the given design block. This will uniformly scale th
 abstract fun setCropScaleX(block: DesignBlock, scaleX: Float)
 ```
 
+```kotlin
+abstract fun setCropScaleX(blocks: List<DesignBlock>, scaleX: Float)
+```
+
 Set the crop scale in x direction of the given design block. Required scope: "layer/crop"
 
 ### setCropScaleY
 
 ```kotlin
 abstract fun setCropScaleY(block: DesignBlock, scaleY: Float)
+```
+
+```kotlin
+abstract fun setCropScaleY(blocks: List<DesignBlock>, scaleY: Float)
 ```
 
 Set the crop scale in y direction of the given design block. Required scope: "layer/crop"
@@ -2992,12 +3172,20 @@ Set the crop scale in y direction of the given design block. Required scope: "la
 abstract fun setCropTranslationX(block: DesignBlock, translationX: Float)
 ```
 
+```kotlin
+abstract fun setCropTranslationX(blocks: List<DesignBlock>, translationX: Float)
+```
+
 Set the crop translation in x direction of the given design block. Required scope: "layer/crop"
 
 ### setCropTranslationY
 
 ```kotlin
 abstract fun setCropTranslationY(block: DesignBlock, translationY: Float)
+```
+
+```kotlin
+abstract fun setCropTranslationY(blocks: List<DesignBlock>, translationY: Float)
 ```
 
 Set the crop translation in y direction of the given design block. Required scope: "layer/crop"
@@ -3008,12 +3196,20 @@ Set the crop translation in y direction of the given design block. Required scop
 abstract fun setCustomShaderInputs(effect: DesignBlock, inputs: List<CustomShaderInputBinding>)
 ```
 
+```kotlin
+abstract fun setCustomShaderInputs(blocks: List<DesignBlock>, inputs: List<CustomShaderInputBinding>)
+```
+
 Replace the named inputs of a custom_shader effect. Each source must identify an existing image fill, video fill or audio block. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets feedback state. An effect takes at most one audio block. The shader reads its sound in iAudioLevel, iAudioSpectrum[32] and iAudioWaveform[64], before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it.
 
 ### setCustomShaderProgram
 
 ```kotlin
 abstract fun setCustomShaderProgram(effect: DesignBlock, id: String)
+```
+
+```kotlin
+abstract fun setCustomShaderProgram(blocks: List<DesignBlock>, id: String)
 ```
 
 Assign a registered program to a custom_shader effect or a custom-shader transition. An empty ID clears the assignment. A successful change resets the instance's feedback state. Note that a transition runs each frame without state. Its passes read the CustomShaderChannelSource.TRANSITION_OUTGOING and CustomShaderChannelSource.TRANSITION_INCOMING clips, earlier passes of the same frame and the eased progress in iProgress. A program with other channel sources causes an error for a transition. A program that reads a transition clip causes an error for an effect. The audio uniforms of a transition read 0. Note that a transition without a program, or with a program that cannot run, draws the out…
@@ -3024,12 +3220,20 @@ Assign a registered program to a custom_shader effect or a custom-shader transit
 abstract fun setDouble(block: DesignBlock, property: String, value: Double)
 ```
 
+```kotlin
+abstract fun setDouble(blocks: List<DesignBlock>, property: String, value: Double)
+```
+
 Set a double property of the given design block to the given value.
 
 ### setDropShadowBlurRadiusX
 
 ```kotlin
 abstract fun setDropShadowBlurRadiusX(block: DesignBlock, blurRadiusX: Float)
+```
+
+```kotlin
+abstract fun setDropShadowBlurRadiusX(blocks: List<DesignBlock>, blurRadiusX: Float)
 ```
 
 Set the drop shadow's blur radius on the x axis of the given design block. Required scope: "appearance/shadow"
@@ -3040,12 +3244,20 @@ Set the drop shadow's blur radius on the x axis of the given design block. Requi
 abstract fun setDropShadowBlurRadiusY(block: DesignBlock, blurRadiusY: Float)
 ```
 
+```kotlin
+abstract fun setDropShadowBlurRadiusY(blocks: List<DesignBlock>, blurRadiusY: Float)
+```
+
 Set the drop shadow's blur radius on the y axis of the given design block. Required scope: "appearance/shadow"
 
 ### setDropShadowClip
 
 ```kotlin
 abstract fun setDropShadowClip(block: DesignBlock, clip: Boolean)
+```
+
+```kotlin
+abstract fun setDropShadowClip(blocks: List<DesignBlock>, clip: Boolean)
 ```
 
 Set the drop shadow's clipping of the given design block. (Only applies to shapes.) Required scope: "appearance/shadow"
@@ -3056,12 +3268,20 @@ Set the drop shadow's clipping of the given design block. (Only applies to shape
 abstract fun setDropShadowColor(block: DesignBlock, color: Color)
 ```
 
+```kotlin
+abstract fun setDropShadowColor(blocks: List<DesignBlock>, color: Color)
+```
+
 Set the drop shadow color of the given design block. Required scope: "appearance/shadow"
 
 ### setDropShadowEnabled
 
 ```kotlin
 abstract fun setDropShadowEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setDropShadowEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable the drop shadow of the given design block. Required scope: "appearance/shadow"
@@ -3072,12 +3292,20 @@ Enable or disable the drop shadow of the given design block. Required scope: "ap
 abstract fun setDropShadowOffsetX(block: DesignBlock, offsetX: Float)
 ```
 
+```kotlin
+abstract fun setDropShadowOffsetX(blocks: List<DesignBlock>, offsetX: Float)
+```
+
 Set the drop shadow's x offset of the given design block. Required scope: "appearance/shadow"
 
 ### setDropShadowOffsetY
 
 ```kotlin
 abstract fun setDropShadowOffsetY(block: DesignBlock, offsetY: Float)
+```
+
+```kotlin
+abstract fun setDropShadowOffsetY(blocks: List<DesignBlock>, offsetY: Float)
 ```
 
 Set the drop shadow's y offset of the given design block. Required scope: "appearance/shadow"
@@ -3088,12 +3316,20 @@ Set the drop shadow's y offset of the given design block. Required scope: "appea
 abstract fun setDuration(block: DesignBlock, duration: Double)
 ```
 
+```kotlin
+abstract fun setDuration(blocks: List<DesignBlock>, duration: Double)
+```
+
 Set the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. If a duration is set on the page block, it becomes the duration source block. Note: The duration is ignored when the scene is not in "Video" mode. Note: This also adjusts the trim for non looping blocks. Note: A clip on a track without automatic offsets keeps its transitions. The next clip of each transition moves, with the clips that transitions join after it, until the overlap equals the transition duration again. The overlap is at most transition/maxDurationRatio of either clip, half by default. With transition/overlap disabled, or with a group clip…
 
 ### setEffectEnabled
 
 ```kotlin
 abstract fun setEffectEnabled(effectBlock: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setEffectEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Sets the enabled state of an effect block.
@@ -3112,12 +3348,20 @@ Set the block that an effect block reads, such as the map of a displacement map 
 abstract fun setEnum(block: DesignBlock, property: String, value: String)
 ```
 
+```kotlin
+abstract fun setEnum(blocks: List<DesignBlock>, property: String, value: String)
+```
+
 Set an enum property of the given design block to the given value. Setting scene/mode to Video fails with BLOCK.PAGE_SLICE_IN_VIDEO_SCENE when the scene holds a page slice.
 
 ### setFillEnabled
 
 ```kotlin
 abstract fun setFillEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setFillEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable the fill of the given design block. Required scope: "fill/change"
@@ -3128,12 +3372,20 @@ Enable or disable the fill of the given design block. Required scope: "fill/chan
 abstract fun setFillOverprint(block: DesignBlock, overprint: Boolean)
 ```
 
+```kotlin
+abstract fun setFillOverprint(blocks: List<DesignBlock>, overprint: Boolean)
+```
+
 Mark the fill of the given design block as overprint for PDF export. The PDF writer honors the flag for a spot color fill and for an opaque image fill. The image must draw without opacity, blend mode, effects, blur or a drop shadow. Any other fill ignores it. On-screen rendering ignores the flag.
 
 ### setFillSolidColor
 
 ```kotlin
 abstract fun setFillSolidColor(block: DesignBlock, color: RGBAColor)
+```
+
+```kotlin
+abstract fun setFillSolidColor(blocks: List<DesignBlock>, color: RGBAColor)
 ```
 
 Set the fill color of the given design block. Required scope: "fill/change"
@@ -3152,12 +3404,20 @@ Sets the block containing the fill properties of the given block. On a page slic
 abstract fun setFlipHorizontal(block: DesignBlock, flip: Boolean)
 ```
 
+```kotlin
+abstract fun setFlipHorizontal(blocks: List<DesignBlock>, flip: Boolean)
+```
+
 Update a block's horizontal flip. With the setting features/implicitUpdatesEnabled off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves getPositionX and getFrameX to the visual right edge (x + width). Turning it off moves them back. getGlobalBoundingBoxX stays the same. Required scope: "layer/flip"
 
 ### setFlipVertical
 
 ```kotlin
 abstract fun setFlipVertical(block: DesignBlock, flip: Boolean)
+```
+
+```kotlin
+abstract fun setFlipVertical(blocks: List<DesignBlock>, flip: Boolean)
 ```
 
 Update a block's vertical flip. With the setting features/implicitUpdatesEnabled off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves getPositionY and getFrameY to the visual bottom edge (y + height). Turning it off moves them back. getGlobalBoundingBoxY stays the same. Required scope: "layer/flip"
@@ -3168,12 +3428,20 @@ Update a block's vertical flip. With the setting features/implicitUpdatesEnabled
 abstract fun setFloat(block: DesignBlock, property: String, value: Float)
 ```
 
+```kotlin
+abstract fun setFloat(blocks: List<DesignBlock>, property: String, value: Float)
+```
+
 Set a float property of the given design block to the given value.
 
 ### setFontRequest
 
 ```kotlin
 abstract fun setFontRequest(block: DesignBlock, request: FontRequest, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setFontRequest(blocks: List<DesignBlock>, request: FontRequest)
 ```
 
 Stores a runtime font request for this block or text range and starts resolution. The request is preserved through load/save even when unavailable. Existing URI font APIs retain their behavior. Resolution is asynchronous. Await forceLoadResources before measuring or exporting. Substitution can change layout; metric-compatible substitution is not provided. Required scope: "text/character".
@@ -3184,12 +3452,20 @@ Stores a runtime font request for this block or text range and starts resolution
 abstract fun setFont(block: DesignBlock, fontFileUri: Uri, typeface: Typeface)
 ```
 
+```kotlin
+abstract fun setFont(blocks: List<DesignBlock>, fontFileUri: Uri, typeface: Typeface)
+```
+
 Sets the given font and typeface for the text block. Existing formatting is reset. Required scope: "text/character" Saved scenes, archives, and blocks use content-based typeface IDs. Upgrade all readers to support these IDs before saving content with this engine.
 
 ### setGradientColorStops
 
 ```kotlin
 abstract fun setGradientColorStops(block: DesignBlock, property: String, colorStops: List<GradientColorStop>)
+```
+
+```kotlin
+abstract fun setGradientColorStops(blocks: List<DesignBlock>, property: String, colorStops: List<GradientColorStop>)
 ```
 
 Set a gradient color stops property of the given design block.
@@ -3200,12 +3476,20 @@ Set a gradient color stops property of the given design block.
 abstract fun setHeightMode(block: DesignBlock, mode: SizeMode)
 ```
 
+```kotlin
+abstract fun setHeightMode(blocks: List<DesignBlock>, mode: SizeMode)
+```
+
 Set a block's mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without maintainCrop: otherwise the crop is adjusted from the size that the old number has in the new mode. Required scope: "layer/resize" A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with BLOCK.PAGE_SLICE_SIZE_MODE_INVALID.
 
 ### setHeight
 
 ```kotlin
 abstract fun setHeight(block: DesignBlock, value: Float, maintainCrop: Boolean = false)
+```
+
+```kotlin
+abstract fun setHeight(blocks: List<DesignBlock>, value: Float, maintainCrop: Boolean = false)
 ```
 
 Update a block's height and optionally maintain the crop. A height in the mode SizeMode.AUTO of a block with a compound shape stretches the shape. The mode stays SizeMode.AUTO. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode Cover is only kept if the features/transformEditsRetainCoverMode setting is enabled, othe…
@@ -3232,12 +3516,20 @@ Sets the "in" animation for the given block. The animation is removed from every
 abstract fun setIncludedInExport(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setIncludedInExport(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Set if you want the given design block to be included in exported result.
 
 ### setInstanceVariant
 
 ```kotlin
 abstract fun setInstanceVariant(instance: DesignBlock, name: String, value: String)
+```
+
+```kotlin
+abstract fun setInstanceVariant(blocks: List<DesignBlock>, name: String, value: String)
 ```
 
 Switches an instance to the variant with this property value. Overrides stay, and layers match by name.
@@ -3248,12 +3540,20 @@ Switches an instance to the variant with this property value. Overrides stay, an
 abstract fun setInt(block: DesignBlock, property: String, value: Int)
 ```
 
+```kotlin
+abstract fun setInt(blocks: List<DesignBlock>, property: String, value: Int)
+```
+
 Set an int property of the given design block to the given value.
 
 ### setKeyframeTimeBase
 
 ```kotlin
 abstract fun setKeyframeTimeBase(block: DesignBlock, timeBase: TimeBase)
+```
+
+```kotlin
+abstract fun setKeyframeTimeBase(blocks: List<DesignBlock>, timeBase: TimeBase)
 ```
 
 Set the clock that the keyframes of a block run over. On TimeBase.BLOCK, keyframe times are normalized over the block's playback duration. On TimeBase.MEDIA, they are normalized over the total duration of the video that the block shows, so each keyframe stays on its video frame when the video is trimmed, split, sped up or loops. The clock covers every keyframe track of the block. Its fill, shape and effects keep their own clock. Removing the last track of the block sets its clock back to TimeBase.BLOCK. A switch moves the keyframe times, so each keyframe stays at its moment in the first pass of the clip through its video. A switch before the video loads throws EDITOR.VIDEO_NOT_LOADED. A swi…
@@ -3264,12 +3564,20 @@ Set the clock that the keyframes of a block run over. On TimeBase.BLOCK, keyfram
 abstract fun setKeyframes(block: DesignBlock, property: String, keyframes: List<Keyframe>, mode: TrackMode = TrackMode.ABSOLUTE)
 ```
 
+```kotlin
+abstract fun setKeyframes(blocks: List<DesignBlock>, property: String, keyframes: List<Keyframe>, mode: TrackMode = TrackMode.ABSOLUTE)
+```
+
 Replace the keyframe track of a block property. Keyframe times are normalized over the clock of the block, 0 at its start and 1 at its end. The clock is the duration of the block, or its video after setKeyframeTimeBase. A time before 0 or after 1 lies outside the block. A split leaves such keyframes on each half, so the segment across the cut keeps its curve. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the design unit also converts the keyframes of length and position…
 
 ### setKind
 
 ```kotlin
 abstract fun setKind(block: DesignBlock, kind: String)
+```
+
+```kotlin
+abstract fun setKind(blocks: List<DesignBlock>, kind: String)
 ```
 
 Set the kind of the given block, fails if the block is invalid.
@@ -3288,6 +3596,10 @@ Sets the "loop" animation for the given block. The animation is removed from eve
 abstract fun setLooping(block: DesignBlock, looping: Boolean)
 ```
 
+```kotlin
+abstract fun setLooping(blocks: List<DesignBlock>, looping: Boolean)
+```
+
 Set whether the block should start from the beginning again or stop.
 
 ### setMatte
@@ -3304,6 +3616,10 @@ Mask a block with the rendered alpha or luminance of another block, like a track
 abstract fun setMetadata(block: DesignBlock, key: String, value: String)
 ```
 
+```kotlin
+abstract fun setMetadata(blocks: List<DesignBlock>, key: String, value: String)
+```
+
 Set a metadata value of a block identified by a key. If the key does not exist, yet, it will be added.
 
 ### setMuted
@@ -3312,12 +3628,20 @@ Set a metadata value of a block identified by a key. If the key does not exist, 
 abstract fun setMuted(block: DesignBlock, muted: Boolean)
 ```
 
+```kotlin
+abstract fun setMuted(blocks: List<DesignBlock>, muted: Boolean)
+```
+
 Set whether the audio of the block is muted.
 
 ### setName
 
 ```kotlin
 abstract fun setName(block: DesignBlock, name: String)
+```
+
+```kotlin
+abstract fun setName(blocks: List<DesignBlock>, name: String)
 ```
 
 Update a block's name.
@@ -3334,6 +3658,10 @@ Update the pixels of the given pixelStreamFill block. This method should be call
 
 ```kotlin
 abstract fun setOpacity(block: DesignBlock, @FloatRange(from = 0.0, to = 1.0)value: Float)
+```
+
+```kotlin
+abstract fun setOpacity(blocks: List<DesignBlock>, @FloatRange(from = 0.0, to = 1.0)value: Float)
 ```
 
 Set the opacity of the given design block. Required scope: "layer/opacity"
@@ -3360,12 +3688,20 @@ Set a block as duration source so that the overall page duration is automaticall
 abstract fun setPlaceholderBehaviorEnabled(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setPlaceholderBehaviorEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Enable or disable the placeholder behavior for a block.
 
 ### setPlaceholderControlsButtonEnabled
 
 ```kotlin
 abstract fun setPlaceholderControlsButtonEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setPlaceholderControlsButtonEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable the visibility of the placeholder button for a block.
@@ -3376,12 +3712,20 @@ Enable or disable the visibility of the placeholder button for a block.
 abstract fun setPlaceholderControlsOverlayEnabled(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setPlaceholderControlsOverlayEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Enable or disable the visibility of the placeholder overlay pattern for a block.
 
 ### setPlaceholderEnabled
 
 ```kotlin
 abstract fun setPlaceholderEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setPlaceholderEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable the placeholder function for a block.
@@ -3392,12 +3736,20 @@ Enable or disable the placeholder function for a block.
 abstract fun setPlaybackSpeed(block: DesignBlock, speed: Float)
 ```
 
+```kotlin
+abstract fun setPlaybackSpeed(blocks: List<DesignBlock>, speed: Float)
+```
+
 Sets the playback speed multiplier of a block that supports playback control. Note: This also adjusts the trim and duration of the block. Video fills running faster than 3.0x are force muted until reduced to 3.0x or below. An audio block that createAudioFromVideo extracts from a video faster than 3.0x keeps that speed and is force muted too. This function still rejects a speed above 3.0x for it. On a group, the speed changes no duration and acts only when group/composition is true: the children then run that many times faster. A clip whose duration this changes keeps its transitions, as with setDuration.
 
 ### setPlaybackTime
 
 ```kotlin
 abstract fun setPlaybackTime(block: DesignBlock, time: Double)
+```
+
+```kotlin
+abstract fun setPlaybackTime(blocks: List<DesignBlock>, time: Double)
 ```
 
 Set the playback time of the given block.
@@ -3416,12 +3768,20 @@ Set whether the block should be during active playback. Note that playing a page
 abstract fun setPositionXMode(block: DesignBlock, mode: PositionMode)
 ```
 
+```kotlin
+abstract fun setPositionXMode(blocks: List<DesignBlock>, mode: PositionMode)
+```
+
 Set a block's mode for its x position. The position refers to the block's local space, relative to its parent with the origin at the top left. Required scope: "layer/move" A page slice takes its position from its page, so the call fails with BLOCK.POSITION_PARENT_CONTROLLED on one.
 
 ### setPositionX
 
 ```kotlin
 abstract fun setPositionX(block: DesignBlock, value: Float)
+```
+
+```kotlin
+abstract fun setPositionX(blocks: List<DesignBlock>, value: Float)
 ```
 
 Update a block's x position. The position refers to the block's local space, relative to its parent with the origin at the top left. A page slice takes its position from its page, so the call fails with BLOCK.POSITION_PARENT_CONTROLLED on one. Required scope: "layer/move"
@@ -3432,12 +3792,20 @@ Update a block's x position. The position refers to the block's local space, rel
 abstract fun setPositionYMode(block: DesignBlock, mode: PositionMode)
 ```
 
+```kotlin
+abstract fun setPositionYMode(blocks: List<DesignBlock>, mode: PositionMode)
+```
+
 Set a block's mode for its y position. The position refers to the block's local space, relative to its parent with the origin at the top left. Required scope: "layer/move" A page slice takes its position from its page, so the call fails with BLOCK.POSITION_PARENT_CONTROLLED on one.
 
 ### setPositionY
 
 ```kotlin
 abstract fun setPositionY(block: DesignBlock, value: Float)
+```
+
+```kotlin
+abstract fun setPositionY(blocks: List<DesignBlock>, value: Float)
 ```
 
 Update a block's y position. The position refers to the block's local space, relative to its parent with the origin at the top left. A page slice takes its position from its page, so the call fails with BLOCK.POSITION_PARENT_CONTROLLED on one. Required scope: "layer/move"
@@ -3448,6 +3816,10 @@ Update a block's y position. The position refers to the block's local space, rel
 abstract fun setRotation(block: DesignBlock, radians: Float)
 ```
 
+```kotlin
+abstract fun setRotation(blocks: List<DesignBlock>, radians: Float)
+```
+
 Update a block's rotation. With the setting features/implicitUpdatesEnabled off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. Required scope: "layer/rotate"
 
 ### setScopeEnabled
@@ -3456,12 +3828,20 @@ Update a block's rotation. With the setting features/implicitUpdatesEnabled off,
 abstract fun setScopeEnabled(block: DesignBlock, key: String, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setScopeEnabled(blocks: List<DesignBlock>, key: String, enabled: Boolean)
+```
+
 Enable or disable a scope for a given block.
 
 ### setSelected
 
 ```kotlin
 abstract fun setSelected(block: DesignBlock, selected: Boolean)
+```
+
+```kotlin
+abstract fun setSelected(blocks: List<DesignBlock>, selected: Boolean)
 ```
 
 Update the selection state of a block. Fails for invalid blocks. Note: Previously selected blocks remain selected. A page slice and its page are never selected together: selecting one deselects the other. Required scope: "editor/select"
@@ -3488,6 +3868,10 @@ Set whether the given block or fill should play its contents while the rest of t
 abstract fun setSourceSet(block: DesignBlock, property: String, sourceSet: List<Source>)
 ```
 
+```kotlin
+abstract fun setSourceSet(blocks: List<DesignBlock>, property: String, sourceSet: List<Source>)
+```
+
 Set the source set of a source set property of the given block. The crop and content fill mode of the associated block will be set to the default values.
 
 ### setSpotColorForCutoutType
@@ -3504,12 +3888,20 @@ Set the spot color assign to a cutout type. If no spot color is set, type Cutout
 abstract fun setState(block: DesignBlock, state: BlockState)
 ```
 
+```kotlin
+abstract fun setState(blocks: List<DesignBlock>, state: BlockState)
+```
+
 Set the state of a block. While an image fill is pending, the engine adds no automatic source set entries to it.
 
 ### setString
 
 ```kotlin
 abstract fun setString(block: DesignBlock, property: String, value: String)
+```
+
+```kotlin
+abstract fun setString(blocks: List<DesignBlock>, property: String, value: String)
 ```
 
 Set a string property of the given design block to the given value.
@@ -3520,12 +3912,20 @@ Set a string property of the given design block to the given value.
 abstract fun setStrokeColor(block: DesignBlock, color: Color)
 ```
 
+```kotlin
+abstract fun setStrokeColor(blocks: List<DesignBlock>, color: Color)
+```
+
 Set the stroke color of the given design block. Required scope: "stroke/change"
 
 ### setStrokeCornerGeometry
 
 ```kotlin
 abstract fun setStrokeCornerGeometry(block: DesignBlock, geometry: StrokeCornerGeometry)
+```
+
+```kotlin
+abstract fun setStrokeCornerGeometry(blocks: List<DesignBlock>, geometry: StrokeCornerGeometry)
 ```
 
 Set the stroke corner geometry of the given design block. Required scope: "stroke/change"
@@ -3536,12 +3936,20 @@ Set the stroke corner geometry of the given design block. Required scope: "strok
 abstract fun setStrokeDashArray(block: DesignBlock, dashArray: List<Float>)
 ```
 
+```kotlin
+abstract fun setStrokeDashArray(blocks: List<DesignBlock>, dashArray: List<Float>)
+```
+
 Set a custom dash pattern for the given design block's stroke. Semantics match SVG's stroke-dasharray: alternating on/off lengths in design-unit space. When the pattern is non-empty it overrides the preset implied by StrokeStyle. Pass an empty list to fall back to the preset. Required scope: "stroke/change"
 
 ### setStrokeDashEndCap
 
 ```kotlin
 abstract fun setStrokeDashEndCap(block: DesignBlock, cap: StrokeCap)
+```
+
+```kotlin
+abstract fun setStrokeDashEndCap(blocks: List<DesignBlock>, cap: StrokeCap)
 ```
 
 Set the cap geometry at the trailing edge of each dash piece (excluding the line's actual end). Only takes effect when a dash pattern is active. Distinct from setStrokeEndCap, which only applies to the end of the open path itself.
@@ -3552,12 +3960,20 @@ Set the cap geometry at the trailing edge of each dash piece (excluding the line
 abstract fun setStrokeDashOffset(block: DesignBlock, dashOffset: Float)
 ```
 
+```kotlin
+abstract fun setStrokeDashOffset(blocks: List<DesignBlock>, dashOffset: Float)
+```
+
 Set the dash offset of the given design block's stroke. Semantics match SVG's stroke-dashoffset. Ignored when the custom dash pattern is empty. Required scope: "stroke/change"
 
 ### setStrokeDashStartCap
 
 ```kotlin
 abstract fun setStrokeDashStartCap(block: DesignBlock, cap: StrokeCap)
+```
+
+```kotlin
+abstract fun setStrokeDashStartCap(blocks: List<DesignBlock>, cap: StrokeCap)
 ```
 
 Set the cap geometry at the leading edge of each dash piece (excluding the line's actual start). Only takes effect when a dash pattern is active. Distinct from setStrokeStartCap, which only applies to the start of the open path itself.
@@ -3568,12 +3984,20 @@ Set the cap geometry at the leading edge of each dash piece (excluding the line'
 abstract fun setStrokeEnabled(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setStrokeEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Enable or disable the stroke of the given design block. Required scope: "stroke/change"
 
 ### setStrokeEndCap
 
 ```kotlin
 abstract fun setStrokeEndCap(block: DesignBlock, cap: StrokeCap)
+```
+
+```kotlin
+abstract fun setStrokeEndCap(blocks: List<DesignBlock>, cap: StrokeCap)
 ```
 
 Set the cap geometry at the end of an open stroked path.
@@ -3592,12 +4016,20 @@ Paints the stroke of the given block with a fill block, for example a gradient, 
 abstract fun setStrokeOverprint(block: DesignBlock, overprint: Boolean)
 ```
 
+```kotlin
+abstract fun setStrokeOverprint(blocks: List<DesignBlock>, overprint: Boolean)
+```
+
 Mark the stroke of the given design block as overprint for PDF export. The flag is only honored by the PDF writer when the stroke uses a spot color (Separation/DeviceN). For process-color strokes it is a silent no-op. On-screen rendering ignores the flag.
 
 ### setStrokePosition
 
 ```kotlin
 abstract fun setStrokePosition(block: DesignBlock, position: StrokePosition)
+```
+
+```kotlin
+abstract fun setStrokePosition(blocks: List<DesignBlock>, position: StrokePosition)
 ```
 
 Set the stroke position of the given design block. Required scope: "stroke/change"
@@ -3608,6 +4040,10 @@ Set the stroke position of the given design block. Required scope: "stroke/chang
 abstract fun setStrokeStartCap(block: DesignBlock, cap: StrokeCap)
 ```
 
+```kotlin
+abstract fun setStrokeStartCap(blocks: List<DesignBlock>, cap: StrokeCap)
+```
+
 Set the cap geometry at the start of an open stroked path. Pair with both-ends shortcut.
 
 ### setStrokeStyle
@@ -3616,12 +4052,20 @@ Set the cap geometry at the start of an open stroked path. Pair with both-ends s
 abstract fun setStrokeStyle(block: DesignBlock, style: StrokeStyle)
 ```
 
+```kotlin
+abstract fun setStrokeStyle(blocks: List<DesignBlock>, style: StrokeStyle)
+```
+
 Set the stroke style of the given design block. Required scope: "stroke/change"
 
 ### setStrokeWidth
 
 ```kotlin
 abstract fun setStrokeWidth(block: DesignBlock, width: Float)
+```
+
+```kotlin
+abstract fun setStrokeWidth(blocks: List<DesignBlock>, width: Float)
 ```
 
 Set the stroke width of the given design block. When the dash pattern is a preset's pattern at the old width, it is scaled to the new width. Any other dash pattern keeps its lengths. Required scope: "stroke/change"
@@ -3640,12 +4084,20 @@ Sets the typefaces that a font change may give the text block. setFont, setTypef
 abstract fun setTextBackgroundColor(block: DesignBlock, color: Color, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextBackgroundColor(blocks: List<DesignBlock>, color: Color)
+```
+
 Changes the background color of the text in the selected range to the given color. The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text on a path. A fully transparent color removes the background from the range. The run background is independent of the block-level background color ("backgroundColor/color"); it is drawn on top of the block-level background. Required scope: "fill/change"
 
 ### setTextBaselineShift
 
 ```kotlin
 abstract fun setTextBaselineShift(block: DesignBlock, baselineShift: Float, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextBaselineShift(blocks: List<DesignBlock>, baselineShift: Float)
 ```
 
 Sets the baseline shift for a grapheme range. Moves the glyphs of the range up from the baseline, or down for a negative value. The line height does not change. Required scope: "text/character"
@@ -3656,12 +4108,20 @@ Sets the baseline shift for a grapheme range. Moves the glyphs of the range up f
 abstract fun setTextCase(block: DesignBlock, textCase: TextCase, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextCase(blocks: List<DesignBlock>, textCase: TextCase)
+```
+
 Sets the given text case for the selected range of text. Required scope: "text/character"
 
 ### setTextColor
 
 ```kotlin
 abstract fun setTextColor(block: DesignBlock, color: Color, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextColor(blocks: List<DesignBlock>, color: Color)
 ```
 
 Changes the color of the text in the selected range to the given color. Required scope: "fill/change"
@@ -3688,12 +4148,20 @@ Sets the text cursor range (selection) within the text block that is currently b
 abstract fun setTextDecoration(block: DesignBlock, config: TextDecorationConfig, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextDecoration(blocks: List<DesignBlock>, config: TextDecorationConfig)
+```
+
 Sets the text decoration for the selected range of text. Required scope: "text/character"
 
 ### setTextFontSize
 
 ```kotlin
 abstract fun setTextFontSize(block: DesignBlock, fontSize: Float, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextFontSize(blocks: List<DesignBlock>, fontSize: Float)
 ```
 
 Changes the size of the text in the selected range to the given size. If the font size is applied to the entire text block, its font size property will be updated. Required scope: "text/character"
@@ -3704,12 +4172,20 @@ Changes the size of the text in the selected range to the given size. If the fon
 abstract fun setTextFontStyle(block: DesignBlock, fontStyle: FontStyle, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextFontStyle(blocks: List<DesignBlock>, fontStyle: FontStyle)
+```
+
 Changes the style of the text in the selected range to the given style. Required scope: "text/character"
 
 ### setTextFontWeightAndStyle
 
 ```kotlin
 abstract fun setTextFontWeightAndStyle(block: DesignBlock, fontWeight: FontWeight, fontStyle: FontStyle, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextFontWeightAndStyle(blocks: List<DesignBlock>, fontWeight: FontWeight, fontStyle: FontStyle)
 ```
 
 Changes the weight and the style of the text in the selected range in one step. Each run gets the font of its typeface with exactly this weight and style. Separate calls to setTextFontWeight and setTextFontStyle pass through a face in between, so they fail when the typeface lacks that face. Required scope: "text/character"
@@ -3720,12 +4196,20 @@ Changes the weight and the style of the text in the selected range in one step. 
 abstract fun setTextFontWeight(block: DesignBlock, fontWeight: FontWeight, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextFontWeight(blocks: List<DesignBlock>, fontWeight: FontWeight)
+```
+
 Changes the weight of the text in the selected range to the given weight. Required scope: "text/character"
 
 ### setTextHorizontalAlignment
 
 ```kotlin
 abstract fun setTextHorizontalAlignment(block: DesignBlock, alignment: HorizontalAlignment?, paragraphIndex: Int = -1)
+```
+
+```kotlin
+abstract fun setTextHorizontalAlignment(blocks: List<DesignBlock>, alignment: HorizontalAlignment?)
 ```
 
 Sets the paragraph-level horizontal alignment override for one or all paragraphs of a text block. Required scope: "text/character"
@@ -3736,12 +4220,20 @@ Sets the paragraph-level horizontal alignment override for one or all paragraphs
 abstract fun setTextHorizontalScale(block: DesignBlock, scale: Float, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextHorizontalScale(blocks: List<DesignBlock>, scale: Float)
+```
+
 Sets the horizontal scale of the glyphs in a grapheme range. Stretches or compresses the glyphs, their letter spacing and their kerning horizontally. The font size and the line height do not change. Text typed into the range takes the same scale. Required scope: "text/character"
 
 ### setTextKerning
 
 ```kotlin
 abstract fun setTextKerning(block: DesignBlock, kerning: Float, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextKerning(blocks: List<DesignBlock>, kerning: Float)
 ```
 
 Sets kerning for a grapheme range. Applies an additional offset in em units on top of the font's built-in kern. 1.0 equals the run's font size, so the offset scales proportionally with text size. Required scope: "text/character"
@@ -3752,12 +4244,20 @@ Sets kerning for a grapheme range. Applies an additional offset in em units on t
 abstract fun setTextLineHeight(block: DesignBlock, lineHeight: Float?, paragraphIndex: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextLineHeight(blocks: List<DesignBlock>, lineHeight: Float?)
+```
+
 Sets the line height multiplier for a specific paragraph or all paragraphs of a text block. Required scope: "text/character" The call fails with BLOCK.PROPERTY_BOUND while the line height of the block is bound to a variable.
 
 ### setTextListLevel
 
 ```kotlin
 abstract fun setTextListLevel(block: DesignBlock, listLevel: Int, paragraphIndex: Int = -1)
+```
+
+```kotlin
+abstract fun setTextListLevel(blocks: List<DesignBlock>, listLevel: Int)
 ```
 
 Sets the list nesting level for a specific paragraph or all paragraphs of a text block. Required scope: "text/character"
@@ -3768,12 +4268,20 @@ Sets the list nesting level for a specific paragraph or all paragraphs of a text
 abstract fun setTextListStyle(block: DesignBlock, listStyle: ListStyle, paragraphIndex: Int = -1, listLevel: Int? = null)
 ```
 
+```kotlin
+abstract fun setTextListStyle(blocks: List<DesignBlock>, listStyle: ListStyle, listLevel: Int? = null)
+```
+
 Sets the list style for a specific paragraph or all paragraphs of a text block. Required scope: "text/character"
 
 ### setTextOnPathFlipped
 
 ```kotlin
 abstract fun setTextOnPathFlipped(block: DesignBlock, flipped: Boolean)
+```
+
+```kotlin
+abstract fun setTextOnPathFlipped(blocks: List<DesignBlock>, flipped: Boolean)
 ```
 
 Sets whether text is placed on the opposite side of the baseline path.
@@ -3784,12 +4292,20 @@ Sets whether text is placed on the opposite side of the baseline path.
 abstract fun setTextOnPathOffset(block: DesignBlock, offset: Float)
 ```
 
+```kotlin
+abstract fun setTextOnPathOffset(blocks: List<DesignBlock>, offset: Float)
+```
+
 Sets the start offset along the baseline path as a proportion of the path length. Values are clamped to [-1, 1]; 1 and -1 wrap back to the path start.
 
 ### setTextOnPath
 
 ```kotlin
 abstract fun setTextOnPath(block: DesignBlock, svgPath: String?)
+```
+
+```kotlin
+abstract fun setTextOnPath(blocks: List<DesignBlock>, svgPath: String?)
 ```
 
 Sets or clears the SVG path that defines a text block's baseline. When a path is set, text is laid out as a single line along the path. Pass null to restore normal text layout. The path must be a valid single-subpath SVG path in the block's local coordinate space.
@@ -3800,12 +4316,20 @@ Sets or clears the SVG path that defines a text block's baseline. When a path is
 abstract fun setTextOpenTypeFeatures(block: DesignBlock, features: List<OpenTypeFeature>, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextOpenTypeFeatures(blocks: List<DesignBlock>, features: List<OpenTypeFeature>)
+```
+
 Sets the OpenType features of a grapheme range, such as tnum for digits of equal width. The list replaces the features that the range had, and an empty list removes them. When a tag repeats, the last entry wins. The features apply after the ligature and kerning settings of the block, so an entry for liga or kern overrides them in the range. A tag that the font does not have changes nothing. EditorApi.getFontInfo lists the features of a font. Required scope: "text/character"
 
 ### setTextScriptStyle
 
 ```kotlin
 abstract fun setTextScriptStyle(block: DesignBlock, scriptStyle: ScriptStyle, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextScriptStyle(blocks: List<DesignBlock>, scriptStyle: ScriptStyle)
 ```
 
 Sets the given script style for the selected range of text. Superscript and subscript text is scaled down and shifted off the regular baseline. The block properties "text/superscriptFontScale", "text/superscriptVerticalShift", "text/subscriptFontScale" and "text/subscriptVerticalShift" adjust the scale and shift. Required scope: "text/character"
@@ -3824,12 +4348,20 @@ Sets when the ranges of a text are spoken, such as one range per word of a capti
 abstract fun setTextVariationAxes(block: DesignBlock, axes: List<VariationAxisValue>, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun setTextVariationAxes(blocks: List<DesignBlock>, axes: List<VariationAxisValue>)
+```
+
 Sets the variation axis values of a grapheme range, such as wdth for the width of a variable font. The list replaces the axis values that the range had, and an empty list removes them. When a tag repeats, the last entry wins. An axis without a value keeps the value that the font file and the font weight and style select. A wght entry overrides the font weight with any value, such as 450, and setTextFontWeight does not remove it. An ital or slnt entry overrides the font style in the same way, and setTextFontStyle does not remove it either. The font clamps a value to the range of its axis, and an axis that the font does not have changes nothing. Values keep three decimals. EditorApi.getFontIn…
 
 ### setTimeOffset
 
 ```kotlin
 abstract fun setTimeOffset(block: DesignBlock, offset: Double)
+```
+
+```kotlin
+abstract fun setTimeOffset(blocks: List<DesignBlock>, offset: Double)
 ```
 
 Set the time offset of the given block relative to its parent. The time offset controls when the block is first active in the timeline. Note: The time offset is not supported by the page block.
@@ -3840,12 +4372,20 @@ Set the time offset of the given block relative to its parent. The time offset c
 abstract fun setTransformLocked(block: DesignBlock, locked: Boolean)
 ```
 
+```kotlin
+abstract fun setTransformLocked(blocks: List<DesignBlock>, locked: Boolean)
+```
+
 Update a block's transform locked state.
 
 ### setTransformParent
 
 ```kotlin
 abstract fun setTransformParent(block: DesignBlock, parent: DesignBlock?)
+```
+
+```kotlin
+abstract fun setTransformParent(blocks: List<DesignBlock>, parent: DesignBlock?)
 ```
 
 Makes a block follow the transform of another block, or stops it from following one. The block's position, rotation and scale are then read in the local space of the transform parent, so the block moves with it. The block does not keep its place on screen when the link changes. Only the transform is inherited: opacity, visibility and the stacking order still come from the block's own parent. A hidden block can be a transform parent. When the transform parent is destroyed, the block stops following it. A block whose transform is locked can neither get nor lose a link. Required scope: "layer/move"
@@ -3864,6 +4404,10 @@ Assigns the outgoing transition of a clip or a page. A previously assigned trans
 abstract fun setTrimLength(block: DesignBlock, length: Double)
 ```
 
+```kotlin
+abstract fun setTrimLength(blocks: List<DesignBlock>, length: Double)
+```
+
 Set the trim length of the given block or fill. The trim length is the duration of the audio or video clip that should be used for playback. Note: After reaching this value during playback, the trim region will loop. Note: This requires the video or audio clip to be loaded. Note: A clip whose duration this changes keeps its transitions, as with setDuration.
 
 ### setTrimOffset
@@ -3872,12 +4416,20 @@ Set the trim length of the given block or fill. The trim length is the duration 
 abstract fun setTrimOffset(block: DesignBlock, offset: Double)
 ```
 
+```kotlin
+abstract fun setTrimOffset(blocks: List<DesignBlock>, offset: Double)
+```
+
 Set the trim offset of the given block or fill. Sets the time in seconds within the fill at which playback of the audio or video clip should begin. Note: This requires the video or audio clip to be loaded.
 
 ### setTypeface
 
 ```kotlin
 abstract fun setTypeface(block: DesignBlock, typeface: Typeface, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTypeface(blocks: List<DesignBlock>, typeface: Typeface)
 ```
 
 Sets the given typeface for the text block. The current formatting, e.g., bold or italic, is retained as far as possible. Some formatting might change if the new typeface does not support it, e.g. thin might change to light, bold to normal, and/or italic to non-italic. If the typeface is applied to the entire text block, its typeface property will be updated. If a run does not support the new typeface, it will fall back to the default typeface from the typeface property. Required scope: "text/character" Saved scenes, archives, and blocks use content-based typeface IDs. Upgrade all readers to support these IDs before saving content with this engine.
@@ -3904,12 +4456,20 @@ Bind a block property to a color, number, image or typeface variable, and apply 
 abstract fun setVariantProperty(component: DesignBlock, name: String, value: String)
 ```
 
+```kotlin
+abstract fun setVariantProperty(blocks: List<DesignBlock>, name: String, value: String)
+```
+
 Sets the value of a variant property on a main component.
 
 ### setVec2
 
 ```kotlin
 abstract fun setVec2(block: DesignBlock, property: String, value: Vector2)
+```
+
+```kotlin
+abstract fun setVec2(blocks: List<DesignBlock>, property: String, value: Vector2)
 ```
 
 Set a vec2 property of the given design block to the given value. position sets position/x and position/y, and shape/position sets shape/position/x and shape/position/y, with the checks of those properties. Either both components change or neither does.
@@ -3920,12 +4480,20 @@ Set a vec2 property of the given design block to the given value. position sets 
 abstract fun setVisible(block: DesignBlock, visible: Boolean)
 ```
 
+```kotlin
+abstract fun setVisible(blocks: List<DesignBlock>, visible: Boolean)
+```
+
 Update a block's visibility. A hidden page slice hides the blocks that it owns, as a hidden parent hides its children. They show in no canvas and no export, and take no hit. It keeps its room in the page. The blocks keep their own visibility. Required scope: "layer/visibility"
 
 ### setVolume
 
 ```kotlin
 abstract fun setVolume(block: DesignBlock, @FloatRange(from = 0.0, to = 1.0)volume: Float)
+```
+
+```kotlin
+abstract fun setVolume(blocks: List<DesignBlock>, @FloatRange(from = 0.0, to = 1.0)volume: Float)
 ```
 
 Set the audio volume of the given block.
@@ -3936,12 +4504,20 @@ Set the audio volume of the given block.
 abstract fun setWidthMode(block: DesignBlock, mode: SizeMode)
 ```
 
+```kotlin
+abstract fun setWidthMode(blocks: List<DesignBlock>, mode: SizeMode)
+```
+
 Set a block's mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without maintainCrop: otherwise the crop is adjusted from the size that the old number has in the new mode. Required scope: "layer/resize" A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with BLOCK.PAGE_SLICE_SIZE_MODE_INVALID.
 
 ### setWidth
 
 ```kotlin
 abstract fun setWidth(block: DesignBlock, value: Float, maintainCrop: Boolean = false)
+```
+
+```kotlin
+abstract fun setWidth(blocks: List<DesignBlock>, value: Float, maintainCrop: Boolean = false)
 ```
 
 Update a block's width and optionally maintain the crop. A width in the mode SizeMode.AUTO of a block with a compound shape stretches the shape. The mode stays SizeMode.AUTO. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with BLOCK.PAGE_SLICE_SIZE_INVALID. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode Cover is only kept if the features/transformEditsRetainCoverMode setting is enabled, otherwise…
@@ -4176,12 +4752,20 @@ Returns whether the block has trim properties.
 abstract fun toggleBoldFont(block: DesignBlock, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun toggleBoldFont(blocks: List<DesignBlock>)
+```
+
 Toggles the font weight of the given block between bold and normal. Required scope: "text/character"
 
 ### toggleItalicFont
 
 ```kotlin
 abstract fun toggleItalicFont(block: DesignBlock, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun toggleItalicFont(blocks: List<DesignBlock>)
 ```
 
 Toggles the font style of the given block between italic and normal. Required scope: "text/character"
@@ -4192,6 +4776,10 @@ Toggles the font style of the given block between italic and normal. Required sc
 abstract fun toggleTextDecorationOverline(block: DesignBlock, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun toggleTextDecorationOverline(blocks: List<DesignBlock>)
+```
+
 Toggles the text decoration overline of the given block. Required scope: "text/character"
 
 ### toggleTextDecorationStrikethrough
@@ -4200,12 +4788,20 @@ Toggles the text decoration overline of the given block. Required scope: "text/c
 abstract fun toggleTextDecorationStrikethrough(block: DesignBlock, from: Int = -1, to: Int = -1)
 ```
 
+```kotlin
+abstract fun toggleTextDecorationStrikethrough(blocks: List<DesignBlock>)
+```
+
 Toggles the text decoration strikethrough of the given block. Required scope: "text/character"
 
 ### toggleTextDecorationUnderline
 
 ```kotlin
 abstract fun toggleTextDecorationUnderline(block: DesignBlock, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun toggleTextDecorationUnderline(blocks: List<DesignBlock>)
 ```
 
 Toggles the text decoration underline of the given block. Required scope: "text/character"

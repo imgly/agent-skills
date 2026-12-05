@@ -41,7 +41,15 @@ Adds blocks and parts to a combination as its topmost parts, in their order on t
 
 Add a source to the `sourceSet` property of the given block. If there already exists in source set a video with the same width, that existing video will be replaced. If the source set is or gets empty, the crop and content fill mode of the associated block will be set to the default values. Note: This fetches the resource from the given URI to obtain the video dimensions. It is recommended to use setSourceSet if the dimension is known. `id`
 
-### adjustCropToFillFrame(_:minScaleRatio:)
+### adjustCropToFillFrame(_:minScaleRatio:)-6s90l
+
+```swift
+@MainActor func adjustCropToFillFrame(_ ids: [DesignBlockID], minScaleRatio: Float) throws
+```
+
+Adjust the crop position/scale to at least fill the crop frame. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. On a page with a bleed, the content also covers the bleed, and the ratio includes the bleed. This needs the setting `page/imageFillCoversBleed`, which is on by default. Required scope: “layer/crop” `ids`
+
+### adjustCropToFillFrame(_:minScaleRatio:)-715ht
 
 ```swift
 @MainActor func adjustCropToFillFrame(_ id: DesignBlockID, minScaleRatio: Float) throws
@@ -127,7 +135,15 @@ Waits until the canvas has drawn a block with all of its content. `id`
 typealias Worker = Engine
 ```
 
-### bringForward(_:)
+### bringForward(_:)-1662k
+
+```swift
+@MainActor func bringForward(_ ids: [DesignBlockID]) throws
+```
+
+Updates the sorting order of this block and all of its superjacent siblings so that each block has a Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The blocks keep their order in the editor. higher sorting order than the next superjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. `ids`
+
+### bringForward(_:)-6wap
 
 ```swift
 @MainActor func bringForward(_ id: DesignBlockID) throws
@@ -135,7 +151,15 @@ typealias Worker = Engine
 
 Updates the sorting order of this block and all of its superjacent siblings so that the given block has a higher sorting order than the next superjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. `id`
 
-### bringToFront(_:)
+### bringToFront(_:)-4u119
+
+```swift
+@MainActor func bringToFront(_ ids: [DesignBlockID]) throws
+```
+
+Updates the sorting order of this block and all of its manually created siblings so that each block has Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The blocks keep their order in the editor. the highest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. `ids`
+
+### bringToFront(_:)-9nw2q
 
 ```swift
 @MainActor func bringToFront(_ id: DesignBlockID) throws
@@ -173,7 +197,7 @@ Returns whether the font style of the given block can be toggled between italic 
 @MainActor func combine(_ ids: [DesignBlockID], booleanOperation: BooleanOperation, options: CombineOptions = .init()) throws -> DesignBlockID
 ```
 
-Perform a boolean operation on the given blocks. All blocks must be combinable. See `isCombinable`. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a `Union` or `XOR`, the operation is performed pair-wise starting with the frontmost block. When performing a `Difference` or an `Intersection`, the operation is performed pair-wise starting with the bottommost block. The prioritized block is the block where the operation starts, and for `Merge` the frontmost block. `Merge` performs no boolean operation. The outline of each block stays a contour of its own, bottom first, and the new…
+Perform a boolean operation on each blocks. All blocks must be combinable. See `isCombinable`. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a `Union` or `XOR`, the operation is performed pair-wise starting with the frontmost block. When performing a `Difference` or an `Intersection`, the operation is performed pair-wise starting with the bottommost block. The prioritized block is the block where the operation starts, and for `Merge` the frontmost block. `Merge` performs no boolean operation. The outline of each block stays a contour of its own, bottom first, and the new vect…
 
 ### combineAsVariants(_:)
 
@@ -183,7 +207,15 @@ Perform a boolean operation on the given blocks. All blocks must be combinable. 
 
 Moves main components into a new container as variants of one component. `components`
 
-### convertToComponent(_:)
+### convertToComponent(_:)-5h17v
+
+```swift
+@MainActor func convertToComponent(_ ids: [DesignBlockID]) throws
+```
+
+Makes every block of a list a main component, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### convertToComponent(_:)-7uufm
 
 ```swift
 @MainActor func convertToComponent(_ block: DesignBlockID) throws
@@ -423,7 +455,7 @@ Create a new text animator. A text animator changes the glyphs of a text block t
 
 Creates a new transition, fails if type is unknown. Its `transition/overlap` value is initialized from the current `clip/defaultTransitionOverlapEnabled` editor setting, and its `transition/maxDurationRatio` from `clip/defaultTransitionMaxDurationRatio`. `type`
 
-### destroy(_:)
+### destroy(_:)-3nltp
 
 ```swift
 @MainActor func destroy(_ id: DesignBlockID) throws
@@ -431,7 +463,23 @@ Creates a new transition, fails if type is unknown. Its `transition/overlap` val
 
 Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. The last page slice of a page keeps them. Destroying a page slice that is not the last one runs an internal update. A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed (`BLOCK.INSTANCE_STRUCTURE_LOCKED`). Destroying the scene removes each custom shader program that no remaining block uses. Required scope: “lifecycle/destroy” `id`
 
-### detachInstance(_:)
+### destroy(_:)-xj8l
+
+```swift
+@MainActor func destroy(_ ids: [DesignBlockID]) throws
+```
+
+Destroy every block of a list, all or nothing. Checks every block before the first change, so a block that fails destroys no block. A block that the list repeats is destroyed once. An empty list does nothing. A listed block that an earlier listed block destroys with itself, such as its child, needs no own destroy. Required scope: “lifecycle/destroy” `ids`
+
+### detachInstance(_:)-2dog0
+
+```swift
+@MainActor func detachInstance(_ ids: [DesignBlockID]) throws
+```
+
+Turns every instance of a list into plain blocks, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### detachInstance(_:)-8he8l
 
 ```swift
 @MainActor func detachInstance(_ instance: DesignBlockID) throws
@@ -455,7 +503,15 @@ Distribute multiple blocks horizontally within their bounding box so that the sp
 
 Distribute multiple blocks vertically within their bounding box so that the space between them is even. Required scope: “layer/move” `ids`
 
-### duplicate(_:attachToParent:)
+### duplicate(_:attachToParent:)-5941i
+
+```swift
+@MainActor func duplicate(_ ids: [DesignBlockID], attachToParent: Bool = true) throws -> [DesignBlockID]
+```
+
+Duplicate every block of a list, all or nothing. Checks every block before the first copy, so a block that fails copies no block. A block that the list repeats is copied once. An empty list copies nothing. A listed block and its listed child each get a copy. Required scope: “lifecycle/duplicate” `ids`
+
+### duplicate(_:attachToParent:)-6xk4f
 
 ```swift
 @MainActor func duplicate(_ id: DesignBlockID, attachToParent: Bool = true) throws -> DesignBlockID
@@ -607,13 +663,21 @@ Exports multiple design block elements as files of the given mime type with colo
 
 Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. `id`
 
-### fillParent(_:)
+### fillParent(_:)-7mjb1
 
 ```swift
 @MainActor func fillParent(_ id: DesignBlockID) throws
 ```
 
 Resize and position a block to entirely fill its parent block. The crop values of the block, except for the flip and crop rotation, are reset if it can be cropped. If the size of the block’s fill is unknown, the content fill mode is changed from `Crop` to `Cover` to prevent invalid crop values. A block that follows a transform parent stops following it. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `id`
+
+### fillParent(_:)-9w550
+
+```swift
+@MainActor func fillParent(_ ids: [DesignBlockID]) throws
+```
+
+Resize and position a block to entirely fill its parent block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The crop values of the block, except for the flip and crop rotation, are reset if it can be cropped. If the size of the block’s fill is unknown, the content fill mode is changed from `Crop` to `Cover` to prevent invalid crop values. A block that follows a transform parent stops following it. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Requir…
 
 ### find(byKind:)
 
@@ -819,6 +883,14 @@ Find the blocks under a point on the screen, as a click there would hit them. Th
 
 Find the blocks in the subtree of a block that use a color. The search reads the same properties as [`getUsedColors(_:)`](./getusedcolors(_:).md) and compares colors the same way. `id`
 
+### findBlocksWithProperty(_:property:)
+
+```swift
+@MainActor func findBlocksWithProperty(_ ids: [DesignBlockID], property: String) throws -> [DesignBlockID]
+```
+
+Find the blocks of a list that a list call setting a property would take. Keeps each block that has the property and passes every check of that call: its scope, its variable binding and the checks of the setter of the property. A block that the list repeats is kept once. Scopes count only while the `debug/enforceScopesInAPIs` setting is on. `ids`
+
 ### flattenCombination(_:)
 
 ```swift
@@ -827,7 +899,15 @@ Find the blocks in the subtree of a block that use a color. The search reads the
 
 Replaces the compound shape of a combination with one vector path of its outline. The block keeps its id, name, look, frame, rotation, own keyframes and animations. The parts are destroyed. The outline keeps the shape that it has at the current time. So the keyframes of the compound shape, of its parts at every level and of their modifiers go. An axis in the Auto mode keeps its laid-out length in the Absolute mode. A block that is not attached to a scene, such as a copy from `duplicate` that is not attached, flattens too. Its outline is then drawn in the coordinate space of its compound shape. The call throws when the block is not a combination or its outline is empty. Nothing changes then.…
 
-### flipCropHorizontal(_:)
+### flipCropHorizontal(_:)-113ft
+
+```swift
+@MainActor func flipCropHorizontal(_ ids: [DesignBlockID]) throws
+```
+
+Adjusts the crop in order to flip the content along its own horizontal axis. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### flipCropHorizontal(_:)-7b9j5
 
 ```swift
 @MainActor func flipCropHorizontal(_ id: DesignBlockID) throws
@@ -835,13 +915,21 @@ Replaces the compound shape of a combination with one vector path of its outline
 
 Adjusts the crop in order to flip the content along its own horizontal axis. `id`
 
-### flipCropVertical(_:)
+### flipCropVertical(_:)-5l165
 
 ```swift
 @MainActor func flipCropVertical(_ id: DesignBlockID) throws
 ```
 
 Adjusts the crop in order to flip the content along its own vertical axis. `id`
+
+### flipCropVertical(_:)-7n5g8
+
+```swift
+@MainActor func flipCropVertical(_ ids: [DesignBlockID]) throws
+```
+
+Adjusts the crop in order to flip the content along its own vertical axis. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### forceLoadAVResource(_:)
 
@@ -857,7 +945,7 @@ Begins loading the required audio and video resource for the given video fill or
 @MainActor func forceLoadResources(_ ids: [DesignBlockID]) async throws
 ```
 
-Begins loading the resources of the given blocks and their children. If the resource had been loaded earlier and resulted in an error, it will be reloaded. This function is useful for preloading resources before they are needed. A page slice also loads the resources of the blocks that it owns on its page. The call runs no update, so a block that no update has placed on the page slice yet is left out. Warning: For elements with a source set, all elements in the source set will be loaded. `ids`
+Begins loading the resources of each blocks and their children. If the resource had been loaded earlier and resulted in an error, it will be reloaded. This function is useful for preloading resources before they are needed. A page slice also loads the resources of the blocks that it owns on its page. The call runs no update, so a block that no update has placed on the page slice yet is left out. Warning: For elements with a source set, all elements in the source set will be loaded. `ids`
 
 ### generateAudioThumbnailSequence(_:samplesPerChunk:timeRange:numberOfSamples:numberOfChannels:)
 
@@ -1155,7 +1243,7 @@ Get the drop shadow’s Y offset of the given design block. `id`
 @MainActor func getDuration(_ id: DesignBlockID) throws -> Double
 ```
 
-Get the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. For a scene, the length of its video: the durations of its pages without the pages hidden with [`setVisible(_:visible:)`](./setvisible(_:visible:).md), less the overlap of each page transition. `id`
+Get the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. For a scene, the length of its video: the durations of its pages without the pages hidden with [`setVisible(_:visible:)`](./setvisible(_:visible:)-867qb.md), less the overlap of each page transition. `id`
 
 ### getEffects(_:)
 
@@ -2157,13 +2245,21 @@ Group blocks together. `ids`
 
 Check if the block has metadata associated with the key. `id`
 
+### hasSameValue(_:property:)
+
+```swift
+@MainActor func hasSameValue(_ ids: [DesignBlockID], property: String) throws -> Bool
+```
+
+Check whether every block of a list holds the same value of a property. A text block whose runs hold more than one font size (`text/fontSize`) or text color (`fill/solid/color`) counts as different, also as the only block of the list. An empty list holds the same value. `ids`
+
 ### hasTransformAnchor(_:)
 
 ```swift
 @MainActor func hasTransformAnchor(_ id: DesignBlockID) throws -> Bool
 ```
 
-Returns whether a block has its own anchor. Setting `transform/anchor/x` or `transform/anchor/y`, even to 0, or giving one of them keyframes, gives a block an anchor. A `rotation` keyframe track turns a block with an anchor around the anchor, and a block without one around its frame center, as [`setRotation(_:radians:)`](./setrotation(_:radians:).md) does. `id`
+Returns whether a block has its own anchor. Setting `transform/anchor/x` or `transform/anchor/y`, even to 0, or giving one of them keyframes, gives a block an anchor. A `rotation` keyframe track turns a block with an anchor around the anchor, and a block without one around its frame center, as [`setRotation(_:radians:)`](./setrotation(_:radians:)-5zc4i.md) does. `id`
 
 ### insertChild(into:child:at:)
 
@@ -2709,7 +2805,15 @@ Remove a program. Unknown IDs and programs referenced by any effect or transitio
 
 Removes the effect at the given index. Required scope: “appearance/effect” `id`
 
-### removeKeyframes(_:property:)
+### removeKeyframes(_:property:)-5k7ex
+
+```swift
+@MainActor func removeKeyframes(_ ids: [DesignBlockID], property: String) throws
+```
+
+Remove the keyframe track of a property from every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### removeKeyframes(_:property:)-5xfbe
 
 ```swift
 @MainActor func removeKeyframes(_ id: DesignBlockID, property: String) throws
@@ -2725,13 +2829,21 @@ Remove the keyframes of a block property, so the static value applies again. Rem
 
 Removes the mask at the given index. The mask block is not destroyed. Required scope: “layer/clipping” `id`
 
-### removeMetadata(_:key:)
+### removeMetadata(_:key:)-458pu
 
 ```swift
 @MainActor func removeMetadata(_ id: DesignBlockID, key: String) throws
 ```
 
 Remove metadata associated with the key from the given block. `id`
+
+### removeMetadata(_:key:)-9hs0w
+
+```swift
+@MainActor func removeMetadata(_ ids: [DesignBlockID], key: String) throws
+```
+
+Remove metadata associated with the key from each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### removeModifier(_:index:)
 
@@ -2741,7 +2853,15 @@ Remove metadata associated with the key from the given block. `id`
 
 Removes the modifier at the given index from the modifiers of a shape. The modifier is not destroyed. Required scope: “shape/change” on every block that uses the shape. `id`
 
-### removePageDurationSource(_:)
+### removePageDurationSource(_:)-47wjx
+
+```swift
+@MainActor func removePageDurationSource(_ ids: [DesignBlockID]) throws
+```
+
+Remove the block as duration source block for the page. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. If a scene or page is given as block, it is deactivated for all blocks in the scene or page. `ids`
+
+### removePageDurationSource(_:)-6y9ye
 
 ```swift
 @MainActor func removePageDurationSource(_ id: DesignBlockID) throws
@@ -2756,6 +2876,14 @@ Remove the block as duration source block for the page. If a scene or page is gi
 ```
 
 Removes the subshape at the given index of a compound shape. The subshape is not destroyed. A compound shape in a component instance keeps its subshapes: edit the component instead. Required scope: “shape/change” `id`
+
+### removeText(_:)
+
+```swift
+@MainActor func removeText(_ ids: [DesignBlockID]) throws
+```
+
+Removes the whole text of every text block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/edit” `ids`
 
 ### removeText(_:from:)
 
@@ -2773,7 +2901,7 @@ Removes selected range of text of the given text block. Required scope: “text/
 
 Removes the text animator at the given index from a block. The text animator is not destroyed. Required scope: “appearance/animation” `id`
 
-### removeTransition(_:)
+### removeTransition(_:)-4vdht
 
 ```swift
 @MainActor func removeTransition(_ id: DesignBlockID) throws
@@ -2781,7 +2909,23 @@ Removes the text animator at the given index from a block. The text animator is 
 
 Removes the outgoing transition of a clip or a page. `id`
 
-### removeVariableBinding(_:property:)
+### removeTransition(_:)-8vhx5
+
+```swift
+@MainActor func removeTransition(_ ids: [DesignBlockID]) throws
+```
+
+Removes the outgoing transition of a clip or a page. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### removeVariableBinding(_:property:)-5ff0g
+
+```swift
+@MainActor func removeVariableBinding(_ ids: [DesignBlockID], property: String) throws
+```
+
+Remove the variable binding of a block property. The property keeps its current value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Does nothing if the property is not bound. `ids`
+
+### removeVariableBinding(_:property:)-6h415
 
 ```swift
 @MainActor func removeVariableBinding(_ id: DesignBlockID, property: String) throws
@@ -2813,6 +2957,14 @@ Replace a registered program at runtime. An unknown ID causes an error. A failed
 
 Replaces a subshape of a compound shape, at any depth of nested compound shapes. `id`
 
+### replaceText(_:text:)
+
+```swift
+@MainActor func replaceText(_ ids: [DesignBlockID], text: String) throws
+```
+
+Replaces the whole text of every text block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/edit” `ids`
+
 ### replaceText(_:text:in:)
 
 ```swift
@@ -2820,6 +2972,14 @@ Replaces a subshape of a compound shape, at any depth of nested compound shapes.
 ```
 
 Replaces the given text in the selected range of the text block. Required scope: “text/edit” `id`
+
+### replaceTextWithHTML(_:html:)
+
+```swift
+@MainActor func replaceTextWithHTML(_ ids: [DesignBlockID], html: String) throws
+```
+
+Replaces the whole text of every text block of a list with the text and the formatting of HTML, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A block that is being edited takes the HTML at its selection, as the call for one block does. Required scope: “text/edit” `ids`
 
 ### replaceTextWithHTML(_:html:in:)
 
@@ -2829,7 +2989,7 @@ Replaces the given text in the selected range of the text block. Required scope:
 
 Replaces a range of a text block with the text and the formatting of HTML, such as the HTML of a paste. HTML from `getTextAsHTML` sets every property it carries. Its typeface applies only when a typeface of the scene holds its font file. Otherwise the text keeps the typeface at the cursor, with the weight and style of the source. HTML of another app, such as Google Docs, Word, a web page or an Apple app, sets weight, italic and decorations. It also sets the script style, case, colors, font size, letter spacing, line height, lists and alignment. A CSS px is one pixel of a scene whose font size unit is the pixel. The text takes the first font family of the HTML that a typeface of the asset so…
 
-### resetCrop(_:)
+### resetCrop(_:)-1fczz
 
 ```swift
 @MainActor func resetCrop(_ id: DesignBlockID) throws
@@ -2837,13 +2997,29 @@ Replaces a range of a text block with the text and the formatting of HTML, such 
 
 Resets the manually set crop of the given design block. The block’s content fill mode is set to `.cover`. If the block has a fill, the crop values are updated so that it covers the block. Required scope: “layer/crop” `id`
 
-### resetInstance(_:)
+### resetCrop(_:)-87qe6
+
+```swift
+@MainActor func resetCrop(_ ids: [DesignBlockID]) throws
+```
+
+Resets the manually set crop of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The block’s content fill mode is set to `.cover`. If the block has a fill, the crop values are updated so that it covers the block. Required scope: “layer/crop” `ids`
+
+### resetInstance(_:)-7nf21
 
 ```swift
 @MainActor func resetInstance(_ instance: DesignBlockID) throws
 ```
 
 Removes all overrides of an instance. `instance`
+
+### resetInstance(_:)-8o3qh
+
+```swift
+@MainActor func resetInstance(_ ids: [DesignBlockID]) throws
+```
+
+Removes all overrides of every instance of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### resizeContentAware(_:width:height:)
 
@@ -2869,13 +3045,21 @@ Saves the given blocks and all of their referenced assets into an archive. The a
 
 Saves the given blocks into a string. If given the root of a block hierarchy, e.g. a page with multiple children, the entire hierarchy is saved. The resources of that whole hierarchy are checked against `allowedResourceSchemes` and passed to `onDisallowedResourceScheme`. `blocks`
 
-### scale(_:to:anchorX:anchorY:)
+### scale(_:to:anchorX:anchorY:)-351ra
 
 ```swift
 @MainActor func scale(_ id: DesignBlockID, to scale: Float, anchorX: Float = 0, anchorY: Float = 0) throws
 ```
 
 Scales the block and all of its children proportionally around the specified relative anchor point. This updates the position, size and style properties (e.g. stroke width) of the block and its children. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, every child of it and each transform parent. That update also lays out every other pending change. Scaling a page slice changes its size, and the page places its page slices again. Required scope: “layer/resize” `id`
+
+### scale(_:to:anchorX:anchorY:)-6h5jv
+
+```swift
+@MainActor func scale(_ ids: [DesignBlockID], to scale: Float, anchorX: Float = 0, anchorY: Float = 0) throws
+```
+
+Scales the block and all of its children proportionally around the specified Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A listed block whose ancestor is listed too is skipped, so it scales once, with its ancestor. relative anchor point. This updates the position, size and style properties (e.g. stroke width) of the block and its children. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, every chi…
 
 ### select(_:)
 
@@ -2909,7 +3093,15 @@ Select the visual line at a point on the screen, as a triple click there does in
 
 Select the word at a point on the screen, as a double click there does in the Text edit mode. The screen space is the one of [`findBlocksAtScreenPoint(_:)`](./findblocksatscreenpoint(_:).md). `point`
 
-### sendBackward(_:)
+### sendBackward(_:)-4gtrg
+
+```swift
+@MainActor func sendBackward(_ ids: [DesignBlockID]) throws
+```
+
+Updates the sorting order of this block and all of its manually created and subjacent siblings so that the Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The blocks keep their order in the editor. given block will have a lower sorting order than the next subjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. `ids`
+
+### sendBackward(_:)-688gx
 
 ```swift
 @MainActor func sendBackward(_ id: DesignBlockID) throws
@@ -2917,7 +3109,15 @@ Select the word at a point on the screen, as a double click there does in the Te
 
 Updates the sorting order of this block and all of its manually created and subjacent siblings so that the given block will have a lower sorting order than the next subjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. `id`
 
-### sendToBack(_:)
+### sendToBack(_:)-4n3o9
+
+```swift
+@MainActor func sendToBack(_ ids: [DesignBlockID]) throws
+```
+
+Updates the sorting order of this block and all of its manually created siblings so that each block has Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The blocks keep their order in the editor. the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. `ids`
+
+### sendToBack(_:)-5zncr
 
 ```swift
 @MainActor func sendToBack(_ id: DesignBlockID) throws
@@ -2941,7 +3141,15 @@ Move the audio of a video clip into new audio blocks and mute the clip. `id`
 
 Edits one subshape of a block’s compound shape with the transform handles, in place of the block. `id`
 
-### setAlwaysOnBottom(_:enabled:)
+### setAlwaysOnBottom(_:enabled:)-42rtp
+
+```swift
+@MainActor func setAlwaysOnBottom(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Set a block to be always-on-bottom. If true, this blocks’s global sorting order is automatically adjusted to Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. be lower than all other siblings without this property. If more than one block is set to be always-on-bottom, the child order decides which is on the bottom. `ids`
+
+### setAlwaysOnBottom(_:enabled:)-7tf43
 
 ```swift
 @MainActor func setAlwaysOnBottom(_ id: DesignBlockID, enabled: Bool) throws
@@ -2949,7 +3157,15 @@ Edits one subshape of a block’s compound shape with the transform handles, in 
 
 Set a block to be always-on-bottom. If true, this blocks’s global sorting order is automatically adjusted to be lower than all other siblings without this property. If more than one block is set to be always-on-bottom, the child order decides which is on the bottom. `id`
 
-### setAlwaysOnTop(_:enabled:)
+### setAlwaysOnTop(_:enabled:)-520d6
+
+```swift
+@MainActor func setAlwaysOnTop(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Set a block to be always-on-top. If true, this blocks’s global sorting order is automatically adjusted to Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. be higher than all other siblings without this property. If more than one block is set to be always-on-top, the child order decides which is on top. `ids`
+
+### setAlwaysOnTop(_:enabled:)-f3wn
 
 ```swift
 @MainActor func setAlwaysOnTop(_ id: DesignBlockID, enabled: Bool) throws
@@ -2957,7 +3173,15 @@ Set a block to be always-on-bottom. If true, this blocks’s global sorting orde
 
 Set a block to be always-on-top. If true, this blocks’s global sorting order is automatically adjusted to be higher than all other siblings without this property. If more than one block is set to be always-on-top, the child order decides which is on top. `id`
 
-### setAudioFadeIn(_:duration:easing:)
+### setAudioFadeIn(_:duration:easing:)-4u6tx
+
+```swift
+@MainActor func setAudioFadeIn(_ ids: [DesignBlockID], duration: Double, easing: AnimationEasing = .linear) throws
+```
+
+Set an audio fade-in for each block. The audio ramps up from silence to the block’s volume Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. over the given duration at the start of the block. `ids`
+
+### setAudioFadeIn(_:duration:easing:)-l2y6
 
 ```swift
 @MainActor func setAudioFadeIn(_ id: DesignBlockID, duration: Double, easing: AnimationEasing = .linear) throws
@@ -2965,13 +3189,21 @@ Set a block to be always-on-top. If true, this blocks’s global sorting order i
 
 Set an audio fade-in for the given block. The audio ramps up from silence to the block’s volume over the given duration at the start of the block. `id`
 
-### setAudioFadeOut(_:duration:easing:)
+### setAudioFadeOut(_:duration:easing:)-1q41s
 
 ```swift
 @MainActor func setAudioFadeOut(_ id: DesignBlockID, duration: Double, easing: AnimationEasing = .linear) throws
 ```
 
 Set an audio fade-out for the given block. The audio ramps down from the block’s volume to silence over the given duration at the end of the block. `id`
+
+### setAudioFadeOut(_:duration:easing:)-6drhq
+
+```swift
+@MainActor func setAudioFadeOut(_ ids: [DesignBlockID], duration: Double, easing: AnimationEasing = .linear) throws
+```
+
+Set an audio fade-out for each block. The audio ramps down from the block’s volume to silence Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. over the given duration at the end of the block. `ids`
 
 ### setBackgroundColor(_:r:g:b:a:)
 
@@ -2983,7 +3215,15 @@ Set an audio fade-out for the given block. The audio ramps down from the block�
 
 Set the background color of the given design block. Required scope: “fill/change” `id`
 
-### setBackgroundColorEnabled(_:enabled:)
+### setBackgroundColorEnabled(_:enabled:)-1i3km
+
+```swift
+@MainActor func setBackgroundColorEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the background of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “fill/change” `ids`
+
+### setBackgroundColorEnabled(_:enabled:)-56b46
 
 ```swift
 @MainActor func setBackgroundColorEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -2991,7 +3231,15 @@ Set the background color of the given design block. Required scope: “fill/chan
 
 Enable or disable the background of the given design block. Required scope: “fill/change” `id`
 
-### setBlendMode(_:mode:)
+### setBlendMode(_:mode:)-1d7bl
+
+```swift
+@MainActor func setBlendMode(_ ids: [DesignBlockID], mode: BlendMode) throws
+```
+
+Set the blend mode of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/blendMode” `ids`
+
+### setBlendMode(_:mode:)-6txx3
 
 ```swift
 @MainActor func setBlendMode(_ id: DesignBlockID, mode: BlendMode) throws
@@ -3007,7 +3255,7 @@ Set the blend mode of the given design block. Required scope: “layer/blendMode
 
 Connects `block`’s blur to the given `blur` block. Required scope: “appearance/blur” `id`
 
-### setBlurEnabled(_:enabled:)
+### setBlurEnabled(_:enabled:)-1ubk0
 
 ```swift
 @MainActor func setBlurEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3015,7 +3263,23 @@ Connects `block`’s blur to the given `blur` block. Required scope: “appearan
 
 Enable or disable the blur of the given design block. `id`
 
-### setBool(_:property:value:)
+### setBlurEnabled(_:enabled:)-39pjg
+
+```swift
+@MainActor func setBlurEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the blur of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setBool(_:property:value:)-30ar6
+
+```swift
+@MainActor func setBool(_ ids: [DesignBlockID], property: String, value: Bool) throws
+```
+
+Set a bool property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setBool(_:property:value:)-9wszn
 
 ```swift
 @MainActor func setBool(_ id: DesignBlockID, property: String, value: Bool) throws
@@ -3031,7 +3295,7 @@ Set a bool property of the given design block to the given value. `id`
 
 Moves the start of a caption and keeps its end, as a trim of the start does. Each word keeps its time on the timeline, so a later start gives the words earlier times. A word before the new start keeps a negative time. The call adds one undo step. Unlike `setTimeOffset`, which moves the whole caption with its end and its words, this call keeps the end. `id`
 
-### setClipped(_:clipped:)
+### setClipped(_:clipped:)-4kkza
 
 ```swift
 @MainActor func setClipped(_ id: DesignBlockID, clipped: Bool) throws
@@ -3039,13 +3303,29 @@ Moves the start of a caption and keeps its end, as a trim of the start does. Eac
 
 Update a block’s clipped state. A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them. Required scope: “layer/clipping” `id`
 
-### setColor(_:property:color:)
+### setClipped(_:clipped:)-4r8up
+
+```swift
+@MainActor func setClipped(_ ids: [DesignBlockID], clipped: Bool) throws
+```
+
+Update a block’s clipped state. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them. Required scope: “layer/clipping” `ids`
+
+### setColor(_:property:color:)-1rp9z
 
 ```swift
 @MainActor func setColor(_ id: DesignBlockID, property: String, color: Color) throws
 ```
 
 Set a color property of the given design block to the given value. `id`
+
+### setColor(_:property:color:)-h07b
+
+```swift
+@MainActor func setColor(_ ids: [DesignBlockID], property: String, color: Color) throws
+```
+
+Set a color property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setComponentProperty(_:name:value:)
 
@@ -3055,7 +3335,7 @@ Set a color property of the given design block to the given value. `id`
 
 Sets a published property on an instance as text. This is an override. `instance`
 
-### setContentFillHorizontalAlignment(_:alignment:)
+### setContentFillHorizontalAlignment(_:alignment:)-4045b
 
 ```swift
 @MainActor func setContentFillHorizontalAlignment(_ id: DesignBlockID, alignment: HorizontalContentFillAlignment) throws
@@ -3063,7 +3343,23 @@ Sets a published property on an instance as text. This is an override. `instance
 
 Set the horizontal alignment of the content fill inside the block. `id`
 
-### setContentFillMode(_:mode:)
+### setContentFillHorizontalAlignment(_:alignment:)-7nc90
+
+```swift
+@MainActor func setContentFillHorizontalAlignment(_ ids: [DesignBlockID], alignment: HorizontalContentFillAlignment) throws
+```
+
+Set the horizontal alignment of the content fill inside the block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setContentFillMode(_:mode:)-8f5o9
+
+```swift
+@MainActor func setContentFillMode(_ ids: [DesignBlockID], mode: ContentFillMode) throws
+```
+
+Set a block’s content fill mode. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/crop” `ids`
+
+### setContentFillMode(_:mode:)-8zqp6
 
 ```swift
 @MainActor func setContentFillMode(_ id: DesignBlockID, mode: ContentFillMode) throws
@@ -3071,7 +3367,7 @@ Set the horizontal alignment of the content fill inside the block. `id`
 
 Set a block’s content fill mode. Required scope: “layer/crop” `id`
 
-### setContentFillVerticalAlignment(_:alignment:)
+### setContentFillVerticalAlignment(_:alignment:)-7qzah
 
 ```swift
 @MainActor func setContentFillVerticalAlignment(_ id: DesignBlockID, alignment: VerticalContentFillAlignment) throws
@@ -3079,7 +3375,23 @@ Set a block’s content fill mode. Required scope: “layer/crop” `id`
 
 Set the vertical alignment of the content fill inside the block. `id`
 
-### setCropAspectRatioLocked(_:locked:)
+### setContentFillVerticalAlignment(_:alignment:)-9jy4y
+
+```swift
+@MainActor func setContentFillVerticalAlignment(_ ids: [DesignBlockID], alignment: VerticalContentFillAlignment) throws
+```
+
+Set the vertical alignment of the content fill inside the block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setCropAspectRatioLocked(_:locked:)-3x37n
+
+```swift
+@MainActor func setCropAspectRatioLocked(_ ids: [DesignBlockID], locked: Bool) throws
+```
+
+Set whether the crop aspect ratio should be locked for each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. When enabled, the block will have a FixedAspectRatioTag and crop handles will maintain aspect ratio. When disabled, the FixedAspectRatioTag will be removed and free resizing is allowed. Required scope: “layer/crop” `ids`
+
+### setCropAspectRatioLocked(_:locked:)-5eagg
 
 ```swift
 @MainActor func setCropAspectRatioLocked(_ id: DesignBlockID, locked: Bool) throws
@@ -3087,7 +3399,7 @@ Set the vertical alignment of the content fill inside the block. `id`
 
 Set whether the crop aspect ratio should be locked for the given block. When enabled, the block will have a FixedAspectRatioTag and crop handles will maintain aspect ratio. When disabled, the FixedAspectRatioTag will be removed and free resizing is allowed. Required scope: “layer/crop” `id`
 
-### setCropRotation(_:rotation:)
+### setCropRotation(_:rotation:)-9arat
 
 ```swift
 @MainActor func setCropRotation(_ id: DesignBlockID, rotation: Float) throws
@@ -3095,7 +3407,23 @@ Set whether the crop aspect ratio should be locked for the given block. When ena
 
 Set the crop rotation of the given design block. Required scope: “layer/crop” `id`
 
-### setCropScaleRatio(_:scaleRatio:)
+### setCropRotation(_:rotation:)-gqlk
+
+```swift
+@MainActor func setCropRotation(_ ids: [DesignBlockID], rotation: Float) throws
+```
+
+Set the crop rotation of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/crop” `ids`
+
+### setCropScaleRatio(_:scaleRatio:)-2pncx
+
+```swift
+@MainActor func setCropScaleRatio(_ ids: [DesignBlockID], scaleRatio: Float) throws
+```
+
+Set the crop scale ratio of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. This will uniformly scale the content up or down. The center of the scale operation is the center of the crop frame. On a page with a bleed, the ratio and the center of the scale include the bleed. This needs the setting `page/imageFillCoversBleed`, which is on by default. Required scope: “layer/crop” `ids`
+
+### setCropScaleRatio(_:scaleRatio:)-9cdqi
 
 ```swift
 @MainActor func setCropScaleRatio(_ id: DesignBlockID, scaleRatio: Float) throws
@@ -3103,7 +3431,7 @@ Set the crop rotation of the given design block. Required scope: “layer/crop�
 
 Set the crop scale ratio of the given design block. This will uniformly scale the content up or down. The center of the scale operation is the center of the crop frame. On a page with a bleed, the ratio and the center of the scale include the bleed. This needs the setting `page/imageFillCoversBleed`, which is on by default. Required scope: “layer/crop” `id`
 
-### setCropScaleX(_:scaleX:)
+### setCropScaleX(_:scaleX:)-30c9y
 
 ```swift
 @MainActor func setCropScaleX(_ id: DesignBlockID, scaleX: Float) throws
@@ -3111,7 +3439,23 @@ Set the crop scale ratio of the given design block. This will uniformly scale th
 
 Set the crop scale in x direction of the given design block. Required scope: “layer/crop” `id`
 
-### setCropScaleY(_:scaleY:)
+### setCropScaleX(_:scaleX:)-6iiqe
+
+```swift
+@MainActor func setCropScaleX(_ ids: [DesignBlockID], scaleX: Float) throws
+```
+
+Set the crop scale in x direction of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/crop” `ids`
+
+### setCropScaleY(_:scaleY:)-3hfni
+
+```swift
+@MainActor func setCropScaleY(_ ids: [DesignBlockID], scaleY: Float) throws
+```
+
+Set the crop scale in y direction of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/crop” `ids`
+
+### setCropScaleY(_:scaleY:)-7pa6q
 
 ```swift
 @MainActor func setCropScaleY(_ id: DesignBlockID, scaleY: Float) throws
@@ -3119,7 +3463,7 @@ Set the crop scale in x direction of the given design block. Required scope: “
 
 Set the crop scale in y direction of the given design block. Required scope: “layer/crop” `id`
 
-### setCropTranslationX(_:translationX:)
+### setCropTranslationX(_:translationX:)-17ht8
 
 ```swift
 @MainActor func setCropTranslationX(_ id: DesignBlockID, translationX: Float) throws
@@ -3127,7 +3471,23 @@ Set the crop scale in y direction of the given design block. Required scope: “
 
 Set the crop translation in x direction of the given design block. Required scope: “layer/crop”
 
-### setCropTranslationY(_:translationY:)
+### setCropTranslationX(_:translationX:)-8eq0l
+
+```swift
+@MainActor func setCropTranslationX(_ ids: [DesignBlockID], translationX: Float) throws
+```
+
+Set the crop translation in x direction of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/crop”
+
+### setCropTranslationY(_:translationY:)-3q74s
+
+```swift
+@MainActor func setCropTranslationY(_ ids: [DesignBlockID], translationY: Float) throws
+```
+
+Set the crop translation in y direction of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/crop” `ids`
+
+### setCropTranslationY(_:translationY:)-sey3
 
 ```swift
 @MainActor func setCropTranslationY(_ id: DesignBlockID, translationY: Float) throws
@@ -3135,7 +3495,15 @@ Set the crop translation in x direction of the given design block. Required scop
 
 Set the crop translation in y direction of the given design block. Required scope: “layer/crop” `id`
 
-### setCustomShaderInputs(_:inputs:)
+### setCustomShaderInputs(_:inputs:)-7kbjx
+
+```swift
+@MainActor func setCustomShaderInputs(_ ids: [DesignBlockID], inputs: [CustomShaderInputBinding]) throws
+```
+
+Replaces the named inputs of every custom_shader effect of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setCustomShaderInputs(_:inputs:)-9op0l
 
 ```swift
 @MainActor func setCustomShaderInputs(_ effect: DesignBlockID, inputs: [CustomShaderInputBinding]) throws
@@ -3143,7 +3511,7 @@ Set the crop translation in y direction of the given design block. Required scop
 
 Replace the named inputs of a custom_shader effect. Each source must identify an existing image fill, video fill or audio block. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets feedback state. An effect takes at most one audio block. The shader reads its sound in `iAudioLevel`, `iAudioSpectrum[32]` and `iAudioWaveform[64]`, before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it. `effect`
 
-### setCustomShaderProgram(_:id:)
+### setCustomShaderProgram(_:id:)-2rnco
 
 ```swift
 @MainActor func setCustomShaderProgram(_ block: DesignBlockID, id: String) throws
@@ -3151,7 +3519,15 @@ Replace the named inputs of a custom_shader effect. Each source must identify an
 
 Assign a registered program to a custom_shader effect or a custom-shader transition. An empty ID clears the assignment. A successful change resets the instance’s feedback state. `block`
 
-### setDouble(_:property:value:)
+### setCustomShaderProgram(_:id:)-5sxrl
+
+```swift
+@MainActor func setCustomShaderProgram(_ ids: [DesignBlockID], id: String) throws
+```
+
+Assigns a registered program to every custom_shader effect or custom-shader transition of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setDouble(_:property:value:)-23k1r
 
 ```swift
 @MainActor func setDouble(_ id: DesignBlockID, property: String, value: Double) throws
@@ -3159,7 +3535,15 @@ Assign a registered program to a custom_shader effect or a custom-shader transit
 
 Set a double property of the given design block to the given value. `id`
 
-### setDropShadowBlurRadiusX(_:blurRadiusX:)
+### setDouble(_:property:value:)-2re7z
+
+```swift
+@MainActor func setDouble(_ ids: [DesignBlockID], property: String, value: Double) throws
+```
+
+Set a double property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setDropShadowBlurRadiusX(_:blurRadiusX:)-64081
 
 ```swift
 @MainActor func setDropShadowBlurRadiusX(_ id: DesignBlockID, blurRadiusX: Float) throws
@@ -3167,7 +3551,23 @@ Set a double property of the given design block to the given value. `id`
 
 Set the drop shadow’s blur radius on the X axis of the given design block. Required scope: “appearance/shadow” `id`
 
-### setDropShadowBlurRadiusY(_:blurRadiusY:)
+### setDropShadowBlurRadiusX(_:blurRadiusX:)-9cg92
+
+```swift
+@MainActor func setDropShadowBlurRadiusX(_ ids: [DesignBlockID], blurRadiusX: Float) throws
+```
+
+Set the drop shadow’s blur radius on the X axis of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDropShadowBlurRadiusY(_:blurRadiusY:)-7oce2
+
+```swift
+@MainActor func setDropShadowBlurRadiusY(_ ids: [DesignBlockID], blurRadiusY: Float) throws
+```
+
+Set the drop shadow’s blur radius on the Y axis of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDropShadowBlurRadiusY(_:blurRadiusY:)-ldj2
 
 ```swift
 @MainActor func setDropShadowBlurRadiusY(_ id: DesignBlockID, blurRadiusY: Float) throws
@@ -3175,7 +3575,15 @@ Set the drop shadow’s blur radius on the X axis of the given design block. Req
 
 Set the drop shadow’s blur radius on the Y axis of the given design block. Required scope: “appearance/shadow” `id`
 
-### setDropShadowClip(_:clip:)
+### setDropShadowClip(_:clip:)-28xru
+
+```swift
+@MainActor func setDropShadowClip(_ ids: [DesignBlockID], clip: Bool) throws
+```
+
+Set the drop shadow’s clipping of the given design block. (Only applies to shapes.) Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDropShadowClip(_:clip:)-962mo
 
 ```swift
 @MainActor func setDropShadowClip(_ id: DesignBlockID, clip: Bool) throws
@@ -3183,7 +3591,7 @@ Set the drop shadow’s blur radius on the Y axis of the given design block. Req
 
 Set the drop shadow’s clipping of the given design block. (Only applies to shapes.) Required scope: “appearance/shadow” `id`
 
-### setDropShadowColor(_:color:)
+### setDropShadowColor(_:color:)-15cuh
 
 ```swift
 @MainActor func setDropShadowColor(_ id: DesignBlockID, color: Color) throws
@@ -3191,7 +3599,15 @@ Set the drop shadow’s clipping of the given design block. (Only applies to sha
 
 Set the drop shadow color of the given design block. Required scope: “appearance/shadow” `id`
 
-### setDropShadowEnabled(_:enabled:)
+### setDropShadowColor(_:color:)-4xlo0
+
+```swift
+@MainActor func setDropShadowColor(_ ids: [DesignBlockID], color: Color) throws
+```
+
+Set the drop shadow color of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDropShadowEnabled(_:enabled:)-3gjsk
 
 ```swift
 @MainActor func setDropShadowEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3199,7 +3615,15 @@ Set the drop shadow color of the given design block. Required scope: “appearan
 
 Enable or disable the drop shadow of the given design block. Required scope: “appearance/shadow” `id`
 
-### setDropShadowOffsetX(_:offsetX:)
+### setDropShadowEnabled(_:enabled:)-73wo1
+
+```swift
+@MainActor func setDropShadowEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the drop shadow of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDropShadowOffsetX(_:offsetX:)-94bo6
 
 ```swift
 @MainActor func setDropShadowOffsetX(_ id: DesignBlockID, offsetX: Float) throws
@@ -3207,7 +3631,15 @@ Enable or disable the drop shadow of the given design block. Required scope: “
 
 Set the drop shadow’s X offset of the given design block. Required scope: “appearance/shadow” `id`
 
-### setDropShadowOffsetY(_:offsetY:)
+### setDropShadowOffsetX(_:offsetX:)-9olno
+
+```swift
+@MainActor func setDropShadowOffsetX(_ ids: [DesignBlockID], offsetX: Float) throws
+```
+
+Set the drop shadow’s X offset of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDropShadowOffsetY(_:offsetY:)-5qcym
 
 ```swift
 @MainActor func setDropShadowOffsetY(_ id: DesignBlockID, offsetY: Float) throws
@@ -3215,7 +3647,23 @@ Set the drop shadow’s X offset of the given design block. Required scope: “a
 
 Set the drop shadow’s Y offset of the given design block. Required scope: “appearance/shadow” `id`
 
-### setDuration(_:duration:)
+### setDropShadowOffsetY(_:offsetY:)-6mu81
+
+```swift
+@MainActor func setDropShadowOffsetY(_ ids: [DesignBlockID], offsetY: Float) throws
+```
+
+Set the drop shadow’s Y offset of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “appearance/shadow” `ids`
+
+### setDuration(_:duration:)-1h7y7
+
+```swift
+@MainActor func setDuration(_ ids: [DesignBlockID], duration: Double) throws
+```
+
+Set the playback duration of each block in seconds. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The duration defines for how long the block is active in the scene during playback. If a duration is set on the page block, it becomes the duration source block. `ids`
+
+### setDuration(_:duration:)-8rini
 
 ```swift
 @MainActor func setDuration(_ id: DesignBlockID, duration: Double) throws
@@ -3231,6 +3679,14 @@ Set the playback duration of the given block in seconds. The duration defines fo
 
 Sets the enabled state of an ‘effect’ block. `effectID`
 
+### setEffectEnabled(effectIDs:enabled:)
+
+```swift
+@MainActor func setEffectEnabled(effectIDs: [DesignBlockID], enabled: Bool) throws
+```
+
+Sets the enabled state of every ‘effect’ block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `effectIDs`
+
 ### setEffectSource(effectID:source:)
 
 ```swift
@@ -3239,7 +3695,15 @@ Sets the enabled state of an ‘effect’ block. `effectID`
 
 Set the block that an ‘effect’ block reads, such as the map of a displacement map effect. The source still draws on its own. It is read without its position and rotation, and also when it is hidden. Required scope: “appearance/effect” on every block the effect is attached to. `effectID`
 
-### setEnum(_:property:value:)
+### setEnum(_:property:value:)-78dd7
+
+```swift
+@MainActor func setEnum(_ ids: [DesignBlockID], property: String, value: String) throws
+```
+
+Set an enum property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. `ids`
+
+### setEnum(_:property:value:)-9wyhz
 
 ```swift
 @MainActor func setEnum(_ id: DesignBlockID, property: String, value: String) throws
@@ -3255,7 +3719,7 @@ Set an enum property of the given design block to the given value. Setting `scen
 
 Sets the block containing the fill properties of the given block. `id`
 
-### setFillEnabled(_:enabled:)
+### setFillEnabled(_:enabled:)-334a3
 
 ```swift
 @MainActor func setFillEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3263,7 +3727,23 @@ Sets the block containing the fill properties of the given block. `id`
 
 Enable or disable the fill of the given design block. Required scope: “fill/change” `id`
 
-### setFillOverprint(_:overprint:)
+### setFillEnabled(_:enabled:)-4oixt
+
+```swift
+@MainActor func setFillEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the fill of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “fill/change” `ids`
+
+### setFillOverprint(_:overprint:)-4rbzm
+
+```swift
+@MainActor func setFillOverprint(_ ids: [DesignBlockID], overprint: Bool) throws
+```
+
+Mark the fill of the given design block as overprint for PDF export. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setFillOverprint(_:overprint:)-98igm
 
 ```swift
 @MainActor func setFillOverprint(_ id: DesignBlockID, overprint: Bool) throws
@@ -3271,7 +3751,15 @@ Enable or disable the fill of the given design block. Required scope: “fill/ch
 
 Mark the fill of the given design block as overprint for PDF export. `id`
 
-### setFillSolidColor(_:r:g:b:a:)
+### setFillSolidColor(_:r:g:b:a:)-3wug0
+
+```swift
+@MainActor func setFillSolidColor(_ ids: [DesignBlockID], r: Float, g: Float, b: Float, a: Float = 1) throws
+```
+
+Set the fill color of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “fill/change” `ids`
+
+### setFillSolidColor(_:r:g:b:a:)-ufn9
 
 ```swift
 @MainActor func setFillSolidColor(_ id: DesignBlockID, r: Float, g: Float, b: Float, a: Float = 1) throws
@@ -3279,7 +3767,15 @@ Mark the fill of the given design block as overprint for PDF export. `id`
 
 Set the fill color of the given design block. Required scope: “fill/change” `id`
 
-### setFlipHorizontal(_:flip:)
+### setFlipHorizontal(_:flip:)-6knzj
+
+```swift
+@MainActor func setFlipHorizontal(_ ids: [DesignBlockID], flip: Bool) throws
+```
+
+Update a block’s horizontal flip. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A listed block whose ancestor is listed too is skipped, so it flips once, with its ancestor. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds…
+
+### setFlipHorizontal(_:flip:)-7it3g
 
 ```swift
 @MainActor func setFlipHorizontal(_ id: DesignBlockID, flip: Bool) throws
@@ -3287,7 +3783,7 @@ Set the fill color of the given design block. Required scope: “fill/change” 
 
 Update a block’s horizontal flip. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves `getPositionX(_:)` and `getFrameX(_:)` to the visual right edge (x + width). Turning it off moves them back. `getGlobalBoundingBoxX(_:)` stays the same. Required scope: “layer/flip” `id`
 
-### setFlipVertical(_:flip:)
+### setFlipVertical(_:flip:)-2wiwv
 
 ```swift
 @MainActor func setFlipVertical(_ id: DesignBlockID, flip: Bool) throws
@@ -3295,7 +3791,15 @@ Update a block’s horizontal flip. With the setting `features/implicitUpdatesEn
 
 Update a block’s vertical flip. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves `getPositionY(_:)` and `getFrameY(_:)` to the visual bottom edge (y + height). Turning it off moves them back. `getGlobalBoundingBoxY(_:)` stays the same. Required scope: “layer/flip” `id`
 
-### setFloat(_:property:value:)
+### setFlipVertical(_:flip:)-6g8vp
+
+```swift
+@MainActor func setFlipVertical(_ ids: [DesignBlockID], flip: Bool) throws
+```
+
+Update a block’s vertical flip. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A listed block whose ancestor is listed too is skipped, so it flips once, with its ancestor. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds d…
+
+### setFloat(_:property:value:)-4qfsq
 
 ```swift
 @MainActor func setFloat(_ id: DesignBlockID, property: String, value: Float) throws
@@ -3303,13 +3807,37 @@ Update a block’s vertical flip. With the setting `features/implicitUpdatesEnab
 
 Set a float property of the given design block to the given value. `id`
 
-### setFont(_:fontFileURL:typeface:)
+### setFloat(_:property:value:)-5nysx
+
+```swift
+@MainActor func setFloat(_ ids: [DesignBlockID], property: String, value: Float) throws
+```
+
+Set a float property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setFont(_:fontFileURL:typeface:)-602rz
 
 ```swift
 @MainActor func setFont(_ id: DesignBlockID, fontFileURL: URL, typeface: Typeface) throws
 ```
 
 Sets the given font and typeface for the text block. Existing formatting is reset. Required scope: “text/character” `id`
+
+### setFont(_:fontFileURL:typeface:)-9ceti
+
+```swift
+@MainActor func setFont(_ ids: [DesignBlockID], fontFileURL: URL, typeface: Typeface) throws
+```
+
+Sets the given font and typeface for the text block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Existing formatting is reset. Required scope: “text/character” `ids`
+
+### setFontRequest(_:request:)
+
+```swift
+@MainActor func setFontRequest(_ ids: [DesignBlockID], request: FontRequest) throws
+```
+
+Stores a runtime font request for each block and starts resolution. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The request is preserved through load/save even when unavailable. Existing URI font APIs retain their behavior. Resolution is asynchronous. Await `forceLoadResources` before measuring or exporting. Substitution can change layout; metric-compatible substitution is not provided. Required scope: “text/character”. `ids`
 
 ### setFontRequest(_:request:in:)
 
@@ -3319,7 +3847,15 @@ Sets the given font and typeface for the text block. Existing formatting is rese
 
 Stores a runtime font request for this block or text range and starts resolution. The request is preserved through load/save even when unavailable. Existing URI font APIs retain their behavior. Resolution is asynchronous. Await `forceLoadResources` before measuring or exporting. Substitution can change layout; metric-compatible substitution is not provided. Required scope: “text/character”. `id`
 
-### setGradientColorStops(_:property:colors:)
+### setGradientColorStops(_:property:colors:)-528i2
+
+```swift
+@MainActor func setGradientColorStops(_ ids: [DesignBlockID], property: String, colors: [GradientColorStop]) throws
+```
+
+Set a gradient color stops property of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setGradientColorStops(_:property:colors:)-9gzvg
 
 ```swift
 @MainActor func setGradientColorStops(_ id: DesignBlockID, property: String, colors: [GradientColorStop]) throws
@@ -3327,7 +3863,7 @@ Stores a runtime font request for this block or text range and starts resolution
 
 Set a gradient color stops property of the given design block. `id`
 
-### setHeight(_:value:maintainCrop:)
+### setHeight(_:value:maintainCrop:)-4hsgm
 
 ```swift
 @MainActor func setHeight(_ id: DesignBlockID, value: Float, maintainCrop: Bool = false) throws
@@ -3335,13 +3871,29 @@ Set a gradient color stops property of the given design block. `id`
 
 Update a block’s height and optionally maintain the crop. A height in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise…
 
-### setHeightMode(_:mode:)
+### setHeight(_:value:maintainCrop:)-67hgo
+
+```swift
+@MainActor func setHeight(_ ids: [DesignBlockID], value: Float, maintainCrop: Bool = false) throws
+```
+
+Update a block’s height and optionally maintain the crop. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A height in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with `BLOC…
+
+### setHeightMode(_:mode:)-615j1
 
 ```swift
 @MainActor func setHeightMode(_ id: DesignBlockID, mode: SizeMode) throws
 ```
 
 Set a block’s mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out height when its height leaves the Auto mode. Note that this triggers an internal update. Required scope: “layer/resize” `id`
+
+### setHeightMode(_:mode:)-7avpf
+
+```swift
+@MainActor func setHeightMode(_ ids: [DesignBlockID], mode: SizeMode) throws
+```
+
+Set a block’s mode for its height. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out height w…
 
 ### setHovered(_:hovered:)
 
@@ -3359,7 +3911,7 @@ Show or remove the hover highlight on a block, as a pointer over it would. Setti
 
 Set the “in” animation of the given block. `id`
 
-### setIncludedInExport(_:enabled:)
+### setIncludedInExport(_:enabled:)-2o9lj
 
 ```swift
 @MainActor func setIncludedInExport(_ id: DesignBlockID, enabled: Bool) throws
@@ -3367,7 +3919,23 @@ Set the “in” animation of the given block. `id`
 
 Set whether you want the given design block to be included in exported result. `id`
 
-### setInstanceVariant(_:name:value:)
+### setIncludedInExport(_:enabled:)-3vlmo
+
+```swift
+@MainActor func setIncludedInExport(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Set whether you want the given design block to be included in exported result. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setInstanceVariant(_:name:value:)-14vft
+
+```swift
+@MainActor func setInstanceVariant(_ ids: [DesignBlockID], name: String, value: String) throws
+```
+
+Switches every instance of a list to the variant with this property value, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setInstanceVariant(_:name:value:)-lrb
 
 ```swift
 @MainActor func setInstanceVariant(_ instance: DesignBlockID, name: String, value: String) throws
@@ -3375,7 +3943,7 @@ Set whether you want the given design block to be included in exported result. `
 
 Switches an instance to the variant with this property value. Overrides stay, and layers match by name. `instance`
 
-### setInt(_:property:value:)
+### setInt(_:property:value:)-5s6q2
 
 ```swift
 @MainActor func setInt(_ id: DesignBlockID, property: String, value: Int) throws
@@ -3383,15 +3951,31 @@ Switches an instance to the variant with this property value. Overrides stay, an
 
 Set an int property of the given design block to the given value.
 
-### setKeyframes(_:property:keyframes:mode:)
+### setInt(_:property:value:)-72vmr
+
+```swift
+@MainActor func setInt(_ ids: [DesignBlockID], property: String, value: Int) throws
+```
+
+Set an int property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing.
+
+### setKeyframes(_:property:keyframes:mode:)-44nvz
+
+```swift
+@MainActor func setKeyframes(_ ids: [DesignBlockID], property: String, keyframes: [Keyframe], mode: TrackMode = .absolute) throws
+```
+
+Set the keyframes of a property of every block of a list, all or nothing. Every block gets the same keyframes. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setKeyframes(_:property:keyframes:mode:)-75hnc
 
 ```swift
 @MainActor func setKeyframes(_ id: DesignBlockID, property: String, keyframes: [Keyframe], mode: TrackMode = .absolute) throws
 ```
 
-Replace the keyframes of a block property. Keyframe times are normalized over the clock of the block, 0 at its start and 1 at its end. The clock is the duration of the block, or its video after [`setKeyframeTimeBase(_:timeBase:)`](./setkeyframetimebase(_:timebase:).md). A time before 0 or after 1 lies outside the block. A split leaves such keyframes on each half, so the segment across the cut keeps its curve. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the design unit…
+Replace the keyframes of a block property. Keyframe times are normalized over the clock of the block, 0 at its start and 1 at its end. The clock is the duration of the block, or its video after [`setKeyframeTimeBase(_:timeBase:)`](./setkeyframetimebase(_:timebase:)-3l0dl.md). A time before 0 or after 1 lies outside the block. A split leaves such keyframes on each half, so the segment across the cut keeps its curve. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the desig…
 
-### setKeyframeTimeBase(_:timeBase:)
+### setKeyframeTimeBase(_:timeBase:)-3l0dl
 
 ```swift
 @MainActor func setKeyframeTimeBase(_ id: DesignBlockID, timeBase: TimeBase) throws
@@ -3399,7 +3983,23 @@ Replace the keyframes of a block property. Keyframe times are normalized over th
 
 Set the clock that the keyframes of a block run over. On [`TimeBase.block`](../timebase/block.md), keyframe times are normalized over the block’s playback duration. On [`TimeBase.media`](../timebase/media.md), they are normalized over the total duration of the video that the block shows, so each keyframe stays on its video frame when the video is trimmed, split, sped up or loops. The clock covers every keyframe track of the block. Its fill, shape and effects keep their own clock. Removing the last track of the block sets its clock back to [`TimeBase.block`](../timebase/block.md). A switch moves the keyframe times, so each keyframe stays at its moment in the first pass of the clip through it…
 
-### setKind(_:kind:)
+### setKeyframeTimeBase(_:timeBase:)-7tw9r
+
+```swift
+@MainActor func setKeyframeTimeBase(_ ids: [DesignBlockID], timeBase: TimeBase) throws
+```
+
+Set the clock that the keyframes of every block of a list run over, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setKind(_:kind:)-1fep6
+
+```swift
+@MainActor func setKind(_ ids: [DesignBlockID], kind: String) throws
+```
+
+Get the kind of each block, fails if the block is invalid. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setKind(_:kind:)-65nfp
 
 ```swift
 @MainActor func setKind(_ id: DesignBlockID, kind: String) throws
@@ -3415,13 +4015,21 @@ Get the kind of the given block, fails if the block is invalid. `id`
 
 Set the “loop” animation of the given block. `id`
 
-### setLooping(_:looping:)
+### setLooping(_:looping:)-33vh9
 
 ```swift
 @MainActor func setLooping(_ id: DesignBlockID, looping: Bool) throws
 ```
 
 Set whether the block should start from the beginning again or stop. `id`
+
+### setLooping(_:looping:)-4tb9i
+
+```swift
+@MainActor func setLooping(_ ids: [DesignBlockID], looping: Bool) throws
+```
+
+Set whether the block should start from the beginning again or stop. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setMatte(_:source:mode:)
 
@@ -3431,7 +4039,7 @@ Set whether the block should start from the beginning again or stop. `id`
 
 Mask a block with the rendered alpha or luminance of another block, like a track matte. A block used as a matte source is not drawn on its own. If the source draws nothing, for example because it is hidden or outside its time range, an alpha or luma matte hides the block and an inverted matte shows it whole. SVG export does not apply mattes, so a matted block exports whole. Required scope: “layer/clipping” on the block, and “layer/visibility” on the source, which stops drawing on its own. `id`
 
-### setMetadata(_:key:value:)
+### setMetadata(_:key:value:)-56hez
 
 ```swift
 @MainActor func setMetadata(_ id: DesignBlockID, key: String, value: String) throws
@@ -3439,7 +4047,15 @@ Mask a block with the rendered alpha or luminance of another block, like a track
 
 Set a metadata value of a block identified by a key. If the key does not exist, yet, it will be added. `id`
 
-### setMuted(_:muted:)
+### setMetadata(_:key:value:)-94p6g
+
+```swift
+@MainActor func setMetadata(_ ids: [DesignBlockID], key: String, value: String) throws
+```
+
+Set a metadata value of a block identified by a key. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. If the key does not exist, yet, it will be added. `ids`
+
+### setMuted(_:muted:)-2ozfw
 
 ```swift
 @MainActor func setMuted(_ id: DesignBlockID, muted: Bool) throws
@@ -3447,7 +4063,23 @@ Set a metadata value of a block identified by a key. If the key does not exist, 
 
 Set whether the audio of the block is muted. `id`
 
-### setName(_:name:)
+### setMuted(_:muted:)-7m8ew
+
+```swift
+@MainActor func setMuted(_ ids: [DesignBlockID], muted: Bool) throws
+```
+
+Set whether the audio of the block is muted. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setName(_:name:)-2bzh8
+
+```swift
+@MainActor func setName(_ ids: [DesignBlockID], name: String) throws
+```
+
+Update a block’s name. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setName(_:name:)-gt69
 
 ```swift
 @MainActor func setName(_ id: DesignBlockID, name: String) throws
@@ -3463,13 +4095,21 @@ Update a block’s name. `id`
 
 Update the pixels of the given pixel stream fill block. `id`
 
-### setOpacity(_:value:)
+### setOpacity(_:value:)-789cd
 
 ```swift
 @MainActor func setOpacity(_ id: DesignBlockID, value: Float) throws
 ```
 
 Set the opacity of the given design block. Required scope: “layer/opacity” `id`
+
+### setOpacity(_:value:)-9o7tp
+
+```swift
+@MainActor func setOpacity(_ ids: [DesignBlockID], value: Float) throws
+```
+
+Set the opacity of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/opacity” `ids`
 
 ### setOutAnimation(_:animation:)
 
@@ -3487,7 +4127,7 @@ Set the “out” animation of the given block. `id`
 
 Set a block as duration source so that the overall page duration is automatically determined by this. If no defining block is set, the page duration is calculated over all children. Only one block per page can be marked as duration source. Will automatically unmark the previously marked. Note: This is only supported for blocks that have a duration. `page`
 
-### setPlaceholderBehaviorEnabled(_:enabled:)
+### setPlaceholderBehaviorEnabled(_:enabled:)-51pca
 
 ```swift
 @MainActor func setPlaceholderBehaviorEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3495,7 +4135,15 @@ Set a block as duration source so that the overall page duration is automaticall
 
 Enable or disable the placeholder behavior for a block. `id`
 
-### setPlaceholderControlsButtonEnabled(_:enabled:)
+### setPlaceholderBehaviorEnabled(_:enabled:)-8oddh
+
+```swift
+@MainActor func setPlaceholderBehaviorEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the placeholder behavior for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setPlaceholderControlsButtonEnabled(_:enabled:)-bxrh
 
 ```swift
 @MainActor func setPlaceholderControlsButtonEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3503,7 +4151,23 @@ Enable or disable the placeholder behavior for a block. `id`
 
 Enable or disable the visibility of the placeholder button for a block. `id`
 
-### setPlaceholderControlsOverlayEnabled(_:enabled:)
+### setPlaceholderControlsButtonEnabled(_:enabled:)-gk9a
+
+```swift
+@MainActor func setPlaceholderControlsButtonEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the visibility of the placeholder button for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setPlaceholderControlsOverlayEnabled(_:enabled:)-5vbd3
+
+```swift
+@MainActor func setPlaceholderControlsOverlayEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the visibility of the placeholder overlay pattern for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setPlaceholderControlsOverlayEnabled(_:enabled:)-9ejcx
 
 ```swift
 @MainActor func setPlaceholderControlsOverlayEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3511,7 +4175,15 @@ Enable or disable the visibility of the placeholder button for a block. `id`
 
 Enable or disable the visibility of the placeholder overlay pattern for a block. `id`
 
-### setPlaceholderEnabled(_:enabled:)
+### setPlaceholderEnabled(_:enabled:)-1sbul
+
+```swift
+@MainActor func setPlaceholderEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the placeholder function for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setPlaceholderEnabled(_:enabled:)-6n7py
 
 ```swift
 @MainActor func setPlaceholderEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3519,7 +4191,15 @@ Enable or disable the visibility of the placeholder overlay pattern for a block.
 
 Enable or disable the placeholder function for a block. `id`
 
-### setPlaybackSpeed(_:speed:)
+### setPlaybackSpeed(_:speed:)-1o5y9
+
+```swift
+@MainActor func setPlaybackSpeed(_ ids: [DesignBlockID], speed: Float) throws
+```
+
+Set the playback speed multiplier for each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setPlaybackSpeed(_:speed:)-6wecf
 
 ```swift
 @MainActor func setPlaybackSpeed(_ id: DesignBlockID, speed: Float) throws
@@ -3527,13 +4207,21 @@ Enable or disable the placeholder function for a block. `id`
 
 Set the playback speed multiplier for the given block. `id`
 
-### setPlaybackTime(_:time:)
+### setPlaybackTime(_:time:)-3j0ve
 
 ```swift
 @MainActor func setPlaybackTime(_ id: DesignBlockID, time: Double) throws
 ```
 
 Set the playback time of the given block. `id`
+
+### setPlaybackTime(_:time:)-91ih6
+
+```swift
+@MainActor func setPlaybackTime(_ ids: [DesignBlockID], time: Double) throws
+```
+
+Set the playback time of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setPlaying(_:enabled:)
 
@@ -3543,7 +4231,7 @@ Set the playback time of the given block. `id`
 
 Set whether the block should be during active playback. `id`
 
-### setPositionX(_:value:)
+### setPositionX(_:value:)-562vd
 
 ```swift
 @MainActor func setPositionX(_ id: DesignBlockID, value: Float) throws
@@ -3551,7 +4239,15 @@ Set whether the block should be during active playback. `id`
 
 Update a block’s x position. The position refers to the block’s local space, relative to its parent with the origin at the top left. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `id`
 
-### setPositionXMode(_:mode:)
+### setPositionX(_:value:)-9tp5f
+
+```swift
+@MainActor func setPositionX(_ ids: [DesignBlockID], value: Float) throws
+```
+
+Update a block’s x position. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The position refers to the block’s local space, relative to its parent with the origin at the top left. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `ids`
+
+### setPositionXMode(_:mode:)-18izt
 
 ```swift
 @MainActor func setPositionXMode(_ id: DesignBlockID, mode: PositionMode) throws
@@ -3559,7 +4255,15 @@ Update a block’s x position. The position refers to the block’s local space,
 
 Set a block’s mode for its x position. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `id`
 
-### setPositionY(_:value:)
+### setPositionXMode(_:mode:)-3buet
+
+```swift
+@MainActor func setPositionXMode(_ ids: [DesignBlockID], mode: PositionMode) throws
+```
+
+Set a block’s mode for its x position. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `ids`
+
+### setPositionY(_:value:)-1ljk0
 
 ```swift
 @MainActor func setPositionY(_ id: DesignBlockID, value: Float) throws
@@ -3567,7 +4271,15 @@ Set a block’s mode for its x position. A page slice takes its position from it
 
 Update a block’s y position. The position refers to the block’s local space, relative to its parent with the origin at the top left. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `id`
 
-### setPositionYMode(_:mode:)
+### setPositionY(_:value:)-2lqg4
+
+```swift
+@MainActor func setPositionY(_ ids: [DesignBlockID], value: Float) throws
+```
+
+Update a block’s y position. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The position refers to the block’s local space, relative to its parent with the origin at the top left. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `ids`
+
+### setPositionYMode(_:mode:)-2hzm3
 
 ```swift
 @MainActor func setPositionYMode(_ id: DesignBlockID, mode: PositionMode) throws
@@ -3575,7 +4287,23 @@ Update a block’s y position. The position refers to the block’s local space,
 
 Set a block’s mode for its y position. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `id`
 
-### setRotation(_:radians:)
+### setPositionYMode(_:mode:)-515bp
+
+```swift
+@MainActor func setPositionYMode(_ ids: [DesignBlockID], mode: PositionMode) throws
+```
+
+Set a block’s mode for its y position. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `ids`
+
+### setRotation(_:radians:)-3r97r
+
+```swift
+@MainActor func setRotation(_ ids: [DesignBlockID], radians: Float) throws
+```
+
+Update a block’s rotation. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. Required scope: “layer/rotate” `ids`
+
+### setRotation(_:radians:)-5zc4i
 
 ```swift
 @MainActor func setRotation(_ id: DesignBlockID, radians: Float) throws
@@ -3583,7 +4311,7 @@ Set a block’s mode for its y position. A page slice takes its position from it
 
 Update a block’s rotation. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. Required scope: “layer/rotate” `id`
 
-### setScopeEnabled(_:key:enabled:)
+### setScopeEnabled(_:key:enabled:)-3k287
 
 ```swift
 @MainActor func setScopeEnabled(_ id: DesignBlockID, key: String, enabled: Bool) throws
@@ -3591,13 +4319,29 @@ Update a block’s rotation. With the setting `features/implicitUpdatesEnabled` 
 
 Enable or disable a scope for a given block. `id`
 
-### setSelected(_:selected:)
+### setScopeEnabled(_:key:enabled:)-9y2ii
+
+```swift
+@MainActor func setScopeEnabled(_ ids: [DesignBlockID], key: String, enabled: Bool) throws
+```
+
+Enable or disable a scope for every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setSelected(_:selected:)-40g49
 
 ```swift
 @MainActor func setSelected(_ id: DesignBlockID, selected: Bool) throws
 ```
 
 Update the selection state of a block. `id`
+
+### setSelected(_:selected:)-6cwgo
+
+```swift
+@MainActor func setSelected(_ ids: [DesignBlockID], selected: Bool) throws
+```
+
+Update the selection state of a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setShape(_:shape:)
 
@@ -3615,7 +4359,15 @@ Sets the block containing the shape properties of the given block. Note that the
 
 Set whether the given block or fill should play its contents while the rest of the scene remains paused. `id`
 
-### setSourceSet(_:property:sourceSet:)
+### setSourceSet(_:property:sourceSet:)-23p0q
+
+```swift
+@MainActor func setSourceSet(_ ids: [DesignBlockID], property: String, sourceSet: [Source]) throws
+```
+
+Set the source set of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The crop and content fill mode of the associated block will be set to the default values. `ids`
+
+### setSourceSet(_:property:sourceSet:)-2ak5b
 
 ```swift
 @MainActor func setSourceSet(_ id: DesignBlockID, property: String, sourceSet: [Source]) throws
@@ -3623,7 +4375,15 @@ Set whether the given block or fill should play its contents while the rest of t
 
 Set the source set of the given block. The crop and content fill mode of the associated block will be set to the default values. `id`
 
-### setState(_:state:)
+### setState(_:state:)-3awr4
+
+```swift
+@MainActor func setState(_ ids: [DesignBlockID], state: BlockState) throws
+```
+
+Sets the state of every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setState(_:state:)-4kibb
 
 ```swift
 @MainActor func setState(_ id: DesignBlockID, state: BlockState) throws
@@ -3631,7 +4391,7 @@ Set the source set of the given block. The crop and content fill mode of the ass
 
 Set the state of a block. `id`
 
-### setString(_:property:value:)
+### setString(_:property:value:)-4c2tc
 
 ```swift
 @MainActor func setString(_ id: DesignBlockID, property: String, value: String) throws
@@ -3639,7 +4399,15 @@ Set the state of a block. `id`
 
 Set a string property of the given design block to the given value. `id`
 
-### setStrokeColor(_:color:)
+### setString(_:property:value:)-z1wc
+
+```swift
+@MainActor func setString(_ ids: [DesignBlockID], property: String, value: String) throws
+```
+
+Set a string property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setStrokeColor(_:color:)-1tjf1
 
 ```swift
 @MainActor func setStrokeColor(_ id: DesignBlockID, color: Color) throws
@@ -3647,7 +4415,23 @@ Set a string property of the given design block to the given value. `id`
 
 Set the stroke color of the given design block. Required scope: “stroke/change” `id`
 
-### setStrokeCornerGeometry(_:cornerGeometry:)
+### setStrokeColor(_:color:)-80w8u
+
+```swift
+@MainActor func setStrokeColor(_ ids: [DesignBlockID], color: Color) throws
+```
+
+Set the stroke color of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setStrokeCornerGeometry(_:cornerGeometry:)-37xph
+
+```swift
+@MainActor func setStrokeCornerGeometry(_ ids: [DesignBlockID], cornerGeometry: StrokeCornerGeometry) throws
+```
+
+Set the stroke corner geometry of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setStrokeCornerGeometry(_:cornerGeometry:)-5w6ro
 
 ```swift
 @MainActor func setStrokeCornerGeometry(_ id: DesignBlockID, cornerGeometry: StrokeCornerGeometry) throws
@@ -3655,7 +4439,15 @@ Set the stroke color of the given design block. Required scope: “stroke/change
 
 Set the stroke corner geometry of the given design block. Required scope: “stroke/change” `id`
 
-### setStrokeDashArray(_:dashArray:)
+### setStrokeDashArray(_:dashArray:)-2yl02
+
+```swift
+@MainActor func setStrokeDashArray(_ ids: [DesignBlockID], dashArray: [Float]) throws
+```
+
+Set a custom dash pattern for the given design block’s stroke. Semantics match Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. SVG’s `stroke-dasharray`: alternating on/off lengths in design-unit space. When the pattern is non-empty it overrides the preset implied by `StrokeStyle`. Pass an empty array to fall back to the preset. Required scope: “stroke/change” `ids`
+
+### setStrokeDashArray(_:dashArray:)-5fuy0
 
 ```swift
 @MainActor func setStrokeDashArray(_ id: DesignBlockID, dashArray: [Float]) throws
@@ -3663,7 +4455,15 @@ Set the stroke corner geometry of the given design block. Required scope: “str
 
 Set a custom dash pattern for the given design block’s stroke. Semantics match SVG’s `stroke-dasharray`: alternating on/off lengths in design-unit space. When the pattern is non-empty it overrides the preset implied by `StrokeStyle`. Pass an empty array to fall back to the preset. Required scope: “stroke/change” `id`
 
-### setStrokeDashEndCap(_:cap:)
+### setStrokeDashEndCap(_:cap:)-5yqih
+
+```swift
+@MainActor func setStrokeDashEndCap(_ ids: [DesignBlockID], cap: StrokeCap) throws
+```
+
+Set the cap geometry at the trailing edge of each dash piece (excluding the line’s Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. actual end). Only takes effect when a dash pattern is active. Distinct from `setStrokeEndCap(_:cap:)`, which only applies to the end of the open path itself. Required scope: “stroke/change” `ids`
+
+### setStrokeDashEndCap(_:cap:)-7d0i1
 
 ```swift
 @MainActor func setStrokeDashEndCap(_ id: DesignBlockID, cap: StrokeCap) throws
@@ -3671,7 +4471,7 @@ Set a custom dash pattern for the given design block’s stroke. Semantics match
 
 Set the cap geometry at the trailing edge of each dash piece (excluding the line’s actual end). Only takes effect when a dash pattern is active. Distinct from `setStrokeEndCap(_:cap:)`, which only applies to the end of the open path itself. Required scope: “stroke/change” `id`
 
-### setStrokeDashOffset(_:dashOffset:)
+### setStrokeDashOffset(_:dashOffset:)-3ohxk
 
 ```swift
 @MainActor func setStrokeDashOffset(_ id: DesignBlockID, dashOffset: Float) throws
@@ -3679,7 +4479,15 @@ Set the cap geometry at the trailing edge of each dash piece (excluding the line
 
 Set the dash offset of the given design block’s stroke. Semantics match SVG’s `stroke-dashoffset`. Ignored when the custom dash pattern is empty. Required scope: “stroke/change” `id`
 
-### setStrokeDashStartCap(_:cap:)
+### setStrokeDashOffset(_:dashOffset:)-ctak
+
+```swift
+@MainActor func setStrokeDashOffset(_ ids: [DesignBlockID], dashOffset: Float) throws
+```
+
+Set the dash offset of the given design block’s stroke. Semantics match SVG’s Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `stroke-dashoffset`. Ignored when the custom dash pattern is empty. Required scope: “stroke/change” `ids`
+
+### setStrokeDashStartCap(_:cap:)-6dkn0
 
 ```swift
 @MainActor func setStrokeDashStartCap(_ id: DesignBlockID, cap: StrokeCap) throws
@@ -3687,7 +4495,23 @@ Set the dash offset of the given design block’s stroke. Semantics match SVG’
 
 Set the cap geometry at the leading edge of each dash piece (excluding the line’s actual start). Only takes effect when a dash pattern is active. Distinct from `setStrokeStartCap(_:cap:)`, which only applies to the start of the open path itself. Required scope: “stroke/change” `id`
 
-### setStrokeEnabled(_:enabled:)
+### setStrokeDashStartCap(_:cap:)-nnxo
+
+```swift
+@MainActor func setStrokeDashStartCap(_ ids: [DesignBlockID], cap: StrokeCap) throws
+```
+
+Set the cap geometry at the leading edge of each dash piece (excluding the line’s Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. actual start). Only takes effect when a dash pattern is active. Distinct from `setStrokeStartCap(_:cap:)`, which only applies to the start of the open path itself. Required scope: “stroke/change” `ids`
+
+### setStrokeEnabled(_:enabled:)-7uzc
+
+```swift
+@MainActor func setStrokeEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable the stroke of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setStrokeEnabled(_:enabled:)-9v0tj
 
 ```swift
 @MainActor func setStrokeEnabled(_ id: DesignBlockID, enabled: Bool) throws
@@ -3695,7 +4519,15 @@ Set the cap geometry at the leading edge of each dash piece (excluding the line�
 
 Enable or disable the stroke of the given design block. Required scope: “stroke/change” `id`
 
-### setStrokeEndCap(_:cap:)
+### setStrokeEndCap(_:cap:)-142v5
+
+```swift
+@MainActor func setStrokeEndCap(_ ids: [DesignBlockID], cap: StrokeCap) throws
+```
+
+Set the cap geometry at the end of an open stroked path. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setStrokeEndCap(_:cap:)-2s6s4
 
 ```swift
 @MainActor func setStrokeEndCap(_ id: DesignBlockID, cap: StrokeCap) throws
@@ -3711,7 +4543,15 @@ Set the cap geometry at the end of an open stroked path. Required scope: “stro
 
 Paints the stroke of the given block with a fill block, for example a gradient, instead of the stroke color. Color, gradient, stripe and image fills are supported; video and pixel stream fills are rejected. An image covers the frame of the block and the part of the stroke outside it. The crop, the effects and the blur of the block apply only to its fill. `id`
 
-### setStrokeOverprint(_:overprint:)
+### setStrokeOverprint(_:overprint:)-474fq
+
+```swift
+@MainActor func setStrokeOverprint(_ ids: [DesignBlockID], overprint: Bool) throws
+```
+
+Mark the stroke of the given design block as overprint for PDF export. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setStrokeOverprint(_:overprint:)-8o8xq
 
 ```swift
 @MainActor func setStrokeOverprint(_ id: DesignBlockID, overprint: Bool) throws
@@ -3719,7 +4559,7 @@ Paints the stroke of the given block with a fill block, for example a gradient, 
 
 Mark the stroke of the given design block as overprint for PDF export. `id`
 
-### setStrokePosition(_:position:)
+### setStrokePosition(_:position:)-1midd
 
 ```swift
 @MainActor func setStrokePosition(_ id: DesignBlockID, position: StrokePosition) throws
@@ -3727,7 +4567,23 @@ Mark the stroke of the given design block as overprint for PDF export. `id`
 
 Set the stroke position of the given design block. Required scope: “stroke/change” `id`
 
-### setStrokeStartCap(_:cap:)
+### setStrokePosition(_:position:)-5lk7j
+
+```swift
+@MainActor func setStrokePosition(_ ids: [DesignBlockID], position: StrokePosition) throws
+```
+
+Set the stroke position of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setStrokeStartCap(_:cap:)-2eq7s
+
+```swift
+@MainActor func setStrokeStartCap(_ ids: [DesignBlockID], cap: StrokeCap) throws
+```
+
+Set the cap geometry at the start of an open stroked path. Pair with Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. remains as a both-ends shortcut. Required scope: “stroke/change” `ids`
+
+### setStrokeStartCap(_:cap:)-2zg3l
 
 ```swift
 @MainActor func setStrokeStartCap(_ id: DesignBlockID, cap: StrokeCap) throws
@@ -3735,7 +4591,15 @@ Set the stroke position of the given design block. Required scope: “stroke/cha
 
 Set the cap geometry at the start of an open stroked path. Pair with remains as a both-ends shortcut. Required scope: “stroke/change” `id`
 
-### setStrokeStyle(_:style:)
+### setStrokeStyle(_:style:)-3ql00
+
+```swift
+@MainActor func setStrokeStyle(_ ids: [DesignBlockID], style: StrokeStyle) throws
+```
+
+Set the stroke style of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setStrokeStyle(_:style:)-4yxvw
 
 ```swift
 @MainActor func setStrokeStyle(_ id: DesignBlockID, style: StrokeStyle) throws
@@ -3743,7 +4607,15 @@ Set the cap geometry at the start of an open stroked path. Pair with remains as 
 
 Set the stroke style of the given design block. Required scope: “stroke/change” `id`
 
-### setStrokeWidth(_:width:)
+### setStrokeWidth(_:width:)-7jzi2
+
+```swift
+@MainActor func setStrokeWidth(_ ids: [DesignBlockID], width: Float) throws
+```
+
+Set the stroke width of the given design block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. When the dash pattern is a preset’s pattern at the old width, it is scaled to the new width. Any other dash pattern keeps its lengths. Required scope: “stroke/change” `ids`
+
+### setStrokeWidth(_:width:)-7tlgb
 
 ```swift
 @MainActor func setStrokeWidth(_ id: DesignBlockID, width: Float) throws
@@ -3759,6 +4631,14 @@ Set the stroke width of the given design block. When the dash pattern is a prese
 
 Sets the typefaces that a font change may give the text block. `setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays as it is. `id`
 
+### setTextBackgroundColor(_:color:)
+
+```swift
+@MainActor func setTextBackgroundColor(_ ids: [DesignBlockID], color: Color) throws
+```
+
+Changes the background color of the text to the given color. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text on a path. A fully transparent color removes the background from the text. The run background is independent of the block-level background color (“backgroundColor/color”); it is drawn on top of the block-level background. Required scope: “fill/change” `ids`
+
 ### setTextBackgroundColor(_:color:in:)
 
 ```swift
@@ -3766,6 +4646,14 @@ Sets the typefaces that a font change may give the text block. `setFont`, `setTy
 ```
 
 Changes the background color of the text in the selected range to the given color. The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text on a path. A fully transparent color removes the background from the range. The run background is independent of the block-level background color (“backgroundColor/color”); it is drawn on top of the block-level background. Required scope: “fill/change” `id`
+
+### setTextBaselineShift(_:baselineShift:)
+
+```swift
+@MainActor func setTextBaselineShift(_ ids: [DesignBlockID], baselineShift: Float) throws
+```
+
+Sets the baseline shift for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Moves the glyphs of the range up from the baseline, or down for a negative value. The line height does not change. Required scope: “text/character” `ids`
 
 ### setTextBaselineShift(_:baselineShift:in:)
 
@@ -3775,6 +4663,14 @@ Changes the background color of the text in the selected range to the given colo
 
 Sets the baseline shift for a grapheme range. Moves the glyphs of the range up from the baseline, or down for a negative value. The line height does not change. Required scope: “text/character” `id`
 
+### setTextCase(_:textCase:)
+
+```swift
+@MainActor func setTextCase(_ ids: [DesignBlockID], textCase: TextCase) throws
+```
+
+Sets the given text case for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
+
 ### setTextCase(_:textCase:in:)
 
 ```swift
@@ -3782,6 +4678,14 @@ Sets the baseline shift for a grapheme range. Moves the glyphs of the range up f
 ```
 
 Sets the given text case for the selected range of text. Required scope: “text/character” `id`
+
+### setTextColor(_:color:)
+
+```swift
+@MainActor func setTextColor(_ ids: [DesignBlockID], color: Color) throws
+```
+
+Changes the color of the text to the given color. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “fill/change” `ids`
 
 ### setTextColor(_:color:in:)
 
@@ -3807,6 +4711,14 @@ Place the text cursor at a point on the screen, as a press there does in the Tex
 
 Sets the text cursor range (selection) within the text block that is currently being edited. `range`
 
+### setTextDecoration(_:config:)
+
+```swift
+@MainActor func setTextDecoration(_ ids: [DesignBlockID], config: TextDecorationConfig) throws
+```
+
+Sets the text decoration for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
+
 ### setTextDecoration(_:config:in:)
 
 ```swift
@@ -3814,6 +4726,14 @@ Sets the text cursor range (selection) within the text block that is currently b
 ```
 
 Sets the text decoration for the selected range of text. Required scope: “text/character” `id`
+
+### setTextFontSize(_:fontSize:)
+
+```swift
+@MainActor func setTextFontSize(_ ids: [DesignBlockID], fontSize: Float) throws
+```
+
+Sets the given text font size for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. If the font size is applied to the entire text block, its font size property will be updated. Required scope: “text/character” `ids`
 
 ### setTextFontSize(_:fontSize:in:)
 
@@ -3823,6 +4743,14 @@ Sets the text decoration for the selected range of text. Required scope: “text
 
 Sets the given text font size for the selected range of text. If the font size is applied to the entire text block, its font size property will be updated. Required scope: “text/character” `id`
 
+### setTextFontStyle(_:fontStyle:)
+
+```swift
+@MainActor func setTextFontStyle(_ ids: [DesignBlockID], fontStyle: FontStyle) throws
+```
+
+Sets the given text style for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
+
 ### setTextFontStyle(_:fontStyle:in:)
 
 ```swift
@@ -3830,6 +4758,14 @@ Sets the given text font size for the selected range of text. If the font size i
 ```
 
 Sets the given text style for the selected range of text. Required scope: “text/character” `id`
+
+### setTextFontWeight(_:fontWeight:)
+
+```swift
+@MainActor func setTextFontWeight(_ ids: [DesignBlockID], fontWeight: FontWeight) throws
+```
+
+Sets the given text weight for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
 
 ### setTextFontWeight(_:fontWeight:in:)
 
@@ -3839,6 +4775,14 @@ Sets the given text style for the selected range of text. Required scope: “tex
 
 Sets the given text weight for the selected range of text. Required scope: “text/character” `id`
 
+### setTextFontWeightAndStyle(_:fontWeight:fontStyle:)
+
+```swift
+@MainActor func setTextFontWeightAndStyle(_ ids: [DesignBlockID], fontWeight: FontWeight, fontStyle: FontStyle) throws
+```
+
+Sets the given weight and style for the whole text of each block in one step. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Each run gets the font of its typeface with exactly this weight and style. Separate calls to `setTextFontWeight` and `setTextFontStyle` pass through a face in between, so they fail when the typeface lacks that face. Required scope: “text/character” `ids`
+
 ### setTextFontWeightAndStyle(_:fontWeight:fontStyle:in:)
 
 ```swift
@@ -3846,6 +4790,14 @@ Sets the given text weight for the selected range of text. Required scope: “te
 ```
 
 Sets the given weight and style for the selected range of text in one step. Each run gets the font of its typeface with exactly this weight and style. Separate calls to `setTextFontWeight` and `setTextFontStyle` pass through a face in between, so they fail when the typeface lacks that face. Required scope: “text/character” `id`
+
+### setTextHorizontalAlignment(_:alignment:)
+
+```swift
+@MainActor func setTextHorizontalAlignment(_ ids: [DesignBlockID], alignment: HorizontalTextAlignment?) throws
+```
+
+Sets the horizontal alignment of every text block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
 
 ### setTextHorizontalAlignment(_:alignment:paragraphIndex:)
 
@@ -3855,6 +4807,14 @@ Sets the given weight and style for the selected range of text in one step. Each
 
 Sets the paragraph-level horizontal alignment override for one or all paragraphs of a text block. Required scope: “text/character” `id`
 
+### setTextHorizontalScale(_:scale:)
+
+```swift
+@MainActor func setTextHorizontalScale(_ ids: [DesignBlockID], scale: Float) throws
+```
+
+Sets the horizontal scale of the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
+
 ### setTextHorizontalScale(_:scale:in:)
 
 ```swift
@@ -3862,6 +4822,14 @@ Sets the paragraph-level horizontal alignment override for one or all paragraphs
 ```
 
 Sets the horizontal scale of the glyphs in a grapheme range. Stretches or compresses the glyphs, their letter spacing and their kerning horizontally. The font size and the line height do not change. Text typed into the range takes the same scale. Required scope: “text/character” `id`
+
+### setTextKerning(_:kerning:)
+
+```swift
+@MainActor func setTextKerning(_ ids: [DesignBlockID], kerning: Float) throws
+```
+
+Sets kerning for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Applies an additional offset in em units on top of the font’s built-in kern. `1.0` equals the run’s font size, so the offset scales proportionally with text size. Use `0.0` to remove any extra offset and restore font-native kerning. Required scope: “text/character” `ids`
 
 ### setTextKerning(_:kerning:in:)
 
@@ -3871,6 +4839,14 @@ Sets the horizontal scale of the glyphs in a grapheme range. Stretches or compre
 
 Sets kerning for a grapheme range. Applies an additional offset in em units on top of the font’s built-in kern. `1.0` equals the run’s font size, so the offset scales proportionally with text size. Use `0.0` to remove any extra offset and restore font-native kerning. Required scope: “text/character” `id`
 
+### setTextLineHeight(_:lineHeight:)
+
+```swift
+@MainActor func setTextLineHeight(_ ids: [DesignBlockID], lineHeight: Float?) throws
+```
+
+Sets the line height scale for all paragraphs of each text block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
+
 ### setTextLineHeight(_:lineHeight:paragraphIndex:)
 
 ```swift
@@ -3878,6 +4854,14 @@ Sets kerning for a grapheme range. Applies an additional offset in em units on t
 ```
 
 Sets the line height scale for a specific paragraph or all paragraphs of a text block. Required scope: “text/character” `id`
+
+### setTextListLevel(_:listLevel:)
+
+```swift
+@MainActor func setTextListLevel(_ ids: [DesignBlockID], listLevel: Int) throws
+```
+
+Sets the list nesting level for all paragraphs of each text block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
 
 ### setTextListLevel(_:listLevel:paragraphIndex:)
 
@@ -3887,6 +4871,14 @@ Sets the line height scale for a specific paragraph or all paragraphs of a text 
 
 Sets the list nesting level for a specific paragraph or all paragraphs of a text block. Required scope: “text/character” `id`
 
+### setTextListStyle(_:listStyle:listLevel:)
+
+```swift
+@MainActor func setTextListStyle(_ ids: [DesignBlockID], listStyle: ListStyle, listLevel: Int? = nil) throws
+```
+
+Sets the list style for all paragraphs of each text block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
+
 ### setTextListStyle(_:listStyle:paragraphIndex:listLevel:)
 
 ```swift
@@ -3895,7 +4887,15 @@ Sets the list nesting level for a specific paragraph or all paragraphs of a text
 
 Sets the list style for a specific paragraph or all paragraphs of a text block. Required scope: “text/character” `id`
 
-### setTextOnPath(_:svgPath:)
+### setTextOnPath(_:svgPath:)-2kj1k
+
+```swift
+@MainActor func setTextOnPath(_ ids: [DesignBlockID], svgPath: String?) throws
+```
+
+Sets or clears the SVG path that defines a text block’s baseline. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setTextOnPath(_:svgPath:)-3gqtu
 
 ```swift
 @MainActor func setTextOnPath(_ id: DesignBlockID, svgPath: String?) throws
@@ -3903,7 +4903,15 @@ Sets the list style for a specific paragraph or all paragraphs of a text block. 
 
 Sets or clears the SVG path that defines a text block’s baseline. `id`
 
-### setTextOnPathFlipped(_:flipped:)
+### setTextOnPathFlipped(_:flipped:)-639ia
+
+```swift
+@MainActor func setTextOnPathFlipped(_ ids: [DesignBlockID], flipped: Bool) throws
+```
+
+Sets whether text is placed on the opposite side of the baseline path. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setTextOnPathFlipped(_:flipped:)-7xji1
 
 ```swift
 @MainActor func setTextOnPathFlipped(_ id: DesignBlockID, flipped: Bool) throws
@@ -3911,13 +4919,29 @@ Sets or clears the SVG path that defines a text block’s baseline. `id`
 
 Sets whether text is placed on the opposite side of the baseline path. `id`
 
-### setTextOnPathOffset(_:offset:)
+### setTextOnPathOffset(_:offset:)-16ymp
 
 ```swift
 @MainActor func setTextOnPathOffset(_ id: DesignBlockID, offset: Float) throws
 ```
 
 Sets the start offset along the baseline path as a proportion of the path length. `id`
+
+### setTextOnPathOffset(_:offset:)-4rec0
+
+```swift
+@MainActor func setTextOnPathOffset(_ ids: [DesignBlockID], offset: Float) throws
+```
+
+Sets the start offset along the baseline path as a proportion of the path length. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setTextOpenTypeFeatures(_:features:)
+
+```swift
+@MainActor func setTextOpenTypeFeatures(_ ids: [DesignBlockID], features: [OpenTypeFeature]) throws
+```
+
+Sets the OpenType features of the whole text of each block, such as `tnum` for digits of equal width. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The list replaces the features that the range had, and an empty list removes them. When a tag repeats, the last entry wins. The features apply after the ligature and kerning settings of the block, so an entry for `liga` or `kern` overrides them in the range. A tag that the font does not have changes nothing. [`getFontInfo(fontFileURI:)`](../editorapi/getfontinfo(fontfile…
 
 ### setTextOpenTypeFeatures(_:features:in:)
 
@@ -3926,6 +4950,14 @@ Sets the start offset along the baseline path as a proportion of the path length
 ```
 
 Sets the OpenType features of a grapheme range, such as `tnum` for digits of equal width. The list replaces the features that the range had, and an empty list removes them. When a tag repeats, the last entry wins. The features apply after the ligature and kerning settings of the block, so an entry for `liga` or `kern` overrides them in the range. A tag that the font does not have changes nothing. [`getFontInfo(fontFileURI:)`](../editorapi/getfontinfo(fontfileuri:).md) lists the features of a font. Required scope: “text/character” `id`
+
+### setTextScriptStyle(_:scriptStyle:)
+
+```swift
+@MainActor func setTextScriptStyle(_ ids: [DesignBlockID], scriptStyle: ScriptStyle) throws
+```
+
+Sets the given script style for the whole text of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Superscript and subscript text is scaled down and shifted off the regular baseline. The block properties “text/superscriptFontScale”, “text/superscriptVerticalShift”, “text/subscriptFontScale” and “text/subscriptVerticalShift” adjust the scale and shift. Required scope: “text/character” `ids`
 
 ### setTextScriptStyle(_:scriptStyle:in:)
 
@@ -3943,6 +4975,14 @@ Sets the given script style for the selected range of text. Superscript and subs
 
 Sets when the ranges of a text are spoken, such as one range per word of a caption. A text animator whose `text_animator/selectorTiming` is `Past`, `Current` or `Future` selects the ranges by these times. `id`
 
+### setTextVariationAxes(_:axes:)
+
+```swift
+@MainActor func setTextVariationAxes(_ ids: [DesignBlockID], axes: [VariationAxisValue]) throws
+```
+
+Sets the variation axis values of the whole text of each block, such as `wdth` for the width of a variable font. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The list replaces the axis values that the range had, and an empty list removes them. When a tag repeats, the last entry wins. An axis without a value keeps the value that the font file and the font weight and style select. A `wght` entry overrides the font weight with any value, such as 450, and `setTextFontWeight` does not remove it. An `ital` or `slnt` entr…
+
 ### setTextVariationAxes(_:axes:in:)
 
 ```swift
@@ -3951,7 +4991,15 @@ Sets when the ranges of a text are spoken, such as one range per word of a capti
 
 Sets the variation axis values of a grapheme range, such as `wdth` for the width of a variable font. The list replaces the axis values that the range had, and an empty list removes them. When a tag repeats, the last entry wins. An axis without a value keeps the value that the font file and the font weight and style select. A `wght` entry overrides the font weight with any value, such as 450, and `setTextFontWeight` does not remove it. An `ital` or `slnt` entry overrides the font style in the same way, and `setTextFontStyle` does not remove it either. The font clamps a value to the range of its axis, and an axis that the font does not have changes nothing. Values keep three decimals. [`getFo…
 
-### setTimeOffset(_:offset:)
+### setTimeOffset(_:offset:)-4scqe
+
+```swift
+@MainActor func setTimeOffset(_ ids: [DesignBlockID], offset: Double) throws
+```
+
+Set the time offset of each block relative to its parent. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The time offset controls when the block is first active in the timeline. `ids`
+
+### setTimeOffset(_:offset:)-rk1f
 
 ```swift
 @MainActor func setTimeOffset(_ id: DesignBlockID, offset: Double) throws
@@ -3959,7 +5007,7 @@ Sets the variation axis values of a grapheme range, such as `wdth` for the width
 
 Set the time offset of the given block relative to its parent. The time offset controls when the block is first active in the timeline. `id`
 
-### setTransformLocked(_:locked:)
+### setTransformLocked(_:locked:)-1q0w2
 
 ```swift
 @MainActor func setTransformLocked(_ id: DesignBlockID, locked: Bool) throws
@@ -3967,7 +5015,23 @@ Set the time offset of the given block relative to its parent. The time offset c
 
 Update a block’s transform locked state. `id`
 
-### setTransformParent(_:parent:)
+### setTransformLocked(_:locked:)-7w430
+
+```swift
+@MainActor func setTransformLocked(_ ids: [DesignBlockID], locked: Bool) throws
+```
+
+Update a block’s transform locked state. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setTransformParent(_:parent:)-6px8b
+
+```swift
+@MainActor func setTransformParent(_ ids: [DesignBlockID], parent: DesignBlockID?) throws
+```
+
+Makes a block follow the transform of another block, or stops it from following one. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The block’s position, rotation and scale are then read in the local space of the transform parent, so the block moves with it. The block does not keep its place on screen when the link changes. Only the transform is inherited: opacity, visibility and the stacking order still come from the block’s own parent. A hidden block can be a transform parent. When the transform parent is destroyed…
+
+### setTransformParent(_:parent:)-atuv
 
 ```swift
 @MainActor func setTransformParent(_ id: DesignBlockID, parent: DesignBlockID?) throws
@@ -3983,7 +5047,7 @@ Makes a block follow the transform of another block, or stops it from following 
 
 Assigns the outgoing transition of a clip or a page. `id`
 
-### setTrimLength(_:length:)
+### setTrimLength(_:length:)-38ao
 
 ```swift
 @MainActor func setTrimLength(_ id: DesignBlockID, length: Double) throws
@@ -3991,13 +5055,37 @@ Assigns the outgoing transition of a clip or a page. `id`
 
 Set the trim length of the given block or fill. The trim length is the duration of the audio or video clip that should be used for playback. `id`
 
-### setTrimOffset(_:offset:)
+### setTrimLength(_:length:)-8dmz9
+
+```swift
+@MainActor func setTrimLength(_ ids: [DesignBlockID], length: Double) throws
+```
+
+Set the trim length of each block or fill. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. The trim length is the duration of the audio or video clip that should be used for playback. `ids`
+
+### setTrimOffset(_:offset:)-3damg
+
+```swift
+@MainActor func setTrimOffset(_ ids: [DesignBlockID], offset: Double) throws
+```
+
+Set the trim offset of each block or fill. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Sets the time in seconds within the fill at which playback of the audio or video clip should begin. `ids`
+
+### setTrimOffset(_:offset:)-8843t
 
 ```swift
 @MainActor func setTrimOffset(_ id: DesignBlockID, offset: Double) throws
 ```
 
 Set the trim offset of the given block or fill. Sets the time in seconds within the fill at which playback of the audio or video clip should begin. `id`
+
+### setTypeface(_:typeface:)
+
+```swift
+@MainActor func setTypeface(_ ids: [DesignBlockID], typeface: Typeface) throws
+```
+
+Sets the typeface of the whole text of every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “text/character” `ids`
 
 ### setTypeface(_:typeface:in:)
 
@@ -4023,7 +5111,7 @@ Set a URL property of the given design block to the given value. `id`
 
 Bind a block property to a color, number, image or typeface variable, and apply the variable’s current value. Color variables bind to color properties and number variables to float properties. Image variables bind only to `"fill/image/imageFileURI"`, `"fill/image/previewFileURI"` and `"fill/video/fileURI"`. Typeface variables bind only to `"text/typeface"` and `"caption/typeface"`. A direct write to a bound property fails with `BLOCK.PROPERTY_BOUND` until the binding is removed. A bound typeface also locks `setTypeface` and `setFont`. On a text block, a variable bound to `"fill/solid/color"` or the font size sets every run of the text, and `setTextColor` or `setTextFontSize` fails for any r…
 
-### setVariantProperty(_:name:value:)
+### setVariantProperty(_:name:value:)-85lv
 
 ```swift
 @MainActor func setVariantProperty(_ component: DesignBlockID, name: String, value: String) throws
@@ -4031,7 +5119,23 @@ Bind a block property to a color, number, image or typeface variable, and apply 
 
 Sets the value of a variant property on a main component. `component`
 
-### setVec2(_:property:value:)
+### setVariantProperty(_:name:value:)-ydq0
+
+```swift
+@MainActor func setVariantProperty(_ ids: [DesignBlockID], name: String, value: String) throws
+```
+
+Sets the value of a variant property on every main component of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setVec2(_:property:value:)-21eod
+
+```swift
+@MainActor func setVec2(_ ids: [DesignBlockID], property: String, value: SIMD2<Float>) throws
+```
+
+Set a vec2 property of the given design block to the given value. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `position` sets `position/x` and `position/y`, and `shape/position` sets `shape/position/x` and `shape/position/y`, with the checks of those properties. Either both components change or neither does. `ids`
+
+### setVec2(_:property:value:)-8bjzc
 
 ```swift
 @MainActor func setVec2(_ id: DesignBlockID, property: String, value: SIMD2<Float>) throws
@@ -4039,7 +5143,7 @@ Sets the value of a variant property on a main component. `component`
 
 Set a vec2 property of the given design block to the given value. `position` sets `position/x` and `position/y`, and `shape/position` sets `shape/position/x` and `shape/position/y`, with the checks of those properties. Either both components change or neither does. `id`
 
-### setVisible(_:visible:)
+### setVisible(_:visible:)-867qb
 
 ```swift
 @MainActor func setVisible(_ id: DesignBlockID, visible: Bool) throws
@@ -4047,7 +5151,15 @@ Set a vec2 property of the given design block to the given value. `position` set
 
 Update a block’s visibility. Required scope: “layer/visibility” `id`
 
-### setVolume(_:volume:)
+### setVisible(_:visible:)-94iq8
+
+```swift
+@MainActor func setVisible(_ ids: [DesignBlockID], visible: Bool) throws
+```
+
+Update a block’s visibility. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “layer/visibility” `ids`
+
+### setVolume(_:volume:)-1gru7
 
 ```swift
 @MainActor func setVolume(_ id: DesignBlockID, volume: Float) throws
@@ -4055,7 +5167,15 @@ Update a block’s visibility. Required scope: “layer/visibility” `id`
 
 Set the audio volume of the given block. `id`
 
-### setWidth(_:value:maintainCrop:)
+### setVolume(_:volume:)-1h57w
+
+```swift
+@MainActor func setVolume(_ ids: [DesignBlockID], volume: Float) throws
+```
+
+Set the audio volume of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setWidth(_:value:maintainCrop:)-3lprd
 
 ```swift
 @MainActor func setWidth(_ id: DesignBlockID, value: Float, maintainCrop: Bool = false) throws
@@ -4063,13 +5183,29 @@ Set the audio volume of the given block. `id`
 
 Update a block’s width and optionally maintain the crop. A width in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise it wi…
 
-### setWidthMode(_:mode:)
+### setWidth(_:value:maintainCrop:)-7b3s1
+
+```swift
+@MainActor func setWidth(_ ids: [DesignBlockID], value: Float, maintainCrop: Bool = false) throws
+```
+
+Update a block’s width and optionally maintain the crop. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A width in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with `BLOCK.PAG…
+
+### setWidthMode(_:mode:)-8m7j0
 
 ```swift
 @MainActor func setWidthMode(_ id: DesignBlockID, mode: SizeMode) throws
 ```
 
 Set a block’s mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out width when its width leaves the Auto mode. Note that this triggers an internal update. Required scope: “layer/resize” `id`
+
+### setWidthMode(_:mode:)-9mjna
+
+```swift
+@MainActor func setWidthMode(_ ids: [DesignBlockID], mode: SizeMode) throws
+```
+
+Set a block’s mode for its width. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out width when…
 
 ### split(_:atTime:options:)
 
@@ -4295,6 +5431,14 @@ Checks whether a clip can own an outgoing clip-to-clip transition, or a page an 
 
 Returns whether the block has trim properties. `id`
 
+### toggleBoldFont(_:)
+
+```swift
+@MainActor func toggleBoldFont(_ ids: [DesignBlockID]) throws
+```
+
+Toggles the font weight of each block between bold and normal. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Every block gets the inverse of the state of the first block. Required scope: “text/character” `ids`
+
 ### toggleBoldFont(_:in:)
 
 ```swift
@@ -4302,6 +5446,14 @@ Returns whether the block has trim properties. `id`
 ```
 
 Toggles the font weight of the given block between bold and normal. Required scope: “text/character” `id`
+
+### toggleItalicFont(_:)
+
+```swift
+@MainActor func toggleItalicFont(_ ids: [DesignBlockID]) throws
+```
+
+Toggles the font style of each block between italic and normal. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Every block gets the inverse of the state of the first block. Required scope: “text/character” `ids`
 
 ### toggleItalicFont(_:in:)
 
@@ -4311,6 +5463,14 @@ Toggles the font weight of the given block between bold and normal. Required sco
 
 Toggles the font style of the given block between italic and normal. Required scope: “text/character” `id`
 
+### toggleTextDecorationOverline(_:)
+
+```swift
+@MainActor func toggleTextDecorationOverline(_ ids: [DesignBlockID]) throws
+```
+
+Toggles the text decoration overline of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Every block gets the inverse of the state of the first block. Required scope: “text/character” `ids`
+
 ### toggleTextDecorationOverline(_:in:)
 
 ```swift
@@ -4319,6 +5479,14 @@ Toggles the font style of the given block between italic and normal. Required sc
 
 Toggles the text decoration overline of the given block. Required scope: “text/character” `id`
 
+### toggleTextDecorationStrikethrough(_:)
+
+```swift
+@MainActor func toggleTextDecorationStrikethrough(_ ids: [DesignBlockID]) throws
+```
+
+Toggles the text decoration strikethrough of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Every block gets the inverse of the state of the first block. Required scope: “text/character” `ids`
+
 ### toggleTextDecorationStrikethrough(_:in:)
 
 ```swift
@@ -4326,6 +5494,14 @@ Toggles the text decoration overline of the given block. Required scope: “text
 ```
 
 Toggles the text decoration strikethrough of the given block. Required scope: “text/character” `id`
+
+### toggleTextDecorationUnderline(_:)
+
+```swift
+@MainActor func toggleTextDecorationUnderline(_ ids: [DesignBlockID]) throws
+```
+
+Toggles the text decoration underline of each block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Every block gets the inverse of the state of the first block. Required scope: “text/character” `ids`
 
 ### toggleTextDecorationUnderline(_:in:)
 

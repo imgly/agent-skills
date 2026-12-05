@@ -130,6 +130,9 @@ exportVideo(handle: DesignBlockId, options?: VideoExportOptions): Promise<Blob>
 `scene.getPages`, each for its own duration. A page with a duration of zero does not appear.
 A hidden page does not appear either. The pages must have the same size, otherwise the export fails.
 A page transition from `setTransition` blends a page into the next one, which starts that many seconds earlier.
+Any other block on a page exports alone, without its siblings and the page fill. The crop is the block's
+frame without animations, and its animations play inside that crop. Its animations, video fills and children
+play on the timeline of its page, and only its own sound is in the export.
 - `options` - The options for exporting the video, including mime type, h264 profile, level, bitrate, time offset, duration, framerate, target width and height.
 
 **Returns:** A promise that resolves with a video blob or is rejected with an error.
@@ -147,7 +150,7 @@ exportVideoToStream(handle: DesignBlockId, writable: WritableStream<Uint8Array>,
 ```
 
 **Parameters:**
-- `handle` - The page or the scene to export, as for `exportVideo`.
+- `handle` - The scene, a page or a block on a page to export, as for `exportVideo`.
 - `writable` - Receives the file, for example a file in the origin private file system
 (`FileSystemWritableFileStream`), or the writable side of a `TransformStream` whose readable side an upload reads.
 The stream is closed when the export succeeds and aborted when it fails. Drop what it received on a failure.
@@ -374,6 +377,10 @@ A text whose font has not loaded yet is placed with the metrics of the default f
 when its font arrives.
 The blocks are not attached to a parent. An SVG user unit is a pixel in a scene measured in pixels. In a scene
 measured in millimeters or inches it is a point, as Adobe Illustrator writes it.
+CSS `@keyframes` and SMIL animations become keyframes on the blocks. An animated group becomes a hidden block
+with keyframed transforms, and the parts of the group follow it. The blocks get the duration of one cycle of the
+animations. The import does not set looping: to repeat an infinite animation, the caller sets looping on the
+page or the blocks. An animation that cannot become keyframes logs a warning, and its element imports static.
 ```javascript
 const group = engine.block.createFromSVG('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="red"/></svg>');
 engine.block.appendChild(page, group);
@@ -4832,6 +4839,49 @@ findAllProperties(id: DesignBlockId): string[]
 
 **Returns:** A list of the property names.
 
+### hasSameValue()
+
+Checks whether every block of a list holds the same value of a property.
+A text block whose runs hold more than one font size (`text/fontSize`) or text color (`fill/solid/color`)
+counts as different, also as the only block of the list. An empty list holds the same value.
+```javascript
+// Show a mixed state when the selected blocks differ in opacity.
+const mixed = !engine.block.hasSameValue(engine.block.findAllSelected(), 'opacity');
+```
+
+```typescript
+hasSameValue(ids: DesignBlockId[], property: string): boolean
+```
+
+**Parameters:**
+- `ids` - The blocks to compare.
+- `property` - The property to compare, as for `getFloat` and the other getters by name.
+
+**Returns:** Whether every block holds the same value.
+
+### findBlocksWithProperty()
+
+Finds the blocks of a list that a list call setting a property would take.
+Keeps each block that has the property and passes every check of that call: its scope, its variable binding and
+the checks of the setter of the property. A list call with the result changes every block for a value that the
+property takes. A block that the list repeats is kept once.
+Scopes count only while the `debug/enforceScopesInAPIs` setting is on.
+```javascript
+// Change the opacity of every selected block that allows it, and skip the others.
+const blocks = engine.block.findBlocksWithProperty(engine.block.findAllSelected(), 'opacity');
+engine.block.setFloat(blocks, 'opacity', 0.5);
+```
+
+```typescript
+findBlocksWithProperty(ids: DesignBlockId[], property: string): DesignBlockId[]
+```
+
+**Parameters:**
+- `ids` - The blocks to filter.
+- `property` - The property to set, as for `setFloat` and the other setters by name.
+
+**Returns:** The blocks that a list call takes, in their order.
+
 ### isPropertyReadable()
 
 Checks if a property is readable.
@@ -5542,6 +5592,34 @@ sourceSet, video not yet decoded, or unsupported fill type).
 ## Block Effects
 
 Create, manage, and apply various visual effects to blocks.
+
+### setCustomShaderProgram()
+
+Assigns a registered program to every custom_shader effect or custom-shader transition of a list, all or nothing.
+Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the
+list repeats is changed once. An empty list changes nothing.
+
+```typescript
+setCustomShaderProgram(blocks: DesignBlockId[], id: string): void
+```
+
+**Parameters:**
+- `blocks` - The effects or transitions.
+- `id` - A registered program ID, or an empty string.
+
+### setCustomShaderInputs()
+
+Replaces the named inputs of every custom_shader effect of a list, all or nothing.
+Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the
+list repeats is changed once. An empty list changes nothing.
+
+```typescript
+setCustomShaderInputs(effects: DesignBlockId[], inputs: CustomShaderInputBinding[]): void
+```
+
+**Parameters:**
+- `effects` - The effects.
+- `inputs` - The complete list of named bindings for every effect.
 
 ### createEffect()
 
@@ -7727,14 +7805,16 @@ setFont(id: DesignBlockId, fontFileUri: string, typeface: Typeface): void
 
 ### setFontRequest()
 
-Sets an authored font request for a UTF-16 source-text range.
-Omitting both bounds sets the whole block, including while text is selected.
-Resolution is asynchronous; forceLoadResources waits for pending providers and fonts.
-Concrete font setters replace the request on their range.
+Calls `setFontRequest` for every block of a list, all or nothing. Checks every block before the first change, so
+a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list
+changes nothing and succeeds. Changes the whole text of each block.
 
 ```typescript
-setFontRequest(id: DesignBlockId, request: FontRequest, from?: number, to?: number): void
+setFontRequest(ids: DesignBlockId[], request: FontRequest): void
 ```
+
+**Parameters:**
+- `ids` - The blocks to change.
 
 ### getFontRequests()
 
@@ -7995,7 +8075,8 @@ getTextVisibleLineContent(id: DesignBlockId, lineIndex: number): string
 - `id` - The text block whose line content should be returned.
 - `lineIndex` - The index of the line whose content should be returned.
 
-**Returns:** The text content of the line.
+**Returns:** The text content of the line. When `text/ellipsizeOverflow` ends the line with an ellipsis, this is the
+text before the ellipsis, without it. The bounds of the line include the ellipsis.
 
 ### getTextCharacterInkBoxes()
 

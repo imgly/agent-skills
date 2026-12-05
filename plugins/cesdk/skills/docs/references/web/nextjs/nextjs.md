@@ -63,6 +63,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/dev/nextjs/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/dev/nextjs/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/dev/nextjs/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/dev/nextjs/concepts/pages-7b6bae/)
@@ -150,7 +152,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [Custom Built UIs](https://img.ly/docs/cesdk/dev/nextjs/starterkits/custom-built-uis-5a5cc4/)
 
 - [Postcard UI](https://img.ly/docs/cesdk/dev/nextjs/starterkits/postcard-editor-03mijr/)
-- [Photobook UI](https://img.ly/docs/cesdk/dev/nextjs/starterkits/photobook-ui-m5ob81/)
 - [Mobile UI](https://img.ly/docs/cesdk/dev/nextjs/starterkits/mobile-ui-h7k2m1/)
 - [Photo UI](https://img.ly/docs/cesdk/dev/nextjs/starterkits/photo-ui-w9p3t6/)
 - [Apparel UI](https://img.ly/docs/cesdk/dev/nextjs/starterkits/apparel-ui-ec0cfb/)
@@ -439,6 +440,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/dev/nextjs/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/dev/nextjs/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/dev/nextjs/text/text-on-path-e3b8a2/)
+- [Text Warp](https://img.ly/docs/cesdk/dev/nextjs/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/dev/nextjs/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/nextjs/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/dev/nextjs/text/auto-size-5331b3/)

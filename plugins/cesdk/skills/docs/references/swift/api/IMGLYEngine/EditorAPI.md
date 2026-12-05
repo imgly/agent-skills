@@ -201,6 +201,14 @@ Queries the names of currently set spot colors previously set with `setSpotColor
 
 Returns the URLs and sizes of all resources whose data would be lost if the scene was exported. A list containing the URLs and sizes of transient resources.
 
+### findInteractionAtScreenPoint(_:)
+
+```swift
+@MainActor func findInteractionAtScreenPoint(_ point: CGPoint) throws -> InteractionTarget
+```
+
+Find what a press at a screen point starts, as a pointer press of the current pointer type there would. A handle of the selection comes first, then the selected block ([`InteractionKind.move`](../interactionkind/move.md), or [`InteractionKind.textSelect`](../interactionkind/textselect.md) in the text edit mode), then [`InteractionKind.selectRect`](../interactionkind/selectrect.md) on the empty canvas for the [`PointerType.mouse`](../pointertype/mouse.md) pointer type. Every other press is a [`InteractionKind.gesture`](../interactionkind/gesture.md). `point`
+
 ### finishVectorDrawPath()
 
 ```swift
@@ -354,6 +362,14 @@ Get when the standalone move handle is shown for the selected block.
 ```
 
 Get the effective movement constraint for a block, picking the most specific matching rule: block > page slice > parent page > blockType > scene-wide. `id`
+
+### getPointerType()
+
+```swift
+@MainActor func getPointerType() throws -> PointerType
+```
+
+Query the pointer type that the semantic input calls act as. The pointer type.
 
 ### getResizeHandlesVisibility()
 
@@ -739,7 +755,7 @@ Subscribe to changes to the editor state.
 @MainActor func redo() throws
 ```
 
-Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps.
+Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps. In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
 
 ### releaseMemory()
 
@@ -789,13 +805,21 @@ Remove multiple movement constraint scopes at once. `scopes`
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution.
 
-### removeSizeConstraint(_:)
+### removeSizeConstraint(_:)-7swgf
 
 ```swift
 @MainActor func removeSizeConstraint(_ id: DesignBlockID) throws
 ```
 
 Remove the size constraint of a block. `id`
+
+### removeSizeConstraint(_:)-aa6l
+
+```swift
+@MainActor func removeSizeConstraint(_ ids: [DesignBlockID]) throws
+```
+
+Remove the size constraint of a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### removeSpotColor(name:)
 
@@ -885,13 +909,21 @@ Set the edit mode of the editor. An edit mode defines what type of content can c
 
 Set a scope to be globally allowed, denied, or deferred to the block-level. `key`
 
-### setHighlightingEnabled(_:enabled:)
+### setHighlightingEnabled(_:enabled:)-1dd89
 
 ```swift
 @MainActor func setHighlightingEnabled(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
 Enable or disable selection and hover highlighting for a block. `id`
+
+### setHighlightingEnabled(_:enabled:)-7q2zc
+
+```swift
+@MainActor func setHighlightingEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable selection and hover highlighting for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setMoveHandleVisibility(_:)
 
@@ -916,6 +948,14 @@ Set multiple movement constraint rules at once. See [`setMovementConstraint(_:)`
 ```
 
 Set one or more rules that limit how far blocks can be positioned outside their parent page during user interactions (drag, resize, touch gestures, crop, nudge). Programmatic API calls are not affected. `rule`
+
+### setPointerType(_:)
+
+```swift
+@MainActor func setPointerType(_ type: PointerType) throws
+```
+
+Set the pointer type that the semantic input calls act as. [`PointerType.mouse`](../pointertype/mouse.md) by default. The touch type makes hit areas larger, uses the touch drag and tap thresholds, shows no hover highlight, and lets a press stop camera animations. It applies to [`findBlocksAtScreenPoint(_:)`](../blockapi/findblocksatscreenpoint(_:).md), [`findInteractionAtScreenPoint(_:)`](./findinteractionatscreenpoint(_:).md), [`tapAtScreenPoint(_:)`](./tapatscreenpoint(_:).md) and the interactions. `type`
 
 ### setResizeHandlesVisibility(_:)
 
@@ -965,13 +1005,21 @@ Set when the corner (scale) handles are shown for the selected block.
 
 Set the bezier handle mirror mode for the currently selected vector node. `mode`
 
-### setSelectionEnabled(_:enabled:)
+### setSelectionEnabled(_:enabled:)-5a4af
 
 ```swift
 @MainActor func setSelectionEnabled(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
 Enable or disable selection for a block. `id`
+
+### setSelectionEnabled(_:enabled:)-5bxgs
+
+```swift
+@MainActor func setSelectionEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Enable or disable selection for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setSettingBool(_:value:)
 
@@ -1029,13 +1077,21 @@ Set an integer setting. `keypath`
 
 Set a string setting. `keypath`
 
-### setSizeConstraint(_:constraint:)
+### setSizeConstraint(_:constraint:)-1gy7r
 
 ```swift
 @MainActor func setSizeConstraint(_ id: DesignBlockID, constraint: SizeConstraint) throws
 ```
 
 Set the smallest and the largest frame size that user interactions can give a block, in design units. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. `id`
+
+### setSizeConstraint(_:constraint:)-68na2
+
+```swift
+@MainActor func setSizeConstraint(_ ids: [DesignBlockID], constraint: SizeConstraint) throws
+```
+
+Set the smallest and the largest frame size that user interactions can give a block, in design units. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. `ids`
 
 ### setSoftProofColorSpace(_:)
 
@@ -1165,6 +1221,14 @@ Start the audio output device. Usually not needed as the device will automatical
 
 Returns whether the engine supports displaying and working in the P3 color space on the current device. Otherwise, this function throws an error with a description of why the P3 color space is not supported. If supported, the engine can be switched to a P3 color space using the “features/p3WorkingColorSpace” setting.
 
+### tapAtScreenPoint(_:)
+
+```swift
+@discardableResult @MainActor func tapAtScreenPoint(_ point: CGPoint) throws -> [DesignBlockID]
+```
+
+Tap or click at a screen point, as a press and a release of the current pointer type there would. The selection rules apply as for a pointer: scopes, pages, groups, and entering a group on the second tap. A tap on the empty canvas deselects. A second tap enters the text or crop edit mode or places the text cursor, as a double tap does. `point`
+
 ### toggleSelectedVectorNodeSmooth()
 
 ```swift
@@ -1179,7 +1243,7 @@ Toggle the currently selected vector node between smooth (bezier handles) and co
 @MainActor func undo() throws
 ```
 
-Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them.
+Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
 
 ### unstable_isInteractionHappening()
 
@@ -1188,6 +1252,14 @@ Undo one step in the history if an undo step is available. Scene edits made sinc
 ```
 
 If an user interaction is happening, e.g., a resize edit with a drag handle or a touch gesture. true if an interaction is happening.
+
+### updateGestureInteraction(at:scale:rotation:)
+
+```swift
+@MainActor func updateGestureInteraction(at point: CGPoint, scale: Float, rotation: Float) throws
+```
+
+Update the running [`InteractionKind.gesture`](../interactionkind/gesture.md) interaction with the state of two fingers. The first call starts the two-finger part and cancels the one-finger press, as a second finger does. A later [`updateInteraction(to:modifiers:)`](./updateinteraction(to:modifiers:).md) ends the two-finger part, as lifting one finger does. The remaining finger then moves nothing until the next press. `point`
 
 ### updateInteraction(to:modifiers:)
 

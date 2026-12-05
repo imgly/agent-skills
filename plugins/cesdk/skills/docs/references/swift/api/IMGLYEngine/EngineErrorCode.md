@@ -2249,6 +2249,12 @@ case blockPropertyNotFoundWithHint
 case blockPropertyNotReadable
 ```
 
+### EngineErrorCode.blockPropertyNotSettableForList
+
+```swift
+case blockPropertyNotSettableForList
+```
+
 ### EngineErrorCode.blockPropertyNotWriteable
 
 ```swift
@@ -4299,6 +4305,12 @@ case editorInteractionAlreadyActive
 
 ```swift
 case editorInteractionHandleNotAvailable
+```
+
+### EngineErrorCode.editorInteractionKindMismatch
+
+```swift
+case editorInteractionKindMismatch
 ```
 
 ### EngineErrorCode.editorInteractionNotActive
