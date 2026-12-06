@@ -33,6 +33,14 @@ Add a new vertex by splitting the segment after the currently selected vector no
 
 Start an interaction on the selected blocks, as a press on one of their handles would. Snapping, constraints, reparenting and the undo history behave as for a pointer drag. Points are in the screen space of [`findBlocksAtScreenPoint(_:)`](../blockapi/findblocksatscreenpoint(_:).md). Commits pending edits as an undo step first, so that [`cancelInteraction()`](cancelinteraction().md) reverts only this interaction. `kind`
 
+### beginUndoTransaction()
+
+```swift
+@MainActor func beginUndoTransaction() throws
+```
+
+Opens an undo transaction, so the edits of many calls and engine updates become one undo step. Undo steps that `addUndoStep` or an engine action requests wait until the outermost transaction ends. Transactions nest: only the outermost `endUndoTransaction` commits the step. `undo`, `redo` and `removeUndoStep` throw while a transaction is open, and `setActiveHistory(_:)` has no effect. `canUndo` and `canRedo` return false while a transaction is open. Close each transaction in a `defer` block, or the history takes no further steps.
+
 ### cancelInteraction()
 
 ```swift
@@ -152,6 +160,14 @@ Destroy a buffer and free its resources. `url`
 ```
 
 Destroy the given history, returns an error if the handle doesn’t refer to a history. `history`
+
+### endUndoTransaction()
+
+```swift
+@MainActor func endUndoTransaction() throws
+```
+
+Closes the innermost undo transaction. Closing the outermost one commits the requested undo step at once, so edits after this call start a new step. Throws without an open transaction.
 
 ### findAllMediaURIs()
 
@@ -320,6 +336,14 @@ Query the state of a global scope. `key`
 ```
 
 Queries the languages that text hyphenation has a dictionary for. A text block whose `text/hyphens` is `Auto` hyphenates by the dictionary of its `text/languageTag`. The BCP 47 language tags, lowercase and sorted, such as `de` and `en-us`.
+
+### getLicenseInfo()
+
+```swift
+@MainActor func getLicenseInfo() -> LicenseInfo
+```
+
+Describes the license that the engine runs with: its state, kind, expiry, platforms and features. The license description. While the engine waits for the license server, the state is [`LicenseState.pending`](../licensestate/pending.md).
 
 ### getMaxExportSize()
 
@@ -634,6 +658,14 @@ Check whether a path segment is currently selected in vector edit mode. A click 
 ```
 
 Check whether a vector path is currently being drawn in draw mode. `true` if an in-progress draw path exists.
+
+### inspectLicense(_:)
+
+```swift
+@MainActor func inspectLicense(_ license: String) -> LicenseInfo
+```
+
+Reads and checks a license file for this engine, without unlocking the engine. `license`
 
 ### isHighlightingEnabled(_:)
 

@@ -1421,6 +1421,12 @@ case blockConvertNothingVisible
 case blockConvertTextFontLoading
 ```
 
+### EngineErrorCode.blockCornerPinNotConvex
+
+```swift
+case blockCornerPinNotConvex
+```
+
 ### EngineErrorCode.blockCreationNotAllowed
 
 ```swift
@@ -1733,6 +1739,12 @@ case blockKeyframesScaleAxesDiffer
 case blockKeyframesSpatialTangentUnsupported
 ```
 
+### EngineErrorCode.blockKeyframesSpeedTrackNeedsBlockClock
+
+```swift
+case blockKeyframesSpeedTrackNeedsBlockClock
+```
+
 ### EngineErrorCode.blockKeyframesTimeAfterVideoPass
 
 ```swift
@@ -2025,6 +2037,12 @@ case blockNotLaidOutAabb
 
 ```swift
 case blockNotLaidOutBeforeAdjustCrop
+```
+
+### EngineErrorCode.blockNotLaidOutCornerPin
+
+```swift
+case blockNotLaidOutCornerPin
 ```
 
 ### EngineErrorCode.blockNotLaidOutFlipH
@@ -2759,6 +2777,12 @@ case blockThresholdNotFinite
 case blockTransformLockedAnchorOrSkew
 ```
 
+### EngineErrorCode.blockTransformLockedCornerPin
+
+```swift
+case blockTransformLockedCornerPin
+```
+
 ### EngineErrorCode.blockTransformLockedDepth
 
 ```swift
@@ -2877,6 +2901,12 @@ case blockTypeCannotBeSelected
 
 ```swift
 case blockTypeCannotHaveAnchorOrSkew
+```
+
+### EngineErrorCode.blockTypeCannotHaveCornerPin
+
+```swift
+case blockTypeCannotHaveCornerPin
 ```
 
 ### EngineErrorCode.blockTypeCannotHaveDepth
@@ -4349,6 +4379,12 @@ case editorNoSceneAvailable
 case editorNoUndoStepAvailable
 ```
 
+### EngineErrorCode.editorNoUndoTransactionOpen
+
+```swift
+case editorNoUndoTransactionOpen
+```
+
 ### EngineErrorCode.editorPaddingNotFinite
 
 ```swift
@@ -4557,6 +4593,12 @@ case editorTransitionMaxDurationRatioInvalid
 
 ```swift
 case editorTrimOffsetUndefined
+```
+
+### EngineErrorCode.editorUndoTransactionOpen
+
+```swift
+case editorUndoTransactionOpen
 ```
 
 ### EngineErrorCode.editorUnitConversionFailed

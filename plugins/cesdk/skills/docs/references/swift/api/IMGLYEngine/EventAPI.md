@@ -9,14 +9,6 @@
 
 ## Members
 
-### changesPublisher(_:)
-
-```swift
-@MainActor func changesPublisher(_ filter: BlockChangeFilter = .init()) throws -> AnyPublisher<ChangeBatch, Never>
-```
-
-Subscribe to the property-level changes of each engine update. `filter`
-
 ### publisher(blocks:)
 
 ```swift
@@ -32,11 +24,3 @@ Subscribe to block life-cycle events. `blocks`
 ```
 
 Subscribe to block life-cycle events. `blocks`
-
-### subscribeChanges(_:)
-
-```swift
-@MainActor func subscribeChanges(_ filter: BlockChangeFilter = .init()) throws -> AsyncStream<ChangeBatch>
-```
-
-Subscribe to the property-level changes of each engine update. `filter`

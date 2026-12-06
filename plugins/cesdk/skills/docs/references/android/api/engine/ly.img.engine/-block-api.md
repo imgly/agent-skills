@@ -930,6 +930,14 @@ abstract fun getContentFillVerticalAlignment(block: DesignBlock): VerticalConten
 
 Query a block's vertical content fill alignment.
 
+### getCornerPin
+
+```kotlin
+abstract fun getCornerPin(block: DesignBlock): List<Float>
+```
+
+Returns the quad that a block's frame corners are pinned onto. Note that this call performs an internal update to resolve the block's layout, as setFlipHorizontal does.
+
 ### getCropRotation
 
 ```kotlin
@@ -2060,6 +2068,14 @@ abstract fun group(blocks: List<DesignBlock>): DesignBlock
 
 Group blocks together. The group becomes the blocks' new parent and takes the first block's parent as its own. Grouping does not change the children's positions: they stay relative to the group's parent, not to the group. In nested groups, they stay relative to the first ancestor that is not a group. The engine computes the group's position and size from the children's combined bounds. Moving the group moves all of its children by the same offset. The blocks keep their times on the timeline. The group spans from the earliest start to the latest end of the blocks, and their time offsets become relative to the group. A block in a group with a playback/contentStart first drops the part before…
 
+### hasCornerPin
+
+```kotlin
+abstract fun hasCornerPin(block: DesignBlock): Boolean
+```
+
+Returns whether a block's corner pin moves any corner away from its frame.
+
 ### hasMetadata
 
 ```kotlin
@@ -2483,7 +2499,7 @@ Query a block's transform locked state. If true, the block's transform can't be 
 abstract fun isValid(block: DesignBlock?): Boolean
 ```
 
-Check if a block is valid. A block becomes invalid once it has been destroyed.
+Check if a block is valid. A block becomes invalid once it has been destroyed. Note that a block belongs to the engine that created it. Another engine can hand out the same number for a different block, so this check does not detect a block from another engine.
 
 ### isVisibleAtCurrentPlaybackTime
 
@@ -2780,6 +2796,14 @@ abstract fun replaceText(blocks: List<DesignBlock>, text: String)
 ```
 
 Inserts the given text into the selected range of the text block. Required scope: "text/edit"
+
+### resetCornerPin
+
+```kotlin
+abstract fun resetCornerPin(block: DesignBlock)
+```
+
+Puts a block's corner pin back onto the corners of its frame. Required scope: "layer/resize"
 
 ### resetCrop
 
@@ -3105,6 +3129,14 @@ abstract fun setContentFillVerticalAlignment(blocks: List<DesignBlock>, alignmen
 ```
 
 Set the vertical alignment of the content fill inside the block. Only affects ContentFillMode.CONTAIN and ContentFillMode.COVER; has no visible effect in ContentFillMode.CROP, where the user positions the content explicitly. Required scope: "layer/crop"
+
+### setCornerPin
+
+```kotlin
+abstract fun setCornerPin(block: DesignBlock, quad: List<Float>)
+```
+
+Pins the four corners of a block's frame onto a quad, so the block draws in perspective. The block keeps its position, size and rotation. The quad is stored in the transform/cornerPin properties as fractions of the frame, so a later resize keeps its shape. Note that this call performs an internal update to resolve the block's layout, as setFlipHorizontal does. Required scope: "layer/resize"
 
 ### setCropAspectRatioLocked
 
@@ -3740,7 +3772,7 @@ abstract fun setPlaybackSpeed(block: DesignBlock, speed: Float)
 abstract fun setPlaybackSpeed(blocks: List<DesignBlock>, speed: Float)
 ```
 
-Sets the playback speed multiplier of a block that supports playback control. Note: This also adjusts the trim and duration of the block. Video fills running faster than 3.0x are force muted until reduced to 3.0x or below. An audio block that createAudioFromVideo extracts from a video faster than 3.0x keeps that speed and is force muted too. This function still rejects a speed above 3.0x for it. On a group, the speed changes no duration and acts only when group/composition is true: the children then run that many times faster. A clip whose duration this changes keeps its transitions, as with setDuration.
+Sets the playback speed multiplier of a block that supports playback control. Note: This also adjusts the trim and duration of the block. Video fills running faster than 3.0x are force muted until reduced to 3.0x or below. An audio block that createAudioFromVideo extracts from a video faster than 3.0x keeps that speed and is force muted too. This function still rejects a speed above 3.0x for it. On a group, the speed changes no duration and acts only when group/composition is true: the children then run that many times faster. A clip whose duration this changes keeps its transitions, as with setDuration. Keyframes on playback/speed replace this speed while they exist, and the duration then…
 
 ### setPlaybackTime
 

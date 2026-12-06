@@ -703,6 +703,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Corner Pin](https://img.ly/docs/cesdk/dev/vue/animation/corner-pin-e8c5f8/)
 - [Auto Layout](https://img.ly/docs/cesdk/dev/vue/create-composition/auto-layout-c7e41a/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/dev/vue/equal-distance-snapping-e9d15a/)
 - [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/vue/filters-and-effects/custom-shaders-3853ab/)

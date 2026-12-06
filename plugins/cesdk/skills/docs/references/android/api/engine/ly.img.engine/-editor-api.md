@@ -34,6 +34,14 @@ abstract fun beginInteraction(kind: InteractionKind, handleX: Float, handleY: Fl
 
 Start an interaction on the selected blocks, as a press on one of their handles would. Snapping, constraints, reparenting and the undo history behave as for a pointer drag. Points are in the screen space of BlockApi.findBlocksAtScreenPoint. Commits pending edits as an undo step first, so that cancelInteraction reverts only this interaction.
 
+### beginUndoTransaction
+
+```kotlin
+abstract fun beginUndoTransaction()
+```
+
+Opens an undo transaction, so the edits of many calls and engine updates become one undo step. Undo steps that addUndoStep or an engine action requests wait until the outermost transaction ends. Transactions nest: only the outermost endUndoTransaction commits the step. undo, redo, removeUndoStep and setActiveHistory throw while a transaction is open. canUndo and canRedo return false while a transaction is open. Close each transaction in a finally block, or the history takes no further steps.
+
 ### canRedo
 
 ```kotlin
@@ -151,6 +159,14 @@ abstract fun destroyHistory(history: History)
 ```
 
 Destroy the given history, returns an error if the handle doesn't refer to a history.
+
+### endUndoTransaction
+
+```kotlin
+abstract fun endUndoTransaction()
+```
+
+Closes the innermost undo transaction. Closing the outermost one commits the requested undo step at once, so edits after this call start a new step. Throws without an open transaction.
 
 ### findAllMediaURIs
 
@@ -311,6 +327,14 @@ abstract fun getHyphenationLanguages(): List<String>
 ```
 
 Queries the languages that text hyphenation has a dictionary for. A text block whose text/hyphens is Auto hyphenates by the dictionary of its text/languageTag.
+
+### getLicenseInfo
+
+```kotlin
+abstract fun getLicenseInfo(): LicenseInfo
+```
+
+Describes the license that the engine runs with: its state, kind, expiry, platforms and features. Note that a license that the engine rejected reports its state and error code, but no expiry or features. Call inspectLicense with the license file to read them.
 
 ### getMaxExportSize
 
@@ -584,6 +608,14 @@ abstract fun hasVectorDrawPathInProgress(): Boolean
 ```
 
 Check whether a vector path is currently being drawn in draw mode.
+
+### inspectLicense
+
+```kotlin
+abstract fun inspectLicense(license: String): LicenseInfo
+```
+
+Reads and checks a license file for this engine, without unlocking the engine. Note that the check runs offline. An API key needs the license server, so it gives the LicenseState.INVALID state; unlock the engine with it and call getLicenseInfo instead.
 
 ### isHighlightingEnabled
 

@@ -1101,6 +1101,14 @@ Query a block’s content fill mode. `id`
 
 Query a block’s vertical content fill alignment. `id`
 
+### getCornerPin(_:)
+
+```swift
+@MainActor func getCornerPin(_ id: DesignBlockID) throws -> [Float]
+```
+
+Get the quad that a block’s frame corners are pinned onto. `id`
+
 ### getCropRotation(_:)
 
 ```swift
@@ -2237,6 +2245,14 @@ Query a block’s mode for its width. `id`
 
 Group blocks together. `ids`
 
+### hasCornerPin(_:)
+
+```swift
+@MainActor func hasCornerPin(_ id: DesignBlockID) throws -> Bool
+```
+
+Whether a block’s corner pin moves any corner away from its frame. `id`
+
 ### hasMetadata(_:key:)
 
 ```swift
@@ -2989,6 +3005,14 @@ Replaces the whole text of every text block of a list with the text and the form
 
 Replaces a range of a text block with the text and the formatting of HTML, such as the HTML of a paste. HTML from `getTextAsHTML` sets every property it carries. Its typeface applies only when a typeface of the scene holds its font file. Otherwise the text keeps the typeface at the cursor, with the weight and style of the source. HTML of another app, such as Google Docs, Word, a web page or an Apple app, sets weight, italic and decorations. It also sets the script style, case, colors, font size, letter spacing, line height, lists and alignment. A CSS px is one pixel of a scene whose font size unit is the pixel. The text takes the first font family of the HTML that a typeface of the asset so…
 
+### resetCornerPin(_:)
+
+```swift
+@MainActor func resetCornerPin(_ id: DesignBlockID) throws
+```
+
+Put a block’s corner pin back onto the corners of its frame. `id`
+
 ### resetCrop(_:)-1fczz
 
 ```swift
@@ -3382,6 +3406,14 @@ Set the vertical alignment of the content fill inside the block. `id`
 ```
 
 Set the vertical alignment of the content fill inside the block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+
+### setCornerPin(_:quad:)
+
+```swift
+@MainActor func setCornerPin(_ id: DesignBlockID, quad: [Float]) throws
+```
+
+Pin the four corners of a block’s frame onto a quad, so the block draws in perspective. The block keeps its position, size and rotation. The quad is stored in the `transform/cornerPin` properties as fractions of the frame, so a later resize keeps its shape. `id`
 
 ### setCropAspectRatioLocked(_:locked:)-3x37n
 

@@ -1644,6 +1644,7 @@ muted too. This method still rejects a speed above 3.0x for it.
 On a group, the speed changes no duration and acts only when `group/composition` is true:
 the children then run that many times faster.
 A clip whose duration this changes keeps its transitions, as with `setDuration`.
+Keyframes on `playback/speed` replace this speed while they exist, and the duration then stays as set.
 
 ```typescript
 setPlaybackSpeed(id: DesignBlockId, speed: number): void
@@ -1870,6 +1871,8 @@ getUUID(id: DesignBlockId): string
 
 Checks if a block handle is valid.
 A block becomes invalid once it has been destroyed.
+Note that a block belongs to the engine that created it. Another engine can hand out the same
+number for a different block, so this check does not detect a block from another engine.
 
 ```typescript
 isValid(id: DesignBlockId | null): boolean
@@ -4156,9 +4159,67 @@ hasTransformAnchor(id: DesignBlockId): boolean
 ```
 
 **Parameters:**
-- `id` - A graphic, text or caption block.
+- `id` - A graphic, text, caption or group block.
 
 **Returns:** Whether the block has an anchor.
+
+### setCornerPin()
+
+Pins the four corners of a block's frame onto a quad, so the block draws in perspective.
+The block keeps its position, size and rotation. The quad is stored in the `transform/cornerPin` properties as
+fractions of the frame, so a later resize keeps its shape.
+Note that this call performs an internal update to resolve the block's layout, as `setFlipHorizontal` does.
+Required scope: 'layer/resize'
+
+```typescript
+setCornerPin(id: DesignBlockId, quad: number[]): void
+```
+
+**Parameters:**
+- `id` - The graphic, text or caption block to pin.
+- `quad` - The corners in the parent's coordinates, in the order top left, top right, bottom right, bottom
+left, as one flat list of 8 numbers, `x` then `y` for each corner. The quad must be strictly convex: no crossing edges, no inward corner, no three corners
+on a line.
+
+### getCornerPin()
+
+Gets the quad that a block's frame corners are pinned onto.
+Note that this call performs an internal update to resolve the block's layout, as `setFlipHorizontal` does.
+
+```typescript
+getCornerPin(id: DesignBlockId): number[]
+```
+
+**Parameters:**
+- `id` - The graphic, text or caption block to query.
+
+**Returns:** The corners in the parent's coordinates, in the order top left, top right, bottom right, bottom left,
+as one flat list of 8 numbers, `x` then `y` for each corner. Without a pin, they are the corners of the frame.
+
+### resetCornerPin()
+
+Puts a block's corner pin back onto the corners of its frame.
+Required scope: 'layer/resize'
+
+```typescript
+resetCornerPin(id: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The graphic, text or caption block to reset.
+
+### hasCornerPin()
+
+Checks whether a block's corner pin moves any corner away from its frame.
+
+```typescript
+hasCornerPin(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** True when a corner pin warps the block. False for a block type that has no corner pin.
 
 ### getGlobalBoundingBoxX()
 

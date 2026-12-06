@@ -1,45 +1,53 @@
-# BlockChangeKind
+# LicenseKind
 
 - **Module:** `ly.img:engine`
 - **Package:** `ly.img.engine`
 
-The kind of a block change in a ChangeBatch.
+The kind of license, as the license file declares it. The order of the values must stay in sync with ubq::license::LicenseKind on the C++ side.
 
 ```kotlin
-enum BlockChangeKind : Enum<BlockChangeKind>
+enum LicenseKind : Enum<LicenseKind>
 ```
 
 
 ## Members
 
-### CHILDREN_CHANGED
+### COMMERCIAL
 
 ```kotlin
-enum entry CHILDREN_CHANGED
+enum entry COMMERCIAL
 ```
 
-### CREATED
+A commercial license.
+
+### EVALUATION
 
 ```kotlin
-enum entry CREATED
+enum entry EVALUATION
 ```
 
-### DESTROYED
+No license key: the engine runs in evaluation mode and draws a watermark.
+
+### TEST
 
 ```kotlin
-enum entry DESTROYED
+enum entry TEST
 ```
 
-### UPDATED
+A license that unlocks only test runs, with the license/acceptTestLicenses setting on.
+
+### TRIAL
 
 ```kotlin
-enum entry UPDATED
+enum entry TRIAL
 ```
+
+A time-limited trial license.
 
 ### entries
 
 ```kotlin
-val entries: EnumEntries<BlockChangeKind>
+val entries: EnumEntries<LicenseKind>
 ```
 
 Returns a representation of an immutable list of all enum entries, in the order they're declared. This method may be used to iterate over the enum entries.
@@ -47,7 +55,7 @@ Returns a representation of an immutable list of all enum entries, in the order 
 ### valueOf
 
 ```kotlin
-fun valueOf(value: String): BlockChangeKind
+fun valueOf(value: String): LicenseKind
 ```
 
 Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)
@@ -55,7 +63,7 @@ Returns the enum constant of this type with the specified name. The string must 
 ### values
 
 ```kotlin
-fun values(): Array<BlockChangeKind>
+fun values(): Array<LicenseKind>
 ```
 
 Returns an array containing the constants of this enum type, in the order they're declared. This method may be used to iterate over the constants.

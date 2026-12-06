@@ -10,14 +10,6 @@ interface EventApi
 
 ## Members
 
-### subscribeChanges
-
-```kotlin
-abstract fun subscribeChanges(filter: BlockChangeFilter = BlockChangeFilter()): Flow<ChangeBatch>
-```
-
-Subscribe to the property-level changes of each engine update. The engine sends one batch at the end of each update that changed anything the filter selects.
-
 ### subscribe
 
 ```kotlin
