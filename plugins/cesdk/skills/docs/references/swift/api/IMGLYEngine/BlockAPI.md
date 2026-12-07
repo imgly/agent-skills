@@ -753,7 +753,7 @@ Get all available properties of a block. `id`
 @MainActor func findAllReferencedVariables(_ id: DesignBlockID) throws -> [String]
 ```
 
-Get the names of the text variables that a block reads. Doesn’t check the block’s children or its variable bindings. A text or caption block reads the name in each `{{ }}` token of its text and of the keyframes of its text: the content of the token without the whitespace around it. A page reads the names in its two title templates, which the engine evaluates. A title token or statement can hold an expression, such as `{{ default(name, "none") }}` or `{% if name %}`, and the title reads the names in it. A title token whose content is the name of a text variable reads that variable. The names that a `for` or `set` statement of a title provides are left out. So are `"scene_root"` and the names…
+Get the names of the text variables that a block reads. Doesn’t check the block’s children or its variable bindings. A text or caption block reads the name in each `{{ }}` token of its text and of the keyframes of its text: the content of the token without the whitespace around it. A token also reads a text variable whose name differs from its content only in an unneeded emoji variation selector. A page reads the names in its two title templates, which the engine evaluates. A title token or statement can hold an expression, such as `{{ default(name, "none") }}` or `{% if name %}`, and the title reads the names in it. A title token whose content is the name of a text variable reads that vari…
 
 ### findAllSelected()
 

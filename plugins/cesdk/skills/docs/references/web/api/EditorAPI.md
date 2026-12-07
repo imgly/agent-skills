@@ -391,11 +391,10 @@ getVectorEditDeleteMode(): boolean
 
 Enable or disable draw (pen tool) mode for vector editing.
 When draw mode is active, a click on the canvas places a corner anchor, and a click-drag pulls out symmetric bezier
-handles. A click on the other end of the drawn path closes it. A click on an end of an open path continues that
-path, or joins it to the drawn path.
-Unlike the other vector edit sub-modes, draw mode can be on without an edited element.
-With an empty selection in vector edit mode, the first click creates a new vector path block. A global `editor/add`
-scope of Deny refuses that block.
+handles. A click on the other end of the drawn path closes it, also where an anchor of another path is on the same
+spot. A click on an end of an open path continues that path, or joins it to the drawn path. Unlike the other vector
+edit sub-modes, draw mode can be on without an edited element. With an empty selection in vector edit mode, the
+first click creates a new vector path block. A global `editor/add` scope of Deny refuses that block.
 A text baseline can grow at either end, but it never gets another path. Draw mode turns off bend, add and delete
 mode, and each of them turns off draw mode.
 Turning draw mode on looks at the selected points of the edited path, except on a text baseline. When the only
