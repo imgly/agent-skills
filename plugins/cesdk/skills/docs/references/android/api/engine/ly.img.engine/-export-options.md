@@ -134,7 +134,7 @@ The JPEG quality to use when encoding to JPEG. Valid values are (0-1], higher me
 val outputColorSpace: ProfileColorSpace
 ```
 
-The component space that a PDF export writes its colors in, and the Output profile slot it reads with SceneApi.setDocumentColorProfile. With ProfileColorSpace.RGB, the default, colors are written as DeviceRGB. With ProfileColorSpace.CMYK, every CMYK color is written as DeviceCMYK, and every spot color with CMYK values as a named Separation with a DeviceCMYK alternate. RGB colors stay DeviceRGB until outputProfileMode converts them. Any export that is not a PDF fails with EngineErrorCode.ENCODE_OUTPUT_COLOR_SPACE_UNSUPPORTED for CMYK. ProfileColorSpace.GRAY is not supported.
+The component space that a PDF, PNG or JPEG export writes its colors in, and the Output profile slot it reads with SceneApi.setDocumentColorProfile. With ProfileColorSpace.RGB, the default, colors are written as DeviceRGB. With ProfileColorSpace.CMYK, every CMYK color is written as DeviceCMYK, and every spot color with CMYK values as a named Separation with a DeviceCMYK alternate. RGB colors stay DeviceRGB until outputProfileMode converts them. Any export that is not a PDF fails with EngineErrorCode.ENCODE_OUTPUT_COLOR_SPACE_UNSUPPORTED for CMYK. With ProfileColorSpace.GRAY, every color, image, spot color alternate and print mark is written as DeviceGray in the Output Gray profile. A gradie…
 
 ### outputProfileMode
 
@@ -142,7 +142,7 @@ The component space that a PDF export writes its colors in, and the Output profi
 val outputProfileMode: OutputProfileMode
 ```
 
-What a PDF export does with the document's Output profile of outputColorSpace. OutputProfileMode.OFF writes the colors as they are. OutputProfileMode.CONVERT converts every solid color into the Output profile: fills, strokes, text and the alternate of each spot color. OutputProfileMode.ASSIGN keeps the values of every solid color in the space of the Output profile. Those are CMYK colors in a CMYK output and RGB colors in an RGB output. It converts the other colors as OutputProfileMode.CONVERT does. With embedProfiles, the Output profile in the file labels the kept values. Without it, they stay device values, as the converted values of OutputProfileMode.CONVERT do. A spot color's alternate i…
+What a PDF export does with the document's Output profile of outputColorSpace. OutputProfileMode.OFF writes the colors as they are. OutputProfileMode.CONVERT converts every solid color into the Output profile: fills, strokes, text and the alternate of each spot color. OutputProfileMode.ASSIGN keeps the values of every solid color in the space of the Output profile. Those are CMYK colors in a CMYK output and RGB colors in an RGB output. It converts the other colors as OutputProfileMode.CONVERT does. With embedProfiles, the Output profile in the file labels the kept values. Without it, they stay device values, as the converted values of OutputProfileMode.CONVERT do. An RGB or CMYK output writ…
 
 ### pdfAuthor
 
@@ -222,7 +222,7 @@ The PNG compression level to use, when exporting to PNG. Valid values are 0 to 9
 val preserveBlack: Boolean = false
 ```
 
-Keep black as black ink where outputProfileMode converts a color. With CMYK output, an exact RGB black becomes 0/0/0/100 K instead of a rich black. With RGB output, a K-only CMYK black becomes exact RGB black, and an exact RGB black stays exact. Images and PNG and JPEG exports ignore this option. Ignored when outputProfileMode is OutputProfileMode.OFF. The default value is false.
+Keep black as black ink where outputProfileMode converts a color. With CMYK output, an exact RGB black becomes 0/0/0/100 K instead of a rich black. With RGB output, a K-only CMYK black becomes exact RGB black, and an exact RGB black stays exact. Images and PNG and JPEG exports ignore this option. Ignored when outputProfileMode is OutputProfileMode.OFF. The default value is false. In a Gray output, an exact RGB black and a K-only CMYK black become gray 0.
 
 ### printMarkOffset
 

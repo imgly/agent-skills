@@ -457,6 +457,7 @@ canManageAssets(sourceId: string): boolean
 Add an asset to a local asset source.
 Only works with local asset sources that support asset management.
 The asset will be validated against the source's supported MIME types.
+An asset with a Gray color outside [0, 1] fails with `BLOCK.COLOR_COMPONENT_OUT_OF_RANGE`.
 ```javascript
 engine.asset.addAssetToSource('local-source', {
   id: 'asset-id',

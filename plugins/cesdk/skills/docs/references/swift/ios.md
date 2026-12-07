@@ -356,6 +356,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Emojis](https://img.ly/docs/cesdk/dev/ios/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/dev/ios/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/dev/ios/text/hyphenation-11f186/)
+- [Vertical Text](https://img.ly/docs/cesdk/dev/ios/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/dev/ios/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/dev/ios/text/variable-fonts-32e788/)
 - [Language Support](https://img.ly/docs/cesdk/dev/ios/text/language-support-a0f010/)
@@ -431,6 +432,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Create a Color Palette](https://img.ly/docs/cesdk/dev/ios/colors/create-color-palette-7012e0/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/dev/ios/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/ios/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/dev/ios/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/ios/colors/extract-colors-d4c0a1/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/ios/colors/conversion-bcd82b/)
 
@@ -555,6 +557,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [To v1.87](https://img.ly/docs/cesdk/dev/ios/to-v1-87-0bbae1/)
 
 #### [To v1.88](https://img.ly/docs/cesdk/dev/ios/to-v1-88-1c21c3/)
+
+#### [To v1.89](https://img.ly/docs/cesdk/dev/ios/to-v1-89-7c9a80/)
 
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/dev/ios/cocoapods-spec-repository-ade324/)
 

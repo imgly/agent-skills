@@ -1395,7 +1395,8 @@ isSoftProofEnabled(): boolean
 
 Set the color space that soft proofing simulates.
 The proof uses the Output profile of that space, then its Default profile, then the fallback
-profile. Creating or loading a scene, or applying a template, sets the color space to CMYK.
+profile. The fallback of Gray is a built-in gamma 2.2 gray profile, which no export uses.
+Creating or loading a scene, or applying a template, sets the color space to CMYK.
 A {@link setActiveHistory} call that switches to another scene does the same
 by the next update.
 A change notifies the {@link onStateChanged} subscribers.
@@ -1405,7 +1406,7 @@ setSoftProofColorSpace(colorSpace: SoftProofColorSpace): void
 ```
 
 **Parameters:**
-- `colorSpace` - `'RGB'` or `'CMYK'`. Defaults to `'CMYK'`.
+- `colorSpace` - `'RGB'`, `'CMYK'` or `'Gray'`. Defaults to `'CMYK'`.
 
 ### getSoftProofColorSpace()
 
@@ -1415,7 +1416,7 @@ Get the color space that soft proofing simulates.
 getSoftProofColorSpace(): SoftProofColorSpace
 ```
 
-**Returns:** `'RGB'` or `'CMYK'`.
+**Returns:** `'RGB'`, `'CMYK'` or `'Gray'`.
 
 ### convertColorToColorSpace()
 
@@ -1425,6 +1426,14 @@ uses the document or fallback CMYK profile.
 While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`.
 Await {@link loadColorProfiles} first. RGB-to-CMYK conversion uses a simple formula
 if the profile only converts CMYK to RGB or cannot load.
+A Gray color converts its tinted gray through the Default Gray profile in Managed scenes.
+Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1.
+Pure black sRGB keeps its alpha as the tint instead, as in a conversion to CMYK.
+A Gray color converts to Gray unchanged, with its tint.
+A conversion from Gray to CMYK gives black ink only, `k = (1 - gray) * tint`, and reads no profile.
+While the Default Gray profile loads, a conversion of another color to Gray, or of a Gray color to sRGB, throws
+`COLOR.PROFILE_NOT_LOADED`.
+A conversion through RGB can lose gamut.
 
 ```typescript
 convertColorToColorSpace(color: Color, colorSpace: 'sRGB'): RGBAColor

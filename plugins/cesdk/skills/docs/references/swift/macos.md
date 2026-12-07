@@ -273,6 +273,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Emojis](https://img.ly/docs/cesdk/dev/macos/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/dev/macos/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/dev/macos/text/hyphenation-11f186/)
+- [Vertical Text](https://img.ly/docs/cesdk/dev/macos/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/dev/macos/text/custom-fonts-9565b3/)
 - [Language Support](https://img.ly/docs/cesdk/dev/macos/text/language-support-a0f010/)
 
@@ -346,6 +347,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Apply Colors](https://img.ly/docs/cesdk/dev/macos/colors/apply-2211e3/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/dev/macos/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/macos/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/dev/macos/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/macos/colors/extract-colors-d4c0a1/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/macos/colors/conversion-bcd82b/)
 
@@ -441,6 +443,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [To v1.87](https://img.ly/docs/cesdk/dev/macos/to-v1-87-0bbae1/)
 
 #### [To v1.88](https://img.ly/docs/cesdk/dev/macos/to-v1-88-1c21c3/)
+
+#### [To v1.89](https://img.ly/docs/cesdk/dev/macos/to-v1-89-7c9a80/)
 
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/dev/macos/cocoapods-spec-repository-ade324/)
 

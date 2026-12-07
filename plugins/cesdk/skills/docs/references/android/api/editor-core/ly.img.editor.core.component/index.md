@@ -905,7 +905,7 @@ A composable helper function that creates and remembers an Button that sends bac
 fun InspectorBar.Button.rememberSeparateAudio(builder: InspectorBar.ButtonBuilder.() -> Unit = {}): Button<InspectorBar.ItemScope>
 ```
 
-A composable helper function that creates and remembers an Button that moves the audio of currently selected video clip into new audio clips, one per audio track, and mutes the video clip via EditorEvent.Selection.SeparateAudio. The button is visible when the selected design block is a DesignBlockType.Graphic with a FillType.Video fill that is not an animated sticker, its "fill/change" scope is allowed, and its video has audio, muted or not, and plays at 3x or slower. A video that has not loaded yet counts as a video with audio, because its audio tracks are known only after it loads. Note that builder lambda runs only once, therefore you should not have builder property reassignments based…
+A composable helper function that creates and remembers an Button that moves the audio of currently selected video clip into new audio clips, one per audio track, and mutes the video clip via EditorEvent.Selection.SeparateAudio. The button is visible when the selected design block is a DesignBlockType.Graphic with a FillType.Video fill that is not an animated sticker, its "fill/change" scope is allowed, and its video has audio, muted or not, and plays at 10x or slower. A video that has not loaded yet counts as a video with audio, because its audio tracks are known only after it loads. Note that builder lambda runs only once, therefore you should not have builder property reassignments based…
 
 ### rememberShape
 

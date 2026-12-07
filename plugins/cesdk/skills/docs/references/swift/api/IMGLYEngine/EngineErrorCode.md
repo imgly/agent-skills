@@ -23,6 +23,12 @@ case assetCannotApplyColorNoTarget
 case assetColorCmykMissingFields
 ```
 
+### EngineErrorCode.assetColorGrayMissingFields
+
+```swift
+case assetColorGrayMissingFields
+```
+
 ### EngineErrorCode.assetColorMissing
 
 ```swift
@@ -849,6 +855,12 @@ case bindingWasmMemAllocFailedHandle
 
 ```swift
 case bindingWasmPayloadColorCmykMissingFields
+```
+
+### EngineErrorCode.bindingWasmPayloadColorGrayMissingFields
+
+```swift
+case bindingWasmPayloadColorGrayMissingFields
 ```
 
 ### EngineErrorCode.bindingWasmPayloadColorMissingColorSpace
@@ -5247,6 +5259,12 @@ case encodeOutputFileExceedsBufferMax
 
 ```swift
 case encodeOutputProfileModeInvalid
+```
+
+### EngineErrorCode.encodeOutputProfileModeOffUnsupported
+
+```swift
+case encodeOutputProfileModeOffUnsupported
 ```
 
 ### EngineErrorCode.encodeOutputProfileUnsupportedFormat

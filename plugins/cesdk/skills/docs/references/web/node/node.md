@@ -312,6 +312,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Create a Color Palette](https://img.ly/docs/cesdk/dev/node/colors/create-color-palette-7012e0/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/dev/node/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/node/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/dev/node/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/node/colors/extract-colors-d4c0a1/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/node/colors/conversion-bcd82b/)
 
@@ -414,6 +415,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [To v1.87](https://img.ly/docs/cesdk/dev/node/to-v1-87-0bbae1/)
 
 #### [To v1.88](https://img.ly/docs/cesdk/dev/node/to-v1-88-1c21c3/)
+
+#### [To v1.89](https://img.ly/docs/cesdk/dev/node/to-v1-89-7c9a80/)
 
 
 ---

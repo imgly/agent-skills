@@ -16,7 +16,7 @@ interface AssetApi
 abstract fun addAsset(sourceId: String, asset: AssetDefinition)
 ```
 
-Adds the given asset to a local asset source.
+Adds the given asset to a local asset source. An asset with a Gray color outside 0, 1 fails with EngineErrorCode.BLOCK_COLOR_COMPONENT_OUT_OF_RANGE.
 
 ### addLocalSourceFromJSON
 

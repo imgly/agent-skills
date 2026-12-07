@@ -96,7 +96,7 @@ End the running interaction, as a pointer release would, and add its edit as one
 abstract fun convertColorToColorSpace(color: Color, colorSpace: ColorSpace): Color
 ```
 
-Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws COLOR.PROFILE_NOT_LOADED. Await loadColorProfiles first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load.
+Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws COLOR.PROFILE_NOT_LOADED. Await loadColorProfiles first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load. A GrayColor converts its tinted gray through the Default Gray profile in Managed scenes. Without that profile, the gray has the sRGB curve. A conversion to ColorSpace.GRAY drops the alpha and sets the tint to 1. Pure black sRGB keeps its alpha as the tint instead, as in a conversion to CMYK. A GrayColo…
 
 ### createBuffer
 
@@ -1008,7 +1008,7 @@ Set the smallest and the largest frame size that user interactions can give a bl
 abstract fun setSoftProofColorSpace(colorSpace: ProfileColorSpace)
 ```
 
-Set the color space that soft proofing simulates. The proof uses the Output profile of that space, then its Default profile, then the fallback profile. Creating or loading a scene, or applying a template, sets the color space to ProfileColorSpace.CMYK. A setActiveHistory call that switches to another scene does the same by the next update. A change emits on onStateChanged.
+Set the color space that soft proofing simulates. The proof uses the Output profile of that space, then its Default profile, then the fallback profile. The fallback of ProfileColorSpace.GRAY is a built-in gamma 2.2 gray profile, which no export uses. Creating or loading a scene, or applying a template, sets the color space to ProfileColorSpace.CMYK. A setActiveHistory call that switches to another scene does the same by the next update. A change emits on onStateChanged.
 
 ### setSoftProofEnabled
 

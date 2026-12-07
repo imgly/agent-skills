@@ -15,7 +15,7 @@
 @MainActor func addAsset(to sourceID: String, asset: AssetDefinition) throws
 ```
 
-Adds the given asset to an asset source. `sourceID`
+Adds the given asset to an asset source. An asset with a Gray color outside [0, 1] fails with `EngineErrorCode.blockColorComponentOutOfRange`. `sourceID`
 
 ### addAsset(toSource:asset:)
 

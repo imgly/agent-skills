@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 415 generated API digests.
+Complete catalog of 417 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -37,6 +37,7 @@ Complete catalog of 415 generated API digests.
 - [AssetBooleanProperty](<../engine/ly.img.engine/-asset-boolean-property.md>) — `ly.img.engine`
 - [AssetColor](<../engine/ly.img.engine/-asset-color.md>) — `ly.img.engine`
 - [AssetColor.CMYK](<../engine/ly.img.engine/-asset-color/-c-m-y-k.md>) — `ly.img.engine`
+- [AssetColor.Gray](<../engine/ly.img.engine/-asset-color/-gray.md>) — `ly.img.engine`
 - [AssetColor.RGB](<../engine/ly.img.engine/-asset-color/-r-g-b.md>) — `ly.img.engine`
 - [AssetColor.Representation](<../engine/ly.img.engine/-asset-color/-representation.md>) — `ly.img.engine`
 - [AssetColor.SpotColor](<../engine/ly.img.engine/-asset-color/-spot-color.md>) — `ly.img.engine`
@@ -235,6 +236,7 @@ Complete catalog of 415 generated API digests.
 - [FontWeight](<../engine/ly.img.engine/-font-weight.md>) — `ly.img.engine`
 - [GlobalScope](<../engine/ly.img.engine/-global-scope.md>) — `ly.img.engine`
 - [GradientColorStop](<../engine/ly.img.engine/-gradient-color-stop.md>) — `ly.img.engine`
+- [GrayColor](<../engine/ly.img.engine/-gray-color.md>) — `ly.img.engine`
 - [HandleVisibility](<../engine/ly.img.engine/-handle-visibility.md>) — `ly.img.engine`
 - [History](<../engine/ly.img.engine/-history.md>) — `ly.img.engine`
 - [HistoryUpdate](<../engine/ly.img.engine/-history-update.md>) — `ly.img.engine`

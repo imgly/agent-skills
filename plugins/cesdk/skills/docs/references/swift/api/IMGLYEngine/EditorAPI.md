@@ -95,7 +95,7 @@ End the running interaction, as a pointer release would, and add its edit as one
 @MainActor func convertColorToColorSpace(color: Color, colorSpace: ColorSpace) throws -> Color
 ```
 
-Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`. Await [`loadColorProfiles()`](loadcolorprofiles().md) first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load. `color`
+Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`. Await [`loadColorProfiles()`](loadcolorprofiles().md) first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load. A Gray color converts its tinted gray through the Default Gray profile in Managed scenes. Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1. Pure black sRGB keeps its alpha as the tint instead, as in a conversi…
 
 ### createBuffer()
 
@@ -537,7 +537,7 @@ Get the size constraint of a block. `id`
 @MainActor func getSoftProofColorSpace() -> ProfileColorSpace
 ```
 
-Get the color space that soft proofing simulates. [`ProfileColorSpace.rgb`](../profilecolorspace/rgb.md) or [`ProfileColorSpace.cmyk`](../profilecolorspace/cmyk.md).
+Get the color space that soft proofing simulates. [`ProfileColorSpace.rgb`](../profilecolorspace/rgb.md), [`ProfileColorSpace.cmyk`](../profilecolorspace/cmyk.md) or [`ProfileColorSpace.gray`](../profilecolorspace/gray.md).
 
 ### getSpotColor(name:)-7h32o
 

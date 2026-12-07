@@ -273,6 +273,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Emojis](https://img.ly/docs/cesdk/dev/mac-catalyst/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/dev/mac-catalyst/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/dev/mac-catalyst/text/hyphenation-11f186/)
+- [Vertical Text](https://img.ly/docs/cesdk/dev/mac-catalyst/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/dev/mac-catalyst/text/custom-fonts-9565b3/)
 - [Language Support](https://img.ly/docs/cesdk/dev/mac-catalyst/text/language-support-a0f010/)
 
@@ -346,6 +347,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Apply Colors](https://img.ly/docs/cesdk/dev/mac-catalyst/colors/apply-2211e3/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/dev/mac-catalyst/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/mac-catalyst/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/dev/mac-catalyst/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/mac-catalyst/colors/extract-colors-d4c0a1/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/mac-catalyst/colors/conversion-bcd82b/)
 
@@ -441,6 +443,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [To v1.87](https://img.ly/docs/cesdk/dev/mac-catalyst/to-v1-87-0bbae1/)
 
 #### [To v1.88](https://img.ly/docs/cesdk/dev/mac-catalyst/to-v1-88-1c21c3/)
+
+#### [To v1.89](https://img.ly/docs/cesdk/dev/mac-catalyst/to-v1-89-7c9a80/)
 
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/dev/mac-catalyst/cocoapods-spec-repository-ade324/)
 

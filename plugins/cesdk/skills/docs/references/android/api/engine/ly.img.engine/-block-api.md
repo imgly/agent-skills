@@ -3772,7 +3772,7 @@ abstract fun setPlaybackSpeed(block: DesignBlock, speed: Float)
 abstract fun setPlaybackSpeed(blocks: List<DesignBlock>, speed: Float)
 ```
 
-Sets the playback speed multiplier of a block that supports playback control. Note: This also adjusts the trim and duration of the block. Video fills running faster than 3.0x are force muted until reduced to 3.0x or below. An audio block that createAudioFromVideo extracts from a video faster than 3.0x keeps that speed and is force muted too. This function still rejects a speed above 3.0x for it. On a group, the speed changes no duration and acts only when group/composition is true: the children then run that many times faster. A clip whose duration this changes keeps its transitions, as with setDuration. Keyframes on playback/speed replace this speed while they exist, and the duration then…
+Sets the playback speed multiplier of a block that supports playback control. Note: This also adjusts the trim and duration of the block. Video fills running faster than 10.0x are force muted until reduced to 10.0x or below. An audio block that createAudioFromVideo extracts from a video faster than 10.0x keeps that speed and is force muted too. This function still rejects a speed above 10.0x for it. On a group, the speed changes no duration and acts only when group/composition is true: the children then run that many times faster. A clip whose duration this changes keeps its transitions, as with setDuration. Keyframes on playback/speed replace this speed while they exist, and the duration t…
 
 ### setPlaybackTime
 

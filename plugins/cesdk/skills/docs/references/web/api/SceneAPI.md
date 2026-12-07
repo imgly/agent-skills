@@ -6,9 +6,12 @@
 
 Assigns an ICC profile to one document role and component space.
 Profiles save with the scene and are bundled into archives. Default/CMYK drives managed
-conversion. Output/RGB and Output/CMYK are the profiles that a PDF export converts to and
-embeds with `outputProfileMode` and `embedProfiles`. A PNG, JPEG or WebP export
-uses Output/RGB. Other slots store profiles only.
+conversion. Output/RGB, Output/CMYK and Output/Gray are the profiles that a PDF export converts to
+and embeds with `outputProfileMode` and `embedProfiles`. A PNG, JPEG or WebP export
+uses Output/RGB, and a Gray PNG or JPEG export uses Output/Gray. In a `Managed` scene, Default/Gray
+converts Gray colors and gray JPEG and PNG images without a profile of their own. It also converts
+the gray images of an imported PDF. An empty Default/Gray slot leaves them as sRGB. Default/RGB
+takes effect only in an RGB soft proof.
 Failure keeps the previous profile. Another assignment or removal in this slot, or scene
 replacement, supersedes pending loading. Other slots are independent. Undo and redo do not
 change profiles.

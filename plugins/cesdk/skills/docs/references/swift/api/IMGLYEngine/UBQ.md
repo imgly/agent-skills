@@ -9,10 +9,22 @@ class UBQ
 
 ## Members
 
+### adaptsCanvasFrameRate
+
+```swift
+var adaptsCanvasFrameRate: Bool { get set }
+```
+
 ### cancelPendingCameraMoves()
 
 ```swift
 func cancelPendingCameraMoves()
+```
+
+### canvasFrameRate(forMaximum:interacting:secondsSincePresent:thermalState:)
+
+```swift
+class func canvasFrameRate(forMaximum maximum: Int, interacting: Bool, secondsSincePresent: Double, thermalState: ProcessInfo.ThermalState) -> Int
 ```
 
 ### create(canvas:audioContext:)
@@ -79,6 +91,12 @@ func test_pointerMove(_ position: CGPoint)
 
 ```swift
 func test_pointerUp(_ position: CGPoint, cancelled: Bool)
+```
+
+### test_presentCount()
+
+```swift
+func test_presentCount() -> UInt64
 ```
 
 ### update()

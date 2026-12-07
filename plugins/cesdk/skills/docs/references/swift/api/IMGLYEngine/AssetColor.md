@@ -15,6 +15,14 @@ enum AssetColor
 case cmyk(c: Float, m: Float, y: Float, k: Float)
 ```
 
+### AssetColor.gray(gray:)
+
+```swift
+case gray(gray: Float)
+```
+
+A Gray asset color. `gray` runs from 0 (black) to 1 (white). Applying it gives tint 1.
+
 ### AssetColor.rgb(r:g:b:)
 
 ```swift
