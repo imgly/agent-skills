@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 417 generated API digests.
+Complete catalog of 422 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -120,6 +120,11 @@ Complete catalog of 417 generated API digests.
 - [CustomShaderFilter](<../engine/ly.img.engine/-custom-shader-filter.md>) — `ly.img.engine`
 - [CustomShaderFormat](<../engine/ly.img.engine/-custom-shader-format.md>) — `ly.img.engine`
 - [CustomShaderInputBinding](<../engine/ly.img.engine/-custom-shader-input-binding.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition](<../engine/ly.img.engine/-custom-shader-parameter-definition.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition.ColorParameter](<../engine/ly.img.engine/-custom-shader-parameter-definition/-color-parameter.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition.EnumParameter](<../engine/ly.img.engine/-custom-shader-parameter-definition/-enum-parameter.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition.FloatParameter](<../engine/ly.img.engine/-custom-shader-parameter-definition/-float-parameter.md>) — `ly.img.engine`
+- [CustomShaderParameterOption](<../engine/ly.img.engine/-custom-shader-parameter-option.md>) — `ly.img.engine`
 - [CustomShaderPassDefinition](<../engine/ly.img.engine/-custom-shader-pass-definition.md>) — `ly.img.engine`
 - [CustomShaderProgramDefinition](<../engine/ly.img.engine/-custom-shader-program-definition.md>) — `ly.img.engine`
 - [CustomShaderWrap](<../engine/ly.img.engine/-custom-shader-wrap.md>) — `ly.img.engine`

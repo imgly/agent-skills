@@ -1160,10 +1160,10 @@ Get the crop translation on the y axis of the given design block. `id`
 ### getCustomShaderInputs(_:)
 
 ```swift
-@MainActor func getCustomShaderInputs(_ effect: DesignBlockID) throws -> [CustomShaderInputBinding]
+@MainActor func getCustomShaderInputs(_ block: DesignBlockID) throws -> [CustomShaderInputBinding]
 ```
 
-Return the named inputs of a custom_shader effect. `effect`
+Return the named inputs of a custom_shader effect or a custom-shader transition. `block`
 
 ### getCustomShaderProgram(_:)
 
@@ -3533,15 +3533,15 @@ Set the crop translation in y direction of the given design block. Required scop
 @MainActor func setCustomShaderInputs(_ ids: [DesignBlockID], inputs: [CustomShaderInputBinding]) throws
 ```
 
-Replaces the named inputs of every custom_shader effect of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+Replaces the named inputs of every custom_shader effect or custom-shader transition of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setCustomShaderInputs(_:inputs:)-9op0l
 
 ```swift
-@MainActor func setCustomShaderInputs(_ effect: DesignBlockID, inputs: [CustomShaderInputBinding]) throws
+@MainActor func setCustomShaderInputs(_ block: DesignBlockID, inputs: [CustomShaderInputBinding]) throws
 ```
 
-Replace the named inputs of a custom_shader effect. Each source must identify an existing image fill, video fill or audio block. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets feedback state. An effect takes at most one audio block. The shader reads its sound in `iAudioLevel`, `iAudioSpectrum[32]` and `iAudioWaveform[64]`, before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it. `effect`
+Replace the named inputs of a custom_shader effect or a custom-shader transition. For an effect, each source must identify an existing image fill, video fill or audio block. A transition takes image fills only. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets the feedback state of an effect. An effect takes at most one audio block. The shader reads its sound in `iAudioLevel`, `iAudioSpectrum[32]` and `iAudioWaveform[64]`, before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it. `block`
 
 ### setCustomShaderProgram(_:id:)-2rnco
 
@@ -4725,7 +4725,7 @@ Changes the color of the text to the given color. Applies to every block of a li
 @MainActor func setTextColor(_ id: DesignBlockID, color: Color, in subrange: Range<String.Index>? = nil) throws
 ```
 
-Changes the color of the text in the selected range to the given color. Required scope: “fill/change” `id`
+Changes the color of the text in the selected range to the given color. A range that covers the whole text replaces a gradient, image or video fill of the block with a solid fill of the color. Required scope: “fill/change” `id`
 
 ### setTextCursorAtScreenPoint(_:)
 

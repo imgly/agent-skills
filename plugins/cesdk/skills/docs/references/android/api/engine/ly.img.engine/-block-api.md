@@ -992,7 +992,7 @@ Get the crop translation in y direction of the given design block.
 abstract fun getCustomShaderInputs(effect: DesignBlock): List<CustomShaderInputBinding>
 ```
 
-Return the named inputs of a custom_shader effect.
+Return the named inputs of a custom_shader effect or a custom-shader transition.
 
 ### getCustomShaderProgramId
 
@@ -3232,7 +3232,7 @@ abstract fun setCustomShaderInputs(effect: DesignBlock, inputs: List<CustomShade
 abstract fun setCustomShaderInputs(blocks: List<DesignBlock>, inputs: List<CustomShaderInputBinding>)
 ```
 
-Replace the named inputs of a custom_shader effect. Each source must identify an existing image fill, video fill or audio block. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets feedback state. An effect takes at most one audio block. The shader reads its sound in iAudioLevel, iAudioSpectrum[32] and iAudioWaveform[64], before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it.
+Replace the named inputs of a custom_shader effect or a custom-shader transition. For an effect, each source must identify an existing image fill, video fill or audio block. A transition takes image fills only. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets the feedback state of an effect. An effect takes at most one audio block. The shader reads its sound in iAudioLevel, iAudioSpectrum[32] and iAudioWaveform[64], before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it.
 
 ### setCustomShaderProgram
 
@@ -3244,7 +3244,7 @@ abstract fun setCustomShaderProgram(effect: DesignBlock, id: String)
 abstract fun setCustomShaderProgram(blocks: List<DesignBlock>, id: String)
 ```
 
-Assign a registered program to a custom_shader effect or a custom-shader transition. An empty ID clears the assignment. A successful change resets the instance's feedback state. Note that a transition runs each frame without state. Its passes read the CustomShaderChannelSource.TRANSITION_OUTGOING and CustomShaderChannelSource.TRANSITION_INCOMING clips, earlier passes of the same frame and the eased progress in iProgress. A program with other channel sources causes an error for a transition. A program that reads a transition clip causes an error for an effect. The audio uniforms of a transition read 0. Note that a transition without a program, or with a program that cannot run, draws the out…
+Assign a registered program to a custom_shader effect or a custom-shader transition. An empty ID clears the assignment. A successful change resets the instance's feedback state. Note that a transition runs each frame without state. Its passes read the CustomShaderChannelSource.TRANSITION_OUTGOING and CustomShaderChannelSource.TRANSITION_INCOMING clips, named image inputs, earlier passes of the same frame and the eased progress in iProgress. A program that reads CustomShaderChannelSource.EFFECT_INPUT, CustomShaderChannelSource.BACKDROP or CustomShaderChannelSource.PREVIOUS_PASS causes an error for a transition. A program that reads a transition clip causes an error for an effect. The audio u…
 
 ### setDouble
 
@@ -4156,7 +4156,7 @@ abstract fun setTextColor(block: DesignBlock, color: Color, from: Int = -1, to: 
 abstract fun setTextColor(blocks: List<DesignBlock>, color: Color)
 ```
 
-Changes the color of the text in the selected range to the given color. Required scope: "fill/change"
+Changes the color of the text in the selected range to the given color. A range that covers the whole text replaces a gradient, image or video fill of the block with a solid fill of the color. Required scope: "fill/change"
 
 ### setTextCursorAtScreenPoint
 

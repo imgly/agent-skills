@@ -2519,11 +2519,12 @@ shape below the stroke shape. The group takes the opacity, the blend mode and a 
 so they apply to both shapes at once. The fill shape takes the drop shadow, because a group has none, and any other
 blur, which blurs only the fill. So the part of the stroke beyond the fill casts no shadow. Each shape takes the
 effects, the placeholder behavior and the time range. Otherwise the result is one shape that takes all of them. A
-stroke shape is filled with the stroke's fill, or with its color. A text shape is filled with the color of its
-first letter. The fill shape keeps the crop and the fill mode of an image. The result takes the name, the
-visibility, the scopes and the in, loop and out animations of the block. It takes the parent and the sort order of
-the block, and the block is destroyed. The keyframes of the block and of its shape are not kept, and neither is a
-text animation. A combination cannot be converted. Flatten it first.
+stroke shape is filled with the stroke's fill, or with its color. A text shape is filled with what its first letter
+shows: its own color, or the gradient, image or video of the text. The fill shape keeps the crop and the fill mode
+of an image. The result takes the name, the visibility, the scopes and the in, loop and out animations of the
+block. It takes the parent and the sort order of the block, and the block is destroyed. The keyframes of the block
+and of its shape are not kept, and neither is a text animation. A combination cannot be converted. Flatten it
+first.
 Required scopes: "lifecycle/duplicate", "lifecycle/destroy".
 Note that this triggers an internal update to lay the block out. When that update removes the block, such as an
 emptied text whose editing ends, the call throws.
@@ -5670,17 +5671,17 @@ setCustomShaderProgram(blocks: DesignBlockId[], id: string): void
 
 ### setCustomShaderInputs()
 
-Replaces the named inputs of every custom_shader effect of a list, all or nothing.
+Replaces the named inputs of every custom_shader effect or custom-shader transition of a list, all or nothing.
 Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the
 list repeats is changed once. An empty list changes nothing.
 
 ```typescript
-setCustomShaderInputs(effects: DesignBlockId[], inputs: CustomShaderInputBinding[]): void
+setCustomShaderInputs(blocks: DesignBlockId[], inputs: CustomShaderInputBinding[]): void
 ```
 
 **Parameters:**
-- `effects` - The effects.
-- `inputs` - The complete list of named bindings for every effect.
+- `blocks` - The effects or transitions.
+- `inputs` - The complete list of named bindings for every block.
 
 ### createEffect()
 
@@ -6636,7 +6637,8 @@ getStrokeFill(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
-- `id` - The block whose stroke fill should be returned. Graphic blocks and pages are supported.
+- `id` - The block whose stroke fill should be returned. Graphic blocks, pages and text blocks are
+supported. Captions are not.
 
 **Returns:** The fill block that paints the stroke, or `null` when the stroke uses its color.
 
@@ -6654,7 +6656,8 @@ setStrokeFill(id: DesignBlockId, fill: DesignBlockId | null): void
 ```
 
 **Parameters:**
-- `id` - The block whose stroke should be painted. Graphic blocks and pages are supported.
+- `id` - The block whose stroke should be painted. Graphic blocks, pages and text blocks are supported.
+Captions are not.
 - `fill` - The fill block, or `null` to paint the stroke with its color again.
 
 ## Block Drop Shadow
@@ -7008,7 +7011,8 @@ removeText(id: DesignBlockId, from?: number, to?: number): void
 
 ### setTextColor()
 
-Sets the color for a range of text.
+Sets the color for a range of text. A range that covers the whole text replaces a gradient, image or video fill
+of the block with a solid fill of the color.
 ```javascript
 engine.block.setTextColor(text, { r: 0.0, g: 0.0, b: 0.0, a: 1.0 }, 1, 4);
 ```

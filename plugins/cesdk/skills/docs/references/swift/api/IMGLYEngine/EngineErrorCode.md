@@ -3785,6 +3785,12 @@ case computeCustomShaderCompileFailed
 case computeCustomShaderInvalidDefinition
 ```
 
+### EngineErrorCode.computeCustomShaderInvalidParameterValue
+
+```swift
+case computeCustomShaderInvalidParameterValue
+```
+
 ### EngineErrorCode.computeCustomShaderInvalidSource
 
 ```swift
