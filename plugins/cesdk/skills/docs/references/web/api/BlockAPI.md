@@ -115,9 +115,31 @@ exportVideo(handle: DesignBlockId, options?: VideoExportOptions): Promise<Blob>
 - `handle` - The page or the scene to export. A scene plays its pages one after the other, in the order of
 `scene.getPages`, each for its own duration. A page with a duration of zero does not appear.
 A hidden page does not appear either. The pages must have the same size, otherwise the export fails.
+A page transition from `setTransition` blends a page into the next one, which starts that many seconds earlier.
 - `options` - The options for exporting the video, including mime type, h264 profile, level, bitrate, time offset, duration, framerate, target width and height.
 
 **Returns:** A promise that resolves with a video blob or is rejected with an error.
+
+### exportVideoToStream()
+
+Exports a design block as a video file into a stream, chunk by chunk, while the video encodes. A server can
+then upload the file before the export ends, and the page holds no copy of the whole video.
+The export writes each byte once. An MP4 keeps its index at the end and plays as the file of `exportVideo`
+does. A WebM is a live WebM: it has no duration and no cues, so a player seeks in it slowly or not at all. No
+frame renders while `writable` has no room, so a slow writer slows the export instead of filling the memory.
+
+```typescript
+exportVideoToStream(handle: DesignBlockId, writable: WritableStream<Uint8Array>, options?: VideoExportOptions): Promise<void>
+```
+
+**Parameters:**
+- `handle` - The page or the scene to export, as for `exportVideo`.
+- `writable` - Receives the file, for example a file in the origin private file system
+(`FileSystemWritableFileStream`), or the writable side of a `TransformStream` whose readable side an upload reads.
+The stream is closed when the export succeeds and aborted when it fails. Drop what it received on a failure.
+- `options` - The options of `exportVideo`, including `mimeType`, which defaults to `'video/mp4'`.
+
+**Returns:** A promise that resolves once the whole file is written, or is rejected with an error.
 
 ### exportAudio()
 
@@ -132,6 +154,27 @@ exportAudio(handle: DesignBlockId, options?: AudioExportOptions): Promise<Blob>
 - `options` - The options for exporting the audio, including mime type, progress callback, and export settings.
 
 **Returns:** A promise that resolves with an audio blob or is rejected with an error.
+
+### joinVideos()
+
+Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode.
+Export the ranges with `exportVideo`, for example in parallel engines, and the audio of the whole range once
+with `exportAudio` as `'audio/mp4'`. A part that a crash or a cancel stopped is exported again, and the finished
+parts are kept.
+
+```typescript
+joinVideos(partURIs: string[], options?: JoinVideosOptions): Promise<Blob>
+```
+
+**Parameters:**
+- `partURIs` - The URIs of the video files, in the order of their ranges. Each starts at a key frame, and all
+come from exports with the same size, frame rate and encoder settings. Pass bytes as a buffer URI, see
+`editor.createBuffer`. The audio track of a part is not copied.
+- `options` - The audio, the MIME type, a progress callback and an abort signal.
+
+**Returns:** A promise that resolves with the joined video. A part that cannot follow the first one rejects with
+`ENCODE.VIDEO_JOIN_PART_INVALID`, and an audio file without an audio track with
+`ENCODE.VIDEO_JOIN_AUDIO_INVALID`.
 
 ## Block Analysis
 
@@ -310,8 +353,11 @@ create(type: DesignBlockType): DesignBlockId
 
 Creates editable graphic blocks from SVG markup, such as the SVG code that Adobe Illustrator copies.
 Each shape of the SVG becomes a graphic block with a vector path shape, its fill color or gradient, and its
-stroke. More than one block goes into a group. Embedded images, text, filters, masks and patterns have no shape.
+stroke. Each text in one color on a straight line becomes a text block in its font family. More than one block
+goes into a group. Embedded images, filters, masks, patterns and other text have no block of their own.
 Each such part becomes a graphic block with an image fill of only that part.
+A text whose font has not loaded yet is placed with the metrics of the default font, so it can move slightly
+when its font arrives.
 The blocks are not attached to a parent. An SVG user unit is a pixel in a scene measured in pixels. In a scene
 measured in millimeters or inches it is a point, as Adobe Illustrator writes it.
 ```javascript
@@ -356,6 +402,9 @@ A page slice destroys the blocks that it owns on its page, without a check of th
 as a page destroys its children. This holds for the last page slice too: its page becomes an empty page without
 page slices, at the same size. To keep the content, move the page slice out with `movePageSliceOutOfPage` first.
 Destroying a page slice runs an internal update.
+A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed
+(`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
+Destroying the scene removes each custom shader program that no remaining block uses.
 
 ```typescript
 destroy(id: DesignBlockId): void
@@ -651,8 +700,7 @@ supportsFill(id: DesignBlockId): boolean
 
 Checks if the fill of a block is enabled.
 The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic
-reports its fill as enabled while `getFill` returns an invalid block. Check that result with
-`isValid`.
+reports its fill as enabled while `getFill` returns `null`.
 ```javascript
 engine.block.isFillEnabled(block);
 ```
@@ -700,9 +748,10 @@ getFillOverprint(id: DesignBlockId): boolean
 ### setFillOverprint()
 
 Marks the fill of a block as overprint for PDF export.
-The flag is only honored by the PDF writer when the fill uses a spot color
-(Separation/DeviceN). For process-color fills it is a silent no-op. On-screen
-rendering ignores the flag.
+The PDF writer honors the flag for a spot color fill and for an opaque image fill.
+The image must draw without opacity, blend mode, effects, blur or a drop shadow.
+Any other fill ignores it.
+On-screen rendering ignores the flag.
 ```javascript
 engine.block.setFillOverprint(block, true);
 ```
@@ -722,20 +771,19 @@ For example, a graphic has no fill right after `create('graphic')`, although `is
 returns true.
 ```javascript
 const fill = engine.block.getFill(block);
-if (engine.block.isValid(fill)) {
+if (fill !== null) {
   const fillType = engine.block.getType(fill);
 }
 ```
 
 ```typescript
-getFill(id: DesignBlockId): DesignBlockId
+getFill(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
 - `id` - The block whose fill block should be returned.
 
-**Returns:** The block that currently defines the given block's fill, or an invalid block if unset.
-Check the result with `isValid`.
+**Returns:** The block that currently defines the given block's fill, or `null` if unset.
 
 ### setFill()
 
@@ -954,8 +1002,8 @@ Sets the playback duration of a block.
 The duration defines how long the block is active in the scene during playback.
 Note: A clip on a track without automatic offsets keeps its transitions. The next clip of each transition moves,
 with the clips that transitions join after it, until the overlap equals the transition duration again. The
-overlap is at most half of either clip. With `transition/overlap` disabled, or with a group clip on either
-side, the clips meet at the cut.
+overlap is at most `transition/maxDurationRatio` of either clip, half by default. With `transition/overlap`
+disabled, or with a group clip on either side, the clips meet at the cut.
 
 ```typescript
 setDuration(id: DesignBlockId, duration: number): void
@@ -967,8 +1015,8 @@ setDuration(id: DesignBlockId, duration: number): void
 
 ### getDuration()
 
-Gets the playback duration of a block. For a scene, the sum of the durations of its pages, without the pages
-hidden with `setVisible(false)`.
+Gets the playback duration of a block. For a scene, the length of its video: the durations of its pages
+without the pages hidden with `setVisible(false)`, less the overlap of each page transition.
 
 ```typescript
 getDuration(id: DesignBlockId): number
@@ -1070,6 +1118,42 @@ getTimeOffset(id: DesignBlockId): number
 
 **Returns:** The time offset of the block in seconds.
 
+### getPlayedTimeOffset()
+
+Gets the time on the page at which a block starts to play.
+A time offset is relative to the parent. This adds the offsets of the tracks and groups around the block, and takes
+away the content start of each group. It counts a negative offset as 0, as playback does. A block that its groups
+cut off entirely plays nothing. Its time then lies at the start or the end of the time its groups play.
+Runs an internal update that lays out pending changes.
+```javascript
+const start = engine.block.getPlayedTimeOffset(clip);
+const end = start + engine.block.getPlayedDuration(clip);
+```
+
+```typescript
+getPlayedTimeOffset(id: DesignBlockId): number
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The page time in seconds.
+
+### getPlayedDuration()
+
+Gets how long a block plays on its page.
+The duration of the block, cut to the time in which each track and group around it plays, as playback does. It
+is 0 for a block that its groups cut off entirely. Runs an internal update that lays out pending changes.
+
+```typescript
+getPlayedDuration(id: DesignBlockId): number
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The duration in seconds.
+
 ### supportsTrim()
 
 Checks if a block supports trim properties.
@@ -1135,6 +1219,94 @@ getTrimLength(id: DesignBlockId): number
 - `id` - The object whose trim length should be queried.
 
 **Returns:** The trim length of the object in seconds.
+
+### splitCaption()
+
+Splits the text of a caption at a text index into two captions.
+The caption keeps the text before the index. A duplicate after it in its parent gets the text from the index on,
+and the rest of the time. Each word keeps its time on the timeline. The call adds one undo step. Unlike `split`,
+which cuts the time and gives both halves the whole text, this call cuts the text.
+Styles set on a range of the text, such as a color, stay on their words.
+The first part ends where the first timed word at or after the index starts, at least `minimumDuration` away from
+both ends. Without such a word, the duration divides in proportion to the characters of each part.
+```javascript
+const second = engine.block.splitCaption(caption, 12);
+```
+
+```typescript
+splitCaption(id: DesignBlockId, textIndex: number, options?: SplitCaptionOptions): DesignBlockId
+```
+
+**Parameters:**
+- `id` - The caption to split.
+- `textIndex` - The UTF-16 index of the first character of the second part, like the other text range calls.
+- `options` - The shortest part the split may give.
+
+**Returns:** The second part.
+
+### splitCaptionAtTime()
+
+Splits a caption at a time into two captions, and cuts its text before a word.
+The caption ends at `atTime`. A duplicate after it in its parent starts there and gets the text from the cut on.
+Each word keeps its time on the timeline. The call adds one undo step. Unlike `split`, which gives both halves the
+whole text, this call also cuts the text.
+Styles set on a range of the text, such as a color, stay on their words.
+With word times, the text is cut before the first word that starts at `atTime` or later, else before the last
+word. The first word always stays in the first part. Without word times, the text is cut at the word gap nearest
+to the place that is in proportion to `atTime`.
+```javascript
+const second = engine.block.splitCaptionAtTime(caption, 1.5);
+```
+
+```typescript
+splitCaptionAtTime(id: DesignBlockId, atTime: number, options?: SplitCaptionOptions): DesignBlockId
+```
+
+**Parameters:**
+- `id` - The caption to split.
+- `atTime` - The time in seconds from the start of the caption, like `split`.
+- `options` - The shortest part the split may give.
+
+**Returns:** The second part.
+
+### mergeCaptionWithPrevious()
+
+Merges a caption with the caption before it in its parent.
+The merged text is the previous text, one space when both texts are not empty, and the text of the caption. The
+merged caption starts where the previous one starts and lasts until the later of the two ends. Each word keeps its
+time on the timeline. The other caption is destroyed. The call adds one undo step.
+Styles set on a range of the text, such as a color, stay on their words.
+```javascript
+const { caption: merged, textIndex } = engine.block.mergeCaptionWithPrevious(caption);
+```
+
+```typescript
+mergeCaptionWithPrevious(id: DesignBlockId, options?: MergeCaptionOptions): CaptionMerge
+```
+
+**Parameters:**
+- `id` - The caption to merge into the one before it.
+- `options` - Which of the two captions stays.
+
+**Returns:** The caption that stays, and the UTF-16 index where the text of the merged caption starts in it.
+
+### setCaptionStart()
+
+Moves the start of a caption and keeps its end, as a trim of the start does.
+Each word keeps its time on the timeline, so a later start gives the words earlier times. A word before the new
+start keeps a negative time. The call adds one undo step. Unlike `setTimeOffset`, which moves the whole caption
+with its end and its words, this call keeps the end.
+```javascript
+engine.block.setCaptionStart(caption, 2.5);
+```
+
+```typescript
+setCaptionStart(id: DesignBlockId, timeOffset: number): void
+```
+
+**Parameters:**
+- `id` - The caption to trim.
+- `timeOffset` - The new start in seconds on the timeline, before the end of the caption.
 
 ### setPlaying()
 
@@ -1472,11 +1644,15 @@ getVideoHeight(id: DesignBlockId): number
 ### generateVideoThumbnailSequence()
 
 Generate a sequence of thumbnails for the given video fill or design block.
-Note: Only one request per block runs at a time. A second request for the same block waits
-for the first to finish instead of failing.
-Note: For a video fill, cancelling has no effect once the first frame has been scheduled —
-the remaining frames are still delivered. Cancel before the first frame arrives, or ignore
-results from a request you have abandoned. Design block sequences cancel at any time.
+Note: Only one request per design block runs at a time. A second request for the same block
+waits for the first to finish instead of failing.
+Note: Thumbnails decode no video while a video export runs or the app is paused.
+Requests for video fills decode at most two video files at a time, and other files wait in
+the order of their requests. Requests for one file share its decoder and its decoded frames.
+Block thumbnails decode first. Frames can arrive in any order.
+Note: In a browser, a request for a video fill fails with `CODEC.VIDEO_DECODER_REFUSED` when
+the browser gives no video decoder for 5 seconds. Request the frames again later.
+Note: A cancel stops the frames that have not arrived yet.
 Note: A frame arrives at the end of an engine update. An engine call inside `onFrame` sees the
 scene without the state that the thumbnail renders with. For an argument that this call
 rejects, `onFrame` runs before the call returns.
@@ -1596,13 +1772,13 @@ Checks if a block handle is valid.
 A block becomes invalid once it has been destroyed.
 
 ```typescript
-isValid(id: DesignBlockId): boolean
+isValid(id: DesignBlockId | null): boolean
 ```
 
 **Parameters:**
-- `id` - The block to query.
+- `id` - The block to query, or `null`, such as an empty slot of `getFill`.
 
-**Returns:** True, if the block is valid.
+**Returns:** True, if the block is valid. False for `null`.
 
 ### referencesAnyVariables()
 
@@ -1617,6 +1793,34 @@ referencesAnyVariables(id: DesignBlockId): boolean
 - `id` - The block to inspect.
 
 **Returns:** true if the block references variables and false otherwise.
+
+### findAllReferencedVariables()
+
+Gets the names of the text variables that a block reads.
+A text or caption block reads the name in each `{{ }}` token of its text and of the
+keyframes of its text: the content of the token without the whitespace around it. A token
+also reads a text variable whose name differs from its content only in an unneeded emoji
+variation selector. A page reads the names in its two title templates, which the engine
+evaluates. A title token or statement can hold an expression, such as
+`{{ default(name, "none") }}` or `{% if name %}`, and the title reads the names in it. A
+title token whose content is the name of a text variable reads that variable. The names that
+a `for` or `set` statement of a title provides are left out. So are `scene_root` and the
+names that start with `ubq.`, which the engine fills. A name is listed whether a variable of
+that name exists or not. This check does not recurse into children and ignores variable
+bindings.
+```javascript
+engine.block.setString(text, 'text/text', 'Dear {{ first }} {{ last }}');
+engine.block.findAllReferencedVariables(text); // ['first', 'last']
+```
+
+```typescript
+findAllReferencedVariables(id: DesignBlockId): string[]
+```
+
+**Parameters:**
+- `id` - The block to inspect.
+
+**Returns:** The names, each once, in the order of their first use.
 
 ### isIncludedInExport()
 
@@ -1778,6 +1982,33 @@ isSelected(id: DesignBlockId): boolean
 
 **Returns:** True if the block is selected, false otherwise.
 
+### setHovered()
+
+Shows or removes the hover highlight on a block, as a pointer over it would.
+Setting it to true removes the hover from every other block. The next pointer move over the canvas replaces
+this hover with the block under the pointer.
+
+```typescript
+setHovered(id: DesignBlockId, hovered: boolean): void
+```
+
+**Parameters:**
+- `id` - The block to hover.
+- `hovered` - Whether the block is hovered.
+
+### isHovered()
+
+Gets the hover state of a block.
+
+```typescript
+isHovered(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** True if the block is hovered, false otherwise.
+
 ### findAllSelected()
 
 Finds all currently selected blocks.
@@ -1823,7 +2054,8 @@ Subscribe to user actions and state changes related to blocks.
 
 ### onSelectionChanged()
 
-Subscribes to changes in the selection.
+Subscribes to changes in the selection. A pick, a change or the end of the active subshape of the selected block
+counts as a change. See `getActiveSubshape`.
 
 ```typescript
 onSelectionChanged(callback: () => void): (() => void)
@@ -1844,6 +2076,30 @@ onClicked(callback: (id: DesignBlockId) => void): (() => void)
 
 **Parameters:**
 - `callback` - This function is called at the end of the engine update if a block has been clicked.
+
+**Returns:** A method to unsubscribe.
+
+### onClickedWithCount()
+
+Subscribes to block click events with the number of cohesive clicks or
+taps: 1 for a single click or tap, 2 for the second click of a double
+click, and so on. Clicks count together when each follows the previous one within 500 ms
+and 30 px, or 60 px for taps.
+Note that the engine cannot know that a single tap stays single. To act
+only on a confirmed single tap, wait 500 ms after a count of 1 and drop the
+action when a count of 2 arrives for the block.
+```javascript
+const unsubscribe = engine.block.onClickedWithCount((id, clickCount) => {
+  if (clickCount === 2) engine.block.select(id);
+});
+```
+
+```typescript
+onClickedWithCount(callback: (id: DesignBlockId, clickCount: number) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - This function is called at the end of the engine update with the clicked block and the click count.
 
 **Returns:** A method to unsubscribe.
 
@@ -1899,6 +2155,8 @@ Groups multiple blocks into a new group block.
 The blocks keep their times on the timeline.
 The group spans from the earliest start to the latest end of the blocks, and their time offsets
 become relative to the group.
+A block in a group with a `playback/contentStart` first drops the part before that time, which the group
+does not play.
 Grouping does not change the children's positions: they stay relative to the group's parent,
 not to the group. In nested groups, they stay relative to the first ancestor that is not a
 group. The engine computes the group's position and size from the children's combined bounds.
@@ -1922,8 +2180,14 @@ group(ids: DesignBlockId[]): DesignBlockId
 
 Ungroups a group block, releasing its children.
 The children keep their times on the timeline, so their time offsets become relative to their new parent.
+A group with a `playback/contentStart` cuts off the part before that time from each child that crosses it.
+A child whose video or audio has not loaded keeps that part.
 A caption goes onto the first caption track of the page instead, at its time, and takes the
 track's animations. Ungrouping creates the caption track when the page has none.
+Note that ungrouping destroys each child that the group played nothing of, when its `lifecycle/destroy` scope
+allows a destroy. Such a child ends before the content start, or starts where the group stops playing.
+A child that another block follows or uses as a matte or an effect source stays, and so does every
+child while `playback/showAllBlocks` is on.
 ```javascript
 engine.block.ungroup(group);
 ```
@@ -1972,8 +2236,10 @@ Combine multiple blocks into a single new block using boolean path operations.
 ### isCombinable()
 
 Checks if a set of blocks can be combined using a boolean operation.
-Only graphics blocks and text blocks can be combined.
+Only graphics blocks, text blocks and exclusion areas can be combined. An exclusion area combines only with
+another exclusion area.
 All blocks must have the "lifecycle/duplicate" scope enabled.
+A block with children cannot be combined, because its children would go with it.
 
 ```typescript
 isCombinable(ids: DesignBlockId[]): boolean
@@ -1990,16 +2256,180 @@ Performs a boolean operation on a set of blocks.
 All blocks must be combinable. See `isCombinable`.
 The parent, fill and sort order of the new block is that of the prioritized block.
 When the prioritized block has no fill, the new block has none.
+When performing a `Union` or `XOR`, the operation is performed pair-wise starting with the frontmost block.
+When performing a `Difference` or an `Intersection`, the operation is performed pair-wise starting with the
+bottommost block. The prioritized block is the block where the operation starts, and for `Merge` the frontmost
+block.
+`Merge` performs no boolean operation. The outline of each block stays a contour of its own, bottom first, and
+the new vector path has the fill rule `NonZero`. So it draws as a compound shape in `Merge` mode.
+With the `editable` option, the new block is a combination. Its shape is a compound shape with a part for each
+block, bottom first, and `shape/compound/mode` holds the operation. A graphic gives its shape without its stroke.
+A text gives the vector path of its letters, and a line the vector path of its centre line. A part keeps no copy
+of its block, so `releaseCombination` gives each part back with the look of the combination.
+The new block draws the fill and the stroke of the prioritized block around the result. A line, or another
+block that draws its body with its stroke, gives its stroke and no fill. So the lines of a `Merge` draw as
+strokes. The frame of the new block fits the outline of the result, without its stroke. So an area that is cut
+out does not count. `convertToShape` makes a stroke a shape before.
+The new block is selected when one of the blocks was, as a new group is.
+Required scope: "lifecycle/duplicate".
+Note that this triggers an internal update to lay the blocks out.
+```javascript
+const combination = engine.block.combine([rect, ellipse], 'Union', { editable: true });
+```
 
 ```typescript
-combine(ids: DesignBlockId[], op: BooleanOperation): DesignBlockId
+combine(ids: DesignBlockId[], op: BooleanOperation, options?: CombineOptions): DesignBlockId
 ```
 
 **Parameters:**
 - `ids` - The blocks to combine. They will be destroyed if "lifecycle/destroy" scope is enabled.
 - `op` - The boolean operation to perform.
+- `options` - The options of the combination.
 
-**Returns:** The newly created block or an error.
+**Returns:** The newly created block.
+
+### isCombination()
+
+Checks whether a block is a combination: a design block whose shape is a compound shape.
+The result of `combine` with the `editable` option is one, and so is every other block with a compound shape.
+Pass the design block, not its compound shape.
+
+```typescript
+isCombination(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to check.
+
+**Returns:** Whether the block is a combination.
+
+### addToCombination()
+
+Adds blocks and parts to a combination as its topmost parts, in their order on the page.
+Each block becomes a part as with `combine` with the `editable` option, and keeps its place on the canvas. A
+combination among the blocks becomes a nested part. The combination keeps its look and its size modes,
+and a frame that fits its outline fits the new one. The blocks are destroyed.
+A block with children cannot join, because its children would go with it.
+A part of any combination moves here, also from or to another level of the same one. It keeps its id and its
+place on the canvas, and its placement keyframes move with it. A combination that loses its last part goes.
+For the fill rule of a combination with a single part, see `releaseCombination`.
+The combination can be a nested part that is a compound shape. Pass its shape id.
+A combination in a component instance keeps its parts (`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
+Required scopes: "shape/change" on the combination and on the combination that each part leaves;
+"lifecycle/duplicate" and "lifecycle/destroy" on each block; "lifecycle/destroy" on a combination that loses its
+last part.
+Note that this triggers an internal update to lay the blocks out.
+```javascript
+const [part] = engine.block.addToCombination(combination, [star]);
+```
+
+```typescript
+addToCombination(id: DesignBlockId, ids: DesignBlockId[]): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - The combination, see `isCombination`, or a nested part that is a compound shape.
+- `ids` - The blocks and parts to add. Each block must be combinable with the combination, see `isCombinable`.
+
+**Returns:** The part of each block and each part, in the order of the list.
+
+### releaseCombination()
+
+Takes parts out of a combination and makes each a block again, where the part is on the canvas.
+Each part becomes the shape of a new block with the look of the combination. That block is a graphic, or an
+exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn
+at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that
+place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its
+centre line. An open part, such as a line, draws with a centre stroke. When the combination has no stroke, the
+block gets one in the first color of the fill. A nested combination becomes a combination with the size mode Auto
+on both axes. A nested combination whose last part leaves goes too.
+When no part stays, the combination is destroyed and the blocks take its place. So a combination without parts is
+destroyed, and the call returns no block. Otherwise the blocks go directly above it, and the combination keeps the
+parts that stay, also a single one. Its frame fits them on each axis whose size mode is Auto.
+Outside Merge, the combination takes the fill rule of a single part into `shape/compound/fillRule`, so the part
+draws as it did. The fill rule is `NonZero` again when `addToCombination` adds a part to it.
+A combination in a component instance keeps its parts (`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
+Required scopes: "shape/change" on the combination, and "lifecycle/destroy" when it is destroyed.
+Note that this triggers an internal update to lay the combination out.
+```javascript
+const blocks = engine.block.releaseCombination(combination);
+```
+
+```typescript
+releaseCombination(id: DesignBlockId, parts?: DesignBlockId[] | null): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - The combination. See `isCombination`.
+- `parts` - The parts to release, from `getSubshapes` of its compound shape or of a nested one, at any depth. A
+part inside another listed part goes with that part. `undefined` or `null` releases every part of the compound
+shape.
+
+**Returns:** The new blocks of the released parts, in part order.
+
+### flattenCombination()
+
+Replaces the compound shape of a combination with one vector path of its outline.
+The block keeps its id, name, look, frame, rotation, own keyframes and animations. The parts are destroyed. The
+outline keeps the shape that it has at the current time. So the keyframes of the compound shape, of its parts at
+every level and of their modifiers go.
+An axis in the Auto mode keeps its laid-out length in the Absolute mode.
+A block that is not attached to a scene, such as a copy from `duplicate` that is not attached, flattens too. Its
+outline is then drawn in the coordinate space of its compound shape.
+A combination in a component instance keeps its parts (`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
+Required scope: "shape/change".
+Note that this triggers an internal update to lay the combination out, when it is attached to a scene.
+
+```typescript
+flattenCombination(id: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The combination. See `isCombination`.
+
+### isConvertibleToShape()
+
+Checks whether a block can be converted to a shape with `convertToShape`.
+A text block can, unless it shows a background, and so can a graphic with a shape and a visible stroke. The block
+must have the "lifecycle/duplicate" and "lifecycle/destroy" scopes enabled. A combination cannot be converted;
+flatten it first with `flattenCombination`.
+
+```typescript
+isConvertibleToShape(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to check.
+
+**Returns:** Whether the block can be converted to a shape.
+
+### convertToShape()
+
+Replaces a text block, or a graphic with a stroke, with vector path shapes.
+The letters of a text become their outlines, and a stroke becomes a shape of its own. A hidden fill gives no shape.
+Each shape keeps the position, the rotation, the flips and the frame of the block. Its frame grows only to cover a
+stroke beyond the frame. When both the fill and the stroke show, and they differ, the result is a group: the fill
+shape below the stroke shape. The group takes the opacity, the blend mode and a uniform blur in the `Block` mode,
+so they apply to both shapes at once. The fill shape takes the drop shadow, because a group has none, and any other
+blur, which blurs only the fill. So the part of the stroke beyond the fill casts no shadow. Each shape takes the
+effects, the placeholder behavior and the time range. Otherwise the result is one shape that takes all of them. A
+stroke shape is filled with the stroke's fill, or with its color. A text shape is filled with the color of its
+first letter. The fill shape keeps the crop and the fill mode of an image. The result takes the name, the
+visibility, the scopes and the in, loop and out animations of the block. It takes the parent and the sort order of
+the block, and the block is destroyed. The keyframes of the block and of its shape are not kept, and neither is a
+text animation. A combination cannot be converted. Flatten it first.
+Required scopes: "lifecycle/duplicate", "lifecycle/destroy".
+Note that this triggers an internal update to lay the block out. When that update removes the block, such as an
+emptied text whose editing ends, the call throws.
+
+```typescript
+convertToShape(id: DesignBlockId): DesignBlockId
+```
+
+**Parameters:**
+- `id` - The block to convert. See `isConvertibleToShape`.
+
+**Returns:** The new shape or group.
 
 ## Block Exploration
 
@@ -2022,7 +2452,9 @@ findByName(name: string): DesignBlockId[]
 
 Finds all blocks with a given type.
 For the stack type, the result holds the scene when the scene arranges its pages. Do not destroy that
-block: it is the scene.
+block: it is the scene. The `'stack'` type is deprecated: use the scene from `engine.scene.get()`
+instead. The `stack/axis`, `stack/spacing` and `stack/spacingInScreenspace` properties are deprecated:
+use `scene/autoLayout`, `scene/pageSpacing` and `scene/pageSpacingInScreenspace` on the scene instead.
 
 ```typescript
 findByType(type: ObjectType): DesignBlockId[]
@@ -2142,21 +2574,25 @@ Gets the shape block attached to a given block.
 For example, a graphic has no shape right after `create('graphic')`.
 
 ```typescript
-getShape(id: DesignBlockId): DesignBlockId
+getShape(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
 - `id` - The block whose shape block should be returned.
 
-**Returns:** The block that currently defines the given block's shape, or an invalid block if unset.
-Check the result with `isValid`.
+**Returns:** The block that currently defines the given block's shape, or `null` if unset.
 
 ### setShape()
 
 Sets the shape block for a given block.
 Note that the previous shape block is not destroyed automatically.
 The new shape is disconnected from its previously attached block.
+The shape of a block in a component instance, and each part of it, cannot become the shape of another block
+(`BLOCK.INSTANCE_STRUCTURE_LOCKED`). Edit the component instead.
 A page with page slices takes only a rect shape.
+A page slice takes no line shape.
+A new shape can replace the compound shape of a block whose width or height mode is Auto. That axis then keeps
+its laid-out length in the Absolute mode. Note that this triggers an internal update.
 
 ```typescript
 setShape(id: DesignBlockId, shape: DesignBlockId): void
@@ -2187,6 +2623,7 @@ getSubshapes(id: DesignBlockId): DesignBlockId[]
 ### insertSubshape()
 
 Inserts a subshape into a compound shape at a given index.
+A compound shape in a component instance keeps its subshapes: edit the component instead.
 The subshape at index 0 is the base, and each later subshape combines with the result so far by
 `shape/compound/mode`. The placement properties of the subshape (`shape/position/x`, `shape/width`,
 `shape/rotation`, ...) place it in the compound's coordinate space.
@@ -2219,6 +2656,7 @@ appendSubshape(id: DesignBlockId, subshapeId: DesignBlockId): void
 ### removeSubshape()
 
 Removes the subshape at a given index from a compound shape. The subshape is not destroyed.
+A compound shape in a component instance keeps its subshapes: edit the component instead.
 
 ```typescript
 removeSubshape(id: DesignBlockId, index: number): void
@@ -2227,6 +2665,67 @@ removeSubshape(id: DesignBlockId, index: number): void
 **Parameters:**
 - `id` - The compound shape block.
 - `index` - The index of the subshape to remove.
+
+### replaceSubshape()
+
+Replaces a subshape of a compound shape, at any depth of nested compound shapes.
+The new subshape takes the index, the box and the placement with its keyframes. It also takes the name and the
+active state. The properties of the old outline, such as its corner radius, and its modifiers do not move. The old
+subshape is not destroyed. A shape has one owner, so the new subshape is detached from its previous block or
+compound shape.
+For the fill rule of a compound shape with a single part, see `releaseCombination`.
+A combination in a component instance keeps its parts (`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
+Required scope: "shape/change".
+```javascript
+const star = engine.block.createShape('star');
+engine.block.replaceSubshape(part, star);
+engine.block.destroy(part);
+```
+
+```typescript
+replaceSubshape(id: DesignBlockId, newSubshapeId: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The subshape to replace, as `getSubshapes` returns it.
+- `newSubshapeId` - The shape block that takes its place.
+Line shapes are not supported. The call fails when the shape tree would nest more than 128 shapes.
+
+### setActiveSubshape()
+
+Edits one subshape of a block's compound shape with the transform handles, in place of the block.
+The call selects the block and deselects every other block. The selection frame and the handles then move, resize
+and rotate the subshape, and the block stays in place. The engine does not save the active subshape. A change of it
+makes no undo step. When none stays active, an undo restores the one of its step with the selection. A deselection of
+the block ends it, and so does an edit mode other than Transform and Vector, such as Crop.
+The call checks no scope, as `select` does. The gestures and the calls that change a subshape
+need "shape/change".
+```javascript
+const [first] = engine.block.getSubshapes(engine.block.getShape(graphic));
+engine.block.setActiveSubshape(graphic, first);
+```
+
+```typescript
+setActiveSubshape(id: DesignBlockId, subshapeId: DesignBlockId | null): void
+```
+
+**Parameters:**
+- `id` - The block whose shape is a compound shape.
+- `subshapeId` - A subshape that `getSubshapes` returns for that compound shape or for a compound shape
+nested in it. `null` edits the block again.
+
+### getActiveSubshape()
+
+Gets the subshape of a block's compound shape that the transform handles edit.
+
+```typescript
+getActiveSubshape(id: DesignBlockId): DesignBlockId | null
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The active subshape, or `null` if the handles edit the block itself.
 
 ## Block Components
 
@@ -2256,7 +2755,7 @@ isComponent(block: DesignBlockId): boolean
 
 ### createInstance()
 
-Creates an instance of a main component. Attach it with `appendChild`. An instance follows every property that it does not override. Its children cannot be added, reordered or destroyed. Hide a child with `setVisible`.
+Creates an instance of a main component. Attach it with `appendChild`. An instance follows every property that it does not override. It does not follow the parts of a combination, nor the size of an axis that fits them. Its children cannot be added, reordered or destroyed. Hide a child with `setVisible`.
 
 ```typescript
 createInstance(component: DesignBlockId): DesignBlockId
@@ -2695,8 +3194,10 @@ Create and manage animations and timeline-based effects.
 ### setKeyframes()
 
 Replaces the keyframes of a block property.
-Keyframe times are normalized over the block's duration, from 0 to 1, and the keyframes are sorted by time. A
-fill, shape or effect uses the duration of the block it is attached to. Setting the static value of the
+Keyframe times are normalized over the clock of the block, 0 at its start and 1 at its end. The clock is the
+block's duration, or its video after `setKeyframeTimeBase`. A fill, shape or effect uses the duration of the block
+it is attached to. A time before 0 or after 1 lies outside the block. A split leaves such keyframes on each half,
+so the segment across the cut keeps its curve. The keyframes are sorted by time. Setting the static value of the
 property does not change its keyframes.
 The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them
 to the new block. Scaling the block or changing the design unit also converts the keyframes of length
@@ -2718,6 +3219,8 @@ engine.block.setKeyframes(fill, 'fill/color/value', [
   { time: 1, value: { type: 'Color', value: { r: 0, g: 0, b: 1, a: 1 } }, easing: { type: 'Hold' } }
 ]);
 ```
+On the `'Media'` clock a keyframe time is a fraction of the video, not of the block. `getKeyframeTimeAt` converts
+a playback time of the block to it.
 Required scope: 'appearance/animation' and the scope that the setter of the property needs, such as 'layer/move'
 for `position` or 'layer/rotate' for `rotation`. A `transform/scale/x` or `transform/scale/y` keyframe that shows a
 scale with another sign than the static scale also needs 'layer/flip'.
@@ -2729,13 +3232,15 @@ setKeyframes(id: DesignBlockId, property: string, keyframes: Keyframe[], mode?: 
 **Parameters:**
 - `id` - The block that owns the property, for example a graphic, fill, shape or effect block.
 - `property` - The property path. `isPropertyAnimatable` must return true for it.
-- `keyframes` - At least one keyframe, with unique times from 0 to 1 and values of the property's kind.
+- `keyframes` - At least one keyframe, with unique finite times and values of the property's kind.
 - `mode` - `'Absolute'` replaces the static value, `'Relative'` adds to it. Relative needs a float or vec2
 property. Defaults to `'Absolute'`.
 
 ### getKeyframes()
 
 Gets the keyframes of a block property, sorted by time.
+The times are on the clock of the block, as `getKeyframeTimeBase` returns it. `getTimeOfKeyframe` converts one to
+a playback time of the block.
 
 ```typescript
 getKeyframes(id: DesignBlockId, property: string): Keyframe[]
@@ -2778,8 +3283,8 @@ getAnimatedValue(id: DesignBlockId, property: string, time: number): KeyframeVal
 **Parameters:**
 - `id` - The block that owns the property.
 - `property` - The animatable property path, e.g. `opacity`.
-- `time` - The normalized time over the block's `playback/duration`, from 0 to 1, as
-keyframe times are.
+- `time` - The normalized time over the block's `playback/duration`, from 0 to 1. On the
+`'Media'` clock the engine finds the time of the video that the block shows then, as playback does.
 
 **Returns:** The value, of the property's kind.
 
@@ -2827,6 +3332,79 @@ isPropertyAnimatable(id: DesignBlockId, property: string): boolean
 **Returns:** True when the block has the property and it is animatable. False for a property the block does not
 have.
 
+### setKeyframeTimeBase()
+
+Sets the clock that the keyframes of a block run over.
+On `'Block'`, keyframe times are normalized over the block's playback duration. On `'Media'`, they are normalized
+over the total duration of the video that the block shows, so each keyframe stays on its video frame when the
+video is trimmed, split, sped up or loops. The clock covers every keyframe track of the block. Its fill, shape and
+effects keep their own clock. Removing the last track of the block sets its clock back to `'Block'`. A switch
+moves the keyframe times, so each keyframe stays at its moment in the first pass of the clip through its video. A
+switch before the video loads throws `EDITOR.VIDEO_NOT_LOADED`. A switch to `'Block'` on a block that no longer
+shows a video keeps the keyframe times as they are.
+Keyframe times in video terms, such as from tracking data, go in after the switch to `'Media'`. Set before it,
+they are taken as block times and move with the trim and the speed.
+```javascript
+engine.block.setKeyframes(videoGraphic, 'opacity', [
+  { time: 0, value: { type: 'Float', value: 0 } },
+  { time: 0.5, value: { type: 'Float', value: 1 } }
+]);
+engine.block.setKeyframeTimeBase(videoGraphic, 'Media');
+```
+Required scope: 'appearance/animation'.
+
+```typescript
+setKeyframeTimeBase(id: DesignBlockId, timeBase: TimeBase): void
+```
+
+**Parameters:**
+- `id` - The block whose keyframes the clock drives.
+- `timeBase` - The clock.
+
+### getKeyframeTimeBase()
+
+Gets the clock that the keyframes of a block run over.
+
+```typescript
+getKeyframeTimeBase(id: DesignBlockId): TimeBase
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The clock. A block without keyframes runs on `'Block'`.
+
+### getKeyframeTimeAt()
+
+Gets the keyframe time that a block shows at a time of its playback.
+On the `'Block'` clock this is the time itself. On the `'Media'` clock it is the time of the video that the block
+shows then, so it follows the trim, the speed and the looping of the video.
+
+```typescript
+getKeyframeTimeAt(id: DesignBlockId, time: number): number
+```
+
+**Parameters:**
+- `id` - The block whose keyframes run on the clock.
+- `time` - The normalized time over the block's `playback/duration`, from 0 to 1.
+
+**Returns:** The keyframe time.
+
+### getTimeOfKeyframe()
+
+Gets the first time of its playback at which a block shows a keyframe time, the inverse of `getKeyframeTimeAt`.
+A looping video shows the keyframe time again later.
+
+```typescript
+getTimeOfKeyframe(id: DesignBlockId, keyframeTime: number): number
+```
+
+**Parameters:**
+- `id` - The block whose keyframes run on the clock.
+- `keyframeTime` - A keyframe time, as `getKeyframes` gives it.
+
+**Returns:** The normalized time over the block's `playback/duration`, from 0 to 1.
+
 ### createAnimation()
 
 Creates a new animation block.
@@ -2857,6 +3435,7 @@ supportsAnimation(id: DesignBlockId): boolean
 
 Sets the "in" animation of a block.
 The animation is removed from every other block that uses it.
+When the "in" and "out" animations together are longer than the block, both shrink in proportion to fit.
 
 ```typescript
 setInAnimation(id: DesignBlockId, animation: DesignBlockId): void
@@ -2883,6 +3462,7 @@ setLoopAnimation(id: DesignBlockId, animation: DesignBlockId): void
 
 Sets the "out" animation of a block.
 The animation is removed from every other block that uses it.
+When the "in" and "out" animations together are longer than the block, both shrink in proportion to fit.
 
 ```typescript
 setOutAnimation(id: DesignBlockId, animation: DesignBlockId): void
@@ -2897,42 +3477,39 @@ setOutAnimation(id: DesignBlockId, animation: DesignBlockId): void
 Gets the "in" animation of a block.
 
 ```typescript
-getInAnimation(id: DesignBlockId): DesignBlockId
+getInAnimation(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
 - `id` - The block whose "in" animation should be queried.
 
-**Returns:** The "in" animation of the block, or an invalid block if unset.
-Check the result with `isValid`.
+**Returns:** The "in" animation of the block, or `null` if unset.
 
 ### getLoopAnimation()
 
 Gets the "loop" animation of a block.
 
 ```typescript
-getLoopAnimation(id: DesignBlockId): DesignBlockId
+getLoopAnimation(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
 - `id` - The block whose "loop" animation should be queried.
 
-**Returns:** The "loop" animation of the block, or an invalid block if unset.
-Check the result with `isValid`.
+**Returns:** The "loop" animation of the block, or `null` if unset.
 
 ### getOutAnimation()
 
 Gets the "out" animation of a block.
 
 ```typescript
-getOutAnimation(id: DesignBlockId): DesignBlockId
+getOutAnimation(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
 - `id` - The block whose "out" animation should be queried.
 
-**Returns:** The "out" animation of the block, or an invalid block if unset.
-Check the result with `isValid`.
+**Returns:** The "out" animation of the block, or `null` if unset.
 
 ## Block Layout
 
@@ -3311,6 +3888,7 @@ getHeightMode(id: DesignBlockId): HeightMode
 
 Sets the width of a block in the current width mode.
 If the crop is maintained, the crop values will be automatically adjusted.
+A width in the mode `Auto` of a block with a compound shape stretches the shape. The mode stays `Auto`.
 A new width of a page with page slices goes to its last page slice on a horizontal axis.
 On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of
 the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with
@@ -3339,6 +3917,8 @@ in the new mode. `setSize` changes the mode and the size in one call.
 engine.block.setWidthMode(block, 'Percent');
 ```
 A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`.
+A block whose shape is a compound shape keeps its laid-out width when its width leaves the Auto mode. Note that
+this triggers an internal update.
 
 ```typescript
 setWidthMode(id: DesignBlockId, mode: WidthMode): void
@@ -3352,6 +3932,7 @@ setWidthMode(id: DesignBlockId, mode: WidthMode): void
 
 Sets the height of a block in the current height mode.
 If the crop is maintained, the crop values will be automatically adjusted.
+A height in the mode `Auto` of a block with a compound shape stretches the shape. The mode stays `Auto`.
 A new height of a page with page slices goes to every page slice on a horizontal axis.
 On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the
 DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails
@@ -3381,6 +3962,8 @@ in the new mode. `setSize` changes the mode and the size in one call.
 engine.block.setHeightMode(block, 'Percent');
 ```
 A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`.
+A block whose shape is a compound shape keeps its laid-out height when its height leaves the Auto mode. Note that
+this triggers an internal update.
 
 ```typescript
 setHeightMode(id: DesignBlockId, mode: HeightMode): void
@@ -3557,6 +4140,8 @@ getGlobalBoundingBoxHeight(id: DesignBlockId): number
 ### getScreenSpaceBoundingBoxXYWH()
 
 Gets the screen-space bounding box for a set of blocks.
+A subshape of a block in the scene, at any depth of nested compound shapes, counts with the box in which the block
+draws it.
 ```javascript
 const boundingBox = engine.block.getScreenSpaceBoundingBoxXYWH([block]);
 ```
@@ -3569,6 +4154,26 @@ getScreenSpaceBoundingBoxXYWH(ids: DesignBlockId[]): XYWH
 - `ids` - The block to query.
 
 **Returns:** The position and size of the bounding box.
+
+### findBlocksAtScreenPoint()
+
+Finds the blocks under a point on the screen, as a click there would hit them.
+The screen space is the one of `getScreenSpaceBoundingBoxXYWH`. Hidden and generated blocks are not hit. A
+transparent pixel or a bounding box hit sorts behind a conclusive hit.
+```javascript
+const [x, y] = engine.block.getScreenSpaceBoundingBoxXYWH([block]);
+const hits = engine.block.findBlocksAtScreenPoint(x + 1, y + 1);
+```
+
+```typescript
+findBlocksAtScreenPoint(x: number, y: number): DesignBlockId[]
+```
+
+**Parameters:**
+- `x` - The x coordinate of the point in screen space.
+- `y` - The y coordinate of the point in screen space.
+
+**Returns:** The hit blocks, front-most first, pages included.
 
 ### alignHorizontally()
 
@@ -3714,7 +4319,8 @@ setSize(id: DesignBlockId, width: number, height: number, options?: {
     A Percent size, left or top stays Percent. With a `sizeMode`, the crop is adjusted from the frame that the
     block has before the call. The call can run an internal update before it changes the block.
   - `sizeMode` - The size mode: Absolute, Percent or Auto. `width` and `height` are in this mode. Auto holds
-    no size, so `width` and `height` make both axes Absolute again.
+    no size, so `width` and `height` make both axes Absolute again. The axes of a block with a
+    compound shape stay Auto.
 
 ### setPosition()
 
@@ -3930,8 +4536,8 @@ getChildren(id: DesignBlockId): DesignBlockId[]
 Inserts a child block at a specific index.
 An audio, text or caption block takes no children, so a call with such a parent fails.
 A move fails when it would put a block with a matte inside its matte source, or on another page than its source.
-A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no
-page slice.
+A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can
+only be a child of a page with a rect shape. A video scene takes no page slice.
 A page slice that a block load or `duplicate` returns holds the blocks that it was saved
 with. The next update moves them onto the page, into the new place of the page slice.
 For a scene that arranges its pages, the index counts the children without the camera.
@@ -3950,8 +4556,8 @@ insertChild(parent: DesignBlockId, child: DesignBlockId, index: number): void
 Appends a child block to a parent.
 An audio, text or caption block takes no children, so a call with such a parent fails.
 A move fails when it would put a block with a matte inside its matte source, or on another page than its source.
-A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no
-page slice.
+A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can
+only be a child of a page with a rect shape. A video scene takes no page slice.
 A page slice that a block load or `duplicate` returns holds the blocks that it was saved
 with. The next update moves them onto the page, into the new place of the page slice.
 
@@ -3982,6 +4588,8 @@ for any range. Keyframes, undo and scene loads still change it. Changing the
 design unit converts a bound length. A number variable whose bound properties all
 hold its value converts with them. Otherwise the variable keeps its value, and the
 next variable write sets the lengths in the new unit.
+The call writes the property. So it can run an internal update, as
+`engine.variable.setNumber` and `engine.variable.setImage` can.
 ```javascript
 engine.variable.setColor('brand', { r: 1, g: 0, b: 0, a: 1 });
 engine.block.setVariableBinding(colorFill, 'fill/color/value', 'brand');
@@ -4034,6 +4642,84 @@ findAllVariableBindings(id: DesignBlockId): string[]
 - `id` - The block to inspect.
 
 **Returns:** The bound property paths.
+
+### getBindableVariableType()
+
+Gets the type of the variables that `setVariableBinding` binds to a property of a block.
+Color variables bind to color properties and number variables to float properties. Image
+variables bind only to `fill/image/imageFileURI`, `fill/image/previewFileURI` and
+`fill/video/fileURI`. Typeface variables bind only to `text/typeface` and
+`caption/typeface`. String variables bind to no property.
+```javascript
+engine.block.getBindableVariableType(colorFill, 'fill/color/value'); // 'Color'
+engine.block.getBindableVariableType(text, 'text/text'); // null
+```
+
+```typescript
+getBindableVariableType(id: DesignBlockId, property: string): VariableType | null
+```
+
+**Parameters:**
+- `id` - The block that has the property.
+- `property` - The property path.
+
+**Returns:** The variable type, or null when no variable binds to the property or the block
+does not have it.
+
+### unstable_findLockingVariableBinding()
+
+Finds the variable binding that makes the engine refuse an edit of a block.
+A setter that makes the edit fails with `BLOCK.PROPERTY_BOUND` for the same property and
+variable. The result is the first locking binding: other bindings can lock the edit too.
+Scopes and the transform lock are not checked. "Below" means a block at any depth below
+the block.
+- `'Move'`: `position/x` or `position/y` of the block is bound, or of a block below a
+  group. `setPositionX` and `setPositionY` refuse the bound axis, and both axes of a group.
+- `'MoveX'`: `position/x` of the block is bound, or what locks `'Move'` of a group.
+  `setPositionX` refuses. `'MoveY'` does the same for `position/y` and `setPositionY`.
+- `'Resize'`: `width` or `height` of the block is bound. The edit covers `setWidth`,
+  `setHeight` and `setSize` without `maintainCrop`. `setWidth` and `setHeight` refuse their
+  own bound axis, and `setSize` refuses the whole call when either axis is bound. They scale
+  a group, so `'Scale'` locks a group too. With `maintainCrop`, they need `'Crop'` as well.
+  An editor that resizes a block from its start edge moves the block, so it asks for
+  `'Move'` too.
+- `'ResizeWidth'`: `width` of the block is bound, or what locks `'Scale'` of a group.
+  `setWidth` refuses. `'ResizeHeight'` does the same for `height` and `setHeight`.
+- `'Rotate'`: `rotation`, `position/x` or `position/y` of the block is bound, or of a block
+  below a group. `setRotation` turns the block about its centre, which moves it.
+- `'Flip'`: `position/x`, `position/y`, `rotation`, `transform/rotation/x`,
+  `transform/rotation/y`, `transform/skew`, `transform/skewAxis`, `transform/scale/x` or
+  `transform/scale/y` of the block is bound, or of a block below a group.
+  `setFlipHorizontal` and `setFlipVertical` refuse.
+- `'Scale'`: one of these lengths is bound, on the block or on a block below it. That is
+  the size, the position, the transform anchor, the stroke width, the stroke dash offset and
+  the drop shadow offset. It is also the corner radius and the padding of a background
+  color. For a text or a caption, it is also the font size and the automatic font size
+  limits. For a page, it is also the margins, the safety insets and the grid spacing. A
+  length of a shape, effect, mask, modifier or text animator of such a block counts too, and
+  below a page `transform/z`. `scale`, `resizeContentAware` and a size or aspect ratio preset
+  refuse.
+- `'Crop'`: `crop/scaleX`, `crop/scaleY`, `crop/scaleRatio`, `crop/rotation`,
+  `crop/translationX` or `crop/translationY` of the block is bound. On a page with the
+  setting `page/moveChildrenWhenCroppingFill`, a crop moves the blocks of the page. So a
+  `'Scale'` lock or a bound `rotation` below the page locks its crop too. The crop setters,
+  `resetCrop`, `adjustCropToFillFrame` and `setContentFillMode` refuse.
+```javascript
+const lock = engine.block.unstable_findLockingVariableBinding(block, 'Rotate');
+if (lock != null) {
+  console.log(`${lock.property} of block ${lock.block} follows ${lock.variable}`);
+}
+```
+
+```typescript
+unstable_findLockingVariableBinding(id: DesignBlockId, edit: BlockEdit): VariableBinding | null
+```
+
+**Parameters:**
+- `id` - The block that the edit changes.
+- `edit` - The edit to check.
+
+**Returns:** The binding that locks the edit, or null if no binding locks it.
 
 ### findAllProperties()
 
@@ -4372,6 +5058,27 @@ getEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T): BlockEnu
 - `property` - The name of the property to query.
 
 **Returns:** The value as a string.
+
+## Block Selection
+
+### selectBlocksInScreenRect()
+
+Selects the blocks in a rectangle on the screen, as a marquee drag over it would.
+Scopes, pages, groups and the selectable flags apply as for a marquee. The screen space is the one of
+`findBlocksAtScreenPoint`.
+
+```typescript
+selectBlocksInScreenRect(x: number, y: number, width: number, height: number, addToSelection?: boolean): DesignBlockId[]
+```
+
+**Parameters:**
+- `x` - The x coordinate of the rectangle's top-left corner in screen space.
+- `y` - The y coordinate of the rectangle's top-left corner in screen space.
+- `width` - The width of the rectangle in screen space.
+- `height` - The height of the rectangle in screen space.
+- `addToSelection` - Whether to add the blocks to the selection, as Shift does, instead of replacing it.
+
+**Returns:** The selected blocks afterwards.
 
 ## Block Utils
 
@@ -4967,6 +5674,58 @@ removeTextAnimator(id: DesignBlockId, index: number): void
 - `id` - The text block to update.
 - `index` - The index of the text animator to remove.
 
+### setTextTimings()
+
+Sets when the ranges of a text are spoken, such as one range per word of a caption. A text animator whose
+`text_animator/selectorTiming` is `Past`, `Current` or `Future` selects the ranges by these times.
+The times stay with their words when the text changes. A word replaced by one other word keeps the time of the
+word it replaced. An inserted word has no time, and a deleted word loses its time. `split` keeps each word's time
+on the timeline. Moving the block moves its times with it. The times count from the start of the block. After a trim
+of the start by `d` seconds, set the times again with `d` subtracted.
+The engine does not time new words. After a rewrite of the text, such as a corrected transcript,
+set the times of the new words again.
+A word is a part of the text between white space. A text in a script without spaces keeps its times only
+while it does not change. A text with template variables selects no range by time.
+An In animation of the Word or Character writing style follows these times. Each word animates from its start
+to the next later start, and the word that starts last animates until the block ends. Each character animates
+inside the time of its word. Set `textAnimationFollowTextTimings` of the animation to false to spread them
+evenly.
+Engines before 1.87 ignore `text_animator/selectorTiming` and select by the range. A range outside the text, such
+as Percentage start and end 2, keeps a timing animator off in them.
+```javascript
+engine.block.replaceText(caption, 'Hello world');
+engine.block.setTextTimings(caption, [
+  { from: 0, to: 5, start: 0 },
+  { from: 6, to: 11, start: 0.4 }
+]);
+```
+Required scope: 'appearance/animation'
+
+```typescript
+setTextTimings(id: DesignBlockId, timings: TextTiming[]): void
+```
+
+**Parameters:**
+- `id` - The text or caption block.
+- `timings` - The ranges, not overlapping, in UTF-16 indices of the text, like the other text range calls.
+Each `start` is in seconds from the start of the block. An empty array removes the timings.
+
+### getTextTimings()
+
+Gets the timed ranges of a text, as they apply to its current text.
+```javascript
+const timings = engine.block.getTextTimings(caption);
+```
+
+```typescript
+getTextTimings(id: DesignBlockId): TextTiming[]
+```
+
+**Parameters:**
+- `id` - The text or caption block.
+
+**Returns:** The ranges sorted by `from`, or an empty array for a text without timings.
+
 ## Block Modifiers
 
 ### createModifier()
@@ -5173,6 +5932,26 @@ supportsBlur(id: DesignBlockId): boolean
 
 **Returns:** True, if the block supports blur.
 
+### supportsBlurType()
+
+Checks whether a block accepts a blur of the given type.
+Every block that supports blur accepts every blur type. A group, a text and a caption blur their whole rendering.
+```javascript
+if (engine.block.supportsBlurType(text, 'linear')) {
+  engine.block.setBlur(text, engine.block.createBlur('linear'));
+}
+```
+
+```typescript
+supportsBlurType(id: DesignBlockId, type: BlurType): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+- `type` - The blur type, such as `uniform`, or a full type id.
+
+**Returns:** True, if `setBlur` accepts a blur of `type` on the block. False, if the block supports no blur.
+
 ### setBlur()
 
 Sets the blur effect for a block.
@@ -5192,20 +5971,19 @@ For example, a graphic has no blur right after `create('graphic')`, although `is
 returns true.
 ```javascript
 const blur = engine.block.getBlur(block);
-if (engine.block.isValid(blur)) {
+if (blur !== null) {
   const blurType = engine.block.getType(blur);
 }
 ```
 
 ```typescript
-getBlur(id: DesignBlockId): DesignBlockId
+getBlur(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
 - `id` - The block to query.
 
-**Returns:** The 'blur' block, or an invalid block if unset.
-Check the result with `isValid`.
+**Returns:** The 'blur' block, or `null` if unset.
 
 ### setBlurEnabled()
 
@@ -5226,8 +6004,7 @@ setBlurEnabled(id: DesignBlockId, enabled: boolean): void
 
 Checks if blur is enabled for a block.
 The flag does not depend on an attached blur block. It defaults to true, so a fresh graphic
-reports its blur as enabled while `getBlur` returns an invalid block. Check that result with
-`isValid`.
+reports its blur as enabled while `getBlur` returns `null`.
 ```javascript
 const isBlurEnabled = engine.block.isBlurEnabled(block);
 ```
@@ -6109,8 +6886,8 @@ getTextFontWeights(id: DesignBlockId, from?: number, to?: number): FontWeight[]
 
 Sets the font size for a range of text.
 ```javascript
-// With numeric fontSize (in points)
-engine.block.setTextFontSize(text, 12, 0, 5);
+// With font size only, in the scene's font size unit (points by default)
+engine.block.setTextFontSize(text, 12);
 // With font size and options object
 engine.block.setTextFontSize(text, 16, { unit: 'Pixel' });
 engine.block.setTextFontSize(text, 24, { unit: 'Point', from: 0, to: 10 });
@@ -6928,6 +7705,59 @@ setTextCursorRange(range: Range): void
 **Parameters:**
 - `range` - The UTF-16 range to set as the selection. If `from` equals `to`, the cursor is positioned at that index. If `from` and `to` are set to -1, the whole text is selected.
 
+### setTextCursorAtScreenPoint()
+
+Places the text cursor at a point on the screen, as a press there does in the Text edit mode.
+The screen space is the one of `findBlocksAtScreenPoint`.
+
+```typescript
+setTextCursorAtScreenPoint(x: number, y: number): void
+```
+
+**Parameters:**
+- `x` - The x coordinate in screen space.
+- `y` - The y coordinate in screen space.
+
+### selectTextWordAtScreenPoint()
+
+Selects the word at a point on the screen, as a double click there does in the Text edit mode.
+The screen space is the one of `findBlocksAtScreenPoint`.
+
+```typescript
+selectTextWordAtScreenPoint(x: number, y: number): void
+```
+
+**Parameters:**
+- `x` - The x coordinate in screen space.
+- `y` - The y coordinate in screen space.
+
+### selectTextLineAtScreenPoint()
+
+Selects the visual line at a point on the screen, as a triple click there does in the Text edit mode.
+The screen space is the one of `findBlocksAtScreenPoint`. A line break at the end of the line stays
+out of the selection.
+
+```typescript
+selectTextLineAtScreenPoint(x: number, y: number): void
+```
+
+**Parameters:**
+- `x` - The x coordinate in screen space.
+- `y` - The y coordinate in screen space.
+
+### insertTextAtCursor()
+
+Inserts text at the cursor of the edited text block, as typing does, and replaces the selection.
+The edits form one undo step with the typing of the same edit session, when the Text edit mode ends. Unlike a
+typed space, the text starts no numbered list.
+
+```typescript
+insertTextAtCursor(text: string): void
+```
+
+**Parameters:**
+- `text` - The text to insert.
+
 ### getTextRenderDiagnostics()
 
 Gets the current fonts, missing glyphs and planar layout of a text block.
@@ -7108,6 +7938,71 @@ getTextOnPathFlipped(id: DesignBlockId): boolean
 - `id` - The text block to query.
 
 **Returns:** `true` when text is on the underside of the curve.
+
+## Block Colors
+
+### getUsedColors()
+
+Gets the distinct colors that a block and all its descendants use.
+The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop,
+the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that
+the Document Colors asset source lists, except that it leaves out the text run background colors.
+A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the
+text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no
+color. The block comes before its children, and the children keep their order.
+Note that two colors are equal only in the same color space with equal values. An sRGB color never matches a
+CMYK color, and a spot color matches by name, tint and external reference.
+```javascript
+const colors = engine.block.getUsedColors(page);
+```
+
+```typescript
+getUsedColors(id: DesignBlockId): Array<Color>
+```
+
+**Parameters:**
+- `id` - The block whose subtree is searched.
+
+**Returns:** The colors in the order of their first use.
+
+### replaceColor()
+
+Replaces a color everywhere `getUsedColors` finds it in a block and all its descendants.
+A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are
+"fill/change" for the fill, the text runs and the background color, "text/character" for the text run background
+colors, "stroke/change" for the stroke and its stroke fill, and "appearance/shadow". A property that a variable
+binds also keeps its color.
+Note that all writes form one undo step. A color that no block uses changes nothing and adds no undo step.
+```javascript
+engine.block.replaceColor(page, { r: 1, g: 0, b: 0, a: 1 }, { r: 0, g: 0, b: 1, a: 1 });
+```
+
+```typescript
+replaceColor(id: DesignBlockId, from: Color, to: Color): void
+```
+
+**Parameters:**
+- `id` - The block whose subtree is changed.
+- `from` - The color to replace, compared as `getUsedColors` compares colors.
+- `to` - The new color.
+
+### findBlocksByColor()
+
+Finds the blocks in the subtree of a block that use a color.
+The search reads the same properties as `getUsedColors` and compares colors the same way.
+```javascript
+const redBlocks = engine.block.findBlocksByColor(page, { r: 1, g: 0, b: 0, a: 1 });
+```
+
+```typescript
+findBlocksByColor(id: DesignBlockId, color: Color): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - The block whose subtree is searched. The result can contain this block.
+- `color` - The color to find.
+
+**Returns:** The blocks in subtree order, parent before children.
 
 ## Block Placeholder
 
@@ -7400,6 +8295,13 @@ isAllowedByScope(id: DesignBlockId, key: Scope): boolean
 Splits a block at the specified time.
 The original block will be trimmed to end at the split time, and the returned duplicate
 will start at the split time and continue to the original end time.
+The second half of a group holds every child and continues where the first half ends. It plays the children from
+the time of the cut. The split sets its `playback/contentStart` and changes no child. On a group with
+`group/composition` set, the time of the cut is on the group's clock. A block with a negative time offset starts at
+0 after the split, where it plays.
+The split cuts the keyframe tracks of the block and of its fill, shape and effects, so each half plays its part of
+them. Their keyframe times can then lie before 0 or after 1. Tracks on the `'Media'` clock keep their times,
+because they follow the trim of each half. A group's children are copied with their tracks unchanged.
 ```javascript
 const duplicate = engine.block.split(video, 10.0);
 ```
@@ -7421,11 +8323,14 @@ split(id: DesignBlockId, atTime: number, options?: SplitOptions): DesignBlockId
 
 Creates a new transition block.
 Its saved `transition/overlap` boolean starts at the current value of
-`clip/defaultTransitionOverlapEnabled` (engine default: true).
-The created block is standalone until assigned to a clip with `setTransition`.
-Once assigned, it is owned by that clip: it is destroyed together with the
-clip, and the engine also destroys it automatically when the two clips stop
-being timeline-adjacent on the track (e.g. after a manual gap is introduced).
+`clip/defaultTransitionOverlapEnabled` (engine default: true). Its saved
+`transition/maxDurationRatio` starts at `clip/defaultTransitionMaxDurationRatio`
+(engine default: 0.5).
+The created block is standalone until assigned to a clip or a page with
+`setTransition`. Once assigned, it is owned by that block and destroyed
+together with it. The engine also destroys it when the two clips stop being
+timeline-adjacent on the track, such as after a manual gap. A page keeps its
+transition.
 
 ```typescript
 createTransition(type: TransitionType): DesignBlockId
@@ -7438,66 +8343,82 @@ createTransition(type: TransitionType): DesignBlockId
 
 ### supportsTransition()
 
-Checks whether a clip can own an outgoing clip-to-clip transition.
-Clips inside a video track qualify, group clips included. Audio, caption
-and cutout blocks report `false`, and so do blocks outside a video track.
-A group that holds only audio blocks reports `false` too.
+Checks whether a clip can own an outgoing clip-to-clip transition, or a
+page an outgoing page transition.
+Clips inside a video track qualify, group clips included, and so does
+every page of a scene, in every scene mode. Audio, caption and cutout
+blocks report `false`, and so do other blocks outside a video track. A
+group that holds only audio blocks reports `false` too.
 
 ```typescript
 supportsTransition(id: DesignBlockId): boolean
 ```
 
 **Parameters:**
-- `id` - The clip block to check.
+- `id` - The clip or page to check.
 
 **Returns:** Whether the block can own an outgoing transition.
 
 ### setTransition()
 
-Assigns the outgoing transition of a clip.
+Assigns the outgoing transition of a clip or a page.
 A previously assigned transition block is detached but not destroyed
 automatically. Throws an error if the given transition block is invalid or
-already assigned to another clip. Both the clip and its following clip on
+already assigned to another block. Both the clip and its following clip on
 the track must support transitions, see `supportsTransition`. To clear a
-clip's transition, use `removeTransition` instead.
+transition, use `removeTransition` instead.
 With `transition/overlap=false` on the transition block, transitions preserve
 clip timing and hold endpoint frames across the cut. This property is saved
 in scenes; older scenes without it use true. New transitions initialize it
 from `clip/defaultTransitionOverlapEnabled`. A group clip on either side
 ignores `transition/overlap`: the clips meet at the cut, and the saved value
 stays.
+A page transition plays only in the video export of the scene, see
+`exportVideo`. It blends the page into the next page that the video shows.
+With `transition/overlap`, the next page starts that many seconds before the
+page ends, at most `transition/maxDurationRatio` of either page, half by default. Without it, the scene
+keeps its length: the blend is centred on the cut and holds the last frame of the page
+and the first frame of the next. On the last page it plays nothing.
+A page refuses a custom-shader transition, which joins two clips on a track.
+```javascript
+const [first] = engine.scene.getPages();
+const fade = engine.block.createTransition('cross-fade');
+engine.block.setDuration(fade, 0.5);
+engine.block.setTransition(first, fade);
+const video = await engine.block.exportVideo(engine.scene.get(), { mimeType: 'video/mp4' });
+```
 
 ```typescript
 setTransition(id: DesignBlockId, transition: DesignBlockId): void
 ```
 
 **Parameters:**
-- `id` - The outgoing clip that owns the transition relation.
+- `id` - The outgoing clip or page that owns the transition relation.
 - `transition` - The transition block to assign.
 
 ### removeTransition()
 
-Removes the outgoing transition of a clip.
+Removes the outgoing transition of a clip or a page.
 The removed transition block is detached but not destroyed automatically.
-Removing from a clip without an assigned transition is a no-op.
+Removing from a block without an assigned transition is a no-op.
 
 ```typescript
 removeTransition(id: DesignBlockId): void
 ```
 
 **Parameters:**
-- `id` - The outgoing clip whose transition relation should be cleared.
+- `id` - The outgoing clip or page whose transition relation should be cleared.
 
 ### getTransition()
 
-Gets the outgoing transition assigned to a clip.
+Gets the outgoing transition assigned to a clip or a page.
 
 ```typescript
 getTransition(id: DesignBlockId): DesignBlockId
 ```
 
 **Parameters:**
-- `id` - The outgoing clip whose transition relation should be queried.
+- `id` - The outgoing clip or page whose transition relation should be queried.
 
 **Returns:** The assigned transition block, or an invalid block if unset.
 Check the result with `isValid`.

@@ -15,7 +15,7 @@
 @MainActor func addUndoStep() throws
 ```
 
-Adds a new history state to the stack, if undoable changes were made.
+Adds a new undo step to the stack. A call adds a step also when nothing changed since the last step. Undoing such an empty step changes nothing, so call it only after an undoable change. On a history with no steps yet, such as a new one, the first call records the starting point, not a step. The step is taken at the engine’s next update (its next frame). Edits made after the call until then join it, and calls before that update share one step. To give two edits their own steps, let a frame pass between them. `undo`, `redo` and `setActiveHistory` take a pending step at once.
 
 ### addVectorNode()
 
@@ -24,6 +24,22 @@ Adds a new history state to the stack, if undoable changes were made.
 ```
 
 Add a new vertex by splitting the segment after the currently selected vector node.
+
+### beginInteraction(_:handle:at:)
+
+```swift
+@MainActor func beginInteraction(_ kind: InteractionKind, handle: CGPoint = .zero, at point: CGPoint) throws
+```
+
+Start an interaction on the selected blocks, as a press on one of their handles would. Snapping, constraints, reparenting and the undo history behave as for a pointer drag. Points are in the screen space of [`findBlocksAtScreenPoint(_:)`](../blockapi/findblocksatscreenpoint(_:).md). Commits pending edits as an undo step first, so that [`cancelInteraction()`](cancelinteraction().md) reverts only this interaction. `kind`
+
+### cancelInteraction()
+
+```swift
+@MainActor func cancelInteraction() throws
+```
+
+End the running interaction and revert its edit, with no undo step.
 
 ### canRedo()
 
@@ -56,6 +72,14 @@ Inspects a resource header/container and reports image, audio, and video support
 ```
 
 If the engine does not support working in the P3 color space, this function throws an error.
+
+### commitInteraction()
+
+```swift
+@MainActor func commitInteraction() throws
+```
+
+End the running interaction, as a pointer release would, and add its edit as one undo step.
 
 ### convertColorToColorSpace(color:colorSpace:)
 
@@ -96,6 +120,14 @@ This is the default implementation for the URI resolver. It resolves the given p
 ```
 
 Delete (reset) the currently selected vector control point handles. Removes the bezier handle from the node, converting that side to a straight line. If the node has two handles, only the selected one is removed.
+
+### deleteSelectedVectorSegment()
+
+```swift
+@MainActor func deleteSelectedVectorSegment() throws
+```
+
+Delete the currently selected path segment, as one undo step. Nothing is selected afterwards. A closed contour opens at the segment, and no point is removed. An open contour splits into two contours of the same block. At the end of an open contour, the end point that is left alone is removed too. A contour with fewer than two points left is removed. In the same undo step, the call removes the animation track `shape/vector_path/path` of the path, because it cannot keep the deleted segment. The other animation tracks of the block stay.
 
 ### deleteVectorNode()
 
@@ -161,6 +193,14 @@ Queries the names of currently set spot colors previously set with `setSpotColor
 
 Returns the URLs and sizes of all resources whose data would be lost if the scene was exported. A list containing the URLs and sizes of transient resources.
 
+### finishVectorDrawPath()
+
+```swift
+@MainActor func finishVectorDrawPath() throws
+```
+
+Finish the in-progress draw path, keeping it open. A path of two or more anchors stays, and only the drawing ends. Ending a drawing drops a path of one anchor. A block that the pen created is destroyed when it is left without a path. Another block is destroyed too, unless the `lifecycle/destroy` scope keeps it.
+
 ### getAbsoluteURI(relativePath:)
 
 ```swift
@@ -223,7 +263,7 @@ Get the type of cursor that should be displayed by the application. The cursor t
 @MainActor func getEditMode() -> EditMode
 ```
 
-Get the current edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. “Transform”, “Crop”, “Text”, “Playback”.
+Get the current edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. The current edit mode.
 
 ### getFileFormats()
 
@@ -257,13 +297,21 @@ Get font metrics for a given font file URI. If the font is not yet loaded, it wi
 
 Query the state of a global scope. `key`
 
+### getHyphenationLanguages()
+
+```swift
+@MainActor func getHyphenationLanguages() -> [String]
+```
+
+Queries the languages that text hyphenation has a dictionary for. A text block whose `text/hyphens` is `Auto` hyphenates by the dictionary of its `text/languageTag`. The BCP 47 language tags, lowercase and sorted, such as `de` and `en-us`.
+
 ### getMaxExportSize()
 
 ```swift
 @MainActor func getMaxExportSize() throws -> Int
 ```
 
-Get the export size limit in pixels on the current device. It bounds a color mask export. It also bounds each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it. An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export renders in strips, so this limit does not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must also give a file under 4 GiB. A PNG, JPEG or WebP export with `outputProfileMode` or `embedProfiles` ren…
+Get the export size limit in pixels on the current device. It bounds each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it. An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export, with or without a color mask, renders in strips, so this limit does not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must also give a file under 4 GiB. A PNG, JPEG or WebP export with `outputProfileMode` or `embedProfiles` renders…
 
 ### getMimeType(uri:)
 
@@ -427,6 +475,14 @@ Get a string setting. `keypath`
 
 Get the type of a setting. `keypath`
 
+### getSizeConstraint(_:)
+
+```swift
+@MainActor func getSizeConstraint(_ id: DesignBlockID) throws -> SizeConstraint?
+```
+
+Get the size constraint of a block. `id`
+
 ### getSoftProofColorSpace()
 
 ```swift
@@ -475,6 +531,14 @@ Get the current text cursor’s x position in screen space. The text cursor’s 
 
 Get the current text cursor’s y position in screen space. The text cursor’s y position in screen space.
 
+### getUpscaleConstraint(_:)
+
+```swift
+@MainActor func getUpscaleConstraint(_ id: DesignBlockID) throws -> ResolvedUpscaleConstraint?
+```
+
+Get the upscale constraint that holds for a block: its own rule, else the scene-wide default. `id`
+
 ### getUsedMemory()
 
 ```swift
@@ -507,6 +571,14 @@ Check whether vector edit bend mode is currently active. `true` if bend mode is 
 
 Check whether vector edit delete mode is currently active. `true` if delete mode is active.
 
+### getVectorEditDrawMode()
+
+```swift
+@MainActor func getVectorEditDrawMode() -> Bool
+```
+
+Check whether vector edit draw mode is currently active. `true` if draw mode is active.
+
 ### hasSelectedVectorControlPoint()
 
 ```swift
@@ -523,6 +595,22 @@ Check whether a vector control point handle is currently selected in vector edit
 
 Check whether a vector anchor node is currently selected in vector edit mode. `true` if a vector anchor node is selected.
 
+### hasSelectedVectorSegment()
+
+```swift
+@MainActor func hasSelectedVectorSegment() -> Bool
+```
+
+Check whether a path segment is currently selected in vector edit mode. A click on a segment selects it. Also true on a text baseline, whose segments [`deleteSelectedVectorSegment()`](deleteselectedvectorsegment().md) refuses. `true` if a path segment is selected.
+
+### hasVectorDrawPathInProgress()
+
+```swift
+@MainActor func hasVectorDrawPathInProgress() -> Bool
+```
+
+Check whether a vector path is currently being drawn in draw mode. `true` if an in-progress draw path exists.
+
 ### isHighlightingEnabled(_:)
 
 ```swift
@@ -530,6 +618,14 @@ Check whether a vector anchor node is currently selected in vector edit mode. `t
 ```
 
 Checks wether the block has selection and hover highlighting enabled or disabled. `id`
+
+### isInteractionActive()
+
+```swift
+@MainActor func isInteractionActive() throws -> Bool
+```
+
+Query whether an interaction started by [`beginInteraction(_:handle:at:)`](./begininteraction(_:handle:at:).md) runs. True if an interaction runs.
 
 ### isSelectionEnabled(_:)
 
@@ -645,13 +741,21 @@ Redo one step in the history if a redo step is available. Scene edits made since
 
 Free the memory that the engine can build again without a download. The engine frees the decoded images that the canvas did not draw last, and the video thumbnails. It also frees the files that no block uses, and the unused GPU textures. The files that blocks use stay, so no file downloads again. The next frames decode the freed images again when they need them. On iOS the engine calls it on its own when the system sends a memory warning.
 
-### relocateResource(currentURL:relocatedURL:)
+### relocateResource(currentURL:relocatedURL:rewriteHistory:)
 
 ```swift
-@MainActor func relocateResource(currentURL: URL, relocatedURL: URL) throws
+@MainActor func relocateResource(currentURL: URL, relocatedURL: URL, rewriteHistory: Bool = false) throws
 ```
 
 Changes the URL associated with a resource. `currentURL`
+
+### removeLastVectorDrawNode()
+
+```swift
+@MainActor func removeLastVectorDrawNode() throws
+```
+
+Remove the most recently placed anchor of the in-progress draw path. Removing the only anchor of a new path ends the drawing. A path that the drawing continues keeps the anchors that it had before. Ending a drawing drops a path of one anchor. A block that the pen created is destroyed when it is left without a path. Another block is destroyed too, unless the `lifecycle/destroy` scope keeps it.
 
 ### removeMovementConstraint(_:)-5h2ya
 
@@ -677,6 +781,14 @@ Remove multiple movement constraint scopes at once. `scopes`
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution.
 
+### removeSizeConstraint(_:)
+
+```swift
+@MainActor func removeSizeConstraint(_ id: DesignBlockID) throws
+```
+
+Remove the size constraint of a block. `id`
+
 ### removeSpotColor(name:)
 
 ```swift
@@ -692,6 +804,38 @@ Removes a spot color from the list of set spot colors. `name`
 ```
 
 Removes the last history state from the stack, if available.
+
+### removeUpscaleConstraint(_:)-4pznu
+
+```swift
+@MainActor func removeUpscaleConstraint(_ scope: UpscaleConstraintScope) throws
+```
+
+Remove the upscale constraint of a scope. A block then falls back to the scene-wide default. `scope`
+
+### removeUpscaleConstraint(_:)-583v4
+
+```swift
+@MainActor func removeUpscaleConstraint(_ scopes: [UpscaleConstraintScope]) throws
+```
+
+Remove multiple upscale constraint scopes at once. `scopes`
+
+### removeUpscaleConstraint()
+
+```swift
+@MainActor func removeUpscaleConstraint() throws
+```
+
+Remove the scene-wide default upscale constraint.
+
+### selectAllVectorNodes()
+
+```swift
+@MainActor func selectAllVectorNodes() throws
+```
+
+Select every anchor node of the path in vector edit mode, and deselect its control points. When the pen waits for its first click on a selection, the call starts the path edit, as turning bend mode on does. It edits the path of the one selected block, or the picked part of a combination. It then turns draw mode off, and the next update selects every anchor of that path. When a path is edited already, draw mode stays as it is.
 
 ### setActiveHistory(_:)
 
@@ -877,6 +1021,14 @@ Set an integer setting. `keypath`
 
 Set a string setting. `keypath`
 
+### setSizeConstraint(_:constraint:)
+
+```swift
+@MainActor func setSizeConstraint(_ id: DesignBlockID, constraint: SizeConstraint) throws
+```
+
+Set the smallest and the largest frame size that user interactions can give a block, in design units. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. `id`
+
 ### setSoftProofColorSpace(_:)
 
 ```swift
@@ -925,6 +1077,22 @@ Set the spot color assign to a cutout type. If no spot color is set, type `.soli
 
 Sets the resolver for opt-in runtime font requests. Pass `nil` to restore asset-source resolution. Returning `nil` or throwing makes the engine use the default font, and the request reports `substituted`. The engine retains the original request through scene load/save and waits for resolution in resource readiness. `resolver`
 
+### setUpscaleConstraint(_:)-1d92y
+
+```swift
+@MainActor func setUpscaleConstraint(_ rules: [UpscaleConstraintRule]) throws
+```
+
+Set multiple upscale constraint rules at once. See [`setUpscaleConstraint(_:)`](./setupscaleconstraint(_:)-h3g.md) for details. `rules`
+
+### setUpscaleConstraint(_:)-h3g
+
+```swift
+@MainActor func setUpscaleConstraint(_ rule: UpscaleConstraintRule) throws
+```
+
+Set a rule that limits how far user interactions can enlarge a raster image fill beyond its source resolution. Resizing, scaling, pinching and the crop handles stop at the limit. Programmatic API calls are not affected. `rule`
+
 ### setURIResolver(_:)
 
 ```swift
@@ -965,6 +1133,14 @@ Enable or disable bend mode for vector editing. `active`
 
 Enable or disable delete mode for vector editing. `active`
 
+### setVectorEditDrawMode(_:)
+
+```swift
+@MainActor func setVectorEditDrawMode(_ active: Bool) throws
+```
+
+Enable or disable draw (pen tool) mode for vector editing. `active`
+
 ### startAudioOutputDevice()
 
 ```swift
@@ -1004,3 +1180,11 @@ Undo one step in the history if an undo step is available. Scene edits made sinc
 ```
 
 If an user interaction is happening, e.g., a resize edit with a drag handle or a touch gesture. true if an interaction is happening.
+
+### updateInteraction(to:modifiers:)
+
+```swift
+@MainActor func updateInteraction(to point: CGPoint, modifiers: InteractionModifiers = .init()) throws
+```
+
+Move the pointer of the running interaction, as a pointer drag would, and apply the edit. A selection change, a deleted block or an edit mode change cancels the interaction. `point`

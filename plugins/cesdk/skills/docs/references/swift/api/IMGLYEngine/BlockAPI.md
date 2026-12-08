@@ -25,6 +25,14 @@ Publishes a property of a block inside a main component under a name that instan
 
 Add a source to the `sourceSet` property of the given block. If there already exists in source set an image with the same width, that existing image will be replaced. If the source set is or gets empty, the crop and content fill mode of the associated block will be set to the default values. Note: This fetches the resource from the given URI to obtain the image dimensions. It is recommended to use setSourceSet if the dimension is known. `id`
 
+### addToCombination(_:blocks:)
+
+```swift
+@MainActor func addToCombination(_ id: DesignBlockID, blocks: [DesignBlockID]) throws -> [DesignBlockID]
+```
+
+Adds blocks and parts to a combination as its topmost parts, in their order on the page. Each block becomes a part as with `combine` with [`editable`](../combineoptions/editable.md), and keeps its place on the canvas. A combination among the blocks becomes a nested part. The combination keeps its look and its size modes, and a frame that fits its outline fits the new one. The blocks are destroyed. A block with children cannot join, because its children would go with it. A part of any combination moves here, also from or to another level of the same one. It keeps its id and its place on the canvas, and its placement keyframes move with it. A combination that loses its last part goes. For the…
+
 ### addVideoFileURIToSourceSet(_:property:uri:)
 
 ```swift
@@ -63,7 +71,7 @@ Align multiple blocks vertically within their bounding box or a single block to 
 @MainActor func appendChild(to parent: DesignBlockID, child: DesignBlockID) throws
 ```
 
-Appends a new or existing child to a block’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: “editor/add” `parent`
+Appends a new or existing child to a block’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: “editor/add” `parent`
 
 ### appendEffect(_:effectID:)
 
@@ -151,13 +159,13 @@ Returns whether the font weight of the given block can be toggled between bold a
 
 Returns whether the font style of the given block can be toggled between italic and normal. `id`
 
-### combine(_:booleanOperation:)
+### combine(_:booleanOperation:options:)
 
 ```swift
-@MainActor func combine(_ ids: [DesignBlockID], booleanOperation: BooleanOperation) throws -> DesignBlockID
+@MainActor func combine(_ ids: [DesignBlockID], booleanOperation: BooleanOperation, options: CombineOptions = .init()) throws -> DesignBlockID
 ```
 
-Perform a boolean operation on the given blocks. All blocks must be combinable. See `isCombinable`. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a `Union`, `Intersection` or `XOR`, the operation is performed pair-wise starting with the element with the highest sort order. When performing a `Difference`, the operation is performed pair-wise starting with the element with the lowest sort order. Required scope: “editor/select” `ids`
+Perform a boolean operation on the given blocks. All blocks must be combinable. See `isCombinable`. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a `Union` or `XOR`, the operation is performed pair-wise starting with the frontmost block. When performing a `Difference` or an `Intersection`, the operation is performed pair-wise starting with the bottommost block. The prioritized block is the block where the operation starts, and for `Merge` the frontmost block. `Merge` performs no boolean operation. The outline of each block stays a contour of its own, bottom first, and the new…
 
 ### combineAsVariants(_:)
 
@@ -174,6 +182,14 @@ Moves main components into a new container as variants of one component. `compon
 ```
 
 Makes a block a main component, so that instances can follow it. `block`
+
+### convertToShape(_:)
+
+```swift
+@MainActor func convertToShape(_ id: DesignBlockID) throws -> DesignBlockID
+```
+
+Replaces a text block, or a graphic with a stroke, with vector path shapes. The letters of a text become their outlines, and a stroke becomes a shape of its own. A hidden fill gives no shape. Each shape keeps the position, the rotation, the flips and the frame of the block. Its frame grows only to cover a stroke beyond the frame. When both the fill and the stroke show, and they differ, the result is a group: the fill shape below the stroke shape. The group takes the opacity, the blend mode and a uniform blur in the `Block` mode, so they apply to both shapes at once. The fill shape takes the drop shadow, because a group has none, and any other blur, which blurs only the fill. So the part of…
 
 ### create(_:)-3op61
 
@@ -337,7 +353,7 @@ Create a new fill, fails if type is unknown. `type`
 @MainActor func createFromSVG(_ svg: String) throws -> DesignBlockID
 ```
 
-Create editable graphic blocks from SVG markup, such as the SVG code that Adobe Illustrator copies. Each shape of the SVG becomes a graphic block with a vector path shape, its fill color or gradient, and its stroke. More than one block goes into a group. Embedded images, text, filters, masks and patterns have no shape. Each such part becomes a graphic block with an image fill of only that part. The blocks are not attached to a parent. An SVG user unit is a pixel in a scene measured in pixels. In a scene measured in millimeters or inches it is a point, as Adobe Illustrator writes it. `svg`
+Create editable graphic blocks from SVG markup, such as the SVG code that Adobe Illustrator copies. Each shape of the SVG becomes a graphic block with a vector path shape, its fill color or gradient, and its stroke. Each text in one color on a straight line becomes a text block in its font family. More than one block goes into a group. Embedded images, filters, masks, patterns and other text have no block of their own. Each such part becomes a graphic block with an image fill of only that part. `svg`
 
 ### createInstance(_:)
 
@@ -345,7 +361,7 @@ Create editable graphic blocks from SVG markup, such as the SVG code that Adobe 
 @MainActor func createInstance(_ component: DesignBlockID) throws -> DesignBlockID
 ```
 
-Creates an instance of a main component. Attach it with `appendChild`. An instance follows every property that it does not override. Its children cannot be added, reordered or destroyed. Hide a child with `setVisible`. `component`
+Creates an instance of a main component. Attach it with `appendChild`. An instance follows every property that it does not override. It does not follow the parts of a combination, nor the size of an axis that fits them. Its children cannot be added, reordered or destroyed. Hide a child with `setVisible`. `component`
 
 ### createMask()
 
@@ -397,7 +413,7 @@ Create a new text animator. A text animator changes the glyphs of a text block t
 @MainActor func createTransition(_ type: TransitionType) throws -> DesignBlockID
 ```
 
-Creates a new transition, fails if type is unknown. Its `transition/overlap` value is initialized from the current `clip/defaultTransitionOverlapEnabled` editor setting. `type`
+Creates a new transition, fails if type is unknown. Its `transition/overlap` value is initialized from the current `clip/defaultTransitionOverlapEnabled` editor setting, and its `transition/maxDurationRatio` from `clip/defaultTransitionMaxDurationRatio`. `type`
 
 ### destroy(_:)
 
@@ -405,7 +421,7 @@ Creates a new transition, fails if type is unknown. Its `transition/overlap` val
 @MainActor func destroy(_ id: DesignBlockID) throws
 ```
 
-Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. The last page slice of a page keeps them. Destroying a page slice that is not the last one runs an internal update. Required scope: “lifecycle/destroy” `id`
+Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. The last page slice of a page keeps them. Destroying a page slice that is not the last one runs an internal update. A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed (`BLOCK.INSTANCE_STRUCTURE_LOCKED`). Destroying the scene removes each custom shader program that no remaining block uses. Required scope: “lifecycle/destroy” `id`
 
 ### detachInstance(_:)
 
@@ -613,7 +629,7 @@ Finds all blocks with the given type. `type`
 @MainActor func find(byType type: DesignBlockType) throws -> [DesignBlockID]
 ```
 
-Finds all blocks with the given type. For the stack type, the result holds the scene when the scene arranges its pages. Do not destroy that block: it is the scene. `type`
+Finds all blocks with the given type. For the stack type, the result holds the scene when the scene arranges its pages. Do not destroy that block: it is the scene. The stack type is deprecated: use the scene from `engine.scene.get()` instead. The `stack/axis`, `stack/spacing` and `stack/spacingInScreenspace` properties are deprecated: use `scene/autoLayout`, `scene/pageSpacing` and `scene/pageSpacingInScreenspace` on the scene instead. `type`
 
 ### find(byType:)-2wuaf
 
@@ -691,6 +707,14 @@ Return all blocks currently known to the engine. A list of block ids.
 
 Gets the sorted names of the published properties of a main component. `component`
 
+### findAllCustomShaderPrograms()
+
+```swift
+@MainActor func findAllCustomShaderPrograms() throws -> [String]
+```
+
+Return registered program IDs in sorted order. The document-local program IDs.
+
 ### findAllInExclusionAreas()
 
 ```swift
@@ -723,6 +747,14 @@ Return all placeholder blocks in the current scene. A list of block ids.
 
 Get all available properties of a block. `id`
 
+### findAllReferencedVariables(_:)
+
+```swift
+@MainActor func findAllReferencedVariables(_ id: DesignBlockID) throws -> [String]
+```
+
+Get the names of the text variables that a block reads. Doesn’t check the block’s children or its variable bindings. A text or caption block reads the name in each `{{ }}` token of its text and of the keyframes of its text: the content of the token without the whitespace around it. A token also reads a text variable whose name differs from its content only in an unneeded emoji variation selector. A page reads the names in its two title templates, which the engine evaluates. A title token or statement can hold an expression, such as `{{ default(name, "none") }}` or `{% if name %}`, and the title reads the names in it. A title token whose content is the name of a text variable reads that vari…
+
 ### findAllSelected()
 
 ```swift
@@ -754,6 +786,30 @@ Get the properties of a block that are bound to a variable. `id`
 ```
 
 Gets the sorted names of the variant properties of a main component. `component`
+
+### findBlocksAtScreenPoint(_:)
+
+```swift
+@MainActor func findBlocksAtScreenPoint(_ point: CGPoint) throws -> [DesignBlockID]
+```
+
+Find the blocks under a point on the screen, as a click there would hit them. The screen space is the one of [`getScreenSpaceBoundingBox(containing:)`](./getscreenspaceboundingbox(containing:).md). Hidden and generated blocks are not hit. A transparent pixel or a bounding box hit sorts behind a conclusive hit. Fails if no scene exists. `point`
+
+### findBlocksByColor(_:color:)
+
+```swift
+@MainActor func findBlocksByColor(_ id: DesignBlockID, color: Color) throws -> [DesignBlockID]
+```
+
+Find the blocks in the subtree of a block that use a color. The search reads the same properties as [`getUsedColors(_:)`](./getusedcolors(_:).md) and compares colors the same way. `id`
+
+### flattenCombination(_:)
+
+```swift
+@MainActor func flattenCombination(_ id: DesignBlockID) throws
+```
+
+Replaces the compound shape of a combination with one vector path of its outline. The block keeps its id, name, look, frame, rotation, own keyframes and animations. The parts are destroyed. The outline keeps the shape that it has at the current time. So the keyframes of the compound shape, of its parts at every level and of their modifiers go. An axis in the Auto mode keeps its laid-out length in the Absolute mode. A block that is not attached to a scene, such as a copy from `duplicate` that is not attached, flattens too. Its outline is then drawn in the coordinate space of its compound shape. The call throws when the block is not a combination or its outline is empty. Nothing changes then.…
 
 ### flipCropHorizontal(_:)
 
@@ -802,6 +858,14 @@ Generate a thumbnail sequence for the given audio block or video fill. A thumbna
 ```
 
 Generate a thumbnail sequence for the given video fill or design block. `id`
+
+### getActiveSubshape(_:)
+
+```swift
+@MainActor func getActiveSubshape(_ id: DesignBlockID) throws -> DesignBlockID?
+```
+
+Gets the subshape of a block’s compound shape that the transform handles edit. `id`
 
 ### getAnimatedProperties(_:)
 
@@ -853,6 +917,14 @@ Get the duration in seconds of the video or audio resource that is attached to t
 
 Get the background color of the given design block. `id`
 
+### getBindableVariableType(_:property:)
+
+```swift
+@MainActor func getBindableVariableType(_ id: DesignBlockID, property: String) throws -> VariableType?
+```
+
+Get the type of the variables that [`setVariableBinding(_:property:key:)`](./setvariablebinding(_:property:key:).md) binds to a property of a block. Color variables bind to color properties and number variables to float properties. Image variables bind only to `"fill/image/imageFileURI"`, `"fill/image/previewFileURI"` and `"fill/video/fileURI"`. Typeface variables bind only to `"text/typeface"` and `"caption/typeface"`. String variables bind to no property. `id`
+
 ### getBlendMode(_:)
 
 ```swift
@@ -864,7 +936,7 @@ Get the blend mode of the given design block. `id`
 ### getBlur(_:)
 
 ```swift
-@MainActor func getBlur(_ id: DesignBlockID) throws -> DesignBlockID
+@MainActor func getBlur(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Get the ‘blur’ block of the given design block. For example, a graphic has no blur right after `create(.graphic)`, although `isBlurEnabled(_:)` returns true. `id`
@@ -973,6 +1045,30 @@ Get the crop translation on the x axis of the given design block. `id`
 
 Get the crop translation on the y axis of the given design block. `id`
 
+### getCustomShaderInputs(_:)
+
+```swift
+@MainActor func getCustomShaderInputs(_ effect: DesignBlockID) throws -> [CustomShaderInputBinding]
+```
+
+Return the named inputs of a custom_shader effect. `effect`
+
+### getCustomShaderProgram(_:)
+
+```swift
+@MainActor func getCustomShaderProgram(_ id: String) throws -> CustomShaderProgramDefinition
+```
+
+Return a copy of a registered program definition. An unknown ID causes an error. `id`
+
+### getCustomShaderProgramId(_:)
+
+```swift
+@MainActor func getCustomShaderProgramId(_ block: DesignBlockID) throws -> String
+```
+
+Return the program ID of a custom_shader effect or a custom-shader transition, or an empty string when it has no assignment. `block`
+
 ### getDominantColors(_:options:)
 
 ```swift
@@ -1043,7 +1139,7 @@ Get the drop shadow’s Y offset of the given design block. `id`
 @MainActor func getDuration(_ id: DesignBlockID) throws -> Double
 ```
 
-Get the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. For a scene, the sum of the durations of its pages, without the pages hidden with [`setVisible(_:visible:)`](./setvisible(_:visible:).md). `id`
+Get the playback duration of the given block in seconds. The duration defines for how long the block is active in the scene during playback. For a scene, the length of its video: the durations of its pages without the pages hidden with [`setVisible(_:visible:)`](./setvisible(_:visible:).md), less the overlap of each page transition. `id`
 
 ### getEffects(_:)
 
@@ -1080,7 +1176,7 @@ Get all the possible values of an enum given an enum property. `enumProperty`
 ### getFill(_:)
 
 ```swift
-@MainActor func getFill(_ id: DesignBlockID) throws -> DesignBlockID
+@MainActor func getFill(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after `create(.graphic)`, although `isFillEnabled(_:)` returns true. `id`
@@ -1224,7 +1320,7 @@ Query a block’s mode for its height. `id`
 ### getInAnimation(_:)
 
 ```swift
-@MainActor func getInAnimation(_ id: DesignBlockID) throws -> DesignBlockID
+@MainActor func getInAnimation(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Get the “in” animation of the given block. `id`
@@ -1251,7 +1347,23 @@ Get the mode of the keyframes of a block property. `id`
 @MainActor func getKeyframes(_ id: DesignBlockID, property: String) throws -> [Keyframe]
 ```
 
-Get the keyframes of a block property, sorted by time. `id`
+Get the keyframes of a block property, sorted by time. The times are on the clock of the block, as [`getKeyframeTimeBase(_:)`](./getkeyframetimebase(_:).md) returns it. [`getTimeOfKeyframe(_:keyframeTime:)`](./gettimeofkeyframe(_:keyframetime:).md) converts one to a playback time of the block. `id`
+
+### getKeyframeTimeAt(_:time:)
+
+```swift
+@MainActor func getKeyframeTimeAt(_ id: DesignBlockID, time: Float) throws -> Float
+```
+
+Get the keyframe time that a block shows at a time of its playback. On [`TimeBase.block`](../timebase/block.md) this is the time itself. On [`TimeBase.media`](../timebase/media.md) it is the time of the video that the block shows then, so it follows the trim, the speed and the looping of the video. `id`
+
+### getKeyframeTimeBase(_:)
+
+```swift
+@MainActor func getKeyframeTimeBase(_ id: DesignBlockID) throws -> TimeBase
+```
+
+Get the clock that the keyframes of a block run over. `id`
 
 ### getKind(_:)
 
@@ -1264,7 +1376,7 @@ Get the kind of the given block, fails if the block is invalid. `id`
 ### getLoopAnimation(_:)
 
 ```swift
-@MainActor func getLoopAnimation(_ id: DesignBlockID) throws -> DesignBlockID
+@MainActor func getLoopAnimation(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Get the “loop” animation of the given block. `id`
@@ -1328,7 +1440,7 @@ Get the opacity of the given design block. `id`
 ### getOutAnimation(_:)
 
 ```swift
-@MainActor func getOutAnimation(_ id: DesignBlockID) throws -> DesignBlockID
+@MainActor func getOutAnimation(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Get the “out” animation of the given block. `id`
@@ -1372,6 +1484,22 @@ Get the playback speed multiplier for the given block. `id`
 ```
 
 Get the playback time of the given block. During an export, this returns the time of the playhead and not the time of the exported frame. `id`
+
+### getPlayedDuration(_:)
+
+```swift
+@MainActor func getPlayedDuration(_ id: DesignBlockID) throws -> Double
+```
+
+Get how long the given block plays on its page. `id`
+
+### getPlayedTimeOffset(_:)
+
+```swift
+@MainActor func getPlayedTimeOffset(_ id: DesignBlockID) throws -> Double
+```
+
+Get the time on the page at which the given block starts to play. `id`
 
 ### getPositionX(_:)
 
@@ -1424,7 +1552,7 @@ Get the position and size of the axis-aligned bounding box for the given blocks 
 ### getShape(_:)
 
 ```swift
-@MainActor func getShape(_ id: DesignBlockID) throws -> DesignBlockID
+@MainActor func getShape(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Returns the block containing the shape properties of the given block. For example, a graphic has no shape right after `create(.graphic)`. `id`
@@ -1781,6 +1909,14 @@ Returns all text runs within the given range of text. `id`
 
 Returns the ordered list of unique script styles of the text in the selected range. `id`
 
+### getTextTimings(_:)
+
+```swift
+@MainActor func getTextTimings(_ id: DesignBlockID) throws -> [TextTiming]
+```
+
+Gets the timed ranges of a text, as they apply to its current text. `id`
+
 ### getTextVariationAxes(_:in:)
 
 ```swift
@@ -1813,6 +1949,14 @@ Returns the number of visible lines in the given text block. `id`
 
 Get the time offset of the given block relative to its parent. `id`
 
+### getTimeOfKeyframe(_:keyframeTime:)
+
+```swift
+@MainActor func getTimeOfKeyframe(_ id: DesignBlockID, keyframeTime: Float) throws -> Float
+```
+
+Get the first time of its playback at which a block shows a keyframe time, the inverse of [`getKeyframeTimeAt(_:time:)`](./getkeyframetimeat(_:time:).md). A looping video shows the keyframe time again later. `id`
+
 ### getTransformParent(_:)
 
 ```swift
@@ -1827,7 +1971,7 @@ Returns the block whose transform the given block follows. `id`
 @MainActor func getTransition(_ id: DesignBlockID) throws -> DesignBlockID
 ```
 
-Gets the outgoing transition assigned to a clip. `id`
+Gets the outgoing transition assigned to a clip or a page. `id`
 
 ### getTrimLength(_:)
 
@@ -1884,6 +2028,14 @@ Returns the typefaces of the text block. `id`
 ```
 
 Get the value of a URL property of the given design block. `id`
+
+### getUsedColors(_:)
+
+```swift
+@MainActor func getUsedColors(_ id: DesignBlockID) throws -> [Color]
+```
+
+Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the children keep their order. `id`
 
 ### getUUID(_:)
 
@@ -1987,7 +2139,7 @@ Returns whether a block has its own anchor. Setting `transform/anchor/x` or `tra
 @MainActor func insertChild(into parent: DesignBlockID, child: DesignBlockID, at index: Int) throws
 ```
 
-Insert a new or existing child at a certain position in the parent’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: “editor/add” For a scene that arranges its pages, the index counts the children without the camera. `parent`
+Insert a new or existing child at a certain position in the parent’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: “editor/add” For a scene that arranges its pages, the index counts the children without the camera. `…
 
 ### insertEffect(_:effectID:index:)
 
@@ -2019,7 +2171,7 @@ Inserts a modifier at the given index into the modifiers of a shape. The same mo
 @MainActor func insertSubshape(_ id: DesignBlockID, subshapeID: DesignBlockID, index: Int) throws
 ```
 
-Inserts a subshape at the given index of a compound shape. The subshape at index 0 is the base, and each later subshape combines with the result so far by `shape/compound/mode`. The placement properties of the subshape (`shape/position/x`, `shape/width`, `shape/rotation`, …) place it in the compound’s coordinate space. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: “shape/change” `id`
+Inserts a subshape at the given index of a compound shape. A compound shape in a component instance keeps its subshapes: edit the component instead. The subshape at index 0 is the base, and each later subshape combines with the result so far by `shape/compound/mode`. The placement properties of the subshape (`shape/position/x`, `shape/width`, `shape/rotation`, …) place it in the compound’s coordinate space. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: “shape/change” `id`
 
 ### insertTextAnimator(_:animatorID:index:)
 
@@ -2028,6 +2180,14 @@ Inserts a subshape at the given index of a compound shape. The subshape at index
 ```
 
 Inserts a text animator at the given index into the text animators of a block. A text animator belongs to one block at a time. Required scope: “appearance/animation” `id`
+
+### insertTextAtCursor(_:)
+
+```swift
+@MainActor func insertTextAtCursor(_ text: String) throws
+```
+
+Insert text at the cursor of the edited text block, as typing does, and replace the selection. The edits form one undo step with the typing of the same edit session, when the Text edit mode ends. Unlike a typed space, the text starts no numbered list. `text`
 
 ### isAlignable(_:)
 
@@ -2075,7 +2235,7 @@ Query if the background of the given design block is enabled. `id`
 @MainActor func isBlurEnabled(_ id: DesignBlockID) throws -> Bool
 ```
 
-Query if blur is enabled for the given block. The flag does not depend on an attached blur block. It defaults to true, so a fresh graphic reports its blur as enabled while `getBlur(_:)` returns an invalid block. `id`
+Query if blur is enabled for the given block. The flag does not depend on an attached blur block. It defaults to true, so a fresh graphic reports its blur as enabled while `getBlur(_:)` returns `nil`. `id`
 
 ### isClipped(_:)
 
@@ -2091,7 +2251,15 @@ Query a block’s clipped state. If `true`, the block should clip `id`
 @MainActor func isCombinable(_ ids: [DesignBlockID]) throws -> Bool
 ```
 
-Checks whether blocks could be combined. Only graphics blocks and text blocks can be combined. All blocks must have the “lifecycle/duplicate” scope enabled. `ids`
+Checks whether blocks could be combined. Only graphics blocks, text blocks and exclusion areas can be combined. An exclusion area combines only with another exclusion area. All blocks must have the “lifecycle/duplicate” scope enabled. A block with children cannot be combined, because its children would go with it. `ids`
+
+### isCombination(_:)
+
+```swift
+@MainActor func isCombination(_ id: DesignBlockID) throws -> Bool
+```
+
+Checks whether a block is a combination: a design block whose shape is a compound shape. The result of `combine` with [`editable`](../combineoptions/editable.md) is one, and so is every other block with a compound shape. Pass the design block, not its compound shape. `id`
 
 ### isComponent(_:)
 
@@ -2100,6 +2268,14 @@ Checks whether blocks could be combined. Only graphics blocks and text blocks ca
 ```
 
 Checks whether a block is a main component. `block`
+
+### isConvertibleToShape(_:)
+
+```swift
+@MainActor func isConvertibleToShape(_ id: DesignBlockID) throws -> Bool
+```
+
+Checks whether a block can be converted to a shape with `convertToShape`. A text block can, unless it shows a background, and so can a graphic with a shape and a visible stroke. The block must have the “lifecycle/duplicate” and “lifecycle/destroy” scopes enabled. A combination cannot be converted; flatten it first with `flattenCombination`. `id`
 
 ### isCropAspectRatioLocked(_:)
 
@@ -2139,7 +2315,7 @@ Queries whether an ‘effect’ block is enabled and therefore applies its effec
 @MainActor func isFillEnabled(_ id: DesignBlockID) throws -> Bool
 ```
 
-Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while `getFill(_:)` returns an invalid block. `id`
+Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while `getFill(_:)` returns `nil`. `id`
 
 ### isForceMuted(_:)
 
@@ -2156,6 +2332,14 @@ Query whether the block is muted due to engine constraints. `id`
 ```
 
 Confirms that a given set of blocks can be grouped together. A caption or a caption track cannot be grouped, because a caption plays from the caption track of its page. `ids`
+
+### isHovered(_:)
+
+```swift
+@MainActor func isHovered(_ id: DesignBlockID) throws -> Bool
+```
+
+Get the hover state of a block. `id`
 
 ### isIncludedInExport(_:)
 
@@ -2312,7 +2496,7 @@ Query a block’s transform locked state. If `true`, the block’s transform can
 ### isValid(_:)
 
 ```swift
-@MainActor func isValid(_ id: DesignBlockID) -> Bool
+@MainActor func isValid(_ id: DesignBlockID?) -> Bool
 ```
 
 Check if a block is valid. A block becomes invalid once it has been destroyed. `id`
@@ -2332,6 +2516,14 @@ Query a block’s visibility. `id`
 ```
 
 Returns whether the block is visible on the canvas at the current playback time. `id`
+
+### joinVideos(partURLs:audioURL:mimeType:progress:)
+
+```swift
+@MainActor func joinVideos(partURLs: [URL], audioURL: URL? = nil, mimeType: MIMEType = .mp4, progress: (@Sendable (Int, Int) -> Void)? = nil) async throws -> Blob
+```
+
+Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode. Export the ranges with [`exportVideo(_:mimeType:options:onPreExport:uriResolver:)`](./exportvideo(_:mimetype:options:onpreexport:uriresolver:)-8tel0.md), for example in parallel engines, and the audio of the whole range once with [`exportAudio(_:mimeType:options:)`](./exportaudio(_:mimetype:options:)-7znli.md) as [`MIMEType.mp4Audio`](../mimetype/mp4audio.md). A part that a crash or a cancel stopped is exported again, and the finished parts are kept. A cancelled task cancels the join. `partURLs`
 
 ### load(from:)-87kwi
 
@@ -2357,13 +2549,21 @@ Loads existing blocks from the given string. The blocks are not attached by defa
 
 Loads existing blocks from an archive. The URL should be that of a file previously saved with `block.saveToArchive`. The blocks are not attached by default and won’t be visible until attached to a page or the scene. The UUID of the loaded blocks is replaced with a new one. `url`
 
+### mergeCaptionWithPrevious(_:keepCurrent:)
+
+```swift
+@MainActor func mergeCaptionWithPrevious(_ id: DesignBlockID, keepCurrent: Bool = false) throws -> CaptionMerge
+```
+
+Merges a caption with the caption before it in its parent. The merged text is the previous text, one space when both texts are not empty, and the text of the caption. The merged caption starts where the previous one starts and lasts until the later of the two ends. Each word keeps its time on the timeline. The other caption is destroyed. The call adds one undo step. Styles set on a range of the text, such as a color, stay on their words. `id`
+
 ### movePageSliceIntoPage(_:page:index:options:)
 
 ```swift
 @MainActor func movePageSliceIntoPage(_ pageOrPageSlice: DesignBlockID, page: DesignBlockID, index: Int, options: MovePageSliceOptions = .init()) throws -> DesignBlockID
 ```
 
-Moves a page without page slices, or a page slice of another page, into a page with page slices. The content of the moved page or page slice moves along and keeps its ids. A moved page slice keeps its id. A page becomes a new page slice, and its id becomes invalid. The page slice keeps its size along the axis of `page` and takes the shared size across it. The moved content is placed above the content of `page`, in its own order. When the move takes the last page slice of its page, that page stays as an empty page without page slices. The move fails when a content block would change the page slice that owns it. Conversion keeps the supported appearance keyframes. Tracks of a page slice use t…
+Moves a page without page slices, or a page slice of another page, into a page with page slices. The content of the moved page or page slice moves along and keeps its ids. A moved page slice keeps its id. A page becomes a new page slice, and its id becomes invalid. The page slice keeps its size along the axis of `page` and takes the shared size across it. The moved content is placed above the content of `page`, in its own order. When the move takes the last page slice of its page, that page stays as an empty page without page slices. The move fails when a content block would change the page slice that owns it. The moved page or page slice keeps its shape, its effects, its blur and its drop…
 
 ### movePageSliceOutOfPage(_:index:options:)
 
@@ -2371,7 +2571,7 @@ Moves a page without page slices, or a page slice of another page, into a page w
 @MainActor func movePageSliceOutOfPage(_ pageSlice: DesignBlockID, index: Int, options: MovePageSliceOptions = .init()) throws -> DesignBlockID
 ```
 
-Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when `convertSourceToPage` acts, and a white fill when it does not. When the move takes the last page slice, the source stays as an empty page without page slices. Conversion keeps the supported appearance keyframes. Tracks of a page slice use the playback clock of its page. Conversion refuses preset animations and other tracks, such as geometry and crop tracks. `conver…
+Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when `convertSourceToPage` acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the `Block` mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the move takes the las…
 
 ### onClicked
 
@@ -2389,13 +2589,29 @@ Subscribe to block click events.
 
 Subscribe to block click events.
 
+### onClickedWithCount
+
+```swift
+@MainActor var onClickedWithCount: AsyncStream<BlockClick> { get }
+```
+
+Subscribe to block click events with the number of cohesive clicks or taps. Each event carries the clicked block and the click count: 1 for a single click or tap, 2 for the second click of a double click, and so on. Clicks count together when each follows the previous one within 500 ms and 30 px, or 60 px for taps.
+
+### onClickedWithCountPublisher
+
+```swift
+@MainActor var onClickedWithCountPublisher: AnyPublisher<BlockClick, Never> { get }
+```
+
+Subscribe to block click events with the number of cohesive clicks or taps. Each event carries the clicked block and the click count: 1 for a single click or tap, 2 for the second click of a double click, and so on. Clicks count together when each follows the previous one within 500 ms and 30 px, or 60 px for taps.
+
 ### onSelectionChanged
 
 ```swift
 @MainActor var onSelectionChanged: AsyncStream<Void> { get }
 ```
 
-Subscribe to changes in the current set of selected blocks.
+Subscribe to changes in the current set of selected blocks. A pick, a change or the end of the active subshape of the selected block counts as a change. See `getActiveSubshape(_:)`.
 
 ### onSelectionChangedPublisher
 
@@ -2428,6 +2644,30 @@ Subscribe to changes to the state of a block. `ids`
 ```
 
 Checks whether the given block references any text variables. Doesn’t check the block’s children or its variable bindings. `id`
+
+### registerCustomShaderProgram(_:definition:)
+
+```swift
+@MainActor func registerCustomShaderProgram(_ id: String, definition: CustomShaderProgramDefinition) throws
+```
+
+Register a GLSL ES program at runtime. An existing ID causes an error. Definitions contain ordered buffers and a final Image pass, with four channels per pass. Registration validates the source and GPU programs before publishing the definition. A CPU context runs it on the raster pipeline, which has no integer shift or integer modulo. A program that the context cannot run returns a capability error. Loops stop after 65536 iterations per pixel and pass, counted across all loops. The program belongs to the scene. Creating a scene in place of the current one removes the programs, and loading a scene replaces them with its own. Destroying the scene removes each program that no remaining block u…
+
+### releaseCombination(_:parts:)
+
+```swift
+@MainActor func releaseCombination(_ id: DesignBlockID, parts: [DesignBlockID]? = nil) throws -> [DesignBlockID]
+```
+
+Takes parts out of a combination and makes each a block again, where the part is on the canvas. Each part becomes the shape of a new block with the look of the combination. That block is a graphic, or an exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part, such as a line, draws with a centre stroke. When the combination has no stroke, the block gets one in the first color of the fil…
+
+### removeCustomShaderProgram(_:)
+
+```swift
+@MainActor func removeCustomShaderProgram(_ id: String) throws
+```
+
+Remove a program. Unknown IDs and programs referenced by any effect or transition cause an error. Detached and disabled effects and detached transitions also retain their program references. `id`
 
 ### removeEffect(_:index:)
 
@@ -2483,7 +2723,7 @@ Remove the block as duration source block for the page. If a scene or page is gi
 @MainActor func removeSubshape(_ id: DesignBlockID, index: Int) throws
 ```
 
-Removes the subshape at the given index of a compound shape. The subshape is not destroyed. Required scope: “shape/change” `id`
+Removes the subshape at the given index of a compound shape. The subshape is not destroyed. A compound shape in a component instance keeps its subshapes: edit the component instead. Required scope: “shape/change” `id`
 
 ### removeText(_:from:)
 
@@ -2507,7 +2747,7 @@ Removes the text animator at the given index from a block. The text animator is 
 @MainActor func removeTransition(_ id: DesignBlockID) throws
 ```
 
-Removes the outgoing transition of a clip. `id`
+Removes the outgoing transition of a clip or a page. `id`
 
 ### removeVariableBinding(_:property:)
 
@@ -2516,6 +2756,30 @@ Removes the outgoing transition of a clip. `id`
 ```
 
 Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound. `id`
+
+### replaceColor(_:from:to:)
+
+```swift
+@MainActor func replaceColor(_ id: DesignBlockID, from: Color, to: Color) throws
+```
+
+Replace a color everywhere [`getUsedColors(_:)`](./getusedcolors(_:).md) finds it in a block and all its descendants. A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are “fill/change” for the fill, the text runs and the background color, “text/character” for the text run background colors, “stroke/change” for the stroke and its stroke fill, and “appearance/shadow”. A property that a variable binds also keeps its color. `id`
+
+### replaceCustomShaderProgram(_:definition:)
+
+```swift
+@MainActor func replaceCustomShaderProgram(_ id: String, definition: CustomShaderProgramDefinition) throws
+```
+
+Replace a registered program at runtime. An unknown ID causes an error. A failed replacement preserves the existing definition and every live instance. Successful replacement invalidates the feedback state of its instances. `id`
+
+### replaceSubshape(_:newSubshapeID:)
+
+```swift
+@MainActor func replaceSubshape(_ id: DesignBlockID, newSubshapeID: DesignBlockID) throws
+```
+
+Replaces a subshape of a compound shape, at any depth of nested compound shapes. `id`
 
 ### replaceText(_:text:in:)
 
@@ -2589,6 +2853,30 @@ Scales the block and all of its children proportionally around the specified rel
 
 Selects the given block and deselects all other blocks. `id`
 
+### selectBlocksInScreenRect(_:addToSelection:)
+
+```swift
+@discardableResult @MainActor func selectBlocksInScreenRect(_ rect: CGRect, addToSelection: Bool = false) throws -> [DesignBlockID]
+```
+
+Select the blocks in a rectangle on the screen, as a marquee drag over it would. Scopes, pages, groups and the selectable flags apply as for a marquee. The screen space is the one of [`findBlocksAtScreenPoint(_:)`](./findblocksatscreenpoint(_:).md). `rect`
+
+### selectTextLineAtScreenPoint(_:)
+
+```swift
+@MainActor func selectTextLineAtScreenPoint(_ point: CGPoint) throws
+```
+
+Select the visual line at a point on the screen, as a triple click there does in the Text edit mode. The screen space is the one of [`findBlocksAtScreenPoint(_:)`](./findblocksatscreenpoint(_:).md). A line break at the end of the line stays out of the selection. `point`
+
+### selectTextWordAtScreenPoint(_:)
+
+```swift
+@MainActor func selectTextWordAtScreenPoint(_ point: CGPoint) throws
+```
+
+Select the word at a point on the screen, as a double click there does in the Text edit mode. The screen space is the one of [`findBlocksAtScreenPoint(_:)`](./findblocksatscreenpoint(_:).md). `point`
+
 ### sendBackward(_:)
 
 ```swift
@@ -2604,6 +2892,14 @@ Updates the sorting order of this block and all of its manually created and subj
 ```
 
 Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. `id`
+
+### setActiveSubshape(_:subshapeID:)
+
+```swift
+@MainActor func setActiveSubshape(_ id: DesignBlockID, subshapeID: DesignBlockID?) throws
+```
+
+Edits one subshape of a block’s compound shape with the transform handles, in place of the block. `id`
 
 ### setAlwaysOnBottom(_:enabled:)
 
@@ -2686,6 +2982,14 @@ Enable or disable the blur of the given design block. `id`
 ```
 
 Set a bool property of the given design block to the given value. `id`
+
+### setCaptionStart(_:timeOffset:)
+
+```swift
+@MainActor func setCaptionStart(_ id: DesignBlockID, timeOffset: Double) throws
+```
+
+Moves the start of a caption and keeps its end, as a trim of the start does. Each word keeps its time on the timeline, so a later start gives the words earlier times. A word before the new start keeps a negative time. The call adds one undo step. Unlike `setTimeOffset`, which moves the whole caption with its end and its words, this call keeps the end. `id`
 
 ### setClipped(_:clipped:)
 
@@ -2790,6 +3094,22 @@ Set the crop translation in x direction of the given design block. Required scop
 ```
 
 Set the crop translation in y direction of the given design block. Required scope: “layer/crop” `id`
+
+### setCustomShaderInputs(_:inputs:)
+
+```swift
+@MainActor func setCustomShaderInputs(_ effect: DesignBlockID, inputs: [CustomShaderInputBinding]) throws
+```
+
+Replace the named inputs of a custom_shader effect. Each source must identify an existing image fill, video fill or audio block. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets feedback state. An effect takes at most one audio block. The shader reads its sound in `iAudioLevel`, `iAudioSpectrum[32]` and `iAudioWaveform[64]`, before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it. `effect`
+
+### setCustomShaderProgram(_:id:)
+
+```swift
+@MainActor func setCustomShaderProgram(_ block: DesignBlockID, id: String) throws
+```
+
+Assign a registered program to a custom_shader effect or a custom-shader transition. An empty ID clears the assignment. A successful change resets the instance’s feedback state. `block`
 
 ### setDouble(_:property:value:)
 
@@ -2973,7 +3293,7 @@ Set a gradient color stops property of the given design block. `id`
 @MainActor func setHeight(_ id: DesignBlockID, value: Float, maintainCrop: Bool = false) throws
 ```
 
-Update a block’s height and optionally maintain the crop. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise it will change to `Crop`. If the size of a group is changed, both dimensions are modified and the aspect ra…
+Update a block’s height and optionally maintain the crop. A height in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise…
 
 ### setHeightMode(_:mode:)
 
@@ -2981,7 +3301,15 @@ Update a block’s height and optionally maintain the crop. A new height of a pa
 @MainActor func setHeightMode(_ id: DesignBlockID, mode: SizeMode) throws
 ```
 
-Set a block’s mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. Required scope: “layer/resize” `id`
+Set a block’s mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out height when its height leaves the Auto mode. Note that this triggers an internal update. Required scope: “layer/resize” `id`
+
+### setHovered(_:hovered:)
+
+```swift
+@MainActor func setHovered(_ id: DesignBlockID, hovered: Bool) throws
+```
+
+Show or remove the hover highlight on a block, as a pointer over it would. Setting it to `true` removes the hover from every other block. Fails for invalid blocks and for blocks that cannot be selected. `id`
 
 ### setInAnimation(_:animation:)
 
@@ -3021,7 +3349,15 @@ Set an int property of the given design block to the given value.
 @MainActor func setKeyframes(_ id: DesignBlockID, property: String, keyframes: [Keyframe], mode: TrackMode = .absolute) throws
 ```
 
-Replace the keyframes of a block property. Keyframe times are normalized from 0 to 1 over the duration of the block. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the design unit also converts the keyframes of length and position properties, such as corner radii and `position`. Rotating or flipping the block turns or mirrors the keyframes of its position, rotation and skew with it. A group’s keyframes turn with the group. A turn other than a half turn joins `position/x`…
+Replace the keyframes of a block property. Keyframe times are normalized over the clock of the block, 0 at its start and 1 at its end. The clock is the duration of the block, or its video after [`setKeyframeTimeBase(_:timeBase:)`](./setkeyframetimebase(_:timebase:).md). A time before 0 or after 1 lies outside the block. A split leaves such keyframes on each half, so the segment across the cut keeps its curve. The engine sorts the keyframes by time. Setting the static value of the property does not change its keyframes. The keyframes belong to the block that owns the property. Replacing a fill, shape or effect does not move them to the new block. Scaling the block or changing the design unit…
+
+### setKeyframeTimeBase(_:timeBase:)
+
+```swift
+@MainActor func setKeyframeTimeBase(_ id: DesignBlockID, timeBase: TimeBase) throws
+```
+
+Set the clock that the keyframes of a block run over. On [`TimeBase.block`](../timebase/block.md), keyframe times are normalized over the block’s playback duration. On [`TimeBase.media`](../timebase/media.md), they are normalized over the total duration of the video that the block shows, so each keyframe stays on its video frame when the video is trimmed, split, sped up or loops. The clock covers every keyframe track of the block. Its fill, shape and effects keep their own clock. Removing the last track of the block sets its clock back to [`TimeBase.block`](../timebase/block.md). A switch moves the keyframe times, so each keyframe stays at its moment in the first pass of the clip through it…
 
 ### setKind(_:kind:)
 
@@ -3229,7 +3565,7 @@ Update the selection state of a block. `id`
 @MainActor func setShape(_ id: DesignBlockID, shape: DesignBlockID) throws
 ```
 
-Sets the block containing the shape properties of the given block. Note that the previous shape block is not destroyed automatically. A page with page slices takes only a rect shape. Required scope: “shape/change” `id`
+Sets the block containing the shape properties of the given block. Note that the previous shape block is not destroyed automatically. A page with page slices takes only a rect shape. A page slice takes no line shape. The shape of a block in a component instance, and each part of it, cannot become the shape of another block (`BLOCK.INSTANCE_STRUCTURE_LOCKED`). Edit the component instead. A new shape can replace the compound shape of a block whose width or height mode is Auto. That axis then keeps its laid-out length in the Absolute mode. Note that this triggers an internal update. Required scope: “shape/change” `id`
 
 ### setSoloPlaybackEnabled(_:enabled:)
 
@@ -3407,6 +3743,14 @@ Sets the given text case for the selected range of text. Required scope: “text
 
 Changes the color of the text in the selected range to the given color. Required scope: “fill/change” `id`
 
+### setTextCursorAtScreenPoint(_:)
+
+```swift
+@MainActor func setTextCursorAtScreenPoint(_ point: CGPoint) throws
+```
+
+Place the text cursor at a point on the screen, as a press there does in the Text edit mode. The screen space is the one of [`findBlocksAtScreenPoint(_:)`](./findblocksatscreenpoint(_:).md). `point`
+
 ### setTextCursorRange(_:)
 
 ```swift
@@ -3535,6 +3879,14 @@ Sets the OpenType features of a grapheme range, such as `tnum` for digits of equ
 
 Sets the given script style for the selected range of text. Superscript and subscript text is scaled down and shifted off the regular baseline. The block properties “text/superscriptFontScale”, “text/superscriptVerticalShift”, “text/subscriptFontScale” and “text/subscriptVerticalShift” adjust the scale and shift. Required scope: “text/character” `id`
 
+### setTextTimings(_:timings:)
+
+```swift
+@MainActor func setTextTimings(_ id: DesignBlockID, timings: [TextTiming]) throws
+```
+
+Sets when the ranges of a text are spoken, such as one range per word of a caption. A text animator whose `text_animator/selectorTiming` is `Past`, `Current` or `Future` selects the ranges by these times. `id`
+
 ### setTextVariationAxes(_:axes:in:)
 
 ```swift
@@ -3573,7 +3925,7 @@ Makes a block follow the transform of another block, or stops it from following 
 @MainActor func setTransition(_ id: DesignBlockID, transition: DesignBlockID) throws
 ```
 
-Assigns the outgoing transition of a clip. `id`
+Assigns the outgoing transition of a clip or a page. `id`
 
 ### setTrimLength(_:length:)
 
@@ -3653,7 +4005,7 @@ Set the audio volume of the given block. `id`
 @MainActor func setWidth(_ id: DesignBlockID, value: Float, maintainCrop: Bool = false) throws
 ```
 
-Update a block’s width and optionally maintain the crop. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise it will change to `Crop`. If the size of a group is changed, both dimensions are modified and the aspect ratio…
+Update a block’s width and optionally maintain the crop. A width in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise it wi…
 
 ### setWidthMode(_:mode:)
 
@@ -3661,7 +4013,7 @@ Update a block’s width and optionally maintain the crop. A new width of a page
 @MainActor func setWidthMode(_ id: DesignBlockID, mode: SizeMode) throws
 ```
 
-Set a block’s mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. Required scope: “layer/resize” `id`
+Set a block’s mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out width when its width leaves the Auto mode. Note that this triggers an internal update. Required scope: “layer/resize” `id`
 
 ### split(_:atTime:options:)
 
@@ -3669,7 +4021,23 @@ Set a block’s mode for its width. A switch between Absolute and Percent keeps 
 @MainActor func split(_ id: DesignBlockID, atTime: Double, options: SplitOptions = .init()) throws -> DesignBlockID
 ```
 
-Split a block at the specified time. The original block will be trimmed to end at the split time, and the returned duplicate will start at the split time and continue to the original end time. `id`
+Split a block at the specified time. The original block will be trimmed to end at the split time, and the returned duplicate will start at the split time and continue to the original end time. The second half of a group holds every child and continues where the first half ends. It plays the children from the time of the cut. The split sets its `playback/contentStart` and changes no child. On a group with `group/composition` set, the time of the cut is on the group’s clock. A block with a negative time offset starts at 0 after the split, where it plays. `id`
+
+### splitCaption(_:textIndex:minimumDuration:)
+
+```swift
+@MainActor func splitCaption(_ id: DesignBlockID, textIndex: Int, minimumDuration: Double = 0.1) throws -> DesignBlockID
+```
+
+Splits the text of a caption at a text index into two captions. The caption keeps the text before the index. A duplicate after it in its parent gets the text from the index on, and the rest of the time. Each word keeps its time on the timeline. The call adds one undo step. Unlike `split`, which cuts the time and gives both halves the whole text, this call cuts the text. Styles set on a range of the text, such as a color, stay on their words. `id`
+
+### splitCaptionAtTime(_:atTime:minimumDuration:)
+
+```swift
+@MainActor func splitCaptionAtTime(_ id: DesignBlockID, atTime: Double, minimumDuration: Double = 0.1) throws -> DesignBlockID
+```
+
+Splits a caption at a time into two captions, and cuts its text before a word. The caption ends at `atTime`. A duplicate after it in its parent starts there and gets the text from the cut on. Each word keeps its time on the timeline. The call adds one undo step. Unlike `split`, which gives both halves the whole text, this call also cuts the text. Styles set on a range of the text, such as a color, stay on their words. `id`
 
 ### supportsAnimation(_:)
 
@@ -3702,6 +4070,14 @@ Query if the given block has a blend mode. `id`
 ```
 
 Checks whether the block supports blur. `id`
+
+### supportsBlurType(_:type:)
+
+```swift
+@MainActor func supportsBlurType(_ id: DesignBlockID, type: BlurType) throws -> Bool
+```
+
+Checks whether the block accepts a blur of the given type. Every block that supports blur accepts every blur type. A group, a text and a caption blur their whole rendering. `id`
 
 ### supportsContentFillMode(_:)
 
@@ -3853,7 +4229,7 @@ Returns whether the block has a time offset property. `id`
 @MainActor func supportsTransition(_ id: DesignBlockID) throws -> Bool
 ```
 
-Checks whether a clip can own an outgoing clip-to-clip transition. `id`
+Checks whether a clip can own an outgoing clip-to-clip transition, or a page an outgoing page transition. `id`
 
 ### supportsTrim(_:)
 
@@ -3910,6 +4286,14 @@ Toggles the text decoration underline of the given block. Required scope: “tex
 ```
 
 Ungroups a group. `id`
+
+### unstable_findLockingVariableBinding(_:edit:)
+
+```swift
+@MainActor func unstable_findLockingVariableBinding(_ id: DesignBlockID, edit: BlockEdit) throws -> VariableBinding?
+```
+
+Find the variable binding that makes the engine refuse an edit of a block. A setter that makes the edit fails with `BLOCK.PROPERTY_BOUND` for the same property and variable. The result is the first locking binding: other bindings can lock the edit too. Scopes and the transform lock are not checked. “Below” means a block at any depth below the block. `id`
 
 ### unstable_isAVResourceLoaded(_:)
 

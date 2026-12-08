@@ -48,7 +48,7 @@ Stable catalog id (e.g. "SCENE.NOT_VALID"). Empty only as a defensive fallback.
 val docsUrl: String?
 ```
 
-Fully-qualified docs URL using the Android docs base, e.g. https://img.ly/docs/cesdk/archive/v1.87/android/user-interface/font-size-d194d1/. null when docs is empty.
+Fully-qualified docs URL using the Android docs base, e.g. https://img.ly/docs/cesdk/archive/v1.88/android/user-interface/font-size-d194d1/. null when docs is empty.
 
 ### hint
 
@@ -65,3 +65,11 @@ val silent: Boolean = false
 ```
 
 Catalog silent flag — expected platform limitation that should not be logged.
+
+### toString
+
+```kotlin
+open override fun toString(): String
+```
+
+ly.img.engine.EngineException [SCENE.NOT_VALID]: <message>, so a logged stack trace names the code. Without a code, the default Throwable form. message stays plain either way.

@@ -17,6 +17,22 @@
 
 Add a marker to the end of the current scene’s marker list. Markers name points or spans on the scene timeline. Several markers may share a name. `name`
 
+### applyPageTemplate(to:from:)-5ogfj
+
+```swift
+@MainActor func applyPageTemplate(to page: DesignBlockID, from string: String) async throws
+```
+
+Replaces the content of a page with the page of a page template. The page keeps its id, its parent, its position among its siblings and its size. It also keeps its name, its stroke, margins, bleed, title, duration and other properties. Its children are destroyed. The children of the template replace them, adjusted to the size of the page. Its fill becomes a copy of the template’s fill, with the template’s fill enabled state. No other property of the template page is used. Sources, units, text sizes, typefaces and variables follow `insertPageTemplate(from:index:)`. Children whose “lifecycle/destroy” scope is off are destroyed too, as when a template replaces the whole scene. `page`
+
+### applyPageTemplate(to:from:)-6juoq
+
+```swift
+@MainActor func applyPageTemplate(to page: DesignBlockID, from url: URL) async throws
+```
+
+Replaces the content of a page with the page of the page template at `url`, as `applyPageTemplate(to:from:)` with a string does. `page`
+
 ### applyTemplate(from:)-24f7b
 
 ```swift
@@ -93,13 +109,21 @@ Create a new scene, along with its own camera. `sceneLayout`
 
 Disables any previously set zoom auto-fit. `id`
 
-### enableZoomAutoFit(_:axis:paddingLeft:paddingTop:paddingRight:paddingBottom:)
+### enableZoomAutoFit(_:axis:paddingLeft:paddingTop:paddingRight:paddingBottom:)-1txld
 
 ```swift
 @MainActor func enableZoomAutoFit(_ id: DesignBlockID, axis: ZoomAutoFitAxis, paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0) throws
 ```
 
-Continually adjusts the zoom level to fit the width or height of a block’s axis-aligned bounding box. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. `id`
+Continually adjusts the zoom level to fit the width or height of a block’s axis-aligned bounding box. The camera stays centred on the block on the fitted axis. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. A scene stands for its visible content. A scene has one zoom auto-fit, so this call replaces the previous one. `id`
+
+### enableZoomAutoFit(_:axis:paddingLeft:paddingTop:paddingRight:paddingBottom:)-4ulws
+
+```swift
+@MainActor func enableZoomAutoFit(_ ids: [DesignBlockID], axis: ZoomAutoFitAxis, paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0) throws
+```
+
+Continually adjusts the zoom level to fit the width or height of the bounding box around several blocks. An example is all pages of a scene in free layout. The camera stays centred on the blocks on the fitted axis. The fit follows the blocks as they move or change size. A destroyed block leaves the fit, and the fit ends with the last block. A scene in the list stands for its visible content. A scene has one zoom auto-fit, so this call replaces the previous one. `ids`
 
 ### findNearestToViewPortCenter(byKind:)
 
@@ -144,6 +168,46 @@ Return the currently active scene. The scene or nil, if none was created yet.
 ```
 
 Returns the angle unit of the current scene. The current angle unit.
+
+### getAutoLayout()
+
+```swift
+@MainActor func getAutoLayout() throws -> SceneAutoLayoutDirection?
+```
+
+Get the direction along which the current scene arranges its pages. Throws when there is no current scene. The direction, or `nil` when the pages stay at free positions.
+
+### getCameraPosition(_:)
+
+```swift
+@MainActor func getCameraPosition(_ scene: DesignBlockID) throws -> CGPoint
+```
+
+Gets the camera position of a scene: the scene point at the centre of the safe area. `scene`
+
+### getCameraPositionClamp(_:)
+
+```swift
+@MainActor func getCameraPositionClamp(_ scene: DesignBlockID) throws -> CameraPositionClamp?
+```
+
+Gets the camera position clamp of a scene. `scene`
+
+### getCameraResizeAnchor(_:)
+
+```swift
+@MainActor func getCameraResizeAnchor(_ scene: DesignBlockID) throws -> CameraResizeAnchor
+```
+
+Gets the resize anchor of the camera of a scene. `scene`
+
+### getCameraZoomClamp(_:)
+
+```swift
+@MainActor func getCameraZoomClamp(_ scene: DesignBlockID) throws -> CameraZoomClamp?
+```
+
+Gets the camera zoom clamp of a scene. `scene`
 
 ### getCMYKProfileInfo()
 
@@ -195,6 +259,14 @@ Returns the design unit of the current scene. The current design unit.
 
 Returns a slot’s reference without loading it. Fallback profiles are not reported. `slot`
 
+### getEmbeddedFonts()
+
+```swift
+@MainActor func getEmbeddedFonts() async throws -> [EmbeddedFont]
+```
+
+Lists the font files that [`saveToArchive(options:)`](./savetoarchive(options:).md) bundles for the current scene, with the names and license data of each font. The fonts of the scene.
+
 ### getFontSizeUnit()
 
 ```swift
@@ -204,6 +276,8 @@ Returns a slot’s reference without loading it. Fallback profiles are not repor
 Returns the font-size unit of the current scene. The current font-size unit.
 
 ### getLayout()
+
+> **Deprecated:** Use 'getAutoLayout()' instead. Renamed to `getAutoLayout()`.
 
 ```swift
 @MainActor func getLayout() throws -> SceneLayout
@@ -227,6 +301,14 @@ Get the markers of the current scene in the order they were added. The markers o
 
 Get the sorted list of pages in the scene. The sorted list of pages in the scene.
 
+### getVisibleRect(_:)
+
+```swift
+@MainActor func getVisibleRect(_ scene: DesignBlockID) throws -> CGRect
+```
+
+Gets the part of a scene that the safe area of the viewport shows. `scene`
+
 ### getZoom()
 
 ```swift
@@ -242,6 +324,22 @@ Query a camera zoom level of the active scene. Returns the current zoom level of
 ```
 
 Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. Assums layout has been done. You can force the layout with explicit update call that will update the layout. `id`
+
+### insertPageTemplate(from:index:)-6y39o
+
+```swift
+@discardableResult @MainActor func insertPageTemplate(from string: String, index: Int? = nil) async throws -> DesignBlockID
+```
+
+Inserts the page of a page template into the current scene. A page template is a blocks string or a scene file. A blocks string holds one page as its only root block, as `BlockAPI.saveToString(blocks:)` writes it. Of a scene file, the first page is used. The new page takes the page dimensions of the scene, and its content adjusts to them. A scene without page dimensions keeps the size of the template. The design unit and the text sizes of the template convert to those of the scene. Its typefaces join the scene. In a free layout, the new page is placed next to the page before it. A scene file also brings its variables. The scene gains only those that a block of the new page binds or a text o…
+
+### insertPageTemplate(from:index:)-9c7jg
+
+```swift
+@discardableResult @MainActor func insertPageTemplate(from url: URL, index: Int? = nil) async throws -> DesignBlockID
+```
+
+Inserts the page of the page template at `url` into the current scene, as `insertPageTemplate(from:index:)` with a string does. `url`
 
 ### isBlackPointCompensationEnabled()
 
@@ -335,6 +433,22 @@ Subscribe to current page change.
 
 Subscribe to current page change.
 
+### onNewerFormat
+
+```swift
+@MainActor var onNewerFormat: AsyncStream<NewerFormat> { get }
+```
+
+Subscribe to loads of a scene or blocks string that a newer engine saved in a format this engine cannot fully read. The event fires at the end of the engine update after such a load. The load still succeeds, but this engine drops the properties it does not know, and a later save keeps none of them. Undo and redo never fire the event.
+
+### onNewerFormatPublisher
+
+```swift
+@MainActor var onNewerFormatPublisher: AnyPublisher<NewerFormat, Never> { get }
+```
+
+Subscribe to loads of a scene or blocks string that a newer engine saved in a format this engine cannot fully read. The event fires at the end of the engine update after such a load. The load still succeeds, but this engine drops the properties it does not know, and a later save keeps none of them. Undo and redo never fire the event.
+
 ### onZoomLevelChanged
 
 ```swift
@@ -411,6 +525,14 @@ Serializes the current scene into a string. Selection is discarded. `allowedReso
 
 Serializes the current scene into a string with optional compression. Selection is discarded. `options`
 
+### sceneToViewport(_:point:)
+
+```swift
+@MainActor func sceneToViewport(_ scene: DesignBlockID, point: CGPoint) throws -> CGPoint
+```
+
+Converts a scene point to a viewport point. The inverse of [`viewportToScene(_:point:)`](./viewporttoscene(_:point:).md). `scene`
+
 ### setAngleUnit(_:)
 
 ```swift
@@ -419,6 +541,14 @@ Serializes the current scene into a string with optional compression. Selection 
 
 Sets the unit in which angles are interpreted on the current scene: the values of every angle property for `setFloat` and `getFloat` (`rotation`, `transform/skew`, `effect/linear_wipe/angle`, …), their keyframe values, and `setRotation` and `getRotation`. The engine stores angles in radians and scene files keep their format; this only affects how values are interpreted at the API boundary. `.rad` is the default. `angleUnit`
 
+### setAutoLayout(_:)
+
+```swift
+@MainActor func setAutoLayout(_ direction: SceneAutoLayoutDirection?) throws
+```
+
+Arranges the pages of the current scene one after another along the direction, or leaves them at free positions when `nil`. Switching to free placement keeps each page at its position on the canvas. Throws when there is no current scene. `direction`
+
 ### setBlackPointCompensationEnabled(_:)
 
 ```swift
@@ -426,6 +556,38 @@ Sets the unit in which angles are interpreted on the current scene: the values o
 ```
 
 Turns black point compensation of the document on or off. `enabled`
+
+### setCameraPosition(_:position:)
+
+```swift
+@MainActor func setCameraPosition(_ scene: DesignBlockID, position: CGPoint) throws
+```
+
+Moves the camera of a scene so that the centre of the safe area shows a scene point. The zoom stays. The camera position clamp of the scene applies at the next update, so the position can change again. The call disables the zoom auto-fit of the scene. `scene`
+
+### setCameraPositionClamp(_:clamp:)
+
+```swift
+@MainActor func setCameraPositionClamp(_ scene: DesignBlockID, clamp: CameraPositionClamp?) throws
+```
+
+Sets or removes the camera position clamp of a scene. The clamp replaces any earlier one in the scene and takes priority over clamp camera commands. `scene`
+
+### setCameraResizeAnchor(_:anchor:)
+
+```swift
+@MainActor func setCameraResizeAnchor(_ scene: DesignBlockID, anchor: CameraResizeAnchor) throws
+```
+
+Sets the point of the viewport that keeps showing the same scene point when the viewport resizes. The camera moves in the update of the resize, before the camera position clamp applies. The zoom stays. A zoom auto-fit moves the camera after the anchor. The anchor is not saved with the scene. `scene`
+
+### setCameraZoomClamp(_:clamp:)
+
+```swift
+@MainActor func setCameraZoomClamp(_ scene: DesignBlockID, clamp: CameraZoomClamp?) throws
+```
+
+Sets or removes the camera zoom clamp of a scene. The clamp replaces any earlier one in the scene. `scene`
 
 ### setCMYKProfile(from:)-3inol
 
@@ -497,6 +659,8 @@ Sets the unit in which font sizes for `setTextFontSize` and `getTextFontSizes` a
 
 ### setLayout(_:)
 
+> **Deprecated:** Use 'setAutoLayout(_:)' instead. Renamed to `setAutoLayout(_:)`.
+
 ```swift
 @MainActor func setLayout(_ layout: SceneLayout) throws
 ```
@@ -559,7 +723,31 @@ Queries whether position clamping is enabled. `id`
 
 Queries whether zoom clamping is enabled. `id`
 
-### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:)
+### viewportToScene(_:point:)
+
+```swift
+@MainActor func viewportToScene(_ scene: DesignBlockID, point: CGPoint) throws -> CGPoint
+```
+
+Converts a viewport point to a scene point. The viewport space is the space of [`getScreenSpaceBoundingBox(containing:)`](../blockapi/getscreenspaceboundingbox(containing:).md). `scene`
+
+### zoom(_:level:at:)
+
+```swift
+@MainActor func zoom(_ scene: DesignBlockID, level zoomLevel: Float, at point: CGPoint) throws
+```
+
+Sets the zoom level of a scene and keeps the scene point under a viewport point in place, as a pinch does. The camera position clamp of the scene applies at the next update. The call disables the zoom auto-fit. `scene`
+
+### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:)-27q7z
+
+```swift
+@MainActor func zoom(to ids: [DesignBlockID], paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0) async throws
+```
+
+Sets the zoom and position of the camera to show several blocks of one scene, as `zoom(to:)` does for one block. It is set asynchronously to ensure that the block dimensions are known. `ids`
+
+### zoom(to:paddingLeft:paddingTop:paddingRight:paddingBottom:)-2c0u9
 
 ```swift
 @MainActor func zoom(to id: DesignBlockID, paddingLeft: Float = 0, paddingTop: Float = 0, paddingRight: Float = 0, paddingBottom: Float = 0) async throws

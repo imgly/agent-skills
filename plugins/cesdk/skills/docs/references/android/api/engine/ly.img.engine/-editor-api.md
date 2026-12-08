@@ -16,7 +16,7 @@ interface EditorApi
 abstract fun addUndoStep()
 ```
 
-Adds a new history state to the stack, if undoable changes were made.
+Adds a new undo step to the stack. A call adds a step also when nothing changed since the last step. Undoing such an empty step changes nothing, so call it only after an undoable change. On a history with no steps yet, such as a new one, the first call records the starting point, not a step. The step is taken at the engine's next update (its next frame). Edits made after the call until then join it, and calls before that update share one step. To give two edits their own steps, let a frame pass between them. undo, redo and setActiveHistory take a pending step at once.
 
 ### addVectorNode
 
@@ -25,6 +25,14 @@ abstract fun addVectorNode()
 ```
 
 Add a new vertex by splitting the segment after the currently selected vector node.
+
+### beginInteraction
+
+```kotlin
+abstract fun beginInteraction(kind: InteractionKind, handleX: Float, handleY: Float, x: Float, y: Float)
+```
+
+Start an interaction on the selected blocks, as a press on one of their handles would. Snapping, constraints, reparenting and the undo history behave as for a pointer drag. Points are in the screen space of BlockApi.findBlocksAtScreenPoint. Commits pending edits as an undo step first, so that cancelInteraction reverts only this interaction.
 
 ### canRedo
 
@@ -42,6 +50,14 @@ abstract fun canUndo(): Boolean
 
 If an undo step is available.
 
+### cancelInteraction
+
+```kotlin
+abstract fun cancelInteraction()
+```
+
+End the running interaction and revert its edit, with no undo step.
+
 ### checkFileSupport
 
 ```kotlin
@@ -57,6 +73,14 @@ abstract fun checkP3Support()
 ```
 
 Throws an exception if the device does not support displaying and working in the P3 color space on the current device. If no exception is thrown, the engine can be switched to a P3 color space using the "features/p3WorkingColorSpace" setting.
+
+### commitInteraction
+
+```kotlin
+abstract fun commitInteraction()
+```
+
+End the running interaction, as a pointer release would, and add its edit as one undo step.
 
 ### convertColorToColorSpace
 
@@ -95,6 +119,14 @@ abstract fun deleteSelectedVectorControlPoints()
 ```
 
 Delete the selected vector control points.
+
+### deleteSelectedVectorSegment
+
+```kotlin
+abstract fun deleteSelectedVectorSegment()
+```
+
+Delete the currently selected path segment, as one undo step. Nothing is selected afterwards. A closed contour opens at the segment, and no point is removed. An open contour splits into two contours of the same block. At the end of an open contour, the end point that is left alone is removed too. A contour with fewer than two points left is removed. In the same undo step, the call removes the animation track shape/vector_path/path of the path, because it cannot keep the deleted segment. The other animation tracks of the block stay.
 
 ### deleteVectorNode
 
@@ -159,6 +191,14 @@ abstract fun findAllTransientResources(): List<Pair<Uri, Int>>
 ```
 
 Returns the Uris and sizes of all resources whose data would be lost if the scene was exported. Note: This function is useful for determining which resources need to be relocated (e.g., to a CDN) before exporting a scene since the resources are not included in the exported scene.
+
+### finishVectorDrawPath
+
+```kotlin
+abstract fun finishVectorDrawPath()
+```
+
+Finish the in-progress draw path, keeping it open. A path of two or more anchors stays, and only the drawing ends. Ending a drawing drops a path of one anchor. A block that the pen created is destroyed when it is left without a path. Another block is destroyed too, unless the lifecycle/destroy scope keeps it.
 
 ### getAbsoluteUri
 
@@ -248,13 +288,21 @@ abstract fun getGlobalScope(key: String): GlobalScope
 
 Query the state of a global scope.
 
+### getHyphenationLanguages
+
+```kotlin
+abstract fun getHyphenationLanguages(): List<String>
+```
+
+Queries the languages that text hyphenation has a dictionary for. A text block whose text/hyphens is Auto hyphenates by the dictionary of its text/languageTag.
+
 ### getMaxExportSize
 
 ```kotlin
 abstract fun getMaxExportSize(): Int
 ```
 
-Get the export size limit in pixels on the current device. It bounds a color mask export. It also bounds each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it. An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export renders in strips, so this limit does not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must also give a file under 4 GiB. A PNG or JPEG export with outputProfileMode or embedProfiles renders in on…
+Get the export size limit in pixels on the current device. It bounds each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it. An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export, with or without a color mask, renders in strips, so this limit does not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must also give a file under 4 GiB. A PNG or JPEG export with outputProfileMode or embedProfiles renders in one sur…
 
 ### getMimeType
 
@@ -368,6 +416,14 @@ abstract fun getSettingType(keypath: String): PropertyType
 
 Get the type of a setting.
 
+### getSizeConstraint
+
+```kotlin
+abstract fun getSizeConstraint(block: DesignBlock): SizeConstraint?
+```
+
+Get the size constraint of a block.
+
 ### getSoftProofColorSpace
 
 ```kotlin
@@ -417,6 +473,14 @@ abstract fun getTextCursorPositionInScreenSpaceY(): Float
 
 Get the current text cursor's y position in screen space.
 
+### getUpscaleConstraint
+
+```kotlin
+abstract fun getUpscaleConstraint(block: DesignBlock): ResolvedUpscaleConstraint?
+```
+
+Get the upscale constraint that holds for a block: its own rule, else the scene-wide default.
+
 ### getUsedMemory
 
 ```kotlin
@@ -449,6 +513,14 @@ abstract fun getVectorEditDeleteMode(): Boolean
 
 Check whether vector edit delete mode is currently active.
 
+### getVectorEditDrawMode
+
+```kotlin
+abstract fun getVectorEditDrawMode(): Boolean
+```
+
+Check whether vector edit draw mode is currently active.
+
 ### hasSelectedVectorControlPoint
 
 ```kotlin
@@ -465,6 +537,22 @@ abstract fun hasSelectedVectorNode(): Boolean
 
 Check whether a vector anchor node is currently selected in vector edit mode.
 
+### hasSelectedVectorSegment
+
+```kotlin
+abstract fun hasSelectedVectorSegment(): Boolean
+```
+
+Check whether a path segment is currently selected in vector edit mode. A click on a segment selects it. Also true on a text baseline, whose segments deleteSelectedVectorSegment refuses.
+
+### hasVectorDrawPathInProgress
+
+```kotlin
+abstract fun hasVectorDrawPathInProgress(): Boolean
+```
+
+Check whether a vector path is currently being drawn in draw mode.
+
 ### isHighlightingEnabled
 
 ```kotlin
@@ -472,6 +560,14 @@ abstract fun isHighlightingEnabled(block: DesignBlock): Boolean
 ```
 
 Checks wether the block has selection and hover highlighting enabled or disabled.
+
+### isInteractionActive
+
+```kotlin
+abstract fun isInteractionActive(): Boolean
+```
+
+Query whether an interaction started by beginInteraction runs.
 
 ### isInteractionHappening
 
@@ -573,10 +669,18 @@ Free the memory that the engine can build again without a download. The engine f
 ### relocateResource
 
 ```kotlin
-abstract fun relocateResource(currentUri: Uri, relocatedUri: Uri)
+abstract fun relocateResource(currentUri: Uri, relocatedUri: Uri, rewriteHistory: Boolean = false)
 ```
 
-Changes the uri associated with a resource. Note: This function can be used change the Uri of a resource that has been relocated (e.g., to a CDN). Relocating the Uri of a document color profile also repoints the profile. A setDocumentColorProfile request for that Uri that is still loading commits the new Uri once it loads.
+Changes the uri associated with a resource. Note: This function can be used change the Uri of a resource that has been relocated (e.g., to a CDN). Relocating the Uri of a document color profile also repoints the profile. A setDocumentColorProfile request for that Uri that is still loading commits the new Uri once it loads. With rewriteHistory, the undo and redo steps of every history also name the new Uri, so an undo no longer brings back the old one. The relocation adds no undo step, and uncommitted edits stay uncommitted. Without it, each undo and redo step keeps the Uri it recorded.
+
+### removeLastVectorDrawNode
+
+```kotlin
+abstract fun removeLastVectorDrawNode()
+```
+
+Remove the most recently placed anchor of the in-progress draw path. Removing the only anchor of a new path ends the drawing. A path that the drawing continues keeps the anchors that it had before. Ending a drawing drops a path of one anchor. A block that the pen created is destroyed when it is left without a path. Another block is destroyed too, unless the lifecycle/destroy scope keeps it.
 
 ### removeMovementConstraint
 
@@ -594,6 +698,14 @@ abstract fun removeMovementConstraint(scopes: List<MovementConstraintScope>)
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution. Remove the movement constraint for a specific scope. Removing a scope falls through to the next tier on subsequent resolution.
 
+### removeSizeConstraint
+
+```kotlin
+abstract fun removeSizeConstraint(block: DesignBlock)
+```
+
+Remove the size constraint of a block.
+
 ### removeSpotColor
 
 ```kotlin
@@ -609,6 +721,30 @@ abstract fun removeUndoStep()
 ```
 
 Removes the last history state from the stack, if available.
+
+### removeUpscaleConstraint
+
+```kotlin
+abstract fun removeUpscaleConstraint()
+```
+
+```kotlin
+abstract fun removeUpscaleConstraint(scope: UpscaleConstraintScope)
+```
+
+```kotlin
+abstract fun removeUpscaleConstraint(scopes: List<UpscaleConstraintScope>)
+```
+
+Remove the scene-wide default upscale constraint. Remove the upscale constraint of a scope. A block then falls back to the scene-wide default.
+
+### selectAllVectorNodes
+
+```kotlin
+abstract fun selectAllVectorNodes()
+```
+
+Select every anchor node of the path in vector edit mode, and deselect its control points. When the pen waits for its first click on a selection, the call starts the path edit, as turning bend mode on does. It edits the path of the one selected block, or the picked part of a combination. It then turns draw mode off, and the next update selects every anchor of that path. When a path is edited already, draw mode stays as it is.
 
 ### setActiveHistory
 
@@ -652,7 +788,7 @@ abstract fun setEditMode(editMode: String)
 abstract fun setEditMode(editMode: String, baseMode: String)
 ```
 
-Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. Note: The initial edit mode is "Transform".
+Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. Note: The initial edit mode is "Transform". Note: On a block with a compound shape, "Vector" edits the path of the active subshape. Without one, it makes the first subshape that it can edit active. A subshape that is not a vector path becomes one in its place. A nested compound shape and a vector path with keyframes of its path are not edited. Neither is another subshape with keyframes or modifiers, or a block without the "shape/change" scope. Note: With draw mode turned on in another edit mode right before, "Vector" on a combination edits no part. The pen then draws a new block r…
 
 ### setGlobalScope
 
@@ -762,6 +898,14 @@ abstract fun setSettingString(keypath: String, value: String)
 
 Set a string setting.
 
+### setSizeConstraint
+
+```kotlin
+abstract fun setSizeConstraint(block: DesignBlock, constraint: SizeConstraint)
+```
+
+Set the smallest and the largest frame size that user interactions can give a block, in design units. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. A block that is outside its range can move toward it, but not further out. A group, a track or a multi-selection scales by one factor, so the range of each scaled block holds it. The ranges of the children of a group do not. The constraint is saved with the scene. Use removeSizeConstraint to clear it.
+
 ### setSoftProofColorSpace
 
 ```kotlin
@@ -798,6 +942,18 @@ abstract fun setTypefaceResolver(resolver: (suspend (FontRequest) -> FontResolve
 
 Sets the resolver for opt-in runtime font requests. Pass null to restore asset-source resolution. Returning null or throwing makes the engine use the default font, and the request reports substituted. The engine retains the original request through scene load/save and waits for resolution in resource readiness. Without a resolver, the engine searches registered local asset sources. Identical requests share pending lookups. Each source is limited to 100 pages. Set assetSourceId to query an external source explicitly. Call setTypefaceResolver again to retry unresolved requests after registering a source.
 
+### setUpscaleConstraint
+
+```kotlin
+abstract fun setUpscaleConstraint(rule: UpscaleConstraintRule)
+```
+
+```kotlin
+abstract fun setUpscaleConstraint(rules: List<UpscaleConstraintRule>)
+```
+
+Set a rule that limits how far user interactions can enlarge a raster image fill beyond its source resolution. Resizing, scaling, pinching and the crop handles stop at the limit. Programmatic API calls are not affected. UpscaleConstraintRule.maxUpscale is the largest ratio of the output pixels that the image covers to the pixels of its largest source. Output pixels count at the scene DPI in a millimeter or inch scene, and one per design unit in a pixel scene. 1f stops an image at its source resolution. The frame size and the zoom of the image inside its crop both count. An image above its constraint can shrink, but not grow. SVG images and other fill types have no limit.
+
 ### setUriResolverAsync
 
 ```kotlin
@@ -820,7 +976,7 @@ Sets a custom Uri resolver. This method can be called more than once. Subsequent
 abstract fun setVectorEditAddMode(active: Boolean)
 ```
 
-Enable or disable add mode for vector editing. When add mode is active, clicking on a path segment inserts a new anchor point at the click position. Mutually exclusive with bend and delete modes.
+Enable or disable add mode for vector editing. When add mode is active, clicking on a path segment inserts a new anchor point at the click position. Mutually exclusive with bend, delete and draw modes.
 
 ### setVectorEditBendMode
 
@@ -836,7 +992,15 @@ Enable or disable bend mode for vector editing. When bend mode is active, clicki
 abstract fun setVectorEditDeleteMode(active: Boolean)
 ```
 
-Enable or disable delete mode for vector editing. When delete mode is active, clicking an anchor node instantly deletes it from the path. Mutually exclusive with bend and add modes.
+Enable or disable delete mode for vector editing. When delete mode is active, clicking an anchor node instantly deletes it from the path. Mutually exclusive with bend, add and draw modes.
+
+### setVectorEditDrawMode
+
+```kotlin
+abstract fun setVectorEditDrawMode(active: Boolean)
+```
+
+Enable or disable draw (pen tool) mode for vector editing. When draw mode is active, a click on the canvas places a corner anchor, and a click-drag pulls out symmetric bezier handles. A click on the other end of the drawn path closes it, also where an anchor of another path is on the same spot. A click on an end of an open path continues that path, or joins it to the drawn path. Unlike the other vector edit sub-modes, draw mode can be on without an edited element. With an empty selection in vector edit mode, the first click creates a new vector path block. A global editor/add scope of Deny refuses that block. A text baseline can grow at either end, but it never gets another path. Draw mode…
 
 ### startAudioOutputDevice
 
@@ -869,3 +1033,11 @@ abstract fun undo()
 ```
 
 Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them.
+
+### updateInteraction
+
+```kotlin
+abstract fun updateInteraction(x: Float, y: Float, modifiers: InteractionModifiers = InteractionModifiers())
+```
+
+Move the pointer of the running interaction, as a pointer drag would, and apply the edit. A selection change, a deleted block or an edit mode change cancels the interaction.
