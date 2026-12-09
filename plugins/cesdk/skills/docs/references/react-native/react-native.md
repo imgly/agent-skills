@@ -191,6 +191,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Hide Elements](https://img.ly/docs/cesdk/dev/react-native/user-interface/customization/hide-elements-fe945c/)
 - [UI Extensions](https://img.ly/docs/cesdk/dev/react-native/user-interface/ui-extensions-d194d1/)
   - [Add New Button](https://img.ly/docs/cesdk/dev/react-native/user-interface/ui-extensions/add-new-button-74884d/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/dev/react-native/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
   - [Quick Actions](https://img.ly/docs/cesdk/dev/react-native/user-interface/ui-extensions/quick-actions-1e478d/)
   - [Register a New Component](https://img.ly/docs/cesdk/dev/react-native/user-interface/ui-extensions/register-new-component-b04a04/)
   - [Create Custom Panel](https://img.ly/docs/cesdk/dev/react-native/user-interface/ui-extensions/create-custom-panel-d87b83/)

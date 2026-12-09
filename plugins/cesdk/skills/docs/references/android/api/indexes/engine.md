@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 422 generated API digests.
+Complete catalog of 425 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -320,6 +320,9 @@ Complete catalog of 422 generated API digests.
 - [SceneAutoLayoutDirection](<../engine/ly.img.engine/-scene-auto-layout-direction.md>) — `ly.img.engine`
 - [SceneLayout](<../engine/ly.img.engine/-scene-layout.md>) — `ly.img.engine`
 - [SceneMarker](<../engine/ly.img.engine/-scene-marker.md>) — `ly.img.engine`
+- [ScreenAnchor](<../engine/ly.img.engine/-screen-anchor.md>) — `ly.img.engine`
+- [ScreenAnchorUpdate](<../engine/ly.img.engine/-screen-anchor-update.md>) — `ly.img.engine`
+- [ScreenAnchorUpdate.State](<../engine/ly.img.engine/-screen-anchor-update/-state.md>) — `ly.img.engine`
 - [ScriptStyle](<../engine/ly.img.engine/-script-style.md>) — `ly.img.engine`
 - [SeparateAudioOptions](<../engine/ly.img.engine/-separate-audio-options.md>) — `ly.img.engine`
 - [Setting](<../engine/ly.img.engine/-setting.md>) — `ly.img.engine`

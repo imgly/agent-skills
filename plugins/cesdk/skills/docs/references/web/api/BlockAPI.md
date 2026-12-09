@@ -2,8 +2,6 @@
 
 ## Block Export
 
-Export blocks to various formats like images, videos, and audio.
-
 ### export()
 
 Exports a design block to a Blob.
@@ -216,8 +214,6 @@ and render visible content.
 **Returns:** A promise that resolves with the dominant colors sorted by weight, descending.
 
 ## Block Lifecycle
-
-Manage the complete lifecycle: create, find, duplicate, destroy, and serialize blocks.
 
 ### loadFromString()
 
@@ -481,8 +477,6 @@ awaitDrawn(id: DesignBlockId, options?: AbortOptions): Promise<boolean>
   destroyed during the wait. It rejects when the block is invalid, or when the signal aborts.
 
 ## Block Fills
-
-Create, configure, and manage block fills, including solid colors, gradients, and images.
 
 ### createFill()
 
@@ -1041,8 +1035,6 @@ getAudioInfoFromVideo(videoFillBlock: DesignBlockId): AudioTrackInfo[]
 
 ## Block Video
 
-Manage time-based media like video and audio, including playback, timing, and controls.
-
 ### createCaptionsFromURI()
 
 Creates new caption blocks from an SRT or VTT file URI.
@@ -1062,6 +1054,8 @@ created then.
 
 Checks if a block supports a duration property.
 False for a page slice, which always lasts as long as its page.
+False for a frame, a page inside another block. It shows as long as its parent, and its keyframes run over the
+duration of its page. A frame of a saved scene keeps the duration it was saved with.
 
 ```typescript
 supportsDuration(id: DesignBlockId): boolean
@@ -1814,8 +1808,6 @@ setNativePixelBuffer(id: number, buffer: HTMLCanvasElement | HTMLVideoElement): 
 
 ## Block State
 
-Query the intrinsic state or identity of a block, such as its name, UUID, or lock status.
-
 ### getType()
 
 Gets the longhand type of a given block.
@@ -2013,8 +2005,6 @@ setState(id: DesignBlockId, state: BlockState): void
 
 ## Block Kind
 
-Get and set a block's 'kind' identifier for custom categorization.
-
 ### getKind()
 
 Gets the kind of a given block.
@@ -2153,8 +2143,6 @@ setVisible(id: DesignBlockId, visible: boolean): void
 
 ## Block Events
 
-Subscribe to user actions and state changes related to blocks.
-
 ### onSelectionChanged()
 
 Subscribes to changes in the selection. A pick, a change or the end of the active subshape of the selected block
@@ -2227,8 +2215,6 @@ onStateChanged(ids: DesignBlockId[], callback: (ids: DesignBlockId[]) => void): 
 **Returns:** A function to unsubscribe from the event.
 
 ## Block Groups
-
-Create and manage groups of blocks.
 
 ### isGroupable()
 
@@ -2336,8 +2322,6 @@ exitGroup(id: DesignBlockId): void
 - `id` - A block id.
 
 ## Block Boolean Operations
-
-Combine multiple blocks into a single new block using boolean path operations.
 
 ### isCombinable()
 
@@ -2540,8 +2524,6 @@ convertToShape(id: DesignBlockId): DesignBlockId
 
 ## Block Exploration
 
-Find blocks by properties like name, type, or kind.
-
 ### findByName()
 
 Finds all blocks with a given name.
@@ -2641,8 +2623,6 @@ findAllInExclusionAreas(): DesignBlockId[]
 **Returns:** A list of block ids that overlap an exclusion area, sorted ascending.
 
 ## Block Shapes
-
-Create and configure shape blocks and geometric forms.
 
 ### createShape()
 
@@ -3043,8 +3023,6 @@ getComponentProperty(instance: DesignBlockId, name: string): string
 
 ## Block Appearance
 
-Control general appearance, including opacity, blend modes, flipping, and other visual properties.
-
 ### isClipped()
 
 Gets the clipped state of a block.
@@ -3295,8 +3273,6 @@ isBackgroundColorEnabled(id: DesignBlockId): boolean
 **Returns:** True, if background is enabled.
 
 ## Block Animations
-
-Create and manage animations and timeline-based effects.
 
 ### setKeyframes()
 
@@ -3619,8 +3595,6 @@ getOutAnimation(id: DesignBlockId): DesignBlockId | null
 **Returns:** The "out" animation of the block, or `null` if unset.
 
 ## Block Layout
-
-Structure designs by positioning, sizing, layering, aligning, and distributing blocks.
 
 ### isTransformLocked()
 
@@ -4340,6 +4314,50 @@ findBlocksAtScreenPoint(x: number, y: number): DesignBlockId[]
 
 **Returns:** The hit blocks, front-most first, pages included.
 
+### addScreenAnchor()
+
+Tracks a point of a block on screen, for a control that the app draws over the canvas.
+After each update, `onScreenAnchorsChanged` gets the positions of the anchors that moved or changed their
+state, in the frame that the engine drew. The first position of a new anchor comes with the
+next update. The engine does not save anchors with the scene, and undo does not change them.
+An anchor stays on its block when a loaded scene has that block. Otherwise it comes once with the state
+`Removed`.
+The anchors follow the depth and the page camera of the block, also when a track animates them. They do not
+follow other animations or keyframes.
+```javascript
+// A button 8 units below the bottom center of a page.
+const anchor = engine.block.addScreenAnchor(page, 0.5, 1, 0, 8);
+```
+
+```typescript
+addScreenAnchor(id: DesignBlockId, x: number, y: number, offsetX?: number | null, offsetY?: number | null): ScreenAnchor
+```
+
+**Parameters:**
+- `id` - The block to track. It must be part of the scene and have a frame.
+- `x` - The horizontal position of the anchor point in the block frame: 0 is its left edge, 1 its right edge.
+A value outside 0 to 1 gives a point outside the block. The point turns and scales with the block.
+- `y` - The vertical position of the anchor point: 0 is the top edge of the block, 1 its bottom edge.
+- `offsetX` - Added to the anchor point on screen, in the screen space of `getScreenSpaceBoundingBoxXYWH`.
+So a control keeps its distance to the block at each zoom level. Defaults to 0.
+- `offsetY` - Added to the anchor point on screen, in the same screen space. Defaults to 0.
+
+**Returns:** The handle of the anchor.
+
+### removeScreenAnchor()
+
+Stops tracking a screen anchor. The subscribers get no update for it.
+```javascript
+engine.block.removeScreenAnchor(anchor);
+```
+
+```typescript
+removeScreenAnchor(anchor: ScreenAnchor): void
+```
+
+**Parameters:**
+- `anchor` - The handle that `addScreenAnchor` returned.
+
 ### alignHorizontally()
 
 Aligns blocks horizontally.
@@ -4457,8 +4475,6 @@ scale(id: DesignBlockId, scale: number, anchorX?: number, anchorY?: number): voi
 - `anchorY` - The relative position along the height of the block around which the scaling should occur (0=top, 0.5=center, 1=bottom). Defaults to 0.
 
 ## Helper
-
-Convenient high-level functions that combine multiple operations into single, easy-to-use methods for common tasks like adding media, applying effects, and positioning blocks.
 
 ### setSize()
 
@@ -4602,8 +4618,6 @@ moveToBackgroundTrack(block: DesignBlockId): void
 
 ## Block Hierarchies
 
-Manage parent-child relationships and the scene graph structure.
-
 ### getParent()
 
 Gets the parent of a block.
@@ -4736,8 +4750,6 @@ appendChild(parent: DesignBlockId, child: DesignBlockId): void
 
 ## Block Properties
 
-Get and set any block property by name using low-level, generic accessors.
-
 ### setVariableBinding()
 
 Binds a block property to a color, number, image or typeface variable.
@@ -4757,9 +4769,18 @@ hold its value converts with them. Otherwise the variable keeps its value, and t
 next variable write sets the lengths in the new unit.
 The call writes the property. So it can run an internal update, as
 `engine.variable.setNumber` and `engine.variable.setImage` can.
+The alpha of a color property, such as `fill/color/value/alpha`, binds to a number
+variable apart from the color. A color variable bound to the color alone sets the whole
+color, its alpha included. It keeps an existing binding of the alpha, and the own alpha
+that `removeVariableBinding` of the alpha gave the block. Binding the alpha to the color
+variable of its color sets the whole color again. A number variable writes nothing while
+the color is CMYK, spot or Gray, and the binding stays. While a number variable binds the
+alpha, a write of the whole color keeps the bound alpha.
 ```javascript
 engine.variable.setColor('brand', { r: 1, g: 0, b: 0, a: 1 });
 engine.block.setVariableBinding(colorFill, 'fill/color/value', 'brand');
+engine.variable.setNumber('brandOpacity', 0.8);
+engine.block.setVariableBinding(colorFill, 'fill/color/value/alpha', 'brandOpacity');
 ```
 
 ```typescript
@@ -4774,6 +4795,8 @@ setVariableBinding(id: DesignBlockId, property: string, key: string): void
 ### getVariableBinding()
 
 Gets the variable that a block property is bound to.
+The alpha of a color property, such as `fill/color/value/alpha`, returns its number
+variable. Without one, it returns the color variable that sets the whole color.
 
 ```typescript
 getVariableBinding(id: DesignBlockId, property: string): string | null
@@ -4788,6 +4811,10 @@ getVariableBinding(id: DesignBlockId, property: string): string | null
 ### removeVariableBinding()
 
 Removes the variable binding of a block property. The property keeps its current value.
+Removing the binding of the alpha of a bound color property, such as
+`fill/color/value/alpha`, keeps the color bound. The current alpha becomes the own alpha
+of the block, also when the color variable set it. Removing the binding of the color
+keeps a binding of its alpha.
 
 ```typescript
 removeVariableBinding(id: DesignBlockId, property: string): void
@@ -4816,9 +4843,11 @@ Gets the type of the variables that `setVariableBinding` binds to a property of 
 Color variables bind to color properties and number variables to float properties. Image
 variables bind only to `fill/image/imageFileURI`, `fill/image/previewFileURI` and
 `fill/video/fileURI`. Typeface variables bind only to `text/typeface` and
-`caption/typeface`. String variables bind to no property.
+`caption/typeface`. String variables bind to no property. The alpha of a color property,
+such as `fill/color/value/alpha`, is a float property, so it reports number variables.
 ```javascript
 engine.block.getBindableVariableType(colorFill, 'fill/color/value'); // 'Color'
+engine.block.getBindableVariableType(colorFill, 'fill/color/value/alpha'); // 'Number'
 engine.block.getBindableVariableType(text, 'text/text'); // null
 ```
 
@@ -4891,6 +4920,11 @@ unstable_findLockingVariableBinding(id: DesignBlockId, edit: BlockEdit): Variabl
 ### findAllProperties()
 
 Gets all available properties of a block.
+Each color property, such as `fill/color/value`, comes with the float property
+`fill/color/value/alpha`. It reads and writes the alpha of the color, from 0 to 1, and
+keeps the other components. A CMYK, spot or Gray color reads 1, and a write of another value
+fails with `BLOCK.COLOR_ALPHA_UNSUPPORTED`. On a text, a write of
+`fill/solid/color/alpha` sets the alpha of every run.
 
 ```typescript
 findAllProperties(id: DesignBlockId): string[]
@@ -4905,7 +4939,9 @@ findAllProperties(id: DesignBlockId): string[]
 
 Checks whether every block of a list holds the same value of a property.
 A text block whose runs hold more than one font size (`text/fontSize`) or text color (`fill/solid/color`)
-counts as different, also as the only block of the list. An empty list holds the same value.
+counts as different, also as the only block of the list. So does a text whose runs hold more than one stroke
+state, color or width (`stroke/enabled`, `stroke/color`, `stroke/width`). A text compares the stroke that its
+letters draw. An empty list holds the same value.
 ```javascript
 // Show a mixed state when the selected blocks differ in opacity.
 const mixed = !engine.block.hasSameValue(engine.block.findAllSelected(), 'opacity');
@@ -4928,6 +4964,8 @@ Keeps each block that has the property and passes every check of that call: its 
 the checks of the setter of the property. A list call with the result changes every block for a value that the
 property takes. A block that the list repeats is kept once.
 Scopes count only while the `debug/enforceScopesInAPIs` setting is on.
+For the alpha of a color property, such as `fill/color/value/alpha`, it keeps only the blocks
+whose color is sRGB. A CMYK, spot or Gray color takes only an alpha of 1.
 ```javascript
 // Change the opacity of every selected block that allows it, and skip the others.
 const blocks = engine.block.findBlocksWithProperty(engine.block.findAllSelected(), 'opacity');
@@ -5065,6 +5103,9 @@ getInt(id: DesignBlockId, property: IntPropertyName): number
 ### setFloat()
 
 Sets a float property on a block.
+The alpha of a color property, such as `fill/color/value/alpha`, sets only the alpha of
+that color, from 0 to 1. A CMYK, spot or Gray color has no alpha, so any other value than 1
+fails with `BLOCK.COLOR_ALPHA_UNSUPPORTED`.
 ```javascript
 engine.block.setFloat(text, "text/letterSpacing", 0.2);
 engine.block.setFloat(text, "text/lineHeight", 1.2);
@@ -5082,6 +5123,8 @@ setFloat(id: DesignBlockId, property: FloatPropertyName, value: number): void
 ### getFloat()
 
 Gets a float property from a block.
+The alpha of a color property, such as `fill/color/value/alpha`, reads the alpha of that
+color, or 1 for a CMYK, spot or Gray color.
 ```javascript
 engine.block.getFloat(starShape, 'shape/star/innerDiameter');
 ```
@@ -5269,6 +5312,37 @@ getEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T): BlockEnu
 
 **Returns:** The value as a string.
 
+## Event Subscriptions
+
+### onScreenAnchorsChanged()
+
+Subscribes to the screen positions of the screen anchors.
+The callback runs at the end of each update in which an anchor moved or changed its state. It gets one update for
+each of these anchors. A new subscriber gets all anchors at the end of the next update that has an anchor. An
+anchor whose block was destroyed comes once with the state `Removed`, and then the engine ends it. Without a
+subscriber, the engine keeps it until the next subscriber gets it. A subscriber added after that does not get it,
+so an anchor that is missing from its first call has ended. With two subscribers, a callback that changes the scene
+can give the second subscriber the newer updates first and the older ones after them. Move the controls in the
+callback, so they show in the same frame as the canvas.
+```javascript
+const unsubscribe = engine.block.onScreenAnchorsChanged((updates) => {
+  for (const { anchor, x, y, state } of updates) {
+    const button = buttons.get(anchor);
+    button.style.transform = `translate(${x}px, ${y}px)`;
+    button.hidden = state !== 'Visible';
+  }
+});
+```
+
+```typescript
+onScreenAnchorsChanged(callback: (updates: ScreenAnchorUpdate[]) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - Gets the updates of the anchors that changed.
+
+**Returns:** A method to unsubscribe.
+
 ## Block Selection
 
 ### selectBlocksInScreenRect()
@@ -5291,8 +5365,6 @@ selectBlocksInScreenRect(x: number, y: number, width: number, height: number, ad
 **Returns:** The selected blocks afterwards.
 
 ## Block Utils
-
-Check block capabilities like alignability or distributability.
 
 ### isAlignable()
 
@@ -5323,8 +5395,6 @@ isDistributable(ids: DesignBlockId[]): boolean
 **Returns:** Whether the blocks can be distributed.
 
 ## Block Crop
-
-Crop, scale, translate, and transform block content.
 
 ### supportsCrop()
 
@@ -5652,8 +5722,6 @@ canRevertToOriginalRatio(id: DesignBlockId): boolean
 sourceSet, video not yet decoded, or unsupported fill type).
 
 ## Block Effects
-
-Create, manage, and apply various visual effects to blocks.
 
 ### setCustomShaderProgram()
 
@@ -6054,8 +6122,6 @@ removeModifier(id: DesignBlockId, index: number): void
 
 ## Block Masks
 
-Cut blocks down to the shapes of their masks.
-
 ### createMask()
 
 Creates a new mask block.
@@ -6141,8 +6207,6 @@ removeMask(id: DesignBlockId, index: number): void
 - `index` - The index of the mask.
 
 ## Block Blur
-
-Apply and configure blur effects on blocks.
 
 ### createBlur()
 
@@ -6257,8 +6321,6 @@ isBlurEnabled(id: DesignBlockId): boolean
 **Returns:** True, if the blur is enabled. False otherwise.
 
 ## Block Strokes
-
-Control stroke appearance, including color, width, style, and position.
 
 ### supportsStroke()
 
@@ -6649,6 +6711,8 @@ Color, gradient, stripe and image fills are supported; video and pixel stream fi
 An image covers the frame of the block and the part of the stroke outside it. The crop, the effects and the blur of the block apply only to its fill.
 The previous stroke fill block is not destroyed automatically. The fill block may not be the block's own fill.
 A stroke color with alpha 0 still hides the stroke; the fill's own colors set the opacity otherwise.
+On a text block, a fill clears the stroke color that letters set with `setTextStrokeColor`, so the fill paints the
+whole text.
 Required scope: 'stroke/change'
 
 ```typescript
@@ -6661,8 +6725,6 @@ Captions are not.
 - `fill` - The fill block, or `null` to paint the stroke with its color again.
 
 ## Block Drop Shadow
-
-Configure drop shadow effects, including blur, color, and offset.
 
 ### supportsDropShadow()
 
@@ -6861,8 +6923,6 @@ getDropShadowClip(id: DesignBlockId): boolean
 
 ## Block Cutout
 
-Create cutout operations and path-based modifications.
-
 ### createCutoutFromBlocks()
 
 Creates a cutout block from the contours of other blocks.
@@ -6909,8 +6969,6 @@ createCutoutFromOperation(ids: DesignBlockId[], op: CutoutOperation): DesignBloc
 **Returns:** The newly created block or an error.
 
 ## Block Text
-
-Create, edit, and style text content.
 
 ### replaceText()
 
@@ -7085,6 +7143,132 @@ getTextBackgroundColors(id: DesignBlockId, from?: number, to?: number): Array<Co
 - `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
 
 **Returns:** The ordered unique list of background colors.
+
+### setTextStrokeEnabled()
+
+Turns the stroke on or off for a range of text.
+A range stroke overrides the block stroke ('stroke/enabled'): a range with its stroke on draws it even when the
+block stroke is off.
+On a text block, a range over the whole text sets the block's 'stroke/enabled' instead, and clears it on every
+letter. On a caption, a call without a range does so for every caption of its track that allows 'stroke/change'.
+A range on a caption changes only its letters.
+Required scope: 'stroke/change'
+```javascript
+engine.block.setTextStrokeEnabled(text, true, 1, 4);
+```
+
+```typescript
+setTextStrokeEnabled(id: DesignBlockId, enabled: boolean, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose stroke should be changed.
+- `enabled` - Whether the selected text range draws a stroke.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextStrokeEnabled()
+
+Gets the unique stroke states within a range of text.
+Text that sets no stroke state of its own reports the block value ('stroke/enabled').
+```javascript
+const strokeStatesInRange = engine.block.getTextStrokeEnabled(text, 2, 5);
+```
+
+```typescript
+getTextStrokeEnabled(id: DesignBlockId, from?: number, to?: number): Array<boolean>
+```
+
+**Parameters:**
+- `id` - The text block whose stroke states should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of stroke states.
+
+### setTextStrokeColor()
+
+Sets the stroke color for a range of text.
+A range stroke overrides the block stroke color ('stroke/color') and the block's stroke fill. It is a solid color
+only.
+On a text block, a range over the whole text sets the block's 'stroke/color' instead, and clears it on every
+letter. On a caption, a call without a range does so for every caption of its track that allows 'stroke/change'.
+A range on a caption changes only its letters.
+Note that a color for the whole text also removes the stroke fill of the block.
+Required scope: 'stroke/change'
+```javascript
+engine.block.setTextStrokeColor(text, { r: 1.0, g: 0.0, b: 0.0, a: 1.0 }, 1, 4);
+```
+
+```typescript
+setTextStrokeColor(id: DesignBlockId, color: Color, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose stroke color should be changed.
+- `color` - The new stroke color of the selected text range. Its alpha is the stroke opacity.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextStrokeColors()
+
+Gets the unique stroke colors within a range of text.
+Text that sets no stroke color of its own reports the block value ('stroke/color').
+```javascript
+const strokeColorsInRange = engine.block.getTextStrokeColors(text, 2, 5);
+```
+
+```typescript
+getTextStrokeColors(id: DesignBlockId, from?: number, to?: number): Array<Color>
+```
+
+**Parameters:**
+- `id` - The text block whose stroke colors should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of stroke colors.
+
+### setTextStrokeWidth()
+
+Sets the stroke width for a range of text.
+A range stroke width overrides the block stroke width ('stroke/width').
+On a text block, a range over the whole text sets the block's 'stroke/width' instead, and clears it on every
+letter. On a caption, a call without a range does so for every caption of its track that allows 'stroke/change'.
+A range on a caption changes only its letters.
+Required scope: 'stroke/change'
+```javascript
+engine.block.setTextStrokeWidth(text, 2.0, 1, 4);
+```
+
+```typescript
+setTextStrokeWidth(id: DesignBlockId, width: number, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose stroke width should be changed.
+- `width` - The new stroke width of the selected text range in design units. It must be finite and not negative.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextStrokeWidths()
+
+Gets the unique stroke widths within a range of text.
+Text that sets no stroke width of its own reports the block value ('stroke/width').
+```javascript
+const strokeWidthsInRange = engine.block.getTextStrokeWidths(text, 2, 5);
+```
+
+```typescript
+getTextStrokeWidths(id: DesignBlockId, from?: number, to?: number): Array<number>
+```
+
+**Parameters:**
+- `id` - The text block whose stroke widths should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of stroke widths in design units.
 
 ### setTextFontWeight()
 
@@ -8260,8 +8444,9 @@ getTextOnPathFlipped(id: DesignBlockId): boolean
 
 Gets the distinct colors that a block and all its descendants use.
 The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop,
-the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that
-the Document Colors asset source lists, except that it leaves out the text run background colors.
+the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the
+background color. These are the colors that the Document Colors asset source lists, except that it leaves out
+the text run background colors.
 A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the
 text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no
 color. The block comes before its children, and the children keep their order.
@@ -8285,8 +8470,8 @@ getUsedColors(id: DesignBlockId): Array<Color>
 Replaces a color everywhere `getUsedColors` finds it in a block and all its descendants.
 A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are
 "fill/change" for the fill, the text runs and the background color, "text/character" for the text run background
-colors, "stroke/change" for the stroke and its stroke fill, and "appearance/shadow". A property that a variable
-binds also keeps its color.
+colors, "stroke/change" for the stroke, its stroke fill and the text run strokes, and "appearance/shadow". A
+property that a variable binds also keeps its color.
 Note that all writes form one undo step. A color that no block uses changes nothing and adds no undo step.
 ```javascript
 engine.block.replaceColor(page, { r: 1, g: 0, b: 0, a: 1 }, { r: 0, g: 0, b: 1, a: 1 });
@@ -8320,8 +8505,6 @@ findBlocksByColor(id: DesignBlockId, color: Color): DesignBlockId[]
 **Returns:** The blocks in subtree order, parent before children.
 
 ## Block Placeholder
-
-Manage placeholder functionality, controls, and behavior.
 
 ### setPlaceholderEnabled()
 
@@ -8548,8 +8731,6 @@ removeMetadata(id: DesignBlockId, key: string): void
 - `key` - The key used to identify the desired piece of metadata.
 
 ## Block Scopes
-
-Manage permissions and capabilities per block.
 
 ### setScopeEnabled()
 

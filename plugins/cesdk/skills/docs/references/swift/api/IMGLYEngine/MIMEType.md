@@ -21,6 +21,8 @@ init?(rawValue: String)
 case binary
 ```
 
+Raw RGBA pixels, 8 bits per channel. With `features/p3WorkingColorSpace` on, the pixels can hold Display P3 values. The data has no color tag.
+
 ### MIMEType.gif
 
 ```swift

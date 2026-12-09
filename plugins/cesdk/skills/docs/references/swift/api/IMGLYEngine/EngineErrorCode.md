@@ -1319,6 +1319,12 @@ case blockChildContainsParent
 case blockChildrenIndexOutOfBounds
 ```
 
+### EngineErrorCode.blockColorAlphaUnsupported
+
+```swift
+case blockColorAlphaUnsupported
+```
+
 ### EngineErrorCode.blockColorComponentOutOfRange
 
 ```swift
@@ -5619,6 +5625,12 @@ case encodeVideoSceneHasNoPages
 
 ```swift
 case encodeVideoStagingWriteFailed
+```
+
+### EngineErrorCode.eventScreenAnchorNotFound
+
+```swift
+case eventScreenAnchorNotFound
 ```
 
 ### EngineErrorCode.eventSubscriptionNotFound

@@ -162,6 +162,14 @@ open fun get(key: String): String
 
 Get a text variable.
 
+### has
+
+```kotlin
+abstract fun has(key: String, target: VariableTarget? = null): Boolean
+```
+
+Check whether a layer holds a variable of any type. The call does not throw for a missing key.
+
 ### moveUses
 
 ```kotlin

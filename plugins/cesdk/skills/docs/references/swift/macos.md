@@ -123,6 +123,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Upscale Constraints](https://img.ly/docs/cesdk/dev/macos/user-interface/customization/upscale-constraints-5d7365/)
   - [Size Constraints](https://img.ly/docs/cesdk/dev/macos/user-interface/customization/size-constraints-de35f3/)
   - [Drag & Drop](https://img.ly/docs/cesdk/dev/macos/user-interface/customization/drag-and-drop-d4a97b/)
+- [UI Extensions](https://img.ly/docs/cesdk/dev/macos/user-interface/ui-extensions-d194d1/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/dev/macos/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
 - [Build Your Own UI](https://img.ly/docs/cesdk/dev/macos/user-interface/build-your-own-ui-fe7527/)
 
 #### [Open the Editor](https://img.ly/docs/cesdk/dev/macos/open-the-editor-23a1db/)

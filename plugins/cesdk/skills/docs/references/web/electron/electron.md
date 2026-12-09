@@ -276,6 +276,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Component Order API](https://img.ly/docs/cesdk/dev/electron/user-interface/customization/reference/component-order-api-d4e5f6/)
   - [Component Reference](https://img.ly/docs/cesdk/dev/electron/user-interface/customization/reference/component-reference-k2l3m4/)
 - [UI Extensions](https://img.ly/docs/cesdk/dev/electron/user-interface/ui-extensions-d194d1/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/dev/electron/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
   - [Quick Actions](https://img.ly/docs/cesdk/dev/electron/user-interface/ui-extensions/quick-actions-1e478d/)
   - [Add a Custom Feature](https://img.ly/docs/cesdk/dev/electron/user-interface/ui-extensions/add-custom-feature-2a26b6/)
   - [Register a New Component](https://img.ly/docs/cesdk/dev/electron/user-interface/ui-extensions/register-new-component-b04a04/)

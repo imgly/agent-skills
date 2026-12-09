@@ -25,6 +25,14 @@ Publishes a property of a block inside a main component under a name that instan
 
 Add a source to the `sourceSet` property of the given block. If there already exists in source set an image with the same width, that existing image will be replaced. If the source set is or gets empty, the crop and content fill mode of the associated block will be set to the default values. Note: This fetches the resource from the given URI to obtain the image dimensions. It is recommended to use setSourceSet if the dimension is known. `id`
 
+### addScreenAnchor(_:x:y:offsetX:offsetY:)
+
+```swift
+@MainActor func addScreenAnchor(_ id: DesignBlockID, x: Float, y: Float, offsetX: Float = 0, offsetY: Float = 0) throws -> ScreenAnchor
+```
+
+Track a point of a block on screen, for a control that the app draws over the canvas. `id`
+
 ### addToCombination(_:blocks:)
 
 ```swift
@@ -825,7 +833,7 @@ Return all placeholder blocks in the current scene. A list of block ids.
 @MainActor func findAllProperties(_ id: DesignBlockID) throws -> [String]
 ```
 
-Get all available properties of a block. `id`
+Get all available properties of a block. Each color property, such as `"fill/color/value"`, comes with the float property `"fill/color/value/alpha"`. It reads and writes the alpha of the color, from 0 to 1, and keeps the other components. A CMYK, spot or Gray color reads 1, and a write of another value fails with `BLOCK.COLOR_ALPHA_UNSUPPORTED`. On a text, a write of `"fill/solid/color/alpha"` sets the alpha of every run. `id`
 
 ### findAllReferencedVariables(_:)
 
@@ -889,7 +897,7 @@ Find the blocks in the subtree of a block that use a color. The search reads the
 @MainActor func findBlocksWithProperty(_ ids: [DesignBlockID], property: String) throws -> [DesignBlockID]
 ```
 
-Find the blocks of a list that a list call setting a property would take. Keeps each block that has the property and passes every check of that call: its scope, its variable binding and the checks of the setter of the property. A block that the list repeats is kept once. Scopes count only while the `debug/enforceScopesInAPIs` setting is on. `ids`
+Find the blocks of a list that a list call setting a property would take. Keeps each block that has the property and passes every check of that call: its scope, its variable binding and the checks of the setter of the property. A block that the list repeats is kept once. Scopes count only while the `debug/enforceScopesInAPIs` setting is on. For the alpha of a color property, such as `"fill/color/value/alpha"`, it keeps only the blocks whose color is sRGB. A CMYK, spot or Gray color takes only an alpha of 1. `ids`
 
 ### flattenCombination(_:)
 
@@ -1027,7 +1035,7 @@ Get the background color of the given design block. `id`
 @MainActor func getBindableVariableType(_ id: DesignBlockID, property: String) throws -> VariableType?
 ```
 
-Get the type of the variables that [`setVariableBinding(_:property:key:)`](./setvariablebinding(_:property:key:).md) binds to a property of a block. Color variables bind to color properties and number variables to float properties. Image variables bind only to `"fill/image/imageFileURI"`, `"fill/image/previewFileURI"` and `"fill/video/fileURI"`. Typeface variables bind only to `"text/typeface"` and `"caption/typeface"`. String variables bind to no property. `id`
+Get the type of the variables that [`setVariableBinding(_:property:key:)`](./setvariablebinding(_:property:key:).md) binds to a property of a block. Color variables bind to color properties and number variables to float properties. Image variables bind only to `"fill/image/imageFileURI"`, `"fill/image/previewFileURI"` and `"fill/video/fileURI"`. Typeface variables bind only to `"text/typeface"` and `"caption/typeface"`. String variables bind to no property. The alpha of a color property, such as `"fill/color/value/alpha"`, is a float property, so it reports number variables. `id`
 
 ### getBlendMode(_:)
 
@@ -1331,7 +1339,7 @@ Query a block’s vertical flip state. `id`
 @MainActor func getFloat(_ id: DesignBlockID, property: String) throws -> Float
 ```
 
-Get the value of a float property of the given design block. `id`
+Get the value of a float property of the given design block. The alpha of a color property, such as `"fill/color/value/alpha"`, reads the alpha of that color, or 1 for a CMYK, spot or Gray color. `id`
 
 ### getFontRequests(_:in:)
 
@@ -2037,6 +2045,30 @@ Returns all text runs within the given range of text. `id`
 
 Returns the ordered list of unique script styles of the text in the selected range. `id`
 
+### getTextStrokeColors(_:in:)
+
+```swift
+@MainActor func getTextStrokeColors(_ id: DesignBlockID, in subrange: Range<String.Index>? = nil) throws -> [Color]
+```
+
+Returns the ordered unique list of stroke colors of the text in the selected range. Text that sets no stroke color of its own reports the block value (“stroke/color”). `id`
+
+### getTextStrokeEnabled(_:in:)
+
+```swift
+@MainActor func getTextStrokeEnabled(_ id: DesignBlockID, in subrange: Range<String.Index>? = nil) throws -> [Bool]
+```
+
+Returns the ordered unique list of stroke states of the text in the selected range. Text that sets no stroke state of its own reports the block value (“stroke/enabled”). `id`
+
+### getTextStrokeWidths(_:in:)
+
+```swift
+@MainActor func getTextStrokeWidths(_ id: DesignBlockID, in subrange: Range<String.Index>? = nil) throws -> [Float]
+```
+
+Returns the ordered unique list of stroke widths of the text in the selected range. Text that sets no stroke width of its own reports the block value (“stroke/width”). `id`
+
 ### getTextTimings(_:)
 
 ```swift
@@ -2163,7 +2195,7 @@ Get the value of a URL property of the given design block. `id`
 @MainActor func getUsedColors(_ id: DesignBlockID) throws -> [Color]
 ```
 
-Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the children keep their order. `id`
+Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the c…
 
 ### getUUID(_:)
 
@@ -2179,7 +2211,7 @@ Get a block’s unique identifier. `id`
 @MainActor func getVariableBinding(_ id: DesignBlockID, property: String) throws -> String?
 ```
 
-Get the variable that a block property is bound to. `id`
+Get the variable that a block property is bound to. The alpha of a color property, such as `"fill/color/value/alpha"`, returns its number variable. Without one, it returns the color variable that sets the whole color. `id`
 
 ### getVariantProperty(_:name:)
 
@@ -2267,7 +2299,7 @@ Check if the block has metadata associated with the key. `id`
 @MainActor func hasSameValue(_ ids: [DesignBlockID], property: String) throws -> Bool
 ```
 
-Check whether every block of a list holds the same value of a property. A text block whose runs hold more than one font size (`text/fontSize`) or text color (`fill/solid/color`) counts as different, also as the only block of the list. An empty list holds the same value. `ids`
+Check whether every block of a list holds the same value of a property. A text block whose runs hold more than one font size (`text/fontSize`), text color (`fill/solid/color`), or stroke state, color or width (`stroke/enabled`, `stroke/color`, `stroke/width`) counts as different, also as the only block of the list. A text compares the stroke that its letters draw. An empty list holds the same value. `ids`
 
 ### hasTransformAnchor(_:)
 
@@ -2749,6 +2781,22 @@ Subscribe to block click events with the number of cohesive clicks or taps. Each
 
 Subscribe to block click events with the number of cohesive clicks or taps. Each event carries the clicked block and the click count: 1 for a single click or tap, 2 for the second click of a double click, and so on. Clicks count together when each follows the previous one within 500 ms and 30 px, or 60 px for taps.
 
+### onScreenAnchorsChanged
+
+```swift
+@MainActor var onScreenAnchorsChanged: AsyncStream<[ScreenAnchorUpdate]> { get }
+```
+
+Subscribe to the screen positions of the screen anchors. The stream gets one element at the end of each update in which an anchor moved or changed its state. The element has one update for each of these anchors. A new subscriber gets all anchors at the end of the next update that has an anchor. An anchor whose block was destroyed comes once with the state [`ScreenAnchorState.removed`](../screenanchorstate/removed.md), and then the engine ends it. Without a subscriber, the engine keeps it until the next subscriber gets it. A subscriber added after that does not get it, so an anchor that is missing from its first element has ended. With two subscribers, a subscriber that changes the scene can…
+
+### onScreenAnchorsChangedPublisher
+
+```swift
+@MainActor var onScreenAnchorsChangedPublisher: AnyPublisher<[ScreenAnchorUpdate], Never> { get }
+```
+
+Subscribe to the screen positions of the screen anchors, as [`onScreenAnchorsChanged`](onscreenanchorschanged.md) describes. A Combine subscriber gets the updates in the engine update that computed them. So views that it moves show in the same frame as the canvas.
+
 ### onSelectionChanged
 
 ```swift
@@ -2885,6 +2933,14 @@ Remove the block as duration source block for the page. Applies to every block o
 
 Remove the block as duration source block for the page. If a scene or page is given as block, it is deactivated for all blocks in the scene or page. `id`
 
+### removeScreenAnchor(_:)
+
+```swift
+@MainActor func removeScreenAnchor(_ anchor: ScreenAnchor) throws
+```
+
+Stop tracking a screen anchor. The subscribers get no update for it. `anchor`
+
 ### removeSubshape(_:index:)
 
 ```swift
@@ -2947,7 +3003,7 @@ Remove the variable binding of a block property. The property keeps its current 
 @MainActor func removeVariableBinding(_ id: DesignBlockID, property: String) throws
 ```
 
-Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound. `id`
+Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound. Removing the binding of the alpha of a bound color property, such as `"fill/color/value/alpha"`, keeps the color bound. The current alpha becomes the own alpha of the block, also when the color variable set it. Removing the binding of the color keeps a binding of its alpha. `id`
 
 ### replaceColor(_:from:to:)
 
@@ -2955,7 +3011,7 @@ Remove the variable binding of a block property. The property keeps its current 
 @MainActor func replaceColor(_ id: DesignBlockID, from: Color, to: Color) throws
 ```
 
-Replace a color everywhere [`getUsedColors(_:)`](./getusedcolors(_:).md) finds it in a block and all its descendants. A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are “fill/change” for the fill, the text runs and the background color, “text/character” for the text run background colors, “stroke/change” for the stroke and its stroke fill, and “appearance/shadow”. A property that a variable binds also keeps its color. `id`
+Replace a color everywhere [`getUsedColors(_:)`](./getusedcolors(_:).md) finds it in a block and all its descendants. A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are “fill/change” for the fill, the text runs and the background color, “text/character” for the text run background colors, “stroke/change” for the stroke, its stroke fill and the text run strokes, and “appearance/shadow”. A property that a variable binds also keeps its color. `id`
 
 ### replaceCustomShaderProgram(_:definition:)
 
@@ -3837,7 +3893,7 @@ Update a block’s vertical flip. Applies to every block of a list, all or nothi
 @MainActor func setFloat(_ id: DesignBlockID, property: String, value: Float) throws
 ```
 
-Set a float property of the given design block to the given value. `id`
+Set a float property of the given design block to the given value. The alpha of a color property, such as `"fill/color/value/alpha"`, sets only the alpha of that color, from 0 to 1. A CMYK, spot or Gray color has no alpha, so any other value than 1 throws `BLOCK.COLOR_ALPHA_UNSUPPORTED`. `id`
 
 ### setFloat(_:property:value:)-5nysx
 
@@ -4998,6 +5054,54 @@ Sets the given script style for the whole text of each block. Applies to every b
 ```
 
 Sets the given script style for the selected range of text. Superscript and subscript text is scaled down and shifted off the regular baseline. The block properties “text/superscriptFontScale”, “text/superscriptVerticalShift”, “text/subscriptFontScale” and “text/subscriptVerticalShift” adjust the scale and shift. Required scope: “text/character” `id`
+
+### setTextStrokeColor(_:color:)
+
+```swift
+@MainActor func setTextStrokeColor(_ ids: [DesignBlockID], color: Color) throws
+```
+
+Changes the stroke color of the whole text of each block to the given solid color. Applies to every block of a list, all or nothing. Sets the block stroke color (“stroke/color”), clears it on every letter and removes the stroke fill, as a range that covers the whole text does for one block, also while a block is edited. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setTextStrokeColor(_:color:in:)
+
+```swift
+@MainActor func setTextStrokeColor(_ id: DesignBlockID, color: Color, in subrange: Range<String.Index>? = nil) throws
+```
+
+Changes the stroke color of the text in the selected range to the given color. A range stroke color is a solid color. It overrides the block stroke color (“stroke/color”) and the stroke fill. On a text block, a range over the whole text sets the block stroke color (“stroke/color”) instead, and clears it on every letter. On a caption, a call without a range does so for every caption of its track that allows “stroke/change”. A range on a caption changes only its letters. Required scope: “stroke/change” `id`
+
+### setTextStrokeEnabled(_:enabled:)
+
+```swift
+@MainActor func setTextStrokeEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+```
+
+Turns the stroke of the whole text of each block on or off. Applies to every block of a list, all or nothing. Sets the block stroke (“stroke/enabled”) and clears it on every letter, as a range that covers the whole text does for one block, also while a block is edited. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setTextStrokeEnabled(_:enabled:in:)
+
+```swift
+@MainActor func setTextStrokeEnabled(_ id: DesignBlockID, enabled: Bool, in subrange: Range<String.Index>? = nil) throws
+```
+
+Turns the stroke of the text in the selected range on or off. A range stroke overrides the block stroke (“stroke/enabled”): a range with its stroke on draws it even when the block stroke is off. On a text block, a range over the whole text sets the block stroke (“stroke/enabled”) instead, and clears it on every letter. On a caption, a call without a range does so for every caption of its track that allows “stroke/change”. A range on a caption changes only its letters. Required scope: “stroke/change” `id`
+
+### setTextStrokeWidth(_:width:)
+
+```swift
+@MainActor func setTextStrokeWidth(_ ids: [DesignBlockID], width: Float) throws
+```
+
+Changes the stroke width of the whole text of each block to the given width. Applies to every block of a list, all or nothing. Sets the block stroke width (“stroke/width”) and clears it on every letter, as a range that covers the whole text does for one block, also while a block is edited. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Required scope: “stroke/change” `ids`
+
+### setTextStrokeWidth(_:width:in:)
+
+```swift
+@MainActor func setTextStrokeWidth(_ id: DesignBlockID, width: Float, in subrange: Range<String.Index>? = nil) throws
+```
+
+Changes the stroke width of the text in the selected range to the given width. A range stroke width overrides the block stroke width (“stroke/width”). On a text block, a range over the whole text sets the block stroke width (“stroke/width”) instead, and clears it on every letter. On a caption, a call without a range does so for every caption of its track that allows “stroke/change”. A range on a caption changes only its letters. Required scope: “stroke/change” `id`
 
 ### setTextTimings(_:timings:)
 

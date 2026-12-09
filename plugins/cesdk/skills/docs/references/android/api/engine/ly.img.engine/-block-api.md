@@ -35,6 +35,14 @@ abstract suspend fun addImageFileUriToSourceSet(block: DesignBlock, property: St
 
 Add a source to the sourceSet property of the given block. If there already exists in source set an image with the same width, that existing image will be replaced. If the source set is or gets empty, the crop and content fill mode of the associated block will be set to the default values. Note: This fetches the resource from the given URI to obtain the image dimensions. It is recommended to use setSourceSet if the dimension is known.
 
+### addScreenAnchor
+
+```kotlin
+abstract fun addScreenAnchor(block: DesignBlock, x: Float, y: Float, offsetX: Float = 0.0f, offsetY: Float = 0.0f): ScreenAnchor
+```
+
+Track a point of a block on screen, for a control that the app draws over the canvas. After each update, onScreenAnchorsChanged emits the positions of the anchors that moved or changed their state, in the frame that the engine drew. The first position of a new anchor comes with the next update. The engine does not save anchors with the scene, and undo does not change them. An anchor stays on its block when a loaded scene has that block. Otherwise it comes once with the state ScreenAnchorUpdate.State.REMOVED. The anchors follow the depth and the page camera of the block, also when a track animates them. They do not follow other animations or keyframes.
+
 ### addToCombination
 
 ```kotlin
@@ -594,7 +602,7 @@ Return all placeholder blocks in the current scene.
 abstract fun findAllProperties(block: DesignBlock): List<String>
 ```
 
-Get all available properties of a block.
+Get all available properties of a block. Each color property, such as "fill/color/value", comes with the float property "fill/color/value/alpha". It reads and writes the alpha of the color, from 0 to 1, and keeps the other components. A CMYK, spot or Gray color reads 1, and a write of another value fails with BLOCK.COLOR_ALPHA_UNSUPPORTED. On a text, a write of "fill/solid/color/alpha" sets the alpha of every run.
 
 ### findAllReferencedVariables
 
@@ -666,7 +674,7 @@ Find the blocks in the subtree of a block that use a color. The search reads the
 abstract fun findBlocksWithProperty(blocks: List<DesignBlock>, property: String): List<DesignBlock>
 ```
 
-Find the blocks of a list that a list call setting a property would take. Keeps each block that has the property and passes every check of that call: its scope, its variable binding and the checks of the setter of the property. A block that the list repeats is kept once. Scopes count only while the debug/enforceScopesInAPIs setting is on.
+Find the blocks of a list that a list call setting a property would take. Keeps each block that has the property and passes every check of that call: its scope, its variable binding and the checks of the setter of the property. A block that the list repeats is kept once. Scopes count only while the debug/enforceScopesInAPIs setting is on. For the alpha of a color property, such as "fill/color/value/alpha", it keeps only the blocks whose color is sRGB. A CMYK, spot or Gray color takes only an alpha of 1.
 
 ### findByKind
 
@@ -856,7 +864,7 @@ Get the background color of the given design block.
 abstract fun getBindableVariableType(block: DesignBlock, property: String): VariableType?
 ```
 
-Get the type of the variables that setVariableBinding binds to a property of a block. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". String variables bind to no property.
+Get the type of the variables that setVariableBinding binds to a property of a block. Color variables bind to color properties and number variables to float properties. Image variables bind only to "fill/image/imageFileURI", "fill/image/previewFileURI" and "fill/video/fileURI". Typeface variables bind only to "text/typeface" and "caption/typeface". String variables bind to no property. The alpha of a color property, such as "fill/color/value/alpha", is a float property, so it reports number variables.
 
 ### getBlendMode
 
@@ -1144,7 +1152,7 @@ Returns the block containing the fill properties of the given block. For example
 abstract fun getFloat(block: DesignBlock, property: String): Float
 ```
 
-Get the value of a float property of the given design block.
+Get the value of a float property of the given design block. The alpha of a color property, such as "fill/color/value/alpha", reads the alpha of that color, or 1 for a CMYK, spot or Gray color.
 
 ### getFontRequests
 
@@ -1867,6 +1875,30 @@ abstract fun getTextScriptStyles(block: DesignBlock, from: Int = -1, to: Int = -
 
 Returns the ordered list of unique script styles of the text in the selected range.
 
+### getTextStrokeColors
+
+```kotlin
+abstract fun getTextStrokeColors(block: DesignBlock, from: Int = -1, to: Int = -1): List<Color>
+```
+
+Returns the ordered unique list of stroke colors of the text in the selected range. Text that sets no stroke color of its own reports the block value ("stroke/color").
+
+### getTextStrokeEnabled
+
+```kotlin
+abstract fun getTextStrokeEnabled(block: DesignBlock, from: Int = -1, to: Int = -1): List<Boolean>
+```
+
+Returns the ordered unique list of stroke states of the text in the selected range. Text that sets no stroke state of its own reports the block value ("stroke/enabled").
+
+### getTextStrokeWidths
+
+```kotlin
+abstract fun getTextStrokeWidths(block: DesignBlock, from: Int = -1, to: Int = -1): List<Float>
+```
+
+Returns the ordered unique list of stroke widths of the text in the selected range. Text that sets no stroke width of its own reports the block value ("stroke/width").
+
 ### getTextTimings
 
 ```kotlin
@@ -1993,7 +2025,7 @@ Get the value of a uri property of the given design block.
 abstract fun getUsedColors(block: DesignBlock): List<Color>
 ```
 
-Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the children keep their order. Note that…
+Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the c…
 
 ### getVariableBinding
 
@@ -2001,7 +2033,7 @@ Get the distinct colors that a block and all its descendants use. The colors com
 abstract fun getVariableBinding(block: DesignBlock, property: String): String?
 ```
 
-Get the variable that a block property is bound to.
+Get the variable that a block property is bound to. The alpha of a color property, such as "fill/color/value/alpha", returns its number variable. Without one, it returns the color variable that sets the whole color.
 
 ### getVariantProperty
 
@@ -2090,7 +2122,7 @@ Check if the block has metadata associated with the key.
 abstract fun hasSameValue(blocks: List<DesignBlock>, property: String): Boolean
 ```
 
-Check whether every block of a list holds the same value of a property. A text block whose runs hold more than one font size (text/fontSize) or text color (fill/solid/color) counts as different, also as the only block of the list. An empty list holds the same value.
+Check whether every block of a list holds the same value of a property. A text block whose runs hold more than one font size (text/fontSize) or text color (fill/solid/color) counts as different, also as the only block of the list. So does a text whose runs hold more than one stroke state, color or width (stroke/enabled, stroke/color, stroke/width). A text compares the stroke that its letters draw. An empty list holds the same value.
 
 ### hasTransformAnchor
 
@@ -2589,6 +2621,14 @@ abstract fun onClicked(): Flow<DesignBlock>
 
 Subscribe to block click events. Note: DesignBlock is emitted at the end of the engine update if it has been clicked.
 
+### onScreenAnchorsChanged
+
+```kotlin
+abstract fun onScreenAnchorsChanged(): Flow<List<ScreenAnchorUpdate>>
+```
+
+Subscribe to the screen positions of the screen anchors. The flow emits at the end of each update in which an anchor moved or changed its state. It has one update for each of these anchors. A new collector gets all anchors at the end of the next update that has an anchor. An anchor whose block was destroyed comes once with the state ScreenAnchorUpdate.State.REMOVED, and then the engine ends it. Without a collector, the engine keeps it until the next collector gets it. A collector added after that does not get it, so an anchor that is missing from its first list has ended. With two subscribers, a subscriber that changes the scene can give the other one the newer updates first and the older o…
+
 ### onSelectionChanged
 
 ```kotlin
@@ -2697,6 +2737,14 @@ abstract fun removePageDurationSource(blocks: List<DesignBlock>)
 
 Remove the block as duration source block for the page. If a scene or page given set as block, it is deactivated for all blocks in the scene or page.
 
+### removeScreenAnchor
+
+```kotlin
+abstract fun removeScreenAnchor(anchor: ScreenAnchor)
+```
+
+Stop tracking a screen anchor. The subscribers get no update for it. Fails when the anchor does not exist. The engine also ends an anchor itself after it sent ScreenAnchorUpdate.State.REMOVED.
+
 ### removeSubshape
 
 ```kotlin
@@ -2747,7 +2795,7 @@ abstract fun removeVariableBinding(block: DesignBlock, property: String)
 abstract fun removeVariableBinding(blocks: List<DesignBlock>, property: String)
 ```
 
-Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound.
+Remove the variable binding of a block property. The property keeps its current value. Does nothing if the property is not bound. Removing the binding of the alpha of a bound color property, such as "fill/color/value/alpha", keeps the color bound. The current alpha becomes the own alpha of the block, also when the color variable set it. Removing the binding of the color keeps a binding of its alpha.
 
 ### replaceColor
 
@@ -2755,7 +2803,7 @@ Remove the variable binding of a block property. The property keeps its current 
 abstract fun replaceColor(block: DesignBlock, from: Color, to: Color)
 ```
 
-Replace a color everywhere getUsedColors finds it in a block and all its descendants. A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are "fill/change" for the fill, the text runs and the background color, "text/character" for the text run background colors, "stroke/change" for the stroke and its stroke fill, and "appearance/shadow". A property that a variable binds also keeps its color. Note that all writes form one undo step. A color that no block uses changes nothing and adds no undo step.
+Replace a color everywhere getUsedColors finds it in a block and all its descendants. A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are "fill/change" for the fill, the text runs and the background color, "text/character" for the text run background colors, "stroke/change" for the stroke, its stroke fill and the text run strokes, and "appearance/shadow". A property that a variable binds also keeps its color. Note that all writes form one undo step. A color that no block uses changes nothing and adds no undo step.
 
 ### replaceCustomShaderProgram
 
@@ -3464,7 +3512,7 @@ abstract fun setFloat(block: DesignBlock, property: String, value: Float)
 abstract fun setFloat(blocks: List<DesignBlock>, property: String, value: Float)
 ```
 
-Set a float property of the given design block to the given value.
+Set a float property of the given design block to the given value. The alpha of a color property, such as "fill/color/value/alpha", sets only the alpha of that color, from 0 to 1. A CMYK, spot or Gray color has no alpha, so any other value than 1 throws BLOCK.COLOR_ALPHA_UNSUPPORTED.
 
 ### setFontRequest
 
@@ -4040,7 +4088,7 @@ Set the cap geometry at the end of an open stroked path.
 abstract fun setStrokeFill(block: DesignBlock, fill: DesignBlock?)
 ```
 
-Paints the stroke of the given block with a fill block, for example a gradient, instead of the stroke color. Color, gradient, stripe and image fills are supported; video and pixel stream fills are rejected. An image covers the frame of the block and the part of the stroke outside it. The crop, the effects and the blur of the block apply only to its fill. Note: The previous stroke fill block is not destroyed automatically. The fill block may not be the block's own fill. A stroke color with alpha 0 still hides the stroke; the fill's own colors set the opacity otherwise. Required scope: "stroke/change"
+Paints the stroke of the given block with a fill block, for example a gradient, instead of the stroke color. Color, gradient, stripe and image fills are supported; video and pixel stream fills are rejected. An image covers the frame of the block and the part of the stroke outside it. The crop, the effects and the blur of the block apply only to its fill. Note: The previous stroke fill block is not destroyed automatically. The fill block may not be the block's own fill. A stroke color with alpha 0 still hides the stroke; the fill's own colors set the opacity otherwise. Note that on a text block, a fill clears the stroke color that letters set with setTextStrokeColor, so the fill paints the w…
 
 ### setStrokeOverprint
 
@@ -4365,6 +4413,42 @@ abstract fun setTextScriptStyle(blocks: List<DesignBlock>, scriptStyle: ScriptSt
 ```
 
 Sets the given script style for the selected range of text. Superscript and subscript text is scaled down and shifted off the regular baseline. The block properties "text/superscriptFontScale", "text/superscriptVerticalShift", "text/subscriptFontScale" and "text/subscriptVerticalShift" adjust the scale and shift. Required scope: "text/character"
+
+### setTextStrokeColor
+
+```kotlin
+abstract fun setTextStrokeColor(block: DesignBlock, color: Color, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextStrokeColor(blocks: List<DesignBlock>, color: Color)
+```
+
+Changes the stroke color of the text in the selected range to the given color. A range stroke overrides the block stroke color ("stroke/color") and the stroke fill. It is a solid color only. On a text block, a range over the whole text sets the block's "stroke/color" instead, and clears it on every letter. On a caption, a call without a range does so for every caption of its track that allows "stroke/change". A range on a caption changes only its letters. Note that a color for the whole text also removes the stroke fill of the block. Required scope: "stroke/change"
+
+### setTextStrokeEnabled
+
+```kotlin
+abstract fun setTextStrokeEnabled(block: DesignBlock, enabled: Boolean, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextStrokeEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
+Turns the stroke of the text in the selected range on or off. A range stroke overrides the block stroke ("stroke/enabled"): a range with its stroke on draws it even when the block stroke is off. On a text block, a range over the whole text sets the block's "stroke/enabled" instead, and clears it on every letter. On a caption, a call without a range does so for every caption of its track that allows "stroke/change". A range on a caption changes only its letters. Required scope: "stroke/change"
+
+### setTextStrokeWidth
+
+```kotlin
+abstract fun setTextStrokeWidth(block: DesignBlock, width: Float, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextStrokeWidth(blocks: List<DesignBlock>, width: Float)
+```
+
+Changes the stroke width of the text in the selected range to the given width. A range stroke width overrides the block stroke width ("stroke/width"). On a text block, a range over the whole text sets the block's "stroke/width" instead, and clears it on every letter. On a caption, a call without a range does so for every caption of its track that allows "stroke/change". A range on a caption changes only its letters. Required scope: "stroke/change"
 
 ### setTextTimings
 

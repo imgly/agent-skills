@@ -415,6 +415,30 @@ getType(key: string, options?: VariableOptions | null): VariableType
 
 **Returns:** The variable's type.
 
+### has()
+
+Check whether a layer holds a variable of any type.
+The call does not throw for a missing key. With a value set as the target, it returns true only
+when the set has its own value for the key.
+```javascript
+engine.variable.setString('name', 'Ada');
+const longNames = engine.variable.createValueSet('Long names');
+engine.variable.has('name', { target: { valueSet: longNames } }); // false
+engine.variable.setString('name', 'Maximiliane', { target: { valueSet: longNames } });
+engine.variable.has('name', { target: { valueSet: longNames } }); // true
+```
+
+```typescript
+has(key: string, options?: VariableOptions | null): boolean
+```
+
+**Parameters:**
+- `key` - The variable's key.
+- `options` - The layer to read. By default the value that the scene shows.
+
+**Returns:** Whether the layer holds a variable of this key. The call throws when the target names a
+value set that the scene does not have.
+
 ### findAllOfType()
 
 Get the keys of all variables of one type, of the scene or of the variables that wait for a scene.

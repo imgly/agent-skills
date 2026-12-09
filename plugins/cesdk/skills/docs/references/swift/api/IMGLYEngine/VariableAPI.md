@@ -137,6 +137,14 @@ Get a typeface variable. `key`
 
 Get the name of a value set. `set`
 
+### has(key:target:)
+
+```swift
+@MainActor func has(key: String, target: VariableTarget? = nil) throws -> Bool
+```
+
+Check whether a layer holds a variable of any type. The call does not throw for a missing key. `key`
+
 ### moveUses(key:to:)
 
 ```swift
