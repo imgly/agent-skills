@@ -529,6 +529,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/nextjs/colors/adjust-590d1e/)
 - [Grayscale](https://img.ly/docs/cesdk/dev/nextjs/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/nextjs/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/dev/nextjs/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/nextjs/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/dev/nextjs/fills-402ddc/)
@@ -560,6 +561,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/dev/nextjs/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/dev/nextjs/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/dev/nextjs/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/nextjs/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/dev/nextjs/animation-ce900c/)
 
@@ -709,6 +711,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 ## Pages Outside the Navigation
 
 - [Corner Pin](https://img.ly/docs/cesdk/dev/nextjs/animation/corner-pin-e8c5f8/)
+- [Batch Engine Calls](https://img.ly/docs/cesdk/dev/nextjs/concepts/batch-69bc33/)
 - [Auto Layout](https://img.ly/docs/cesdk/dev/nextjs/create-composition/auto-layout-c7e41a/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/dev/nextjs/equal-distance-snapping-e9d15a/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/nextjs/filters-and-effects/custom-shaders-3853ab/)

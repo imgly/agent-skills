@@ -409,6 +409,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/react-native/colors/adjust-590d1e/)
 - [Grayscale](https://img.ly/docs/cesdk/dev/react-native/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/react-native/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/dev/react-native/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/react-native/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/dev/react-native/fills-402ddc/)
@@ -440,6 +441,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/dev/react-native/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/dev/react-native/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/dev/react-native/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/react-native/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/dev/react-native/animation-ce900c/)
 

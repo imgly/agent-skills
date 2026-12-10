@@ -522,6 +522,24 @@ const val AUDIO_RESAMPLER_INIT_FAILED: String
 const val AUDIO_UNSUPPORTED_CODEC: String
 ```
 
+### BATCH_MALFORMED
+
+```kotlin
+const val BATCH_MALFORMED: String
+```
+
+### BATCH_REFERENCE_FAILED
+
+```kotlin
+const val BATCH_REFERENCE_FAILED: String
+```
+
+### BATCH_UNDO_IN_ONE_UNDO_STEP
+
+```kotlin
+const val BATCH_UNDO_IN_ONE_UNDO_STEP: String
+```
+
 ### BINDING_ASSET_PLATFORM_SOURCE_UNAVAILABLE
 
 ```kotlin
@@ -2836,6 +2854,12 @@ const val BLOCK_TRANSFORM_LOCKED_ROTATE: String
 
 ```kotlin
 const val BLOCK_TRANSFORM_LOCKED_SCALE: String
+```
+
+### BLOCK_TRANSFORM_LOCKED_SPREAD_RESIZE
+
+```kotlin
+const val BLOCK_TRANSFORM_LOCKED_SPREAD_RESIZE: String
 ```
 
 ### BLOCK_TRANSFORM_PARENT_CYCLE

@@ -956,6 +956,27 @@ The id of the [`textBackground(action:title:icon:isEnabled:isVisible:)`](../text
 
 Creates an [`InspectorBar.Button`](../button.md) that opens the text background sheet. `action`
 
+### Buttons.ID.textHighlight
+
+```swift
+static var textHighlight: EditorComponentID { get }
+```
+
+The id of the [`textHighlight(action:title:icon:isEnabled:isVisible:)`](../texthighlight(action:title:icon:isenabled:isvisible:).md) button.
+
+### Buttons.textHighlight(action:title:icon:isEnabled:isVisible:)
+
+```swift
+@MainActor static func textHighlight(action: @escaping InspectorBar.Context.To<Void> = { $0.eventHandler.send(.openSheet(type: .textHighlight())) }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
+      Text(.imgly.localized("ly_img_editor_inspector_bar_button_text_highlight"))
+    }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { TextHighlightIcon(id: $0.selection.block) }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = { context in
+      try (context.selection.type == .text || context.selection.type == .caption) &&
+        context.engine.block.isAllowedByScope(context.selection.block, key: "fill/change")
+    }) -> some InspectorBar.Item
+```
+
+Creates an [`InspectorBar.Button`](../button.md) that opens the text highlight sheet. `action`
+
 ### Buttons.ID.textOnPath
 
 ```swift

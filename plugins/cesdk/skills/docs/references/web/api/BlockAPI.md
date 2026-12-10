@@ -2,6 +2,8 @@
 
 ## Block Export
 
+Export blocks to various formats like images, videos, and audio.
+
 ### export()
 
 Exports a design block to a Blob.
@@ -215,6 +217,8 @@ and render visible content.
 
 ## Block Lifecycle
 
+Manage the complete lifecycle: create, find, duplicate, destroy, and serialize blocks.
+
 ### loadFromString()
 
 Loads blocks from a serialized string.
@@ -401,6 +405,9 @@ page. The call runs an internal update for a page slice on a page, also while
 `features/implicitUpdatesEnabled` is off.
 A block that a page slice owns gets its Percent position and size in design units in the copy.
 The copy does not follow the size of its page.
+With API scope enforcement enabled, an attached page slice uses its spread's `spread/pageCount` permission.
+Its own `lifecycle/duplicate` flag does not control this operation, also for a copy that is not attached to the
+parent.
 
 ```typescript
 duplicate(id: DesignBlockId, attachToParent?: boolean): DesignBlockId
@@ -422,6 +429,8 @@ Destroying a page slice runs an internal update.
 A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed
 (`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
 Destroying the scene removes each custom shader program that no remaining block uses.
+With API scope enforcement enabled, an attached page slice uses its spread's `spread/pageCount` permission.
+Its own `lifecycle/destroy` flag does not control this operation.
 
 ```typescript
 destroy(id: DesignBlockId): void
@@ -477,6 +486,8 @@ awaitDrawn(id: DesignBlockId, options?: AbortOptions): Promise<boolean>
   destroyed during the wait. It rejects when the block is invalid, or when the signal aborts.
 
 ## Block Fills
+
+Create, configure, and manage block fills, including solid colors, gradients, and images.
 
 ### createFill()
 
@@ -1034,6 +1045,8 @@ getAudioInfoFromVideo(videoFillBlock: DesignBlockId): AudioTrackInfo[]
 **Returns:** An array containing information about each audio track.
 
 ## Block Video
+
+Manage time-based media like video and audio, including playback, timing, and controls.
 
 ### createCaptionsFromURI()
 
@@ -1808,6 +1821,8 @@ setNativePixelBuffer(id: number, buffer: HTMLCanvasElement | HTMLVideoElement): 
 
 ## Block State
 
+Query the intrinsic state or identity of a block, such as its name, UUID, or lock status.
+
 ### getType()
 
 Gets the longhand type of a given block.
@@ -2005,6 +2020,8 @@ setState(id: DesignBlockId, state: BlockState): void
 
 ## Block Kind
 
+Get and set a block's 'kind' identifier for custom categorization.
+
 ### getKind()
 
 Gets the kind of a given block.
@@ -2143,6 +2160,8 @@ setVisible(id: DesignBlockId, visible: boolean): void
 
 ## Block Events
 
+Subscribe to user actions and state changes related to blocks.
+
 ### onSelectionChanged()
 
 Subscribes to changes in the selection. A pick, a change or the end of the active subshape of the selected block
@@ -2215,6 +2234,8 @@ onStateChanged(ids: DesignBlockId[], callback: (ids: DesignBlockId[]) => void): 
 **Returns:** A function to unsubscribe from the event.
 
 ## Block Groups
+
+Create and manage groups of blocks.
 
 ### isGroupable()
 
@@ -2323,6 +2344,8 @@ exitGroup(id: DesignBlockId): void
 
 ## Block Boolean Operations
 
+Combine multiple blocks into a single new block using boolean path operations.
+
 ### isCombinable()
 
 Checks if a set of blocks can be combined using a boolean operation.
@@ -2354,8 +2377,11 @@ block.
 the new vector path has the fill rule `NonZero`. So it draws as a compound shape in `Merge` mode.
 With the `editable` option, the new block is a combination. Its shape is a compound shape with a part for each
 block, bottom first, and `shape/compound/mode` holds the operation. A graphic gives its shape without its stroke.
-A text gives the vector path of its letters, and a line the vector path of its centre line. A part keeps no copy
-of its block, so `releaseCombination` gives each part back with the look of the combination.
+A text gives the vector path of its letters, and a line the vector path of its centre line. A part keeps the
+display names of its block: its name and its `fallback-name` metadata. `fallback-name` is the name that a block
+without a name shows, and the web editor sets it for a library asset. A text without `fallback-name` gives all its
+words on one line. A part keeps no other metadata, and not the kind or the look of its block. So
+`releaseCombination` gives each part back with the look of the combination.
 The new block draws the fill and the stroke of the prioritized block around the result. A line, or another
 block that draws its body with its stroke, gives its stroke and no fill. So the lines of a `Merge` draw as
 strokes. The frame of the new block fits the outline of the result, without its stroke. So an area that is cut
@@ -2426,13 +2452,14 @@ addToCombination(id: DesignBlockId, ids: DesignBlockId[]): DesignBlockId[]
 ### releaseCombination()
 
 Takes parts out of a combination and makes each a block again, where the part is on the canvas.
-Each part becomes the shape of a new block with the look of the combination. That block is a graphic, or an
-exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn
-at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that
-place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its
-centre line. An open part, such as a line, draws with a centre stroke. When the combination has no stroke, the
-block gets one in the first color of the fill. A nested combination becomes a combination with the size mode Auto
-on both axes. A nested combination whose last part leaves goes too.
+Each part becomes the shape of a new block with the look of the combination. The new block takes the display names
+of the part: its name and its `fallback-name` metadata. That block is a graphic, or an exclusion area for a
+combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves
+with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a
+text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part,
+such as a line, draws with a centre stroke. When the combination has no stroke, the block gets one in the first
+color of the fill. A nested combination becomes a combination with the size mode Auto on both axes. A nested
+combination whose last part leaves goes too.
 When no part stays, the combination is destroyed and the blocks take its place. So a combination without parts is
 destroyed, and the call returns no block. Otherwise the blocks go directly above it, and the combination keeps the
 parts that stay, also a single one. Its frame fits them on each axis whose size mode is Auto.
@@ -2506,7 +2533,8 @@ effects, the placeholder behavior and the time range. Otherwise the result is on
 stroke shape is filled with the stroke's fill, or with its color. A text shape is filled with what its first letter
 shows: its own color, or the gradient, image or video of the text. The fill shape keeps the crop and the fill mode
 of an image. The result takes the name, the visibility, the scopes and the in, loop and out animations of the
-block. It takes the parent and the sort order of the block, and the block is destroyed. The keyframes of the block
+block. It also takes the `fallback-name` metadata of the block, or the words of a text, as `combine` gives them to
+a part. It takes the parent and the sort order of the block, and the block is destroyed. The keyframes of the block
 and of its shape are not kept, and neither is a text animation. A combination cannot be converted. Flatten it
 first.
 Required scopes: "lifecycle/duplicate", "lifecycle/destroy".
@@ -2523,6 +2551,8 @@ convertToShape(id: DesignBlockId): DesignBlockId
 **Returns:** The new shape or group.
 
 ## Block Exploration
+
+Find blocks by properties like name, type, or kind.
 
 ### findByName()
 
@@ -2623,6 +2653,8 @@ findAllInExclusionAreas(): DesignBlockId[]
 **Returns:** A list of block ids that overlap an exclusion area, sorted ascending.
 
 ## Block Shapes
+
+Create and configure shape blocks and geometric forms.
 
 ### createShape()
 
@@ -2756,8 +2788,9 @@ removeSubshape(id: DesignBlockId, index: number): void
 ### replaceSubshape()
 
 Replaces a subshape of a compound shape, at any depth of nested compound shapes.
-The new subshape takes the index, the box and the placement with its keyframes. It also takes the name and the
-active state. The properties of the old outline, such as its corner radius, and its modifiers do not move. The old
+The new subshape takes the index, the box and the placement with its keyframes. It also takes the display names of
+the old subshape, its name and its `fallback-name` metadata, and the active state. The properties of the old
+outline, such as its corner radius, and its modifiers do not move. The old
 subshape is not destroyed. A shape has one owner, so the new subshape is detached from its previous block or
 compound shape.
 For the fill rule of a compound shape with a single part, see `releaseCombination`.
@@ -3023,6 +3056,8 @@ getComponentProperty(instance: DesignBlockId, name: string): string
 
 ## Block Appearance
 
+Control general appearance, including opacity, blend modes, flipping, and other visual properties.
+
 ### isClipped()
 
 Gets the clipped state of a block.
@@ -3040,6 +3075,7 @@ isClipped(id: DesignBlockId): boolean
 ### setClipped()
 
 Sets the clipped state of a block.
+Only pages and page slices clip. Clipping any other block type throws an error, and unclipping it succeeds.
 A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them.
 
 ```typescript
@@ -3048,7 +3084,7 @@ setClipped(id: DesignBlockId, clipped: boolean): void
 
 **Parameters:**
 - `id` - The block to update.
-- `clipped` - Whether the block should clips its contents to its frame.
+- `clipped` - Whether the block should clip its contents to its frame.
 
 ### getMatte()
 
@@ -3116,6 +3152,7 @@ With the setting `features/implicitUpdatesEnabled` off, the call updates only wh
 it reads has no layout yet, as right after an undo.
 It reads the block, the members of a group and each transform parent. That update also lays out
 every other pending change.
+A flip to the current value changes nothing and runs no update.
 The block is mirrored around the center of its frame, so its rendered bounds do not move. For a
 block without rotation, anchor or skew, turning the flip on moves `getPositionX` and
 `getFrameX` to the visual right edge (x + width). Turning it off moves them back.
@@ -3137,6 +3174,7 @@ With the setting `features/implicitUpdatesEnabled` off, the call updates only wh
 it reads has no layout yet, as right after an undo.
 It reads the block, the members of a group and each transform parent. That update also lays out
 every other pending change.
+A flip to the current value changes nothing and runs no update.
 The block is mirrored around the center of its frame, so its rendered bounds do not move. For a
 block without rotation, anchor or skew, turning the flip on moves `getPositionY` and
 `getFrameY` to the visual bottom edge (y + height). Turning it off moves them back.
@@ -3273,6 +3311,8 @@ isBackgroundColorEnabled(id: DesignBlockId): boolean
 **Returns:** True, if background is enabled.
 
 ## Block Animations
+
+Create and manage animations and timeline-based effects.
 
 ### setKeyframes()
 
@@ -3596,6 +3636,8 @@ getOutAnimation(id: DesignBlockId): DesignBlockId | null
 
 ## Block Layout
 
+Structure designs by positioning, sizing, layering, aligning, and distributing blocks.
+
 ### isTransformLocked()
 
 Gets the transform-locked state of a block.
@@ -3825,6 +3867,8 @@ isAlwaysOnBottom(id: DesignBlockId): boolean
 
 Brings a block to the front of its siblings.
 Updates the sorting order so that the given block has the highest sorting order.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 bringToFront(id: DesignBlockId): void
@@ -3837,6 +3881,8 @@ bringToFront(id: DesignBlockId): void
 
 Sends a block to the back of its siblings.
 Updates the sorting order so that the given block has the lowest sorting order.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 sendToBack(id: DesignBlockId): void
@@ -3849,6 +3895,8 @@ sendToBack(id: DesignBlockId): void
 
 Brings a block one layer forward.
 Updates the sorting order to be higher than its next sibling.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 bringForward(id: DesignBlockId): void
@@ -3861,6 +3909,8 @@ bringForward(id: DesignBlockId): void
 
 Sends a block one layer backward.
 Updates the sorting order to be lower than its previous sibling.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 sendBackward(id: DesignBlockId): void
@@ -3974,6 +4024,8 @@ A new width of a page with page slices goes to its last page slice on a horizont
 On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of
 the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with
 `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 engine.block.setWidth(block, 2.5, true);
 ```
@@ -4018,6 +4070,8 @@ A new height of a page with page slices goes to every page slice on a horizontal
 On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the
 DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails
 with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 engine.block.setHeight(block, 0.5);
 engine.block.setHeight(block, 2.5, true);
@@ -4322,8 +4376,9 @@ state, in the frame that the engine drew. The first position of a new anchor com
 next update. The engine does not save anchors with the scene, and undo does not change them.
 An anchor stays on its block when a loaded scene has that block. Otherwise it comes once with the state
 `Removed`.
-The anchors follow the depth and the page camera of the block, also when a track animates them. They do not
-follow other animations or keyframes.
+The anchors follow the depth and the page camera of the block, also when a track animates them. They follow its
+keyframes and other animations as the engine draws them, only in a scene without depth, corner pins or a page
+camera view. Otherwise they stay where the layout places the block, as the selection frame does.
 ```javascript
 // A button 8 units below the bottom center of a page.
 const anchor = engine.block.addScreenAnchor(page, 0.5, 1, 0, 8);
@@ -4414,6 +4469,8 @@ Resizes and positions a block to fill its parent.
 The crop values of the block are reset if it can be cropped. A block that follows a transform parent stops
 following it.
 A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
 fillParent(id: DesignBlockId): void
@@ -4432,6 +4489,8 @@ Full-page blocks still fill the spread. Other content uses one scale factor.
 It stays relative to the center of its page slice.
 A page slice returns an error, because its page sets its size.
 A spread with a zero width or height returns an error.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 const pages = engine.scene.getPages();
 engine.block.resizeContentAware(pages, width: 100.0, 100.0);
@@ -4463,6 +4522,8 @@ engine.block.scale(block, 2.0, 0.5, 0.5);
 ```
 Scaling a page slice changes its size, and the page places its page slices again.
 A scale of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
 scale(id: DesignBlockId, scale: number, anchorX?: number, anchorY?: number): void
@@ -4476,12 +4537,16 @@ scale(id: DesignBlockId, scale: number, anchorX?: number, anchorY?: number): voi
 
 ## Helper
 
+Convenient high-level functions that combine multiple operations into single, easy-to-use methods for common tasks like adding media, applying effects, and positioning blocks.
+
 ### setSize()
 
 Update a block's size.
 The size of a group is always Absolute: a group takes `width` and `height` in design units and no `sizeMode`.
 A group keeps its aspect ratio, so `height` decides its size.
 A width or a height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
 setSize(id: DesignBlockId, width: number, height: number, options?: {
@@ -4618,6 +4683,8 @@ moveToBackgroundTrack(block: DesignBlockId): void
 
 ## Block Hierarchies
 
+Manage parent-child relationships and the scene graph structure.
+
 ### getParent()
 
 Gets the parent of a block.
@@ -4719,6 +4786,15 @@ A camera can only be a child of its own scene, and it takes no children. A page 
 only be a child of a page with a rect shape. A video scene takes no page slice.
 A page slice that a block load or `duplicate` returns holds the blocks that it was saved
 with. The next update moves them onto the page, into the new place of the page slice.
+A page slice that is larger across the axis than the page slices of its new page resizes them and the page. A
+smaller one takes their size. So the call fails while a block that it resizes has a locked transform or does not
+allow the scope 'layer/resize'.
+The first page slice of a page gives the page its size across the axis, so the same holds for the page.
+With API scope enforcement enabled, adding a page slice requires `spread/pageCount` on its spread. Transferring a
+slice requires `spread/pageCount` on both spreads. Reordering or transferring a page requires `layer/move` on that
+page and on every page that it passes in the reading order of the book. A new page passes no page. A page that
+moves into or out of another page passes that page. A page that leaves the book passes every page of it.
+A block that holds a page, such as a group, passes the same pages as that page.
 For a scene that arranges its pages, the index counts the children without the camera.
 
 ```typescript
@@ -4739,6 +4815,15 @@ A camera can only be a child of its own scene, and it takes no children. A page 
 only be a child of a page with a rect shape. A video scene takes no page slice.
 A page slice that a block load or `duplicate` returns holds the blocks that it was saved
 with. The next update moves them onto the page, into the new place of the page slice.
+A page slice that is larger across the axis than the page slices of its new page resizes them and the page. A
+smaller one takes their size. So the call fails while a block that it resizes has a locked transform or does not
+allow the scope 'layer/resize'.
+The first page slice of a page gives the page its size across the axis, so the same holds for the page.
+With API scope enforcement enabled, adding a page slice requires `spread/pageCount` on its spread. Transferring a
+slice requires `spread/pageCount` on both spreads. Reordering or transferring a page requires `layer/move` on that
+page and on every page that it passes in the reading order of the book. A new page passes no page. A page that
+moves into or out of another page passes that page. A page that leaves the book passes every page of it.
+A block that holds a page, such as a group, passes the same pages as that page.
 
 ```typescript
 appendChild(parent: DesignBlockId, child: DesignBlockId): void
@@ -4749,6 +4834,8 @@ appendChild(parent: DesignBlockId, child: DesignBlockId): void
 - `child` - The child to insert. Can be an existing child of `parent`.
 
 ## Block Properties
+
+Get and set any block property by name using low-level, generic accessors.
 
 ### setVariableBinding()
 
@@ -5284,6 +5371,8 @@ Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` whe
 engine.block.setEnum(text, 'text/horizontalAlignment', 'Center');
 engine.block.setEnum(text, 'text/verticalAlignment', 'Center');
 ```
+With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each
+of its page slices.
 
 ```typescript
 setEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T, value: BlockEnumType[T]): void
@@ -5366,6 +5455,8 @@ selectBlocksInScreenRect(x: number, y: number, width: number, height: number, ad
 
 ## Block Utils
 
+Check block capabilities like alignability or distributability.
+
 ### isAlignable()
 
 Checks if a set of blocks can be aligned.
@@ -5395,6 +5486,8 @@ isDistributable(ids: DesignBlockId[]): boolean
 **Returns:** Whether the blocks can be distributed.
 
 ## Block Crop
+
+Crop, scale, translate, and transform block content.
 
 ### supportsCrop()
 
@@ -5722,6 +5815,8 @@ canRevertToOriginalRatio(id: DesignBlockId): boolean
 sourceSet, video not yet decoded, or unsupported fill type).
 
 ## Block Effects
+
+Create, manage, and apply various visual effects to blocks.
 
 ### setCustomShaderProgram()
 
@@ -6122,6 +6217,8 @@ removeModifier(id: DesignBlockId, index: number): void
 
 ## Block Masks
 
+Cut blocks down to the shapes of their masks.
+
 ### createMask()
 
 Creates a new mask block.
@@ -6207,6 +6304,8 @@ removeMask(id: DesignBlockId, index: number): void
 - `index` - The index of the mask.
 
 ## Block Blur
+
+Apply and configure blur effects on blocks.
 
 ### createBlur()
 
@@ -6321,6 +6420,8 @@ isBlurEnabled(id: DesignBlockId): boolean
 **Returns:** True, if the blur is enabled. False otherwise.
 
 ## Block Strokes
+
+Control stroke appearance, including color, width, style, and position.
 
 ### supportsStroke()
 
@@ -6726,6 +6827,8 @@ Captions are not.
 
 ## Block Drop Shadow
 
+Configure drop shadow effects, including blur, color, and offset.
+
 ### supportsDropShadow()
 
 Checks if a block supports a drop shadow.
@@ -6923,6 +7026,8 @@ getDropShadowClip(id: DesignBlockId): boolean
 
 ## Block Cutout
 
+Create cutout operations and path-based modifications.
+
 ### createCutoutFromBlocks()
 
 Creates a cutout block from the contours of other blocks.
@@ -6969,6 +7074,8 @@ createCutoutFromOperation(ids: DesignBlockId[], op: CutoutOperation): DesignBloc
 **Returns:** The newly created block or an error.
 
 ## Block Text
+
+Create, edit, and style text content.
 
 ### replaceText()
 
@@ -8506,6 +8613,8 @@ findBlocksByColor(id: DesignBlockId, color: Color): DesignBlockId[]
 
 ## Block Placeholder
 
+Manage placeholder functionality, controls, and behavior.
+
 ### setPlaceholderEnabled()
 
 Enables or disables the placeholder function for a block.
@@ -8732,6 +8841,8 @@ removeMetadata(id: DesignBlockId, key: string): void
 
 ## Block Scopes
 
+Manage permissions and capabilities per block.
+
 ### setScopeEnabled()
 
 Enables or disables a scope for a block.
@@ -8739,6 +8850,13 @@ Enables or disables a scope for a block.
 // Allow the user to move the image block.
 engine.block.setScopeEnabled(image, 'layer/move', true);
 ```
+The `spread/pageCount` scope belongs to a spread. A block that a Creator makes has it disabled. A scene from an
+older engine sets it to the block's `editor/managePages` value. `layer/move` on a page or page slice keeps its
+place in the reading order of the book. No move takes another page past it. The reading order lists the pages of
+the book, with the page slices of a spread at the place of the spread. Adding, duplicating or deleting a page
+passes no page. A page that moves into or out of another page passes that page. A page that leaves the book passes
+every page of it. `layer/resize` on a spread also sets its row or column layout. A global `Allow` of either scope
+also unlocks these.
 
 ```typescript
 setScopeEnabled(id: DesignBlockId, key: Scope, enabled: boolean): void
@@ -8773,6 +8891,11 @@ Checks if an operation is allowed by a block's scopes.
 // This will return true when the global scope is set to 'Defer'.
 engine.block.isAllowedByScope(image, 'layer/move');
 ```
+For attached page slices, lifecycle queries use the containing spread's `spread/pageCount` permission.
+The query reports effective permissions even when API scope enforcement is disabled.
+A global lifecycle `Deny` still blocks a slice. `Allow` does not bypass its spread's `spread/pageCount`
+permission.
+`layer/resize` on a spread also requires it on each page slice of the spread.
 
 ```typescript
 isAllowedByScope(id: DesignBlockId, key: Scope): boolean

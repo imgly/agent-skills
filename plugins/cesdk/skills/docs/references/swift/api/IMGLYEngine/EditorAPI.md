@@ -143,7 +143,7 @@ Delete the currently selected path segment, as one undo step. Nothing is selecte
 @MainActor func deleteVectorNode() throws
 ```
 
-Delete the currently selected vector node from the path.
+Delete the currently selected vector node from the path. A path that the delete leaves with fewer than two nodes goes. The last path of the edited shape keeps its two nodes. A text baseline has one path, so it keeps its two nodes too.
 
 ### destroyBuffer(url:)
 
@@ -892,6 +892,14 @@ Remove multiple upscale constraint scopes at once. `scopes`
 ```
 
 Remove the scene-wide default upscale constraint.
+
+### reverseVectorPathDirection()
+
+```swift
+@MainActor func reverseVectorPathDirection() throws
+```
+
+Reverse the direction of the path in vector edit mode, as one undo step. The points of the path stay. Only the overlaps that the fill rule `NonZero` fills, the dashes, the caps of the line and the modifiers `trim` and `zigzag` change. The call reverses each contour with a selected anchor, control point or segment. Without a selection, it reverses every contour. A closed contour keeps its start point. The selection stays on the same points, and a path that is being drawn goes on at the same point. The keyframes of the animation track `shape/vector_path/path` hold the first contour. So when the call reverses that contour, it reverses the track too, in the same undo step. On a text baseline, t…
 
 ### selectAllVectorNodes()
 

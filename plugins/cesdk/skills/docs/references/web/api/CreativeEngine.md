@@ -110,6 +110,77 @@ unstable_setExportInactivityTimeout(timeout: number): void
 **Parameters:**
 - `timeout` - Timeout in milliseconds (default: 10 000)
 
+## Core APIs
+
+### batch<R>()
+
+Runs many engine calls in one call into the engine, which costs less than calling each one on its own.
+The callback queues operations on its `batch` argument, with the names and arguments of the single calls, and
+returns their results in any shape: one result, an array or an object. The batch runs the operations in order,
+so a later one sees the effect of an earlier one, and gives the same results, events and undo history as the
+single calls, unless `options.oneUndoStep` records it as one undo step. An operation can take the block that an
+earlier operation returns.
+```javascript
+const [type, x] = engine.batch((batch) => {
+  const block = batch.block.create('graphic');
+  batch.block.appendChild(page, block);
+  batch.block.setPositionX(block, 100);
+  return [batch.block.getType(block), batch.block.getPositionX(block)];
+});
+```
+
+```typescript
+batch<R>(build: (batch: BatchBuilder<Color>) => R, options?: BatchOptions): BatchValues<R>
+```
+
+**Parameters:**
+- `build` - Queues the operations. It runs once, before any operation runs, so it cannot read a result.
+- `options` - `oneUndoStep: true` records the whole batch as one undo step.
+
+**Returns:** The value that `build` returns, with each operation result replaced by its value.
+
+### batchSettled<R>()
+
+Runs many engine calls in one call into the engine, as `batch` does, and continues after a failed operation.
+Each operation result becomes `{ status: 'fulfilled', value }` or `{ status: 'rejected', reason }`, in the shape
+of `Promise.allSettled`, as single calls that each catch their error would give.
+
+```typescript
+batchSettled<R>(build: (batch: BatchBuilder<Color>) => R, options?: BatchOptions): BatchSettledValues<R>
+```
+
+**Parameters:**
+- `build` - Queues the operations, as for `batch`.
+- `options` - The options, as for `batch`.
+
+**Returns:** The value that `build` returns, with each operation result replaced by its outcome.
+
+### prepareBatch<R>()
+
+Encodes the operations of a batch once, for many runs with new arguments, which costs less than `batch` for each
+run.
+The callback queues operations as the callback of `batch` does. Instead of a value, an argument can take a
+placeholder of `params`, such as `params.number(0)`, which each run replaces with its argument at that index. The
+callback runs once, here, so it must not branch on a placeholder.
+```javascript
+const move = engine.prepareBatch((batch, params) => {
+  batch.block.setPositionX(params.block(0), params.number(1));
+  return batch.block.getPositionY(params.block(0));
+});
+const y = move.run([block, 100]);
+move.dispose();
+```
+
+```typescript
+prepareBatch<R>(build: (batch: BatchBuilder<Color>, params: BatchParameters) => R, options?: BatchOptions): PreparedBatch<R>
+```
+
+**Parameters:**
+- `build` - Queues the operations, as for `batch`, with placeholders from `params`.
+- `options` - `oneUndoStep: true` records each run as one undo step.
+
+**Returns:** The prepared batch. Each run gives the same results, events and undo history as the single calls.
+
 ## Asset Sources
 
 ### addDefaultAssetSources() *(deprecated)*

@@ -979,6 +979,15 @@ fun InspectorBar.Button.rememberTextBackground(builder: AbstractButtonBuilder<Te
 
 A composable helper function that creates and remembers an Button that opens text background options sheet via EditorEvent.Sheet.Open. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
 
+### rememberTextHighlight
+
+```kotlin
+@Composable
+fun InspectorBar.Button.rememberTextHighlight(builder: AbstractButtonBuilder<TextHighlightItemScope>.() -> Unit = {}): Button<TextHighlightItemScope>
+```
+
+A composable helper function that creates and remembers an Button that opens text highlight sheet via EditorEvent.Sheet.Open. Outside text editing, the sheet highlights the whole text of the selected block. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
+
 ### rememberTextLibrary
 
 ```kotlin
@@ -1384,6 +1393,14 @@ val InspectorBar.Button.Id.textBackground: EditorComponentId
 ```
 
 The id of the inspector bar button returned by InspectorBar.Button.rememberTextBackground.
+
+### textHighlight
+
+```kotlin
+val InspectorBar.Button.Id.textHighlight: EditorComponentId
+```
+
+The id of the inspector bar button returned by InspectorBar.Button.rememberTextHighlight.
 
 ### textLibrary
 

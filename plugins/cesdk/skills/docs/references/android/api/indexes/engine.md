@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 425 generated API digests.
+Complete catalog of 438 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -75,6 +75,18 @@ Complete catalog of 425 generated API digests.
 - [AudioFromVideoOptions](<../engine/ly.img.engine/-audio-from-video-options.md>) — `ly.img.engine`
 - [AudioThumbnailResult](<../engine/ly.img.engine/-audio-thumbnail-result.md>) — `ly.img.engine`
 - [AudioTrackInfo](<../engine/ly.img.engine/-audio-track-info.md>) — `ly.img.engine`
+- [Batch](<../engine/ly.img.engine/-batch.md>) — `ly.img.engine`
+- [BatchBlockOperations](<../engine/ly.img.engine/-batch-block-operations.md>) — `ly.img.engine`
+- [BatchEditorOperations](<../engine/ly.img.engine/-batch-editor-operations.md>) — `ly.img.engine`
+- [BatchParam](<../engine/ly.img.engine/-batch-param.md>) — `ly.img.engine`
+- [BatchParams](<../engine/ly.img.engine/-batch-params.md>) — `ly.img.engine`
+- [BatchResult](<../engine/ly.img.engine/-batch-result.md>) — `ly.img.engine`
+- [BatchSceneOperations](<../engine/ly.img.engine/-batch-scene-operations.md>) — `ly.img.engine`
+- [BatchSettled](<../engine/ly.img.engine/-batch-settled.md>) — `ly.img.engine`
+- [BatchSettled.Fulfilled](<../engine/ly.img.engine/-batch-settled/-fulfilled.md>) — `ly.img.engine`
+- [BatchSettled.Rejected](<../engine/ly.img.engine/-batch-settled/-rejected.md>) — `ly.img.engine`
+- [BatchSettled.Skipped](<../engine/ly.img.engine/-batch-settled/-skipped.md>) — `ly.img.engine`
+- [BatchValue](<../engine/ly.img.engine/-batch-value.md>) — `ly.img.engine`
 - [BlendMode](<../engine/ly.img.engine/-blend-mode.md>) — `ly.img.engine`
 - [BlockApi](<../engine/ly.img.engine/-block-api.md>) — `ly.img.engine`
 - [BlockClick](<../engine/ly.img.engine/-block-click.md>) — `ly.img.engine`
@@ -298,6 +310,7 @@ Complete catalog of 425 generated API digests.
 - [PdfXConformance](<../engine/ly.img.engine/-pdf-x-conformance.md>) — `ly.img.engine`
 - [PointerType](<../engine/ly.img.engine/-pointer-type.md>) — `ly.img.engine`
 - [PositionMode](<../engine/ly.img.engine/-position-mode.md>) — `ly.img.engine`
+- [PreparedBatch](<../engine/ly.img.engine/-prepared-batch.md>) — `ly.img.engine`
 - [ProfileColorSpace](<../engine/ly.img.engine/-profile-color-space.md>) — `ly.img.engine`
 - [ProfileRole](<../engine/ly.img.engine/-profile-role.md>) — `ly.img.engine`
 - [ProfileSlot](<../engine/ly.img.engine/-profile-slot.md>) — `ly.img.engine`

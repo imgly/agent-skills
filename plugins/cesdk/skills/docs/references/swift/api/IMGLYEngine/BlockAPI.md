@@ -87,7 +87,7 @@ Align multiple blocks vertically within their bounding box or a single block to 
 @MainActor func appendChild(to parent: DesignBlockID, child: DesignBlockID) throws
 ```
 
-Appends a new or existing child to a block’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: “editor/add” `parent`
+Appends a new or existing child to a block’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. A page slice that is larger across the axis than the page slices of its new page resizes them and the page. A smaller one takes their size. S…
 
 ### appendEffect(_:effectID:)
 
@@ -157,7 +157,7 @@ Updates the sorting order of this block and all of its superjacent siblings so t
 @MainActor func bringForward(_ id: DesignBlockID) throws
 ```
 
-Updates the sorting order of this block and all of its superjacent siblings so that the given block has a higher sorting order than the next superjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. `id`
+Updates the sorting order of this block and all of its superjacent siblings so that the given block has a higher sorting order than the next superjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it passes. `id`
 
 ### bringToFront(_:)-4u119
 
@@ -173,7 +173,7 @@ Updates the sorting order of this block and all of its manually created siblings
 @MainActor func bringToFront(_ id: DesignBlockID) throws
 ```
 
-Updates the sorting order of this block and all of its manually created siblings so that the given block has the highest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. `id`
+Updates the sorting order of this block and all of its manually created siblings so that the given block has the highest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it passes. `id`
 
 ### canRevertToOriginalRatio(_:)
 
@@ -469,7 +469,7 @@ Creates a new transition, fails if type is unknown. Its `transition/overlap` val
 @MainActor func destroy(_ id: DesignBlockID) throws
 ```
 
-Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. The last page slice of a page keeps them. Destroying a page slice that is not the last one runs an internal update. A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed (`BLOCK.INSTANCE_STRUCTURE_LOCKED`). Destroying the scene removes each custom shader program that no remaining block uses. Required scope: “lifecycle/destroy” `id`
+Destroys a block. A page slice destroys the blocks that it owns on its page, without a check of their scopes, as a page destroys its children. The last page slice of a page keeps them. Destroying a page slice that is not the last one runs an internal update. A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed (`BLOCK.INSTANCE_STRUCTURE_LOCKED`). Destroying the scene removes each custom shader program that no remaining block uses. Required scope: “lifecycle/destroy”, except for an attached page slice. With API scope enforcement enabled, an attached page slice uses its spread’s `spread/pageCount` permission. Its own `lifecycle/destroy` flag does no…
 
 ### destroy(_:)-xj8l
 
@@ -525,7 +525,7 @@ Duplicate every block of a list, all or nothing. Checks every block before the f
 @MainActor func duplicate(_ id: DesignBlockID, attachToParent: Bool = true) throws -> DesignBlockID
 ```
 
-Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: “lifecycle/duplicate” If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page, also while `features/implicitUpdatesEnabled` is off. A block that a page slice owns…
+Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: “lifecycle/duplicate”, except for an attached page slice. If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page, also while `features/implicitUpdatesEnabled` is…
 
 ### enterGroup(_:)
 
@@ -677,7 +677,7 @@ Exports a design block element as a file of the given mime type. The export of a
 @MainActor func fillParent(_ id: DesignBlockID) throws
 ```
 
-Resize and position a block to entirely fill its parent block. The crop values of the block, except for the flip and crop rotation, are reset if it can be cropped. If the size of the block’s fill is unknown, the content fill mode is changed from `Crop` to `Cover` to prevent invalid crop values. A block that follows a transform parent stops following it. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. Required scope: “layer/move” `id`
+Resize and position a block to entirely fill its parent block. The crop values of the block, except for the flip and crop rotation, are reset if it can be cropped. If the size of the block’s fill is unknown, the content fill mode is changed from `Crop` to `Cover` to prevent invalid crop values. A block that follows a transform parent stops following it. A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. Required scope: “layer/move” `id`
 
 ### fillParent(_:)-9w550
 
@@ -2315,7 +2315,7 @@ Returns whether a block has its own anchor. Setting `transform/anchor/x` or `tra
 @MainActor func insertChild(into parent: DesignBlockID, child: DesignBlockID, at index: Int) throws
 ```
 
-Insert a new or existing child at a certain position in the parent’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. Required scope: “editor/add” For a scene that arranges its pages, the index counts the children without the camera. `…
+Insert a new or existing child at a certain position in the parent’s children. A move fails when it would put a block with a matte inside its matte source, or on another page than its source. A camera can only be a child of its own scene, and it takes no children. A page slice takes no children, and it can only be a child of a page with a rect shape. A video scene takes no page slice. A page slice that a block load or `duplicate(_:attachToParent:)` returns holds the blocks that it was saved with. The next update moves them onto the page, into the new place of the page slice. A page slice that is larger across the axis than the page slices of its new page resizes them and the page. A smaller…
 
 ### insertEffect(_:effectID:index:)
 
@@ -2379,7 +2379,7 @@ Confirms that a given set of blocks can be aligned. A page slice cannot be align
 @MainActor func isAllowedByScope(_ id: DesignBlockID, key: String) throws -> Bool
 ```
 
-Check if a scope is allowed for a given block. `id`
+Check if a scope is allowed for a given block. For attached page slices, lifecycle queries use the containing spread’s `spread/pageCount` permission. The query reports effective permissions even when API scope enforcement is disabled. A global lifecycle `Deny` still blocks a slice. `Allow` does not bypass its spread’s `spread/pageCount` permission. `layer/resize` on a spread also requires it on each page slice of the spread. `id`
 
 ### isAlwaysOnBottom(_:)
 
@@ -2739,7 +2739,7 @@ Merges a caption with the caption before it in its parent. The merged text is th
 @MainActor func movePageSliceIntoPage(_ pageOrPageSlice: DesignBlockID, page: DesignBlockID, index: Int, options: MovePageSliceOptions = .init()) throws -> DesignBlockID
 ```
 
-Moves a page without page slices, or a page slice of another page, into a page with page slices. The content of the moved page or page slice moves along and keeps its ids. A moved page slice keeps its id. A page becomes a new page slice, and its id becomes invalid. The page slice keeps its size along the axis of `page` and takes the shared size across it. The moved content is placed above the content of `page`, in its own order. When the move takes the last page slice of its page, that page stays as an empty page without page slices. The move fails when a content block would change the page slice that owns it. The moved page or page slice keeps its shape, its effects, its blur and its drop…
+Moves a page without page slices, or a page slice of another page, into a page with page slices. The content of the moved page or page slice moves along and keeps its ids. A moved page slice keeps its id. A page becomes a new page slice, and its id becomes invalid. The page slice keeps its size along the axis of `page` and takes the shared size across it. A move that changes the size of the moved block fails while that block has a locked transform. It also fails while that block does not allow the scope “layer/resize”. The moved content is placed above the content of `page`, in its own order. When the move takes the last page slice of its page, that page stays as an empty page without page…
 
 ### movePageSliceOutOfPage(_:index:options:)
 
@@ -2851,7 +2851,7 @@ Register a GLSL ES program at runtime. An existing ID causes an error. Definitio
 @MainActor func releaseCombination(_ id: DesignBlockID, parts: [DesignBlockID]? = nil) throws -> [DesignBlockID]
 ```
 
-Takes parts out of a combination and makes each a block again, where the part is on the canvas. Each part becomes the shape of a new block with the look of the combination. That block is a graphic, or an exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part, such as a line, draws with a centre stroke. When the combination has no stroke, the block gets one in the first color of the fil…
+Takes parts out of a combination and makes each a block again, where the part is on the canvas. Each part becomes the shape of a new block with the look of the combination. The new block takes the display names of the part: its name and its `fallback-name` metadata. That block is a graphic, or an exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part, such as a line, draws with a centr…
 
 ### removeCustomShaderProgram(_:)
 
@@ -2939,7 +2939,7 @@ Remove the block as duration source block for the page. If a scene or page is gi
 @MainActor func removeScreenAnchor(_ anchor: ScreenAnchor) throws
 ```
 
-Stop tracking a screen anchor. The subscribers get no update for it. `anchor`
+Stop tracking a screen anchor. The engine sends no update for it after the call. A task that reads [`onScreenAnchorsChanged`](onscreenanchorschanged.md) can still get a batch that the engine sent before the call, so ignore the updates of an anchor that you removed. `anchor`
 
 ### removeSubshape(_:index:)
 
@@ -3107,7 +3107,7 @@ Removes all overrides of every instance of a list, all or nothing. Checks every 
 @MainActor func resizeContentAware(_ ids: [DesignBlockID], width: Float, height: Float) throws
 ```
 
-Resize all blocks to the given size. The content of the blocks is automatically adjusted to fit the new dimensions. A page with page slices scales every page slice by one factor. Full-page blocks still fill the spread. Other content uses one scale factor. It stays relative to the center of its page slice. A page slice returns an error, because its page sets its size. A spread with a zero width or height returns an error. Required scope: “layer/resize” `ids`
+Resize all blocks to the given size. The content of the blocks is automatically adjusted to fit the new dimensions. A page with page slices scales every page slice by one factor. Full-page blocks still fill the spread. Other content uses one scale factor. It stays relative to the center of its page slice. A page slice returns an error, because its page sets its size. A spread with a zero width or height returns an error. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. Required scope: “layer/resize” `ids`
 
 ### saveToArchive(blocks:)
 
@@ -3131,7 +3131,7 @@ Saves the given blocks into a string. If given the root of a block hierarchy, e.
 @MainActor func scale(_ id: DesignBlockID, to scale: Float, anchorX: Float = 0, anchorY: Float = 0) throws
 ```
 
-Scales the block and all of its children proportionally around the specified relative anchor point. This updates the position, size and style properties (e.g. stroke width) of the block and its children. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, every child of it and each transform parent. That update also lays out every other pending change. Scaling a page slice changes its size, and the page places its page slices again. Required scope: “layer/resize” `id`
+Scales the block and all of its children proportionally around the specified relative anchor point. This updates the position, size and style properties (e.g. stroke width) of the block and its children. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, every child of it and each transform parent. That update also lays out every other pending change. Scaling a page slice changes its size, and the page places its page slices again. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not all…
 
 ### scale(_:to:anchorX:anchorY:)-6h5jv
 
@@ -3187,7 +3187,7 @@ Updates the sorting order of this block and all of its manually created and subj
 @MainActor func sendBackward(_ id: DesignBlockID) throws
 ```
 
-Updates the sorting order of this block and all of its manually created and subjacent siblings so that the given block will have a lower sorting order than the next subjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. `id`
+Updates the sorting order of this block and all of its manually created and subjacent siblings so that the given block will have a lower sorting order than the next subjacent sibling. If the block is parented to a track, it is first moved up in the hierarchy. Empty tracks and empty groups are passed by. With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it passes. `id`
 
 ### sendToBack(_:)-4n3o9
 
@@ -3203,7 +3203,7 @@ Updates the sorting order of this block and all of its manually created siblings
 @MainActor func sendToBack(_ id: DesignBlockID) throws
 ```
 
-Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. `id`
+Updates the sorting order of this block and all of its manually created siblings so that the given block has the lowest sorting order. If the block is parented to a track, it is first moved up in the hierarchy. With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it passes. `id`
 
 ### separateAudio(_:options:)
 
@@ -3381,7 +3381,7 @@ Moves the start of a caption and keeps its end, as a trim of the start does. Eac
 @MainActor func setClipped(_ id: DesignBlockID, clipped: Bool) throws
 ```
 
-Update a block’s clipped state. A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them. Required scope: “layer/clipping” `id`
+Update a block’s clipped state. Only pages and page slices clip. Clipping any other block type throws an error, and unclipping it succeeds. A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them. Required scope: “layer/clipping” `id`
 
 ### setClipped(_:clipped:)-4r8up
 
@@ -3797,7 +3797,7 @@ Set an enum property of the given design block to the given value. Applies to ev
 @MainActor func setEnum(_ id: DesignBlockID, property: String, value: String) throws
 ```
 
-Set an enum property of the given design block to the given value. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. `id`
+Set an enum property of the given design block to the given value. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each of its page slices. `id`
 
 ### setFill(_:fill:)
 
@@ -3869,7 +3869,7 @@ Update a block’s horizontal flip. Applies to every block of a list, all or not
 @MainActor func setFlipHorizontal(_ id: DesignBlockID, flip: Bool) throws
 ```
 
-Update a block’s horizontal flip. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves `getPositionX(_:)` and `getFrameX(_:)` to the visual right edge (x + width). Turning it off moves them back. `getGlobalBoundingBoxX(_:)` stays the same. Required scope: “layer/flip” `id`
+Update a block’s horizontal flip. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. A flip to the current value changes nothing and runs no update. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves `getPositionX(_:)` and `getFrameX(_:)` to the visual right edge (x + width). Turning it off moves them back. `getGlobalBoundingBoxX(_:)` stays the same. Required scope…
 
 ### setFlipVertical(_:flip:)-2wiwv
 
@@ -3877,7 +3877,7 @@ Update a block’s horizontal flip. With the setting `features/implicitUpdatesEn
 @MainActor func setFlipVertical(_ id: DesignBlockID, flip: Bool) throws
 ```
 
-Update a block’s vertical flip. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves `getPositionY(_:)` and `getFrameY(_:)` to the visual bottom edge (y + height). Turning it off moves them back. `getGlobalBoundingBoxY(_:)` stays the same. Required scope: “layer/flip” `id`
+Update a block’s vertical flip. With the setting `features/implicitUpdatesEnabled` off, the call updates only when a block that it reads has no layout yet, as right after an undo. It reads the block, the members of a group and each transform parent. That update also lays out every other pending change. A flip to the current value changes nothing and runs no update. The block is mirrored around the center of its frame, so its rendered bounds do not move. For a block without rotation, anchor or skew, turning the flip on moves `getPositionY(_:)` and `getFrameY(_:)` to the visual bottom edge (y + height). Turning it off moves them back. `getGlobalBoundingBoxY(_:)` stays the same. Required scope…
 
 ### setFlipVertical(_:flip:)-6g8vp
 
@@ -3957,7 +3957,7 @@ Set a gradient color stops property of the given design block. `id`
 @MainActor func setHeight(_ id: DesignBlockID, value: Float, maintainCrop: Bool = false) throws
 ```
 
-Update a block’s height and optionally maintain the crop. A height in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise…
+Update a block’s height and optionally maintain the crop. A height in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new height of a page with page slices goes to every page slice on a horizontal axis. On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. If the crop is mainta…
 
 ### setHeight(_:value:maintainCrop:)-67hgo
 
@@ -5317,7 +5317,7 @@ Set the audio volume of each block. Applies to every block of a list, all or not
 @MainActor func setWidth(_ id: DesignBlockID, value: Float, maintainCrop: Bool = false) throws
 ```
 
-Update a block’s width and optionally maintain the crop. A width in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. If the crop is maintained, the crop values will be automatically adjusted. The content fill mode `Cover` is only kept if the `features/transformEditsRetainCoverMode` setting is enabled, otherwise it wi…
+Update a block’s width and optionally maintain the crop. A width in the mode `.auto` of a block with a compound shape stretches the shape. The mode stays `.auto`. A new width of a page with page slices goes to its last page slice on a horizontal axis. On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. If the crop is maintained,…
 
 ### setWidth(_:value:maintainCrop:)-7b3s1
 

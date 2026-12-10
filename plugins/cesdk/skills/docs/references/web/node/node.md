@@ -314,6 +314,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/node/colors/adjust-590d1e/)
 - [Grayscale](https://img.ly/docs/cesdk/dev/node/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/node/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/dev/node/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/node/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/dev/node/fills-402ddc/)
@@ -345,6 +346,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/dev/node/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/dev/node/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/dev/node/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/node/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/dev/node/animation-ce900c/)
 
@@ -452,6 +454,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Batch Engine Calls](https://img.ly/docs/cesdk/dev/node/concepts/batch-69bc33/)
 - [Add Music](https://img.ly/docs/cesdk/dev/node/create-audio/audio/add-music-5b182c/)
 - [Add Sound Effects](https://img.ly/docs/cesdk/dev/node/create-audio/audio/add-sound-effects-9e984e/)
 - [Adjust Audio Playback Speed](https://img.ly/docs/cesdk/dev/node/create-audio/audio/adjust-speed-908d57/)
@@ -459,7 +462,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Fade Audio In and Out](https://img.ly/docs/cesdk/dev/node/create-audio/audio/fade-a4d7e2/)
 - [Loop Audio](https://img.ly/docs/cesdk/dev/node/create-audio/audio/loop-937be7/)
 - [Auto Layout](https://img.ly/docs/cesdk/dev/node/create-composition/auto-layout-c7e41a/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/node/filters-and-effects/custom-shaders-3853ab/)
 - [Node.js - AWS ECS on Fargate](https://img.ly/docs/cesdk/dev/node/get-started/cloud-aws-ecs-fargate-cldecs/)
 - [Node.js - Azure Container Apps](https://img.ly/docs/cesdk/dev/node/get-started/cloud-azure-container-apps-cldazr/)
 - [Node.js - Google Cloud Run](https://img.ly/docs/cesdk/dev/node/get-started/cloud-google-cloud-run-cldgcr/)

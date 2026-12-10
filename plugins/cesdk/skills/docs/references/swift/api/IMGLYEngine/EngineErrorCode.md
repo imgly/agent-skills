@@ -521,6 +521,24 @@ case audioResamplerInitFailed
 case audioUnsupportedCodec
 ```
 
+### EngineErrorCode.batchMalformed
+
+```swift
+case batchMalformed
+```
+
+### EngineErrorCode.batchReferenceFailed
+
+```swift
+case batchReferenceFailed
+```
+
+### EngineErrorCode.batchUndoInOneUndoStep
+
+```swift
+case batchUndoInOneUndoStep
+```
+
 ### EngineErrorCode.bindingAssetPlatformSourceUnavailable
 
 ```swift
@@ -2835,6 +2853,12 @@ case blockTransformLockedRotate
 
 ```swift
 case blockTransformLockedScale
+```
+
+### EngineErrorCode.blockTransformLockedSpreadResize
+
+```swift
+case blockTransformLockedSpreadResize
 ```
 
 ### EngineErrorCode.blockTransformParentCycle

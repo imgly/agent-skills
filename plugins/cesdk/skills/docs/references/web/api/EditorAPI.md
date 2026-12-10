@@ -420,6 +420,8 @@ addVectorNode(): void
 ### deleteVectorNode()
 
 Delete the currently selected vector node from the path.
+A path that the delete leaves with fewer than two nodes goes. The last path of the edited shape keeps its two
+nodes. A text baseline has one path, so it keeps its two nodes too.
 
 ```typescript
 deleteVectorNode(): void
@@ -477,6 +479,24 @@ cannot keep the deleted segment. The other animation tracks of the block stay.
 
 ```typescript
 deleteSelectedVectorSegment(): void
+```
+
+### reverseVectorPathDirection()
+
+Reverse the direction of the path in vector edit mode, as one undo step. The points of the path stay. Only the
+overlaps that the fill rule `NonZero` fills, the dashes, the caps of the line and the modifiers `trim` and `zigzag`
+change.
+The call reverses each contour with a selected anchor, control point or segment. Without a selection, it reverses
+every contour. A closed contour keeps its start point. The selection stays on the same points, and a path that is
+being drawn goes on at the same point.
+The keyframes of the animation track `shape/vector_path/path` hold the first contour. So when the call reverses
+that contour, it reverses the track too, in the same undo step.
+On a text baseline, the call toggles the direction of the text, see `setTextOnPathFlipped`, and the points stay.
+When the pen waits for its first click on a selection, the call starts the path edit as `selectAllVectorNodes`
+does. It turns draw mode off, and the next update reverses every contour of that path.
+
+```typescript
+reverseVectorPathDirection(): void
 ```
 
 ### toggleSelectedVectorNodeSmooth()

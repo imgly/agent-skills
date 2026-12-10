@@ -25,7 +25,7 @@ The block or an ancestor is hidden, the block is outside the playback time, a pa
 case outsideViewport
 ```
 
-The engine draws the block, but the anchor point lies outside the viewport. The engine does not lay out a page out of view, so the blocks on such a page keep the position of their last layout.
+The engine draws the block, but the anchor point lies outside the viewport. The engine does not lay out a page out of view, so the blocks on such a page keep the position of their last layout. A page that comes into view can wait a few updates for its layout, and its blocks have this state until then.
 
 ### ScreenAnchorState.removed
 

@@ -435,6 +435,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Adjust Colors](https://img.ly/docs/cesdk/dev/ios/colors/adjust-590d1e/)
 - [Grayscale](https://img.ly/docs/cesdk/dev/ios/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/dev/ios/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/dev/ios/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/dev/ios/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/dev/ios/fills-402ddc/)
@@ -466,6 +467,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/dev/ios/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/dev/ios/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/dev/ios/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/ios/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/dev/ios/animation-ce900c/)
 
@@ -597,6 +599,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Batch Engine Calls](https://img.ly/docs/cesdk/dev/ios/concepts/batch-69bc33/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/dev/ios/equal-distance-snapping-e9d15a/)
 - [Resume a Video Export](https://img.ly/docs/cesdk/dev/ios/export-save-publish/export/resume-video-export-03a8e8/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/dev/ios/filters-and-effects/custom-shaders-3853ab/)
