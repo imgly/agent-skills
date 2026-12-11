@@ -4,7 +4,7 @@
 - **DocC identifier:** `/documentation/IMGLYEngine/EditorAPI`
 
 ```swift
-@MainActor final class EditorAPI
+final class EditorAPI
 ```
 
 ## Members
@@ -12,7 +12,7 @@
 ### addUndoStep()
 
 ```swift
-@MainActor func addUndoStep() throws
+func addUndoStep() throws
 ```
 
 Adds a new undo step to the stack. A call adds a step also when nothing changed since the last step. Undoing such an empty step changes nothing, so call it only after an undoable change. On a history with no steps yet, such as a new one, the first call records the starting point, not a step. The step is taken at the engine’s next update (its next frame). Edits made after the call until then join it, and calls before that update share one step. To give two edits their own steps, let a frame pass between them. `undo`, `redo` and `setActiveHistory` take a pending step at once.
@@ -20,7 +20,7 @@ Adds a new undo step to the stack. A call adds a step also when nothing changed 
 ### addVectorNode()
 
 ```swift
-@MainActor func addVectorNode() throws
+func addVectorNode() throws
 ```
 
 Add a new vertex by splitting the segment after the currently selected vector node.
@@ -28,7 +28,7 @@ Add a new vertex by splitting the segment after the currently selected vector no
 ### beginInteraction(_:handle:at:)
 
 ```swift
-@MainActor func beginInteraction(_ kind: InteractionKind, handle: CGPoint = .zero, at point: CGPoint) throws
+func beginInteraction(_ kind: InteractionKind, handle: CGPoint = .zero, at point: CGPoint) throws
 ```
 
 Start an interaction on the selected blocks, as a press on one of their handles would. Snapping, constraints, reparenting and the undo history behave as for a pointer drag. Points are in the screen space of [`findBlocksAtScreenPoint(_:)`](../blockapi/findblocksatscreenpoint(_:).md). Commits pending edits as an undo step first, so that [`cancelInteraction()`](cancelinteraction().md) reverts only this interaction. `kind`
@@ -36,7 +36,7 @@ Start an interaction on the selected blocks, as a press on one of their handles 
 ### beginUndoTransaction()
 
 ```swift
-@MainActor func beginUndoTransaction() throws
+func beginUndoTransaction() throws
 ```
 
 Opens an undo transaction, so the edits of many calls and engine updates become one undo step. Undo steps that `addUndoStep` or an engine action requests wait until the outermost transaction ends. Transactions nest: only the outermost `endUndoTransaction` commits the step. `undo`, `redo` and `removeUndoStep` throw while a transaction is open, and `setActiveHistory(_:)` has no effect. `canUndo` and `canRedo` return false while a transaction is open. Close each transaction in a `defer` block, or the history takes no further steps.
@@ -44,7 +44,7 @@ Opens an undo transaction, so the edits of many calls and engine updates become 
 ### cancelInteraction()
 
 ```swift
-@MainActor func cancelInteraction() throws
+func cancelInteraction() throws
 ```
 
 End the running interaction and revert its edit, with no undo step.
@@ -52,7 +52,7 @@ End the running interaction and revert its edit, with no undo step.
 ### canRedo()
 
 ```swift
-@MainActor func canRedo() throws -> Bool
+func canRedo() throws -> Bool
 ```
 
 If a redo step is available. `true` if a redo step is available.
@@ -60,15 +60,15 @@ If a redo step is available. `true` if a redo step is available.
 ### canUndo()
 
 ```swift
-@MainActor func canUndo() throws -> Bool
+func canUndo() throws -> Bool
 ```
 
 If an undo step is available. `true` if an undo step is available.
 
-### checkFileSupport(url:)
+### checkFileSupport(url:isolation:)
 
 ```swift
-@MainActor func checkFileSupport(url: URL) async throws -> FileSupport
+func checkFileSupport(url: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> FileSupport
 ```
 
 Inspects a resource header/container and reports image, audio, and video support separately. Downloads the resource if needed. This does not guarantee a complete decode or profile support. Container results cover retained tracks; the demuxer can drop unsupported source tracks. This call starts no codec probes. Unmeasured families remain unchecked. `url`
@@ -76,7 +76,7 @@ Inspects a resource header/container and reports image, audio, and video support
 ### checkP3Support()
 
 ```swift
-@MainActor func checkP3Support() throws
+func checkP3Support() throws
 ```
 
 If the engine does not support working in the P3 color space, this function throws an error.
@@ -84,7 +84,7 @@ If the engine does not support working in the P3 color space, this function thro
 ### commitInteraction()
 
 ```swift
-@MainActor func commitInteraction() throws
+func commitInteraction() throws
 ```
 
 End the running interaction, as a pointer release would, and add its edit as one undo step.
@@ -92,15 +92,15 @@ End the running interaction, as a pointer release would, and add its edit as one
 ### convertColorToColorSpace(color:colorSpace:)
 
 ```swift
-@MainActor func convertColorToColorSpace(color: Color, colorSpace: ColorSpace) throws -> Color
+func convertColorToColorSpace(color: Color, colorSpace: ColorSpace) throws -> Color
 ```
 
-Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`. Await [`loadColorProfiles()`](loadcolorprofiles().md) first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load. A Gray color converts its tinted gray through the Default Gray profile in Managed scenes. Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1. Pure black sRGB keeps its alpha as the tint instead, as in a conversi…
+Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`. Await [`loadColorProfiles(isolation:)`](./loadcolorprofiles(isolation:).md) first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load. A Gray color converts its tinted gray through the Default Gray profile in Managed scenes. Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1. Pure black sRGB keeps its alpha as the tint ins…
 
 ### createBuffer()
 
 ```swift
-@MainActor func createBuffer() -> URL
+func createBuffer() -> URL
 ```
 
 Create a resizable buffer that can hold arbitrary data. A URL to identify the buffer.
@@ -108,7 +108,7 @@ Create a resizable buffer that can hold arbitrary data. A URL to identify the bu
 ### createHistory()
 
 ```swift
-@MainActor func createHistory() -> History
+func createHistory() -> History
 ```
 
 Create a history which consists of an undo/redo stack for editing operations. There can be multiple. But only one can be active at a time. The handle to the created history.
@@ -116,7 +116,7 @@ Create a history which consists of an undo/redo stack for editing operations. Th
 ### defaultURIResolver(relativePath:)
 
 ```swift
-@MainActor func defaultURIResolver(relativePath: String) -> String
+func defaultURIResolver(relativePath: String) -> String
 ```
 
 This is the default implementation for the URI resolver. It resolves the given path relative to the `basePath` setting. `relativePath`
@@ -124,7 +124,7 @@ This is the default implementation for the URI resolver. It resolves the given p
 ### deleteSelectedVectorControlPoints()
 
 ```swift
-@MainActor func deleteSelectedVectorControlPoints() throws
+func deleteSelectedVectorControlPoints() throws
 ```
 
 Delete (reset) the currently selected vector control point handles. Removes the bezier handle from the node, converting that side to a straight line. If the node has two handles, only the selected one is removed.
@@ -132,7 +132,7 @@ Delete (reset) the currently selected vector control point handles. Removes the 
 ### deleteSelectedVectorSegment()
 
 ```swift
-@MainActor func deleteSelectedVectorSegment() throws
+func deleteSelectedVectorSegment() throws
 ```
 
 Delete the currently selected path segment, as one undo step. Nothing is selected afterwards. A closed contour opens at the segment, and no point is removed. An open contour splits into two contours of the same block. At the end of an open contour, the end point that is left alone is removed too. A contour with fewer than two points left is removed. In the same undo step, the call removes the animation track `shape/vector_path/path` of the path, because it cannot keep the deleted segment. The other animation tracks of the block stay.
@@ -140,7 +140,7 @@ Delete the currently selected path segment, as one undo step. Nothing is selecte
 ### deleteVectorNode()
 
 ```swift
-@MainActor func deleteVectorNode() throws
+func deleteVectorNode() throws
 ```
 
 Delete the currently selected vector node from the path. A path that the delete leaves with fewer than two nodes goes. The last path of the edited shape keeps its two nodes. A text baseline has one path, so it keeps its two nodes too.
@@ -148,7 +148,7 @@ Delete the currently selected vector node from the path. A path that the delete 
 ### destroyBuffer(url:)
 
 ```swift
-@MainActor func destroyBuffer(url: URL) throws
+func destroyBuffer(url: URL) throws
 ```
 
 Destroy a buffer and free its resources. `url`
@@ -156,7 +156,7 @@ Destroy a buffer and free its resources. `url`
 ### destroyHistory(_:)
 
 ```swift
-@MainActor func destroyHistory(_ history: History)
+func destroyHistory(_ history: History)
 ```
 
 Destroy the given history, returns an error if the handle doesn’t refer to a history. `history`
@@ -164,7 +164,7 @@ Destroy the given history, returns an error if the handle doesn’t refer to a h
 ### endUndoTransaction()
 
 ```swift
-@MainActor func endUndoTransaction() throws
+func endUndoTransaction() throws
 ```
 
 Closes the innermost undo transaction. Closing the outermost one commits the requested undo step at once, so edits after this call start a new step. Throws without an open transaction.
@@ -172,7 +172,7 @@ Closes the innermost undo transaction. Closing the outermost one commits the req
 ### findAllMediaURIs()
 
 ```swift
-@MainActor func findAllMediaURIs() throws -> [URL]
+func findAllMediaURIs() throws -> [URL]
 ```
 
 Returns all media URIs referenced by blocks in the scene. An array of deduplicated media URIs.
@@ -180,7 +180,7 @@ Returns all media URIs referenced by blocks in the scene. An array of deduplicat
 ### findAllResourceURIs()
 
 ```swift
-@MainActor func findAllResourceURIs() throws -> [URL]
+func findAllResourceURIs() throws -> [URL]
 ```
 
 Returns the URIs of all resources that the scene references, fonts included. An array of the deduplicated URIs, sorted.
@@ -188,7 +188,7 @@ Returns the URIs of all resources that the scene references, fonts included. An 
 ### findAllScopes()
 
 ```swift
-@MainActor func findAllScopes() -> [String]
+func findAllScopes() -> [String]
 ```
 
 Gets all available global scopes that can be set. A list of all available global scopes.
@@ -196,7 +196,7 @@ Gets all available global scopes that can be set. A list of all available global
 ### findAllSettings()
 
 ```swift
-@MainActor func findAllSettings() -> [String]
+func findAllSettings() -> [String]
 ```
 
 Get a list of all available settings. A list of all available settings.
@@ -204,7 +204,7 @@ Get a list of all available settings. A list of all available settings.
 ### findAllSpotColors()
 
 ```swift
-@MainActor func findAllSpotColors() -> [String]
+func findAllSpotColors() -> [String]
 ```
 
 Queries the names of currently set spot colors previously set with `setSpotColor`. The names of set spot colors.
@@ -212,7 +212,7 @@ Queries the names of currently set spot colors previously set with `setSpotColor
 ### findAllTransientResources()
 
 ```swift
-@MainActor func findAllTransientResources() throws -> [(url: URL, size: UInt)]
+func findAllTransientResources() throws -> [(url: URL, size: UInt)]
 ```
 
 Returns the URLs and sizes of all resources whose data would be lost if the scene was exported. A list containing the URLs and sizes of transient resources.
@@ -220,7 +220,7 @@ Returns the URLs and sizes of all resources whose data would be lost if the scen
 ### findInteractionAtScreenPoint(_:)
 
 ```swift
-@MainActor func findInteractionAtScreenPoint(_ point: CGPoint) throws -> InteractionTarget
+func findInteractionAtScreenPoint(_ point: CGPoint) throws -> InteractionTarget
 ```
 
 Find what a press at a screen point starts, as a pointer press of the current pointer type there would. A handle of the selection comes first, then the selected block ([`InteractionKind.move`](../interactionkind/move.md), or [`InteractionKind.textSelect`](../interactionkind/textselect.md) in the text edit mode), then [`InteractionKind.selectRect`](../interactionkind/selectrect.md) on the empty canvas for the [`PointerType.mouse`](../pointertype/mouse.md) pointer type. Every other press is a [`InteractionKind.gesture`](../interactionkind/gesture.md). `point`
@@ -228,15 +228,15 @@ Find what a press at a screen point starts, as a pointer press of the current po
 ### finishVectorDrawPath()
 
 ```swift
-@MainActor func finishVectorDrawPath() throws
+func finishVectorDrawPath() throws
 ```
 
 Finish the in-progress draw path, keeping it open. A path of two or more anchors stays, and only the drawing ends. Ending a drawing drops a path of one anchor. A block that the pen created is destroyed when it is left without a path. Another block is destroyed too, unless the `lifecycle/destroy` scope keeps it.
 
-### getAbsoluteURI(relativePath:)
+### getAbsoluteURI(relativePath:isolation:)
 
 ```swift
-@MainActor func getAbsoluteURI(relativePath: String) async throws -> String
+func getAbsoluteURI(relativePath: String, isolation _: isolated (any Actor)? = #isolation) async throws -> String
 ```
 
 Resolves the given path. If a custom resolver has been set with `setURIResolver`, it invokes it with the given path. Else, it resolves it as relative to the `basePath` setting. `relativePath`
@@ -244,7 +244,7 @@ Resolves the given path. If a custom resolver has been set with `setURIResolver`
 ### getActiveHistory()
 
 ```swift
-@MainActor func getActiveHistory() -> History
+func getActiveHistory() -> History
 ```
 
 Get the handle to the currently active history. If there’s none it will be created. The handle to the active history.
@@ -252,7 +252,7 @@ Get the handle to the currently active history. If there’s none it will be cre
 ### getAvailableMemory()
 
 ```swift
-@MainActor func getAvailableMemory() throws -> Int64
+func getAvailableMemory() throws -> Int64
 ```
 
 Get the currently available memory in bytes The available memory in bytes.
@@ -260,7 +260,7 @@ Get the currently available memory in bytes The available memory in bytes.
 ### getBufferData(url:offset:length:)
 
 ```swift
-@MainActor func getBufferData(url: URL, offset: UInt, length: UInt) throws -> Data
+func getBufferData(url: URL, offset: UInt, length: UInt) throws -> Data
 ```
 
 Get the data of a buffer. `url`
@@ -268,7 +268,7 @@ Get the data of a buffer. `url`
 ### getBufferLength(url:)
 
 ```swift
-@MainActor func getBufferLength(url: URL) throws -> NSNumber
+func getBufferLength(url: URL) throws -> NSNumber
 ```
 
 Get the length of a buffer. `url`
@@ -276,7 +276,7 @@ Get the length of a buffer. `url`
 ### getCursorRotation()
 
 ```swift
-@MainActor func getCursorRotation() -> Float
+func getCursorRotation() -> Float
 ```
 
 Get the rotation with which to render the mouse cursor. The angle in radians.
@@ -284,7 +284,7 @@ Get the rotation with which to render the mouse cursor. The angle in radians.
 ### getCursorType()
 
 ```swift
-@MainActor func getCursorType() -> CursorType
+func getCursorType() -> CursorType
 ```
 
 Get the type of cursor that should be displayed by the application. The cursor type.
@@ -292,7 +292,7 @@ Get the type of cursor that should be displayed by the application. The cursor t
 ### getEditMode()
 
 ```swift
-@MainActor func getEditMode() -> EditMode
+func getEditMode() -> EditMode
 ```
 
 Get the current edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. The current edit mode.
@@ -300,23 +300,23 @@ Get the current edit mode of the editor. An edit mode defines what type of conte
 ### getFileFormats()
 
 ```swift
-@MainActor func getFileFormats() -> [FileSupport]
+func getFileFormats() -> [FileSupport]
 ```
 
 Returns the engine media catalog for this runtime. Support describes known decoder families, not a complete decode or external design importer. Results reflect current feature settings and codec measurements. This call starts no probes. Unmeasured codec families remain unchecked.
 
-### getFontInfo(fontFileURI:)
+### getFontInfo(fontFileURI:isolation:)
 
 ```swift
-@MainActor func getFontInfo(fontFileURI: String) async throws -> FontInfo
+func getFontInfo(fontFileURI: String, isolation _: isolated (any Actor)? = #isolation) async throws -> FontInfo
 ```
 
 Get the names, weight, style, variation axes and OpenType features of a font file. The call loads the font when it is not loaded yet. The result describes the default instance of a variable font, and the call ignores a fragment that names axis values, such as `#wght=700`. Use the result to register an uploaded font on a typeface asset source. `fontFileURI`
 
-### getFontMetrics(fontFileURI:)
+### getFontMetrics(fontFileURI:isolation:)
 
 ```swift
-@MainActor func getFontMetrics(fontFileURI: String) async throws -> FontMetrics
+func getFontMetrics(fontFileURI: String, isolation _: isolated (any Actor)? = #isolation) async throws -> FontMetrics
 ```
 
 Get font metrics for a given font file URI. If the font is not yet loaded, it will be fetched asynchronously. `fontFileURI`
@@ -324,7 +324,7 @@ Get font metrics for a given font file URI. If the font is not yet loaded, it wi
 ### getGlobalScope(key:)
 
 ```swift
-@MainActor func getGlobalScope(key: String) throws -> GlobalScope
+func getGlobalScope(key: String) throws -> GlobalScope
 ```
 
 Query the state of a global scope. `key`
@@ -332,7 +332,7 @@ Query the state of a global scope. `key`
 ### getHyphenationLanguages()
 
 ```swift
-@MainActor func getHyphenationLanguages() -> [String]
+func getHyphenationLanguages() -> [String]
 ```
 
 Queries the languages that text hyphenation has a dictionary for. A text block whose `text/hyphens` is `Auto` hyphenates by the dictionary of its `text/languageTag`. The BCP 47 language tags, lowercase and sorted, such as `de` and `en-us`.
@@ -340,7 +340,7 @@ Queries the languages that text hyphenation has a dictionary for. A text block w
 ### getLicenseInfo()
 
 ```swift
-@MainActor func getLicenseInfo() -> LicenseInfo
+func getLicenseInfo() -> LicenseInfo
 ```
 
 Describes the license that the engine runs with: its state, kind, expiry, platforms and features. The license description. While the engine waits for the license server, the state is [`LicenseState.pending`](../licensestate/pending.md).
@@ -348,25 +348,25 @@ Describes the license that the engine runs with: its state, kind, expiry, platfo
 ### getMaxExportSize()
 
 ```swift
-@MainActor func getMaxExportSize() throws -> Int
+func getMaxExportSize() throws -> Int
 ```
 
 Get the export size limit in pixels on the current device. It bounds each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it. An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export, with or without a color mask, renders in strips, so this limit does not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must also give a file under 4 GiB. A PNG, JPEG or WebP export with `outputProfileMode` or `embedProfiles` renders…
 
-### getMimeType(uri:)
+### getMimeType(uri:isolation:)
 
 > **Deprecated:** Use 'getMIMEType(url:)' instead. Renamed to `getMIMEType(url:)`.
 
 ```swift
-@MainActor func getMimeType(uri: URL) async throws -> String
+func getMimeType(uri: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> String
 ```
 
 Returns the mimetype of the resources at the given URL. `uri`
 
-### getMIMEType(url:)
+### getMIMEType(url:isolation:)
 
 ```swift
-@MainActor func getMIMEType(url: URL) async throws -> String
+func getMIMEType(url: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> String
 ```
 
 Returns the mimetype of the resources at the given URL. `url`
@@ -374,7 +374,7 @@ Returns the mimetype of the resources at the given URL. `url`
 ### getMoveHandleVisibility()
 
 ```swift
-@MainActor func getMoveHandleVisibility() throws -> HandleVisibility
+func getMoveHandleVisibility() throws -> HandleVisibility
 ```
 
 Get when the standalone move handle is shown for the selected block.
@@ -382,7 +382,7 @@ Get when the standalone move handle is shown for the selected block.
 ### getMovementConstraint(_:)
 
 ```swift
-@MainActor func getMovementConstraint(_ id: DesignBlockID) throws -> ResolvedMovementConstraint?
+func getMovementConstraint(_ id: DesignBlockID) throws -> ResolvedMovementConstraint?
 ```
 
 Get the effective movement constraint for a block, picking the most specific matching rule: block > page slice > parent page > blockType > scene-wide. `id`
@@ -390,7 +390,7 @@ Get the effective movement constraint for a block, picking the most specific mat
 ### getPointerType()
 
 ```swift
-@MainActor func getPointerType() throws -> PointerType
+func getPointerType() throws -> PointerType
 ```
 
 Query the pointer type that the semantic input calls act as. The pointer type.
@@ -398,7 +398,7 @@ Query the pointer type that the semantic input calls act as. The pointer type.
 ### getResizeHandlesVisibility()
 
 ```swift
-@MainActor func getResizeHandlesVisibility() throws -> HandleVisibility
+func getResizeHandlesVisibility() throws -> HandleVisibility
 ```
 
 Get when the edge (resize) handles are shown for the selected block.
@@ -406,7 +406,7 @@ Get when the edge (resize) handles are shown for the selected block.
 ### getResourceData(url:chunkSize:onData:)
 
 ```swift
-@MainActor func getResourceData(url: URL, chunkSize: UInt, onData: (Blob) -> Bool) throws
+func getResourceData(url: URL, chunkSize: UInt, onData: (Blob) -> Bool) throws
 ```
 
 Provides the data of a resource at the given URL. `url`
@@ -414,7 +414,7 @@ Provides the data of a resource at the given URL. `url`
 ### getRole()
 
 ```swift
-@MainActor func getRole() throws -> String
+func getRole() throws -> String
 ```
 
 Get the current role of the user. The current role of the user.
@@ -422,7 +422,7 @@ Get the current role of the user. The current role of the user.
 ### getRotateHandlesVisibility()
 
 ```swift
-@MainActor func getRotateHandlesVisibility() throws -> HandleVisibility
+func getRotateHandlesVisibility() throws -> HandleVisibility
 ```
 
 Get when the rotation handle is shown for the selected block.
@@ -430,7 +430,7 @@ Get when the rotation handle is shown for the selected block.
 ### getSafeAreaInsets()
 
 ```swift
-@MainActor func getSafeAreaInsets() -> SafeAreaInsets
+func getSafeAreaInsets() -> SafeAreaInsets
 ```
 
 Get the global safe area insets. The current safe area insets in points.
@@ -438,7 +438,7 @@ Get the global safe area insets. The current safe area insets in points.
 ### getScaleHandlesVisibility()
 
 ```swift
-@MainActor func getScaleHandlesVisibility() throws -> HandleVisibility
+func getScaleHandlesVisibility() throws -> HandleVisibility
 ```
 
 Get when the corner (scale) handles are shown for the selected block.
@@ -446,7 +446,7 @@ Get when the corner (scale) handles are shown for the selected block.
 ### getSelectedVectorNodeMirrorMode()
 
 ```swift
-@MainActor func getSelectedVectorNodeMirrorMode() throws -> Int
+func getSelectedVectorNodeMirrorMode() throws -> Int
 ```
 
 Get the bezier handle mirror mode of the currently selected vector node. The mirror mode as an integer (`0` = None, `1` = AngleAndLength, `2` = AngleOnly).
@@ -454,7 +454,7 @@ Get the bezier handle mirror mode of the currently selected vector node. The mir
 ### getSettingBool(_:)
 
 ```swift
-@MainActor func getSettingBool(_ keypath: String) throws -> Bool
+func getSettingBool(_ keypath: String) throws -> Bool
 ```
 
 Get a boolean setting. `keypath`
@@ -462,7 +462,7 @@ Get a boolean setting. `keypath`
 ### getSettingColor(_:)
 
 ```swift
-@MainActor func getSettingColor(_ keypath: String) throws -> Color
+func getSettingColor(_ keypath: String) throws -> Color
 ```
 
 Get a color setting. `keypath`
@@ -470,7 +470,7 @@ Get a color setting. `keypath`
 ### getSettingDouble(_:)
 
 ```swift
-@MainActor func getSettingDouble(_ keypath: String) throws -> Double
+func getSettingDouble(_ keypath: String) throws -> Double
 ```
 
 Get a double setting. `keypath`
@@ -478,7 +478,7 @@ Get a double setting. `keypath`
 ### getSettingEnum(_:)
 
 ```swift
-@MainActor func getSettingEnum(_ keypath: String) throws -> String
+func getSettingEnum(_ keypath: String) throws -> String
 ```
 
 Get an enum setting. `keypath`
@@ -486,7 +486,7 @@ Get an enum setting. `keypath`
 ### getSettingEnumOptions(_:)
 
 ```swift
-@MainActor func getSettingEnumOptions(_ keypath: String) throws -> [String]
+func getSettingEnumOptions(_ keypath: String) throws -> [String]
 ```
 
 Get the available options for an enum setting. `keypath`
@@ -494,7 +494,7 @@ Get the available options for an enum setting. `keypath`
 ### getSettingFloat(_:)
 
 ```swift
-@MainActor func getSettingFloat(_ keypath: String) throws -> Float
+func getSettingFloat(_ keypath: String) throws -> Float
 ```
 
 Get a float setting. `keypath`
@@ -502,7 +502,7 @@ Get a float setting. `keypath`
 ### getSettingInt(_:)
 
 ```swift
-@MainActor func getSettingInt(_ keypath: String) throws -> Int
+func getSettingInt(_ keypath: String) throws -> Int
 ```
 
 Get an integer setting. `keypath`
@@ -510,7 +510,7 @@ Get an integer setting. `keypath`
 ### getSettingString(_:)
 
 ```swift
-@MainActor func getSettingString(_ keypath: String) throws -> String
+func getSettingString(_ keypath: String) throws -> String
 ```
 
 Get a string setting. `keypath`
@@ -518,7 +518,7 @@ Get a string setting. `keypath`
 ### getSettingType(_:)
 
 ```swift
-@MainActor func getSettingType(_ keypath: String) throws -> PropertyType
+func getSettingType(_ keypath: String) throws -> PropertyType
 ```
 
 Get the type of a setting. `keypath`
@@ -526,7 +526,7 @@ Get the type of a setting. `keypath`
 ### getSizeConstraint(_:)
 
 ```swift
-@MainActor func getSizeConstraint(_ id: DesignBlockID) throws -> SizeConstraint?
+func getSizeConstraint(_ id: DesignBlockID) throws -> SizeConstraint?
 ```
 
 Get the size constraint of a block. `id`
@@ -534,7 +534,7 @@ Get the size constraint of a block. `id`
 ### getSoftProofColorSpace()
 
 ```swift
-@MainActor func getSoftProofColorSpace() -> ProfileColorSpace
+func getSoftProofColorSpace() -> ProfileColorSpace
 ```
 
 Get the color space that soft proofing simulates. [`ProfileColorSpace.rgb`](../profilecolorspace/rgb.md), [`ProfileColorSpace.cmyk`](../profilecolorspace/cmyk.md) or [`ProfileColorSpace.gray`](../profilecolorspace/gray.md).
@@ -542,7 +542,7 @@ Get the color space that soft proofing simulates. [`ProfileColorSpace.rgb`](../p
 ### getSpotColor(name:)-7h32o
 
 ```swift
-@MainActor func getSpotColor(name: String) -> CMYK
+func getSpotColor(name: String) -> CMYK
 ```
 
 Queries the CMYK representation set for a spot color. If the value of the queried spot color has not been set yet, returns the default CMYK representation (of magenta). `name`
@@ -550,7 +550,7 @@ Queries the CMYK representation set for a spot color. If the value of the querie
 ### getSpotColor(name:)-8043o
 
 ```swift
-@MainActor func getSpotColor(name: String) -> RGBA
+func getSpotColor(name: String) -> RGBA
 ```
 
 Queries the RGB representation set for a spot color. If the value of the queried spot color has not been set yet, returns the default RGB representation (of magenta). The alpha value is always 1.0. `name`
@@ -558,7 +558,7 @@ Queries the RGB representation set for a spot color. If the value of the queried
 ### getSpotColorForCutoutType(cutoutType:)
 
 ```swift
-@MainActor func getSpotColorForCutoutType(cutoutType: CutoutType) throws -> String
+func getSpotColorForCutoutType(cutoutType: CutoutType) throws -> String
 ```
 
 Get the name of the spot color assigned to a cutout type. `cutoutType`
@@ -566,7 +566,7 @@ Get the name of the spot color assigned to a cutout type. `cutoutType`
 ### getTextCursorPositionInScreenSpaceX()
 
 ```swift
-@MainActor func getTextCursorPositionInScreenSpaceX() -> Float
+func getTextCursorPositionInScreenSpaceX() -> Float
 ```
 
 Get the current text cursor’s x position in screen space. The text cursor’s x position in screen space.
@@ -574,7 +574,7 @@ Get the current text cursor’s x position in screen space. The text cursor’s 
 ### getTextCursorPositionInScreenSpaceY()
 
 ```swift
-@MainActor func getTextCursorPositionInScreenSpaceY() -> Float
+func getTextCursorPositionInScreenSpaceY() -> Float
 ```
 
 Get the current text cursor’s y position in screen space. The text cursor’s y position in screen space.
@@ -582,7 +582,7 @@ Get the current text cursor’s y position in screen space. The text cursor’s 
 ### getUpscaleConstraint(_:)
 
 ```swift
-@MainActor func getUpscaleConstraint(_ id: DesignBlockID) throws -> ResolvedUpscaleConstraint?
+func getUpscaleConstraint(_ id: DesignBlockID) throws -> ResolvedUpscaleConstraint?
 ```
 
 Get the upscale constraint that holds for a block: its own rule, else the scene-wide default. `id`
@@ -590,7 +590,7 @@ Get the upscale constraint that holds for a block: its own rule, else the scene-
 ### getUsedMemory()
 
 ```swift
-@MainActor func getUsedMemory() throws -> Int64
+func getUsedMemory() throws -> Int64
 ```
 
 Get the current memory usage of the editor in bytes The current memory usage in bytes.
@@ -598,7 +598,7 @@ Get the current memory usage of the editor in bytes The current memory usage in 
 ### getVectorEditAddMode()
 
 ```swift
-@MainActor func getVectorEditAddMode() -> Bool
+func getVectorEditAddMode() -> Bool
 ```
 
 Check whether vector edit add mode is currently active. `true` if add mode is active.
@@ -606,7 +606,7 @@ Check whether vector edit add mode is currently active. `true` if add mode is ac
 ### getVectorEditBendMode()
 
 ```swift
-@MainActor func getVectorEditBendMode() -> Bool
+func getVectorEditBendMode() -> Bool
 ```
 
 Check whether vector edit bend mode is currently active. `true` if bend mode is active.
@@ -614,7 +614,7 @@ Check whether vector edit bend mode is currently active. `true` if bend mode is 
 ### getVectorEditDeleteMode()
 
 ```swift
-@MainActor func getVectorEditDeleteMode() -> Bool
+func getVectorEditDeleteMode() -> Bool
 ```
 
 Check whether vector edit delete mode is currently active. `true` if delete mode is active.
@@ -622,7 +622,7 @@ Check whether vector edit delete mode is currently active. `true` if delete mode
 ### getVectorEditDrawMode()
 
 ```swift
-@MainActor func getVectorEditDrawMode() -> Bool
+func getVectorEditDrawMode() -> Bool
 ```
 
 Check whether vector edit draw mode is currently active. `true` if draw mode is active.
@@ -630,7 +630,7 @@ Check whether vector edit draw mode is currently active. `true` if draw mode is 
 ### hasSelectedVectorControlPoint()
 
 ```swift
-@MainActor func hasSelectedVectorControlPoint() -> Bool
+func hasSelectedVectorControlPoint() -> Bool
 ```
 
 Check whether a vector control point handle is currently selected in vector edit mode. `true` if a vector control point handle is selected.
@@ -638,7 +638,7 @@ Check whether a vector control point handle is currently selected in vector edit
 ### hasSelectedVectorNode()
 
 ```swift
-@MainActor func hasSelectedVectorNode() -> Bool
+func hasSelectedVectorNode() -> Bool
 ```
 
 Check whether a vector anchor node is currently selected in vector edit mode. `true` if a vector anchor node is selected.
@@ -646,7 +646,7 @@ Check whether a vector anchor node is currently selected in vector edit mode. `t
 ### hasSelectedVectorSegment()
 
 ```swift
-@MainActor func hasSelectedVectorSegment() -> Bool
+func hasSelectedVectorSegment() -> Bool
 ```
 
 Check whether a path segment is currently selected in vector edit mode. A click on a segment selects it. Also true on a text baseline, whose segments [`deleteSelectedVectorSegment()`](deleteselectedvectorsegment().md) refuses. `true` if a path segment is selected.
@@ -654,7 +654,7 @@ Check whether a path segment is currently selected in vector edit mode. A click 
 ### hasVectorDrawPathInProgress()
 
 ```swift
-@MainActor func hasVectorDrawPathInProgress() -> Bool
+func hasVectorDrawPathInProgress() -> Bool
 ```
 
 Check whether a vector path is currently being drawn in draw mode. `true` if an in-progress draw path exists.
@@ -662,7 +662,7 @@ Check whether a vector path is currently being drawn in draw mode. `true` if an 
 ### inspectLicense(_:)
 
 ```swift
-@MainActor func inspectLicense(_ license: String) -> LicenseInfo
+func inspectLicense(_ license: String) -> LicenseInfo
 ```
 
 Reads and checks a license file for this engine, without unlocking the engine. `license`
@@ -670,7 +670,7 @@ Reads and checks a license file for this engine, without unlocking the engine. `
 ### isHighlightingEnabled(_:)
 
 ```swift
-@MainActor func isHighlightingEnabled(_ id: DesignBlockID) throws -> Bool
+func isHighlightingEnabled(_ id: DesignBlockID) throws -> Bool
 ```
 
 Checks wether the block has selection and hover highlighting enabled or disabled. `id`
@@ -678,7 +678,7 @@ Checks wether the block has selection and hover highlighting enabled or disabled
 ### isInteractionActive()
 
 ```swift
-@MainActor func isInteractionActive() throws -> Bool
+func isInteractionActive() throws -> Bool
 ```
 
 Query whether an interaction started by [`beginInteraction(_:handle:at:)`](./begininteraction(_:handle:at:).md) runs. True if an interaction runs.
@@ -686,7 +686,7 @@ Query whether an interaction started by [`beginInteraction(_:handle:at:)`](./beg
 ### isSelectionEnabled(_:)
 
 ```swift
-@MainActor func isSelectionEnabled(_ id: DesignBlockID) throws -> Bool
+func isSelectionEnabled(_ id: DesignBlockID) throws -> Bool
 ```
 
 Checks whether the block can currently be selected. `id`
@@ -694,25 +694,25 @@ Checks whether the block can currently be selected. `id`
 ### isSoftProofEnabled()
 
 ```swift
-@MainActor func isSoftProofEnabled() -> Bool
+func isSoftProofEnabled() -> Bool
 ```
 
 Check whether soft proofing of the live canvas is on. `true` when the live canvas is proofed.
 
-### loadCMYKProfile()
+### loadCMYKProfile(isolation:)
 
 > **Deprecated:** Use 'loadColorProfiles()' instead. Renamed to `loadColorProfiles()`.
 
 ```swift
-@MainActor func loadCMYKProfile() async throws
+func loadCMYKProfile(isolation _: isolated (any Actor)? = #isolation) async throws
 ```
 
 Loads the CMYK profile used for managed color conversion and preview. The profile is a resource, and a resource takes several update cycles to arrive, so a conversion that needs it can fail right after the engine starts. Await this once and every later [`convertColorToColorSpace(color:colorSpace:)`](./convertcolortocolorspace(color:colorspace:).md) answers without handling `COLOR.PROFILE_NOT_LOADED`.
 
-### loadColorProfiles()
+### loadColorProfiles(isolation:)
 
 ```swift
-@MainActor func loadColorProfiles() async throws
+func loadColorProfiles(isolation _: isolated (any Actor)? = #isolation) async throws
 ```
 
 Loads the color profiles used for managed color conversion and preview. Waits for every profile the document names, and for the effective Default/CMYK profile, including the configured or bundled fallback. Only the Default/CMYK result decides the outcome: a profile of another slot that fails to load is logged and does not fail the call. Configuration changes during loading are resolved before completion. Call again after later changes. Returns immediately when every profile the document names is already loaded. Task cancellation ends this wait; the profile keeps loading for color conversion.
@@ -720,7 +720,7 @@ Loads the color profiles used for managed color conversion and preview. Waits fo
 ### onHistoryUpdatedWithKind
 
 ```swift
-@MainActor var onHistoryUpdatedWithKind: AsyncStream<HistoryUpdate> { get }
+var onHistoryUpdatedWithKind: AsyncStream<HistoryUpdate> { get }
 ```
 
 Subscribe to changes to the undo/redo history. Each emitted [`HistoryUpdate`](../historyupdate.md) describes the kind of update so consumers can distinguish a change to the active history’s snapshots (e.g. an edit, undo, or redo) from a pure activation via [`setActiveHistory(_:)`](./setactivehistory(_:).md).
@@ -728,7 +728,7 @@ Subscribe to changes to the undo/redo history. Each emitted [`HistoryUpdate`](..
 ### onHistoryUpdatedWithKindPublisher
 
 ```swift
-@MainActor var onHistoryUpdatedWithKindPublisher: AnyPublisher<HistoryUpdate, Never> { get }
+var onHistoryUpdatedWithKindPublisher: AnyPublisher<HistoryUpdate, Never> { get }
 ```
 
 Subscribe to changes to the undo/redo history. Each emitted [`HistoryUpdate`](../historyupdate.md) describes the kind of update so consumers can distinguish a change to the active history’s snapshots (e.g. an edit, undo, or redo) from a pure activation via [`setActiveHistory(_:)`](./setactivehistory(_:).md).
@@ -736,7 +736,7 @@ Subscribe to changes to the undo/redo history. Each emitted [`HistoryUpdate`](..
 ### onRoleChanged
 
 ```swift
-@MainActor var onRoleChanged: AsyncStream<String> { get }
+var onRoleChanged: AsyncStream<String> { get }
 ```
 
 Subscribe to changes to the editor role.
@@ -744,7 +744,7 @@ Subscribe to changes to the editor role.
 ### onRoleChangedPublisher
 
 ```swift
-@MainActor var onRoleChangedPublisher: AnyPublisher<String, Never> { get }
+var onRoleChangedPublisher: AnyPublisher<String, Never> { get }
 ```
 
 Subscribe to changes to the editor role.
@@ -752,7 +752,7 @@ Subscribe to changes to the editor role.
 ### onSettingsChanged
 
 ```swift
-@MainActor var onSettingsChanged: AsyncStream<Void> { get }
+var onSettingsChanged: AsyncStream<Void> { get }
 ```
 
 Subscribe to changes to the editor settings.
@@ -760,7 +760,7 @@ Subscribe to changes to the editor settings.
 ### onSettingsChangedPublisher
 
 ```swift
-@MainActor var onSettingsChangedPublisher: AnyPublisher<Void, Never> { get }
+var onSettingsChangedPublisher: AnyPublisher<Void, Never> { get }
 ```
 
 Subscribe to changes to the editor settings.
@@ -768,7 +768,7 @@ Subscribe to changes to the editor settings.
 ### onStateChanged
 
 ```swift
-@MainActor var onStateChanged: AsyncStream<Void> { get }
+var onStateChanged: AsyncStream<Void> { get }
 ```
 
 Subscribe to changes to the editor state.
@@ -776,7 +776,7 @@ Subscribe to changes to the editor state.
 ### onStateChangedPublisher
 
 ```swift
-@MainActor var onStateChangedPublisher: AnyPublisher<Void, Never> { get }
+var onStateChangedPublisher: AnyPublisher<Void, Never> { get }
 ```
 
 Subscribe to changes to the editor state.
@@ -784,7 +784,7 @@ Subscribe to changes to the editor state.
 ### redo()
 
 ```swift
-@MainActor func redo() throws
+func redo() throws
 ```
 
 Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps. In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
@@ -792,7 +792,7 @@ Redo one step in the history if a redo step is available. Scene edits made since
 ### releaseMemory()
 
 ```swift
-@MainActor func releaseMemory()
+func releaseMemory()
 ```
 
 Free the memory that the engine can build again without a download. The engine frees the decoded images that the canvas did not draw last, and the video thumbnails. It also frees the files that no block uses, and the unused GPU textures. The files that blocks use stay, so no file downloads again. The next frames decode the freed images again when they need them. On iOS the engine calls it on its own when the system sends a memory warning.
@@ -800,7 +800,7 @@ Free the memory that the engine can build again without a download. The engine f
 ### relocateResource(currentURL:relocatedURL:rewriteHistory:)
 
 ```swift
-@MainActor func relocateResource(currentURL: URL, relocatedURL: URL, rewriteHistory: Bool = false) throws
+func relocateResource(currentURL: URL, relocatedURL: URL, rewriteHistory: Bool = false) throws
 ```
 
 Changes the URL associated with a resource. `currentURL`
@@ -808,7 +808,7 @@ Changes the URL associated with a resource. `currentURL`
 ### removeLastVectorDrawNode()
 
 ```swift
-@MainActor func removeLastVectorDrawNode() throws
+func removeLastVectorDrawNode() throws
 ```
 
 Remove the most recently placed anchor of the in-progress draw path. Removing the only anchor of a new path ends the drawing. A path that the drawing continues keeps the anchors that it had before. Ending a drawing drops a path of one anchor. A block that the pen created is destroyed when it is left without a path. Another block is destroyed too, unless the `lifecycle/destroy` scope keeps it.
@@ -816,7 +816,7 @@ Remove the most recently placed anchor of the in-progress draw path. Removing th
 ### removeMovementConstraint(_:)-5h2ya
 
 ```swift
-@MainActor func removeMovementConstraint(_ scope: MovementConstraintScope) throws
+func removeMovementConstraint(_ scope: MovementConstraintScope) throws
 ```
 
 Remove the movement constraint for a specific scope. `scope`
@@ -824,7 +824,7 @@ Remove the movement constraint for a specific scope. `scope`
 ### removeMovementConstraint(_:)-950o2
 
 ```swift
-@MainActor func removeMovementConstraint(_ scopes: [MovementConstraintScope]) throws
+func removeMovementConstraint(_ scopes: [MovementConstraintScope]) throws
 ```
 
 Remove multiple movement constraint scopes at once. `scopes`
@@ -832,7 +832,7 @@ Remove multiple movement constraint scopes at once. `scopes`
 ### removeMovementConstraint()
 
 ```swift
-@MainActor func removeMovementConstraint() throws
+func removeMovementConstraint() throws
 ```
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution.
@@ -840,7 +840,7 @@ Remove the scene-wide default movement constraint. Removing a scope falls throug
 ### removeSizeConstraint(_:)-7swgf
 
 ```swift
-@MainActor func removeSizeConstraint(_ id: DesignBlockID) throws
+func removeSizeConstraint(_ id: DesignBlockID) throws
 ```
 
 Remove the size constraint of a block. `id`
@@ -848,7 +848,7 @@ Remove the size constraint of a block. `id`
 ### removeSizeConstraint(_:)-aa6l
 
 ```swift
-@MainActor func removeSizeConstraint(_ ids: [DesignBlockID]) throws
+func removeSizeConstraint(_ ids: [DesignBlockID]) throws
 ```
 
 Remove the size constraint of a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
@@ -856,7 +856,7 @@ Remove the size constraint of a block. Applies to every block of a list, all or 
 ### removeSpotColor(name:)
 
 ```swift
-@MainActor func removeSpotColor(name: String) throws
+func removeSpotColor(name: String) throws
 ```
 
 Removes a spot color from the list of set spot colors. `name`
@@ -864,7 +864,7 @@ Removes a spot color from the list of set spot colors. `name`
 ### removeUndoStep()
 
 ```swift
-@MainActor func removeUndoStep() throws
+func removeUndoStep() throws
 ```
 
 Removes the last history state from the stack, if available.
@@ -872,7 +872,7 @@ Removes the last history state from the stack, if available.
 ### removeUpscaleConstraint(_:)-4pznu
 
 ```swift
-@MainActor func removeUpscaleConstraint(_ scope: UpscaleConstraintScope) throws
+func removeUpscaleConstraint(_ scope: UpscaleConstraintScope) throws
 ```
 
 Remove the upscale constraint of a scope. A block then falls back to the scene-wide default. `scope`
@@ -880,7 +880,7 @@ Remove the upscale constraint of a scope. A block then falls back to the scene-w
 ### removeUpscaleConstraint(_:)-583v4
 
 ```swift
-@MainActor func removeUpscaleConstraint(_ scopes: [UpscaleConstraintScope]) throws
+func removeUpscaleConstraint(_ scopes: [UpscaleConstraintScope]) throws
 ```
 
 Remove multiple upscale constraint scopes at once. `scopes`
@@ -888,7 +888,7 @@ Remove multiple upscale constraint scopes at once. `scopes`
 ### removeUpscaleConstraint()
 
 ```swift
-@MainActor func removeUpscaleConstraint() throws
+func removeUpscaleConstraint() throws
 ```
 
 Remove the scene-wide default upscale constraint.
@@ -896,7 +896,7 @@ Remove the scene-wide default upscale constraint.
 ### reverseVectorPathDirection()
 
 ```swift
-@MainActor func reverseVectorPathDirection() throws
+func reverseVectorPathDirection() throws
 ```
 
 Reverse the direction of the path in vector edit mode, as one undo step. The points of the path stay. Only the overlaps that the fill rule `NonZero` fills, the dashes, the caps of the line and the modifiers `trim` and `zigzag` change. The call reverses each contour with a selected anchor, control point or segment. Without a selection, it reverses every contour. A closed contour keeps its start point. The selection stays on the same points, and a path that is being drawn goes on at the same point. The keyframes of the animation track `shape/vector_path/path` hold the first contour. So when the call reverses that contour, it reverses the track too, in the same undo step. On a text baseline, t…
@@ -904,7 +904,7 @@ Reverse the direction of the path in vector edit mode, as one undo step. The poi
 ### selectAllVectorNodes()
 
 ```swift
-@MainActor func selectAllVectorNodes() throws
+func selectAllVectorNodes() throws
 ```
 
 Select every anchor node of the path in vector edit mode, and deselect its control points. When the pen waits for its first click on a selection, the call starts the path edit, as turning bend mode on does. It edits the path of the one selected block, or the picked part of a combination. It then turns draw mode off, and the next update selects every anchor of that path. When a path is edited already, draw mode stays as it is.
@@ -912,7 +912,7 @@ Select every anchor node of the path in vector edit mode, and deselect its contr
 ### setActiveHistory(_:)
 
 ```swift
-@MainActor func setActiveHistory(_ history: History)
+func setActiveHistory(_ history: History)
 ```
 
 Mark the given history as active, returns an error if the handle doesn’t refer to a history. All other histories get cleared from the active state. Undo/redo operations only apply to the active history. A new history starts from the current scene, including edits without an undo step and the selection; returning to a history restores its last undo step. Setting a history that is not new as active, also the active one, discards edits without an undo step. Edits with an undo step stay in the history they were made in. `history`
@@ -920,7 +920,7 @@ Mark the given history as active, returns an error if the handle doesn’t refer
 ### setBufferData(url:offset:data:)
 
 ```swift
-@MainActor func setBufferData(url: URL, offset: UInt, data: Data) throws
+func setBufferData(url: URL, offset: UInt, data: Data) throws
 ```
 
 Set the data of a buffer. `url`
@@ -928,7 +928,7 @@ Set the data of a buffer. `url`
 ### setBufferLength(url:length:)
 
 ```swift
-@MainActor func setBufferLength(url: URL, length: UInt) throws
+func setBufferLength(url: URL, length: UInt) throws
 ```
 
 Set the length of a buffer. `url`
@@ -936,7 +936,7 @@ Set the length of a buffer. `url`
 ### setEditMode(_:)
 
 ```swift
-@MainActor func setEditMode(_ mode: EditMode)
+func setEditMode(_ mode: EditMode)
 ```
 
 Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. `mode`
@@ -944,7 +944,7 @@ Set the edit mode of the editor. An edit mode defines what type of content can c
 ### setGlobalScope(key:value:)
 
 ```swift
-@MainActor func setGlobalScope(key: String, value: GlobalScope) throws
+func setGlobalScope(key: String, value: GlobalScope) throws
 ```
 
 Set a scope to be globally allowed, denied, or deferred to the block-level. `key`
@@ -952,7 +952,7 @@ Set a scope to be globally allowed, denied, or deferred to the block-level. `key
 ### setHighlightingEnabled(_:enabled:)-1dd89
 
 ```swift
-@MainActor func setHighlightingEnabled(_ id: DesignBlockID, enabled: Bool) throws
+func setHighlightingEnabled(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
 Enable or disable selection and hover highlighting for a block. `id`
@@ -960,7 +960,7 @@ Enable or disable selection and hover highlighting for a block. `id`
 ### setHighlightingEnabled(_:enabled:)-7q2zc
 
 ```swift
-@MainActor func setHighlightingEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+func setHighlightingEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
 ```
 
 Enable or disable selection and hover highlighting for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
@@ -968,7 +968,7 @@ Enable or disable selection and hover highlighting for a block. Applies to every
 ### setMoveHandleVisibility(_:)
 
 ```swift
-@MainActor func setMoveHandleVisibility(_ value: HandleVisibility) throws
+func setMoveHandleVisibility(_ value: HandleVisibility) throws
 ```
 
 Set when the standalone move handle is shown for the selected block.
@@ -976,7 +976,7 @@ Set when the standalone move handle is shown for the selected block.
 ### setMovementConstraint(_:)-3zshf
 
 ```swift
-@MainActor func setMovementConstraint(_ rules: [MovementConstraintRule]) throws
+func setMovementConstraint(_ rules: [MovementConstraintRule]) throws
 ```
 
 Set multiple movement constraint rules at once. See [`setMovementConstraint(_:)`](./setmovementconstraint(_:)-9rhj7.md) for details. `rules`
@@ -984,7 +984,7 @@ Set multiple movement constraint rules at once. See [`setMovementConstraint(_:)`
 ### setMovementConstraint(_:)-9rhj7
 
 ```swift
-@MainActor func setMovementConstraint(_ rule: MovementConstraintRule) throws
+func setMovementConstraint(_ rule: MovementConstraintRule) throws
 ```
 
 Set one or more rules that limit how far blocks can be positioned outside their parent page during user interactions (drag, resize, touch gestures, crop, nudge). Programmatic API calls are not affected. `rule`
@@ -992,7 +992,7 @@ Set one or more rules that limit how far blocks can be positioned outside their 
 ### setPointerType(_:)
 
 ```swift
-@MainActor func setPointerType(_ type: PointerType) throws
+func setPointerType(_ type: PointerType) throws
 ```
 
 Set the pointer type that the semantic input calls act as. [`PointerType.mouse`](../pointertype/mouse.md) by default. The touch type makes hit areas larger, uses the touch drag and tap thresholds, shows no hover highlight, and lets a press stop camera animations. It applies to [`findBlocksAtScreenPoint(_:)`](../blockapi/findblocksatscreenpoint(_:).md), [`findInteractionAtScreenPoint(_:)`](./findinteractionatscreenpoint(_:).md), [`tapAtScreenPoint(_:)`](./tapatscreenpoint(_:).md) and the interactions. `type`
@@ -1000,7 +1000,7 @@ Set the pointer type that the semantic input calls act as. [`PointerType.mouse`]
 ### setResizeHandlesVisibility(_:)
 
 ```swift
-@MainActor func setResizeHandlesVisibility(_ value: HandleVisibility) throws
+func setResizeHandlesVisibility(_ value: HandleVisibility) throws
 ```
 
 Set when the edge (resize) handles are shown for the selected block.
@@ -1008,7 +1008,7 @@ Set when the edge (resize) handles are shown for the selected block.
 ### setRole(_:)
 
 ```swift
-@MainActor func setRole(_ role: String) throws
+func setRole(_ role: String) throws
 ```
 
 Set the role of the user and apply role-dependent defaults for scopes and settings. `role`
@@ -1016,7 +1016,7 @@ Set the role of the user and apply role-dependent defaults for scopes and settin
 ### setRotateHandlesVisibility(_:)
 
 ```swift
-@MainActor func setRotateHandlesVisibility(_ value: HandleVisibility) throws
+func setRotateHandlesVisibility(_ value: HandleVisibility) throws
 ```
 
 Set when the rotation handle is shown for the selected block.
@@ -1024,7 +1024,7 @@ Set when the rotation handle is shown for the selected block.
 ### setSafeAreaInsets(left:top:right:bottom:)
 
 ```swift
-@MainActor func setSafeAreaInsets(left: Float? = nil, top: Float? = nil, right: Float? = nil, bottom: Float? = nil) throws
+func setSafeAreaInsets(left: Float? = nil, top: Float? = nil, right: Float? = nil, bottom: Float? = nil) throws
 ```
 
 Set the global safe area insets that every camera operation respects: zoom, pan and clamping. `left`
@@ -1032,7 +1032,7 @@ Set the global safe area insets that every camera operation respects: zoom, pan 
 ### setScaleHandlesVisibility(_:)
 
 ```swift
-@MainActor func setScaleHandlesVisibility(_ value: HandleVisibility) throws
+func setScaleHandlesVisibility(_ value: HandleVisibility) throws
 ```
 
 Set when the corner (scale) handles are shown for the selected block.
@@ -1040,7 +1040,7 @@ Set when the corner (scale) handles are shown for the selected block.
 ### setSelectedVectorNodeMirrorMode(_:)
 
 ```swift
-@MainActor func setSelectedVectorNodeMirrorMode(_ mode: Int) throws
+func setSelectedVectorNodeMirrorMode(_ mode: Int) throws
 ```
 
 Set the bezier handle mirror mode for the currently selected vector node. `mode`
@@ -1048,7 +1048,7 @@ Set the bezier handle mirror mode for the currently selected vector node. `mode`
 ### setSelectionEnabled(_:enabled:)-5a4af
 
 ```swift
-@MainActor func setSelectionEnabled(_ id: DesignBlockID, enabled: Bool) throws
+func setSelectionEnabled(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
 Enable or disable selection for a block. `id`
@@ -1056,7 +1056,7 @@ Enable or disable selection for a block. `id`
 ### setSelectionEnabled(_:enabled:)-5bxgs
 
 ```swift
-@MainActor func setSelectionEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
+func setSelectionEnabled(_ ids: [DesignBlockID], enabled: Bool) throws
 ```
 
 Enable or disable selection for a block. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
@@ -1064,7 +1064,7 @@ Enable or disable selection for a block. Applies to every block of a list, all o
 ### setSettingBool(_:value:)
 
 ```swift
-@MainActor func setSettingBool(_ keypath: String, value: Bool) throws
+func setSettingBool(_ keypath: String, value: Bool) throws
 ```
 
 Set a boolean setting. `keypath`
@@ -1072,7 +1072,7 @@ Set a boolean setting. `keypath`
 ### setSettingColor(_:color:)
 
 ```swift
-@MainActor func setSettingColor(_ keypath: String, color: Color) throws
+func setSettingColor(_ keypath: String, color: Color) throws
 ```
 
 Set a color setting. `keypath`
@@ -1080,7 +1080,7 @@ Set a color setting. `keypath`
 ### setSettingDouble(_:value:)
 
 ```swift
-@MainActor func setSettingDouble(_ keypath: String, value: Double) throws
+func setSettingDouble(_ keypath: String, value: Double) throws
 ```
 
 Sets a double setting. The default clip duration is in seconds.
@@ -1088,7 +1088,7 @@ Sets a double setting. The default clip duration is in seconds.
 ### setSettingEnum(_:value:)
 
 ```swift
-@MainActor func setSettingEnum(_ keypath: String, value: String) throws
+func setSettingEnum(_ keypath: String, value: String) throws
 ```
 
 Set an enum setting. `keypath`
@@ -1096,7 +1096,7 @@ Set an enum setting. `keypath`
 ### setSettingFloat(_:value:)
 
 ```swift
-@MainActor func setSettingFloat(_ keypath: String, value: Float) throws
+func setSettingFloat(_ keypath: String, value: Float) throws
 ```
 
 Set a float setting. `keypath`
@@ -1104,7 +1104,7 @@ Set a float setting. `keypath`
 ### setSettingInt(_:value:)
 
 ```swift
-@MainActor func setSettingInt(_ keypath: String, value: Int) throws
+func setSettingInt(_ keypath: String, value: Int) throws
 ```
 
 Set an integer setting. `keypath`
@@ -1112,7 +1112,7 @@ Set an integer setting. `keypath`
 ### setSettingString(_:value:)
 
 ```swift
-@MainActor func setSettingString(_ keypath: String, value: String) throws
+func setSettingString(_ keypath: String, value: String) throws
 ```
 
 Set a string setting. `keypath`
@@ -1120,7 +1120,7 @@ Set a string setting. `keypath`
 ### setSizeConstraint(_:constraint:)-1gy7r
 
 ```swift
-@MainActor func setSizeConstraint(_ id: DesignBlockID, constraint: SizeConstraint) throws
+func setSizeConstraint(_ id: DesignBlockID, constraint: SizeConstraint) throws
 ```
 
 Set the smallest and the largest frame size that user interactions can give a block, in design units. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. `id`
@@ -1128,7 +1128,7 @@ Set the smallest and the largest frame size that user interactions can give a bl
 ### setSizeConstraint(_:constraint:)-68na2
 
 ```swift
-@MainActor func setSizeConstraint(_ ids: [DesignBlockID], constraint: SizeConstraint) throws
+func setSizeConstraint(_ ids: [DesignBlockID], constraint: SizeConstraint) throws
 ```
 
 Set the smallest and the largest frame size that user interactions can give a block, in design units. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. `ids`
@@ -1136,7 +1136,7 @@ Set the smallest and the largest frame size that user interactions can give a bl
 ### setSoftProofColorSpace(_:)
 
 ```swift
-@MainActor func setSoftProofColorSpace(_ colorSpace: ProfileColorSpace) throws
+func setSoftProofColorSpace(_ colorSpace: ProfileColorSpace) throws
 ```
 
 Set the color space that soft proofing simulates. `colorSpace`
@@ -1144,7 +1144,7 @@ Set the color space that soft proofing simulates. `colorSpace`
 ### setSoftProofEnabled(_:)
 
 ```swift
-@MainActor func setSoftProofEnabled(_ enabled: Bool)
+func setSoftProofEnabled(_ enabled: Bool)
 ```
 
 Turn soft proofing of the live canvas on or off. `enabled`
@@ -1152,7 +1152,7 @@ Turn soft proofing of the live canvas on or off. `enabled`
 ### setSpotColor(name:c:m:y:k:)
 
 ```swift
-@MainActor func setSpotColor(name: String, c: Float, m: Float, y: Float, k: Float)
+func setSpotColor(name: String, c: Float, m: Float, y: Float, k: Float)
 ```
 
 Sets the CMYK representation of a spot color. Use this function to both create a new spot color or update an existing spot color. `name`
@@ -1160,7 +1160,7 @@ Sets the CMYK representation of a spot color. Use this function to both create a
 ### setSpotColor(name:r:g:b:)
 
 ```swift
-@MainActor func setSpotColor(name: String, r: Float, g: Float, b: Float)
+func setSpotColor(name: String, r: Float, g: Float, b: Float)
 ```
 
 Sets the RGB representation of a spot color. Use this function to both create a new spot color or update an existing spot color. `name`
@@ -1168,7 +1168,7 @@ Sets the RGB representation of a spot color. Use this function to both create a 
 ### setSpotColorForCutoutType(cutoutType:name:)
 
 ```swift
-@MainActor func setSpotColorForCutoutType(cutoutType: CutoutType, name: String) throws
+func setSpotColorForCutoutType(cutoutType: CutoutType, name: String) throws
 ```
 
 Set the spot color assign to a cutout type. If no spot color is set, type `.solid` is assigned “CutContour” and type `.dashed` is assigned “PerfCutContour”. All cutout blocks of the given type will be immediately assigned that spot color. `cutoutType`
@@ -1176,7 +1176,7 @@ Set the spot color assign to a cutout type. If no spot color is set, type `.soli
 ### setTypefaceResolver(_:)
 
 ```swift
-@MainActor func setTypefaceResolver(_ resolver: (@Sendable (FontRequest) async throws -> FontResolverResult?)?) throws
+func setTypefaceResolver(_ resolver: (@Sendable (FontRequest) async throws -> FontResolverResult?)?) throws
 ```
 
 Sets the resolver for opt-in runtime font requests. Pass `nil` to restore asset-source resolution. Returning `nil` or throwing makes the engine use the default font, and the request reports `substituted`. The engine retains the original request through scene load/save and waits for resolution in resource readiness. `resolver`
@@ -1184,7 +1184,7 @@ Sets the resolver for opt-in runtime font requests. Pass `nil` to restore asset-
 ### setUpscaleConstraint(_:)-1d92y
 
 ```swift
-@MainActor func setUpscaleConstraint(_ rules: [UpscaleConstraintRule]) throws
+func setUpscaleConstraint(_ rules: [UpscaleConstraintRule]) throws
 ```
 
 Set multiple upscale constraint rules at once. See [`setUpscaleConstraint(_:)`](./setupscaleconstraint(_:)-h3g.md) for details. `rules`
@@ -1192,15 +1192,23 @@ Set multiple upscale constraint rules at once. See [`setUpscaleConstraint(_:)`](
 ### setUpscaleConstraint(_:)-h3g
 
 ```swift
-@MainActor func setUpscaleConstraint(_ rule: UpscaleConstraintRule) throws
+func setUpscaleConstraint(_ rule: UpscaleConstraintRule) throws
 ```
 
 Set a rule that limits how far user interactions can enlarge a raster image fill beyond its source resolution. Resizing, scaling, pinching and the crop handles stop at the limit. Programmatic API calls are not affected. `rule`
 
-### setURIResolver(_:)
+### setURIResolver(_:)-1k50a
 
 ```swift
-@MainActor func setURIResolver(_ resolver: ((String) -> URL)?) throws
+func setURIResolver(_ resolver: @escaping @isolated(any) @Sendable (String) -> URL) throws
+```
+
+Sets a custom URI resolver that runs on an actor, such as a resolver marked `@MainActor`. The engine waits for each answer as for [`setURIResolverAsync(_:)`](./seturiresolverasync(_:).md), so an engine off the main thread can use a resolver that reads state of the main actor. A plain closure takes the other overload and runs synchronously on the engine’s owner. `resolver`
+
+### setURIResolver(_:)-3aimf
+
+```swift
+func setURIResolver(_ resolver: ((String) -> URL)?) throws
 ```
 
 Sets a custom URI resolver. This method can be called more than once. Subsequent calls will overwrite previous calls. To remove a previously set resolver, pass the value `nil`. Note: The given function must return an absolute path with a scheme. The input is allowed to be invalid URI, e.g., due to placeholders. `resolver`
@@ -1208,7 +1216,7 @@ Sets a custom URI resolver. This method can be called more than once. Subsequent
 ### setURIResolverAsync(_:)
 
 ```swift
-@MainActor func setURIResolverAsync(_ resolver: (@Sendable (String) async throws -> URL)?) throws
+func setURIResolverAsync(_ resolver: (@Sendable (String) async throws -> URL)?) throws
 ```
 
 Sets a custom async URI resolver. This method can be called more than once. Subsequent calls will overwrite previous calls. To remove a previously set resolver, pass the value `nil`. Note: The given function must return an absolute path with a scheme. The input is allowed to be invalid URI, e.g., due to placeholders. `resolver`
@@ -1216,7 +1224,7 @@ Sets a custom async URI resolver. This method can be called more than once. Subs
 ### setVectorEditAddMode(_:)
 
 ```swift
-@MainActor func setVectorEditAddMode(_ active: Bool) throws
+func setVectorEditAddMode(_ active: Bool) throws
 ```
 
 Enable or disable add mode for vector editing. `active`
@@ -1224,7 +1232,7 @@ Enable or disable add mode for vector editing. `active`
 ### setVectorEditBendMode(_:)
 
 ```swift
-@MainActor func setVectorEditBendMode(_ active: Bool) throws
+func setVectorEditBendMode(_ active: Bool) throws
 ```
 
 Enable or disable bend mode for vector editing. `active`
@@ -1232,7 +1240,7 @@ Enable or disable bend mode for vector editing. `active`
 ### setVectorEditDeleteMode(_:)
 
 ```swift
-@MainActor func setVectorEditDeleteMode(_ active: Bool) throws
+func setVectorEditDeleteMode(_ active: Bool) throws
 ```
 
 Enable or disable delete mode for vector editing. `active`
@@ -1240,7 +1248,7 @@ Enable or disable delete mode for vector editing. `active`
 ### setVectorEditDrawMode(_:)
 
 ```swift
-@MainActor func setVectorEditDrawMode(_ active: Bool) throws
+func setVectorEditDrawMode(_ active: Bool) throws
 ```
 
 Enable or disable draw (pen tool) mode for vector editing. `active`
@@ -1248,7 +1256,7 @@ Enable or disable draw (pen tool) mode for vector editing. `active`
 ### startAudioOutputDevice()
 
 ```swift
-@MainActor func startAudioOutputDevice() throws
+func startAudioOutputDevice() throws
 ```
 
 Start the audio output device. Usually not needed as the device will automatically start when a block is set to playing. Can be used to manually start the audio output device, e.g., before a recording.
@@ -1256,7 +1264,7 @@ Start the audio output device. Usually not needed as the device will automatical
 ### supportsP3()
 
 ```swift
-@MainActor func supportsP3() throws -> Bool
+func supportsP3() throws -> Bool
 ```
 
 Returns whether the engine supports displaying and working in the P3 color space on the current device. Otherwise, this function throws an error with a description of why the P3 color space is not supported. If supported, the engine can be switched to a P3 color space using the “features/p3WorkingColorSpace” setting.
@@ -1264,7 +1272,7 @@ Returns whether the engine supports displaying and working in the P3 color space
 ### tapAtScreenPoint(_:)
 
 ```swift
-@discardableResult @MainActor func tapAtScreenPoint(_ point: CGPoint) throws -> [DesignBlockID]
+@discardableResult func tapAtScreenPoint(_ point: CGPoint) throws -> [DesignBlockID]
 ```
 
 Tap or click at a screen point, as a press and a release of the current pointer type there would. The selection rules apply as for a pointer: scopes, pages, groups, and entering a group on the second tap. A tap on the empty canvas deselects. A second tap enters the text or crop edit mode or places the text cursor, as a double tap does. `point`
@@ -1272,7 +1280,7 @@ Tap or click at a screen point, as a press and a release of the current pointer 
 ### toggleSelectedVectorNodeSmooth()
 
 ```swift
-@MainActor func toggleSelectedVectorNodeSmooth() throws
+func toggleSelectedVectorNodeSmooth() throws
 ```
 
 Toggle the currently selected vector node between smooth (bezier handles) and corner (no handles).
@@ -1280,7 +1288,7 @@ Toggle the currently selected vector node between smooth (bezier handles) and co
 ### undo()
 
 ```swift
-@MainActor func undo() throws
+func undo() throws
 ```
 
 Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
@@ -1288,7 +1296,7 @@ Undo one step in the history if an undo step is available. Scene edits made sinc
 ### unstable_isInteractionHappening()
 
 ```swift
-@MainActor func unstable_isInteractionHappening() throws -> Bool
+func unstable_isInteractionHappening() throws -> Bool
 ```
 
 If an user interaction is happening, e.g., a resize edit with a drag handle or a touch gesture. true if an interaction is happening.
@@ -1296,7 +1304,7 @@ If an user interaction is happening, e.g., a resize edit with a drag handle or a
 ### updateGestureInteraction(at:scale:rotation:)
 
 ```swift
-@MainActor func updateGestureInteraction(at point: CGPoint, scale: Float, rotation: Float) throws
+func updateGestureInteraction(at point: CGPoint, scale: Float, rotation: Float) throws
 ```
 
 Update the running [`InteractionKind.gesture`](../interactionkind/gesture.md) interaction with the state of two fingers. The first call starts the two-finger part and cancels the one-finger press, as a second finger does. A later [`updateInteraction(to:modifiers:)`](./updateinteraction(to:modifiers:).md) ends the two-finger part, as lifting one finger does. The remaining finger then moves nothing until the next press. `point`
@@ -1304,7 +1312,7 @@ Update the running [`InteractionKind.gesture`](../interactionkind/gesture.md) in
 ### updateInteraction(to:modifiers:)
 
 ```swift
-@MainActor func updateInteraction(to point: CGPoint, modifiers: InteractionModifiers = .init()) throws
+func updateInteraction(to point: CGPoint, modifiers: InteractionModifiers = .init()) throws
 ```
 
 Move the pointer of the running interaction, as a pointer drag would, and apply the edit. A selection change, a deleted block or an edit mode change cancels the interaction. `point`

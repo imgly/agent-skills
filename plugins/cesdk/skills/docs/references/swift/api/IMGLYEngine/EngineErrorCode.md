@@ -569,6 +569,24 @@ case bindingAssetSourceFetchUnsupported
 case bindingAssetSourceRemoveUnsupported
 ```
 
+### EngineErrorCode.bindingExportArgumentUnsupported
+
+```swift
+case bindingExportArgumentUnsupported
+```
+
+### EngineErrorCode.bindingExportForegroundServicePermissionMissing
+
+```swift
+case bindingExportForegroundServicePermissionMissing
+```
+
+### EngineErrorCode.bindingExportForegroundServiceUnavailable
+
+```swift
+case bindingExportForegroundServiceUnavailable
+```
+
 ### EngineErrorCode.bindingFacetCountNotNumber
 
 ```swift
@@ -639,6 +657,12 @@ case bindingNodeNotInitialized
 
 ```swift
 case bindingNoTextBlockBeingEdited
+```
+
+### EngineErrorCode.bindingTextEditingUnsupported
+
+```swift
+case bindingTextEditingUnsupported
 ```
 
 ### EngineErrorCode.bindingUriResolverInvalidResult
@@ -1593,6 +1617,12 @@ case blockFillNoSolidColor
 
 ```swift
 case blockFillNoSolidColorFill
+```
+
+### EngineErrorCode.blockFillNotSvg
+
+```swift
+case blockFillNotSvg
 ```
 
 ### EngineErrorCode.blockFillNotValid
@@ -3623,6 +3653,12 @@ case codecWebcodecsNotAvailableNode
 case codecWebcodecsNotSupported
 ```
 
+### EngineErrorCode.colorCmykSourceProfileMissing
+
+```swift
+case colorCmykSourceProfileMissing
+```
+
 ### EngineErrorCode.colorDocumentProfileNotSet
 
 ```swift
@@ -5031,6 +5067,12 @@ case encodeBufferCopyAllocFailed
 
 ```swift
 case encodeCancelledByBlockError
+```
+
+### EngineErrorCode.encodeCmykJpegContentUnsupported
+
+```swift
+case encodeCmykJpegContentUnsupported
 ```
 
 ### EngineErrorCode.encodeColorMaskDataFailed

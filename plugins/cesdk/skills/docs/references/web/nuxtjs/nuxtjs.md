@@ -134,6 +134,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Photobook Editor](https://img.ly/docs/cesdk/dev/nuxtjs/starterkits/photobook-editor-pbedit/)
 
+#### [Folded Card Editor](https://img.ly/docs/cesdk/dev/nuxtjs/starterkits/folded-card-editor-fldcrd/)
+
 #### [Video Editing](https://img.ly/docs/cesdk/dev/nuxtjs/starterkits/video-editing-60764c/)
 
 - [Start with Video](https://img.ly/docs/cesdk/dev/nuxtjs/starterkits/start-with-video-swv001/)
@@ -477,6 +479,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/photobook-spreads-c1fe9f/)
 - [Design a Layout](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/dev/nuxtjs/create-composition/add-background-375a47/)

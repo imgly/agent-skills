@@ -134,7 +134,7 @@ The JPEG quality to use when encoding to JPEG. Valid values are (0-1], higher me
 val outputColorSpace: ProfileColorSpace
 ```
 
-The component space that a PDF, PNG or JPEG export writes its colors in, and the Output profile slot it reads with SceneApi.setDocumentColorProfile. With ProfileColorSpace.RGB, the default, colors are written as DeviceRGB. With ProfileColorSpace.CMYK, every CMYK color is written as DeviceCMYK, and every spot color with CMYK values as a named Separation with a DeviceCMYK alternate. RGB colors stay DeviceRGB until outputProfileMode converts them. Any export that is not a PDF fails with EngineErrorCode.ENCODE_OUTPUT_COLOR_SPACE_UNSUPPORTED for CMYK. With ProfileColorSpace.GRAY, every color, image, spot color alternate and print mark is written as DeviceGray in the Output Gray profile. A gradie…
+The component space that a PDF, PNG or JPEG export writes its colors in, and the Output profile slot it reads with SceneApi.setDocumentColorProfile. With ProfileColorSpace.RGB, the default, colors are written as DeviceRGB. With ProfileColorSpace.CMYK, every CMYK color is written as DeviceCMYK, and every spot color with CMYK values as a named Separation with a DeviceCMYK alternate. RGB colors stay DeviceRGB until outputProfileMode converts them. A JPEG export with CMYK writes the inks of one CMYK JPEG file and renders nothing. The block must show one upright CMYK JPEG at its own pixel size, with no crop, effect, opacity or content above it. Otherwise the export fails with EngineErrorCode.ENC…
 
 ### outputProfileMode
 

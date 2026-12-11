@@ -41,10 +41,18 @@ Convenience function that registers a set of asset sources containing our exampl
 
 Convenience function that registers a set of demo asset sources containing our example assets. `baseURL`
 
+### api
+
+```swift
+@MainActor lazy var api: EngineAPI { get set }
+```
+
+The six API objects of the engine, for a helper that serves [`Engine`](../engine.md) and [`EngineActor`](../engineactor.md) alike.
+
 ### asset
 
 ```swift
-@MainActor lazy var asset: AssetAPI { get set }
+@MainActor var asset: AssetAPI { get }
 ```
 
 ### assetBaseURL
@@ -82,7 +90,7 @@ Runs many engine calls in one call into the engine, as [`batch(oneUndoStep:_:)`]
 ### block
 
 ```swift
-@MainActor lazy var block: BlockAPI { get set }
+@MainActor var block: BlockAPI { get }
 ```
 
 ### defaultAssetSourcesBaseURL
@@ -102,7 +110,7 @@ Returns the base URL that was passed to [`addDefaultAssetSources(baseURL:exclude
 ### editor
 
 ```swift
-@MainActor lazy var editor: EditorAPI { get set }
+@MainActor var editor: EditorAPI { get }
 ```
 
 ### Engine.AudioContext
@@ -416,7 +424,7 @@ case invalidURL
 ### event
 
 ```swift
-@MainActor lazy var event: EventAPI { get set }
+@MainActor var event: EventAPI { get }
 ```
 
 ### init(context:audioContext:license:userID:buildHost:)
@@ -543,7 +551,7 @@ Queues a batch once, to run it many times with other arguments. Each run costs l
 ### scene
 
 ```swift
-@MainActor lazy var scene: SceneAPI { get set }
+@MainActor var scene: SceneAPI { get }
 ```
 
 ### unsafeRunCommand(_:)
@@ -555,5 +563,5 @@ Queues a batch once, to run it many times with other arguments. Each run costs l
 ### variable
 
 ```swift
-@MainActor lazy var variable: VariableAPI { get set }
+@MainActor var variable: VariableAPI { get }
 ```

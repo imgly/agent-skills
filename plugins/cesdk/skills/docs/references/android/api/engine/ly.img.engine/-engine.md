@@ -113,6 +113,15 @@ val block: BlockApi
 
 This object is used to invoke block commands of Engine. It should be accessed after calling start and before calling stop otherwise it will throw an exception.
 
+### createActor
+
+```kotlin
+@MainThread
+suspend fun createActor(): EngineActor
+```
+
+Creates an EngineActor that works with the license of this engine and joins its tracking session, so that a helper engine, such as one for exports, does not count as a second user.
+
 ### dispatcher
 
 ```kotlin

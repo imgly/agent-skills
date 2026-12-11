@@ -77,7 +77,7 @@ Adjust the crop position/scale to at least fill the crop frame. On a page with a
 abstract fun alignHorizontally(blocks: List<DesignBlock>, alignment: HorizontalBlockAlignment)
 ```
 
-Align multiple blocks vertically within their bounding box or a single block to its parent. Required scope: "layer/move"
+Align multiple blocks horizontally within their bounding box or a single block to its parent. On a page with page slices, a single block aligns to the page slice that holds it. A block that crosses a fold or does not fit in its page slice aligns to the whole page. A block with spansPageSlices set also aligns to the whole page. Required scope: "layer/move"
 
 ### alignVertically
 
@@ -85,7 +85,7 @@ Align multiple blocks vertically within their bounding box or a single block to 
 abstract fun alignVertically(blocks: List<DesignBlock>, alignment: VerticalBlockAlignment)
 ```
 
-Align multiple blocks vertically within their bounding box or a single block to its parent. Required scope: "layer/move"
+Align multiple blocks vertically within their bounding box or a single block to its parent. On a page with page slices, a single block aligns to the page slice that holds it. A block that crosses a fold or does not fit in its page slice aligns to the whole page. A block with spansPageSlices set also aligns to the whole page. Required scope: "layer/move"
 
 ### appendChild
 
@@ -206,6 +206,14 @@ abstract fun combine(blocks: List<DesignBlock>, op: BooleanOperation, options: C
 ```
 
 Perform a boolean operation on the given blocks. All blocks must be combinable. See isCombinable. The parent, fill and sort order of the new block is that of the prioritized block. When the prioritized block has no fill, the new block has none. When performing a Union or XOR, the operation is performed pair-wise starting with the frontmost block. When performing a Difference or an Intersection, the operation is performed pair-wise starting with the bottommost block. The prioritized block is the block where the operation starts, and for Merge the frontmost block. Merge performs no boolean operation. The outline of each block stays a contour of its own, bottom first, and the new vector path h…
+
+### convertSVGFillToBlocks
+
+```kotlin
+abstract suspend fun convertSVGFillToBlocks(block: DesignBlock): DesignBlock
+```
+
+Replaces a block whose image fill shows an SVG with editable blocks of that SVG, as createFromSVG makes them. The call loads the file of the fill first, so it also works for a block that the canvas has not drawn yet. The new block keeps the parent and the sort order of the block. It is scaled to fit the frame of the block in the Contain fill mode, and to cover it in every other fill mode, centered, with the rotation and the flips of the block. It takes the name, the opacity, the blend mode, the visibility, the scopes, the time range and the in, loop and out animations of the block. The crop, the shape, the stroke, the effects, the blur and the drop shadow of the block are not kept. The bloc…
 
 ### convertToComponent
 
@@ -474,7 +482,7 @@ abstract suspend fun exportAudio(block: DesignBlock, mimeType: MimeType = MimeTy
 abstract suspend fun exportAudio(blocks: List<DesignBlock>, mimeType: MimeType = MimeType.AUDIO_WAV, options: ExportAudioOptions? = null, progressCallback: ((ExportAudioProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): List<ByteBuffer>
 ```
 
-Exports the audio of a design block as an audio file of the given mime type. A page mixes the audio of all its blocks, a track mixes its children, and an audio block or a block with a video fill exports its own audio. A scene exports its first page. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. It holds only the buffers that the exported scene uses, so create any other buffer on it here. A later export of a scene without video or audio can reuse that engine with the resources it loaded, so onPreExport ru…
+Exports the audio of a design block as an audio file of the given mime type. A page mixes the audio of all its blocks, a track mixes its children, and an audio block or a block with a video fill exports its own audio. A scene exports its first page. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. Without a uriResolver, it holds only the buffers that the exported scene uses, so create any other buffer on it here. A later export of a scene without video or audio can reuse that engine with the resources it lo…
 
 ### exportCaptions
 
@@ -510,24 +518,24 @@ abstract suspend fun exportVideo(block: DesignBlock, mimeType: MimeType = MimeTy
 abstract suspend fun exportVideo(blocks: List<DesignBlock>, mimeType: MimeType = MimeType.MP4, options: ExportVideoOptions? = null, progressCallback: ((ExportVideoProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): List<ByteBuffer>
 ```
 
-Exports a design block as a video file of the given mime type. Note: MP4 exports embed a PNG cover at the page cover time when playback/coverTimeEnabled is true, else at the page playback position. coverTimeOffset overrides both. An MP4 export of a scene uses its first frame as the cover. Note: The export will run across multiple iterations of the update loop. In each iteration a frame is scheduled for encoding. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. It holds only the buffers that the exported sce…
+Exports a design block as a video file of the given mime type. Note: MP4 exports embed a PNG cover at the page cover time when playback/coverTimeEnabled is true, else at the page playback position. coverTimeOffset overrides both. An MP4 export of a scene uses its first frame as the cover. Note: The export will run across multiple iterations of the update loop. In each iteration a frame is scheduled for encoding. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. Without a uriResolver, it holds only the buffer…
 
 ### exportWithColorMask
 
 ```kotlin
-abstract suspend fun exportWithColorMask(block: DesignBlock, mimeType: MimeType, maskColor: RGBAColor, options: ExportOptions? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): Pair<ByteBuffer, ByteBuffer>
+abstract suspend fun exportWithColorMask(block: DesignBlock, mimeType: MimeType, maskColor: RGBAColor, options: ExportOptions? = null, onPreExport: suspend Engine.() -> Unit = NoPreExport, uriResolver: (suspend (Uri) -> Uri)? = null): Pair<ByteBuffer, ByteBuffer>
 ```
 
 ```kotlin
-abstract suspend fun exportWithColorMask(blocks: List<DesignBlock>, mimeType: MimeType, maskColor: RGBAColor, options: ExportOptions? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): List<Pair<ByteBuffer, ByteBuffer>>
+abstract suspend fun exportWithColorMask(blocks: List<DesignBlock>, mimeType: MimeType, maskColor: RGBAColor, options: ExportOptions? = null, onPreExport: suspend Engine.() -> Unit = NoPreExport, uriResolver: (suspend (Uri) -> Uri)? = null): List<Pair<ByteBuffer, ByteBuffer>>
 ```
 
-Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. It holds only the buffers that the exported scene uses, so create any othe…
+Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. Without a uriResolver, it holds only the buffers that the exported scene u…
 
 ### export
 
 ```kotlin
-abstract suspend fun export(block: DesignBlock, mimeType: MimeType, options: ExportOptions? = null, progressCallback: ((ExportPdfProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): ByteBuffer
+abstract suspend fun export(block: DesignBlock, mimeType: MimeType, options: ExportOptions? = null, progressCallback: ((ExportPdfProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = NoPreExport, uriResolver: (suspend (Uri) -> Uri)? = null): ByteBuffer
 ```
 
 ```kotlin
@@ -539,10 +547,10 @@ abstract fun export(block: DesignBlock, options: ExportOptions? = null, progress
 ```
 
 ```kotlin
-abstract suspend fun export(blocks: List<DesignBlock>, mimeType: MimeType, options: ExportOptions? = null, progressCallback: ((ExportPdfProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): List<ByteBuffer>
+abstract suspend fun export(blocks: List<DesignBlock>, mimeType: MimeType, options: ExportOptions? = null, progressCallback: ((ExportPdfProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = NoPreExport, uriResolver: (suspend (Uri) -> Uri)? = null): List<ByteBuffer>
 ```
 
-Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. It holds only the buffers that the exported scene uses, so create any othe…
+Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. Without a uriResolver, it holds only the buffers that the exported scene u…
 
 ### fillParent
 
@@ -1667,13 +1675,21 @@ abstract fun getTextAsHTML(block: DesignBlock, from: Int = -1, to: Int = -1): St
 
 Returns a range of a text block as HTML with its formatting, for the clipboard. The HTML states the color, background color, weight, italic, decorations, script style, case, font size and typeface of each run as inline CSS. It states the list style, list level and alignment of each paragraph. Other apps read it on paste, and replaceTextWithHTML reads every property back. The typeface applies only when a typeface of the scene holds its font file. The font size and the line height are CSS values, so other apps show them as the block does.
 
+### getTextBackgroundColorEnabled
+
+```kotlin
+abstract fun getTextBackgroundColorEnabled(block: DesignBlock, from: Int = -1, to: Int = -1): List<Boolean>
+```
+
+Returns the ordered unique list of background states of the text in the selected range. Text without a background reports false.
+
 ### getTextBackgroundColors
 
 ```kotlin
 abstract fun getTextBackgroundColors(block: DesignBlock, from: Int = -1, to: Int = -1): List<Color>
 ```
 
-Returns the ordered unique list of background colors of the text in the selected range. Text without a background color is reported as a fully transparent color.
+Returns the ordered unique list of background colors of the text in the selected range. A background that is off reports its color too, so getTextBackgroundColorEnabled tells whether it is drawn. Text without a background is reported as a fully transparent color.
 
 ### getTextBaselineShifts
 
@@ -4158,6 +4174,18 @@ abstract fun setTextAllowedTypefaces(block: DesignBlock, typefaceNames: List<Str
 
 Sets the typefaces that a font change may give the text block. setFont, setTypeface and a bound typeface variable then throw for any other typeface. The current font stays as it is. Required scope: "text/character"
 
+### setTextBackgroundColorEnabled
+
+```kotlin
+abstract fun setTextBackgroundColorEnabled(block: DesignBlock, enabled: Boolean, from: Int = -1, to: Int = -1)
+```
+
+```kotlin
+abstract fun setTextBackgroundColorEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
+Turns the background of the text in the selected range on or off. Turning it off keeps its color, and turning it on again restores that color. Text that has no background gets the default color, sRGB (1, 0.921, 0.231, 1), when it turns on. Turning off a fully transparent black removes the background, so turning it on again gives the default color. Required scope: "fill/change"
+
 ### setTextBackgroundColor
 
 ```kotlin
@@ -4168,7 +4196,7 @@ abstract fun setTextBackgroundColor(block: DesignBlock, color: Color, from: Int 
 abstract fun setTextBackgroundColor(blocks: List<DesignBlock>, color: Color)
 ```
 
-Changes the background color of the text in the selected range to the given color. The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text on a path. A fully transparent color removes the background from the range. The run background is independent of the block-level background color ("backgroundColor/color"); it is drawn on top of the block-level background. Required scope: "fill/change"
+Changes the background color of the text in the selected range to the given color, and turns the background of the range on. The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text on a path. A fully transparent color keeps the background on. To remove the background, call setTextBackgroundColorEnabled with false. Unlike setTextStrokeColor, this also turns the background on. The run background is independent of the block-level background color ("backgroundColor/color"); it is drawn on top of the block-level background. Required scope: "fill/change"
 
 ### setTextBaselineShift
 

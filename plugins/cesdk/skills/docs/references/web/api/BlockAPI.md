@@ -395,6 +395,30 @@ createFromSVG(svg: string): DesignBlockId
 
 **Returns:** The group, or the only block.
 
+### convertSVGFillToBlocks()
+
+Replaces a block whose image fill shows an SVG with editable blocks of that SVG, as `createFromSVG` makes them.
+The call loads the file of the fill first, so it also works for a block that the canvas has not drawn yet.
+The new block keeps the parent and the sort order of the block. It is scaled to fit the frame of the block in
+the `Contain` fill mode, and to cover it in every other fill mode, centered, with the rotation and the flips of
+the block. It takes the name, the opacity, the blend mode, the visibility, the scopes, the time range and the
+in, loop and out animations of the block. The crop, the shape, the stroke, the effects, the blur and
+the drop shadow of the block are not kept. The block is destroyed, and the change is one undo step.
+Required scope: 'lifecycle/duplicate', 'lifecycle/destroy'
+```javascript
+const group = await engine.block.convertSVGFillToBlocks(sticker);
+```
+
+```typescript
+convertSVGFillToBlocks(id: DesignBlockId, options?: AbortOptions): Promise<DesignBlockId>
+```
+
+**Parameters:**
+- `id` - The block whose image fill shows an SVG.
+- `options` - An `abortSignal` that ends the wait.
+
+**Returns:** A Promise of the new group, or the only block.
+
 ### duplicate()
 
 Duplicates a block and its children.
@@ -4417,6 +4441,9 @@ removeScreenAnchor(anchor: ScreenAnchor): void
 
 Aligns blocks horizontally.
 Aligns multiple blocks within their bounding box or a single block to its parent.
+On a page with page slices, a single block aligns to the page slice that holds it.
+A block that crosses a fold or does not fit in its page slice aligns to the whole page.
+A block with `spansPageSlices` set also aligns to the whole page.
 
 ```typescript
 alignHorizontally(ids: DesignBlockId[], horizontalBlockAlignment: TextHorizontalAlignment): void
@@ -4430,6 +4457,9 @@ alignHorizontally(ids: DesignBlockId[], horizontalBlockAlignment: TextHorizontal
 
 Aligns blocks vertically.
 Aligns multiple blocks within their bounding box or a single block to its parent.
+On a page with page slices, a single block aligns to the page slice that holds it.
+A block that crosses a fold or does not fit in its page slice aligns to the whole page.
+A block with `spansPageSlices` set also aligns to the whole page.
 
 ```typescript
 alignVertically(ids: DesignBlockId[], verticalBlockAlignment: TextVerticalAlignment): void
@@ -7212,10 +7242,12 @@ getTextColors(id: DesignBlockId, from?: number, to?: number): Array<Color>
 
 ### setTextBackgroundColor()
 
-Sets the background color for a range of text.
+Sets the background color for a range of text, and turns the background of the range on.
 The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text
 on a path.
-A fully transparent color removes the background from the range.
+A fully transparent color keeps the background on. To remove the background, call
+`setTextBackgroundColorEnabled` with false.
+Unlike `setTextStrokeColor`, this also turns the background on.
 The run background is independent of the block-level background color
 ('backgroundColor/color'); it is drawn on top of the block-level background.
 ```javascript
@@ -7235,7 +7267,8 @@ setTextBackgroundColor(id: DesignBlockId, color: Color, from?: number, to?: numb
 ### getTextBackgroundColors()
 
 Gets the unique background colors within a range of text.
-Text without a background color is reported as a fully transparent color.
+A background that is off reports its color too, so `getTextBackgroundColorEnabled` tells whether it is drawn.
+Text without a background is reported as a fully transparent color.
 ```javascript
 const backgroundColorsInRange = engine.block.getTextBackgroundColors(text, 2, 5);
 ```
@@ -7250,6 +7283,46 @@ getTextBackgroundColors(id: DesignBlockId, from?: number, to?: number): Array<Co
 - `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
 
 **Returns:** The ordered unique list of background colors.
+
+### setTextBackgroundColorEnabled()
+
+Turns the background on or off for a range of text.
+Turning it off keeps its color, and turning it on again restores that color. Text that has no background gets
+the default color, sRGB (1, 0.921, 0.231, 1), when it turns on. Turning off a fully transparent black removes
+the background, so turning it on again gives the default color.
+Required scope: 'fill/change'
+```javascript
+engine.block.setTextBackgroundColorEnabled(text, false, 1, 4);
+```
+
+```typescript
+setTextBackgroundColorEnabled(id: DesignBlockId, enabled: boolean, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose background should be changed.
+- `enabled` - Whether the selected text range draws its background.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextBackgroundColorEnabled()
+
+Gets the unique background states within a range of text.
+Text without a background reports false.
+```javascript
+const backgroundStatesInRange = engine.block.getTextBackgroundColorEnabled(text, 2, 5);
+```
+
+```typescript
+getTextBackgroundColorEnabled(id: DesignBlockId, from?: number, to?: number): Array<boolean>
+```
+
+**Parameters:**
+- `id` - The text block whose background states should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of background states.
 
 ### setTextStrokeEnabled()
 

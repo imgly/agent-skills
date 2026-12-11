@@ -372,6 +372,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/dev/android/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/dev/android/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/dev/android/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/dev/android/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/dev/android/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/dev/android/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/dev/android/create-composition/layout-b66311/)

@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 438 generated API digests.
+Complete catalog of 443 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -217,11 +217,16 @@ Complete catalog of 438 generated API digests.
 - [EmbeddedFont](<../engine/ly.img.engine/-embedded-font.md>) — `ly.img.engine`
 - [Engine](<../engine/ly.img.engine/-engine.md>) — `ly.img.engine`
 - [Engine.Companion](<../engine/ly.img.engine/-engine/-companion.md>) — `ly.img.engine`
+- [EngineActor](<../engine/ly.img.engine/-engine-actor.md>) — `ly.img.engine`
+- [EngineActor.Companion](<../engine/ly.img.engine/-engine-actor/-companion.md>) — `ly.img.engine`
+- [EngineClosedException](<../engine/ly.img.engine/-engine-closed-exception.md>) — `ly.img.engine`
 - [EngineErrorCode](<../engine/ly.img.engine/-engine-error-code.md>) — `ly.img.engine`
 - [EngineException](<../engine/ly.img.engine/-engine-exception.md>) — `ly.img.engine`
+- [EngineThreadException](<../engine/ly.img.engine/-engine-thread-exception.md>) — `ly.img.engine`
 - [EventApi](<../engine/ly.img.engine/-event-api.md>) — `ly.img.engine`
 - [ExportAudioOptions](<../engine/ly.img.engine/-export-audio-options.md>) — `ly.img.engine`
 - [ExportAudioProgress](<../engine/ly.img.engine/-export-audio-progress.md>) — `ly.img.engine`
+- [ExportForegroundService](<../engine/ly.img.engine/-export-foreground-service.md>) — `ly.img.engine`
 - [ExportOptions](<../engine/ly.img.engine/-export-options.md>) — `ly.img.engine`
 - [ExportPdfProgress](<../engine/ly.img.engine/-export-pdf-progress.md>) — `ly.img.engine`
 - [ExportVideoOptions](<../engine/ly.img.engine/-export-video-options.md>) — `ly.img.engine`

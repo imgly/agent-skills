@@ -48,7 +48,7 @@ The id of the [`adjustments(action:title:icon:isEnabled:isVisible:)`](../adjustm
     }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
       Text(.imgly.localized("ly_img_editor_inspector_bar_button_adjustments"))
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.adjustments }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = {
-      try [.video, .image].contains($0.selection.fillType) &&
+      try ($0.selection.type == .text || [.video, .image].contains($0.selection.fillType)) &&
         $0.selection.kind != "sticker" &&
         $0.selection.kind != "animatedSticker" &&
         $0.engine.block.isAllowedByScope($0.selection.block, key: "appearance/adjustments")
@@ -114,7 +114,7 @@ The id of the [`blur(action:title:icon:isEnabled:isVisible:)`](../blur(action:ti
     }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
       Text(.imgly.localized("ly_img_editor_inspector_bar_button_blur"))
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.blur }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = {
-      try [.video, .image].contains($0.selection.fillType) &&
+      try ($0.selection.type == .text || [.video, .image].contains($0.selection.fillType)) &&
         $0.selection.kind != "sticker" &&
         $0.selection.kind != "animatedSticker" &&
         $0.engine.block.isAllowedByScope($0.selection.block, key: "appearance/blur")
@@ -314,7 +314,7 @@ The id of the [`effect(action:title:icon:isEnabled:isVisible:)`](../effect(actio
     }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
       Text(.imgly.localized("ly_img_editor_inspector_bar_button_effect"))
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.effect }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = {
-      try [.video, .image].contains($0.selection.fillType) &&
+      try ($0.selection.type == .text || [.video, .image].contains($0.selection.fillType)) &&
         $0.selection.kind != "sticker" &&
         $0.selection.kind != "animatedSticker" &&
         $0.engine.block.isAllowedByScope($0.selection.block, key: "appearance/effect")
@@ -438,7 +438,7 @@ The id of the [`filter(action:title:icon:isEnabled:isVisible:)`](../filter(actio
     }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
       Text(.imgly.localized("ly_img_editor_inspector_bar_button_filter"))
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.filter }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = {
-      try [.video, .image].contains($0.selection.fillType) &&
+      try ($0.selection.type == .text || [.video, .image].contains($0.selection.fillType)) &&
         $0.selection.kind != "sticker" &&
         $0.selection.kind != "animatedSticker" &&
         $0.engine.block.isAllowedByScope($0.selection.block, key: "appearance/filter")
