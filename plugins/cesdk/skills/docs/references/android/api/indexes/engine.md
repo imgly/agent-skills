@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 397 generated API digests.
+Complete catalog of 443 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -37,6 +37,7 @@ Complete catalog of 397 generated API digests.
 - [AssetBooleanProperty](<../engine/ly.img.engine/-asset-boolean-property.md>) — `ly.img.engine`
 - [AssetColor](<../engine/ly.img.engine/-asset-color.md>) — `ly.img.engine`
 - [AssetColor.CMYK](<../engine/ly.img.engine/-asset-color/-c-m-y-k.md>) — `ly.img.engine`
+- [AssetColor.Gray](<../engine/ly.img.engine/-asset-color/-gray.md>) — `ly.img.engine`
 - [AssetColor.RGB](<../engine/ly.img.engine/-asset-color/-r-g-b.md>) — `ly.img.engine`
 - [AssetColor.Representation](<../engine/ly.img.engine/-asset-color/-representation.md>) — `ly.img.engine`
 - [AssetColor.SpotColor](<../engine/ly.img.engine/-asset-color/-spot-color.md>) — `ly.img.engine`
@@ -74,6 +75,18 @@ Complete catalog of 397 generated API digests.
 - [AudioFromVideoOptions](<../engine/ly.img.engine/-audio-from-video-options.md>) — `ly.img.engine`
 - [AudioThumbnailResult](<../engine/ly.img.engine/-audio-thumbnail-result.md>) — `ly.img.engine`
 - [AudioTrackInfo](<../engine/ly.img.engine/-audio-track-info.md>) — `ly.img.engine`
+- [Batch](<../engine/ly.img.engine/-batch.md>) — `ly.img.engine`
+- [BatchBlockOperations](<../engine/ly.img.engine/-batch-block-operations.md>) — `ly.img.engine`
+- [BatchEditorOperations](<../engine/ly.img.engine/-batch-editor-operations.md>) — `ly.img.engine`
+- [BatchParam](<../engine/ly.img.engine/-batch-param.md>) — `ly.img.engine`
+- [BatchParams](<../engine/ly.img.engine/-batch-params.md>) — `ly.img.engine`
+- [BatchResult](<../engine/ly.img.engine/-batch-result.md>) — `ly.img.engine`
+- [BatchSceneOperations](<../engine/ly.img.engine/-batch-scene-operations.md>) — `ly.img.engine`
+- [BatchSettled](<../engine/ly.img.engine/-batch-settled.md>) — `ly.img.engine`
+- [BatchSettled.Fulfilled](<../engine/ly.img.engine/-batch-settled/-fulfilled.md>) — `ly.img.engine`
+- [BatchSettled.Rejected](<../engine/ly.img.engine/-batch-settled/-rejected.md>) — `ly.img.engine`
+- [BatchSettled.Skipped](<../engine/ly.img.engine/-batch-settled/-skipped.md>) — `ly.img.engine`
+- [BatchValue](<../engine/ly.img.engine/-batch-value.md>) — `ly.img.engine`
 - [BlendMode](<../engine/ly.img.engine/-blend-mode.md>) — `ly.img.engine`
 - [BlockApi](<../engine/ly.img.engine/-block-api.md>) — `ly.img.engine`
 - [BlockClick](<../engine/ly.img.engine/-block-click.md>) — `ly.img.engine`
@@ -93,11 +106,16 @@ Complete catalog of 397 generated API digests.
 - [BooleanOperation](<../engine/ly.img.engine/-boolean-operation.md>) — `ly.img.engine`
 - [CMYKColor](<../engine/ly.img.engine/-c-m-y-k-color.md>) — `ly.img.engine`
 - [CMYKProfileInfo](<../engine/ly.img.engine/-c-m-y-k-profile-info.md>) — `ly.img.engine`
+- [CameraAnimation](<../engine/ly.img.engine/-camera-animation.md>) — `ly.img.engine`
+- [CameraMoveResult](<../engine/ly.img.engine/-camera-move-result.md>) — `ly.img.engine`
 - [CameraPadding](<../engine/ly.img.engine/-camera-padding.md>) — `ly.img.engine`
 - [CameraPositionClamp](<../engine/ly.img.engine/-camera-position-clamp.md>) — `ly.img.engine`
 - [CameraResizeAnchor](<../engine/ly.img.engine/-camera-resize-anchor.md>) — `ly.img.engine`
+- [CameraState](<../engine/ly.img.engine/-camera-state.md>) — `ly.img.engine`
+- [CameraTarget](<../engine/ly.img.engine/-camera-target.md>) — `ly.img.engine`
 - [CameraZoomClamp](<../engine/ly.img.engine/-camera-zoom-clamp.md>) — `ly.img.engine`
 - [CaptionMerge](<../engine/ly.img.engine/-caption-merge.md>) — `ly.img.engine`
+- [CaptionMimeType](<../engine/ly.img.engine/-caption-mime-type.md>) — `ly.img.engine`
 - [CharacterInkBox](<../engine/ly.img.engine/-character-ink-box.md>) — `ly.img.engine`
 - [ClipInitialDurationMode](<../engine/ly.img.engine/-clip-initial-duration-mode.md>) — `ly.img.engine`
 - [Color](<../engine/ly.img.engine/-color.md>) — `ly.img.engine`
@@ -114,6 +132,11 @@ Complete catalog of 397 generated API digests.
 - [CustomShaderFilter](<../engine/ly.img.engine/-custom-shader-filter.md>) — `ly.img.engine`
 - [CustomShaderFormat](<../engine/ly.img.engine/-custom-shader-format.md>) — `ly.img.engine`
 - [CustomShaderInputBinding](<../engine/ly.img.engine/-custom-shader-input-binding.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition](<../engine/ly.img.engine/-custom-shader-parameter-definition.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition.ColorParameter](<../engine/ly.img.engine/-custom-shader-parameter-definition/-color-parameter.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition.EnumParameter](<../engine/ly.img.engine/-custom-shader-parameter-definition/-enum-parameter.md>) — `ly.img.engine`
+- [CustomShaderParameterDefinition.FloatParameter](<../engine/ly.img.engine/-custom-shader-parameter-definition/-float-parameter.md>) — `ly.img.engine`
+- [CustomShaderParameterOption](<../engine/ly.img.engine/-custom-shader-parameter-option.md>) — `ly.img.engine`
 - [CustomShaderPassDefinition](<../engine/ly.img.engine/-custom-shader-pass-definition.md>) — `ly.img.engine`
 - [CustomShaderProgramDefinition](<../engine/ly.img.engine/-custom-shader-program-definition.md>) — `ly.img.engine`
 - [CustomShaderWrap](<../engine/ly.img.engine/-custom-shader-wrap.md>) — `ly.img.engine`
@@ -151,6 +174,7 @@ Complete catalog of 397 generated API digests.
 - [EditorApi](<../engine/ly.img.engine/-editor-api.md>) — `ly.img.engine`
 - [EffectType](<../engine/ly.img.engine/-effect-type.md>) — `ly.img.engine`
 - [EffectType.Adjustments](<../engine/ly.img.engine/-effect-type/-adjustments.md>) — `ly.img.engine`
+- [EffectType.BlackAndWhiteColorMixer](<../engine/ly.img.engine/-effect-type/-black-and-white-color-mixer.md>) — `ly.img.engine`
 - [EffectType.Bulge](<../engine/ly.img.engine/-effect-type/-bulge.md>) — `ly.img.engine`
 - [EffectType.Companion](<../engine/ly.img.engine/-effect-type/-companion.md>) — `ly.img.engine`
 - [EffectType.CornerPin](<../engine/ly.img.engine/-effect-type/-corner-pin.md>) — `ly.img.engine`
@@ -163,6 +187,7 @@ Complete catalog of 397 generated API digests.
 - [EffectType.Fill](<../engine/ly.img.engine/-effect-type/-fill.md>) — `ly.img.engine`
 - [EffectType.Glow](<../engine/ly.img.engine/-effect-type/-glow.md>) — `ly.img.engine`
 - [EffectType.GreenScreen](<../engine/ly.img.engine/-effect-type/-green-screen.md>) — `ly.img.engine`
+- [EffectType.HSPSelectiveAdjustments](<../engine/ly.img.engine/-effect-type/-h-s-p-selective-adjustments.md>) — `ly.img.engine`
 - [EffectType.HalfTone](<../engine/ly.img.engine/-effect-type/-half-tone.md>) — `ly.img.engine`
 - [EffectType.Invert](<../engine/ly.img.engine/-effect-type/-invert.md>) — `ly.img.engine`
 - [EffectType.Levels](<../engine/ly.img.engine/-effect-type/-levels.md>) — `ly.img.engine`
@@ -192,11 +217,16 @@ Complete catalog of 397 generated API digests.
 - [EmbeddedFont](<../engine/ly.img.engine/-embedded-font.md>) — `ly.img.engine`
 - [Engine](<../engine/ly.img.engine/-engine.md>) — `ly.img.engine`
 - [Engine.Companion](<../engine/ly.img.engine/-engine/-companion.md>) — `ly.img.engine`
+- [EngineActor](<../engine/ly.img.engine/-engine-actor.md>) — `ly.img.engine`
+- [EngineActor.Companion](<../engine/ly.img.engine/-engine-actor/-companion.md>) — `ly.img.engine`
+- [EngineClosedException](<../engine/ly.img.engine/-engine-closed-exception.md>) — `ly.img.engine`
 - [EngineErrorCode](<../engine/ly.img.engine/-engine-error-code.md>) — `ly.img.engine`
 - [EngineException](<../engine/ly.img.engine/-engine-exception.md>) — `ly.img.engine`
+- [EngineThreadException](<../engine/ly.img.engine/-engine-thread-exception.md>) — `ly.img.engine`
 - [EventApi](<../engine/ly.img.engine/-event-api.md>) — `ly.img.engine`
 - [ExportAudioOptions](<../engine/ly.img.engine/-export-audio-options.md>) — `ly.img.engine`
 - [ExportAudioProgress](<../engine/ly.img.engine/-export-audio-progress.md>) — `ly.img.engine`
+- [ExportForegroundService](<../engine/ly.img.engine/-export-foreground-service.md>) — `ly.img.engine`
 - [ExportOptions](<../engine/ly.img.engine/-export-options.md>) — `ly.img.engine`
 - [ExportPdfProgress](<../engine/ly.img.engine/-export-pdf-progress.md>) — `ly.img.engine`
 - [ExportVideoOptions](<../engine/ly.img.engine/-export-video-options.md>) — `ly.img.engine`
@@ -228,6 +258,7 @@ Complete catalog of 397 generated API digests.
 - [FontWeight](<../engine/ly.img.engine/-font-weight.md>) — `ly.img.engine`
 - [GlobalScope](<../engine/ly.img.engine/-global-scope.md>) — `ly.img.engine`
 - [GradientColorStop](<../engine/ly.img.engine/-gradient-color-stop.md>) — `ly.img.engine`
+- [GrayColor](<../engine/ly.img.engine/-gray-color.md>) — `ly.img.engine`
 - [HandleVisibility](<../engine/ly.img.engine/-handle-visibility.md>) — `ly.img.engine`
 - [History](<../engine/ly.img.engine/-history.md>) — `ly.img.engine`
 - [HistoryUpdate](<../engine/ly.img.engine/-history-update.md>) — `ly.img.engine`
@@ -237,6 +268,7 @@ Complete catalog of 397 generated API digests.
 - [HorizontalTextAlignment \[deprecated\]](<../engine/ly.img.engine/-horizontal-text-alignment.md>) — `ly.img.engine`
 - [InteractionKind](<../engine/ly.img.engine/-interaction-kind.md>) — `ly.img.engine`
 - [InteractionModifiers](<../engine/ly.img.engine/-interaction-modifiers.md>) — `ly.img.engine`
+- [InteractionTarget](<../engine/ly.img.engine/-interaction-target.md>) — `ly.img.engine`
 - [JoinVideosProgress](<../engine/ly.img.engine/-join-videos-progress.md>) — `ly.img.engine`
 - [Keyframe](<../engine/ly.img.engine/-keyframe.md>) — `ly.img.engine`
 - [KeyframeEasing](<../engine/ly.img.engine/-keyframe-easing.md>) — `ly.img.engine`
@@ -250,6 +282,9 @@ Complete catalog of 397 generated API digests.
 - [KeyframeValue.List](<../engine/ly.img.engine/-keyframe-value/-list.md>) — `ly.img.engine`
 - [KeyframeValue.Path](<../engine/ly.img.engine/-keyframe-value/-path.md>) — `ly.img.engine`
 - [KeyframeValue.Vec2](<../engine/ly.img.engine/-keyframe-value/-vec2.md>) — `ly.img.engine`
+- [LicenseInfo](<../engine/ly.img.engine/-license-info.md>) — `ly.img.engine`
+- [LicenseKind](<../engine/ly.img.engine/-license-kind.md>) — `ly.img.engine`
+- [LicenseState](<../engine/ly.img.engine/-license-state.md>) — `ly.img.engine`
 - [LicenseValidationException](<../engine/ly.img.engine/-license-validation-exception.md>) — `ly.img.engine`
 - [ListStyle](<../engine/ly.img.engine/-list-style.md>) — `ly.img.engine`
 - [MaskType](<../engine/ly.img.engine/-mask-type.md>) — `ly.img.engine`
@@ -277,7 +312,10 @@ Complete catalog of 397 generated API digests.
 - [OpenTypeFeature](<../engine/ly.img.engine/-open-type-feature.md>) — `ly.img.engine`
 - [OutputProfileMode](<../engine/ly.img.engine/-output-profile-mode.md>) — `ly.img.engine`
 - [PathVertex](<../engine/ly.img.engine/-path-vertex.md>) — `ly.img.engine`
+- [PdfXConformance](<../engine/ly.img.engine/-pdf-x-conformance.md>) — `ly.img.engine`
+- [PointerType](<../engine/ly.img.engine/-pointer-type.md>) — `ly.img.engine`
 - [PositionMode](<../engine/ly.img.engine/-position-mode.md>) — `ly.img.engine`
+- [PreparedBatch](<../engine/ly.img.engine/-prepared-batch.md>) — `ly.img.engine`
 - [ProfileColorSpace](<../engine/ly.img.engine/-profile-color-space.md>) — `ly.img.engine`
 - [ProfileRole](<../engine/ly.img.engine/-profile-role.md>) — `ly.img.engine`
 - [ProfileSlot](<../engine/ly.img.engine/-profile-slot.md>) — `ly.img.engine`
@@ -286,6 +324,7 @@ Complete catalog of 397 generated API digests.
 - [ResolvedMovementConstraint](<../engine/ly.img.engine/-resolved-movement-constraint.md>) — `ly.img.engine`
 - [ResolvedUpscaleConstraint](<../engine/ly.img.engine/-resolved-upscale-constraint.md>) — `ly.img.engine`
 - [RunningSandbox](<../engine/ly.img.engine/-running-sandbox.md>) — `ly.img.engine`
+- [SafeAreaInsets](<../engine/ly.img.engine/-safe-area-insets.md>) — `ly.img.engine`
 - [SandboxApi](<../engine/ly.img.engine/-sandbox-api.md>) — `ly.img.engine`
 - [SandboxLimits](<../engine/ly.img.engine/-sandbox-limits.md>) — `ly.img.engine`
 - [SandboxModule](<../engine/ly.img.engine/-sandbox-module.md>) — `ly.img.engine`
@@ -299,7 +338,11 @@ Complete catalog of 397 generated API digests.
 - [SceneAutoLayoutDirection](<../engine/ly.img.engine/-scene-auto-layout-direction.md>) — `ly.img.engine`
 - [SceneLayout](<../engine/ly.img.engine/-scene-layout.md>) — `ly.img.engine`
 - [SceneMarker](<../engine/ly.img.engine/-scene-marker.md>) — `ly.img.engine`
+- [ScreenAnchor](<../engine/ly.img.engine/-screen-anchor.md>) — `ly.img.engine`
+- [ScreenAnchorUpdate](<../engine/ly.img.engine/-screen-anchor-update.md>) — `ly.img.engine`
+- [ScreenAnchorUpdate.State](<../engine/ly.img.engine/-screen-anchor-update/-state.md>) — `ly.img.engine`
 - [ScriptStyle](<../engine/ly.img.engine/-script-style.md>) — `ly.img.engine`
+- [SeparateAudioOptions](<../engine/ly.img.engine/-separate-audio-options.md>) — `ly.img.engine`
 - [Setting](<../engine/ly.img.engine/-setting.md>) — `ly.img.engine`
 - [Setting.Boolean](<../engine/ly.img.engine/-setting/-boolean.md>) — `ly.img.engine`
 - [Setting.Color](<../engine/ly.img.engine/-setting/-color.md>) — `ly.img.engine`
@@ -386,6 +429,8 @@ Complete catalog of 397 generated API digests.
 - [VariableTarget.Default](<../engine/ly.img.engine/-variable-target/-default.md>) — `ly.img.engine`
 - [VariableTarget.ValueSet](<../engine/ly.img.engine/-variable-target/-value-set.md>) — `ly.img.engine`
 - [VariableType](<../engine/ly.img.engine/-variable-type.md>) — `ly.img.engine`
+- [VariableUse](<../engine/ly.img.engine/-variable-use.md>) — `ly.img.engine`
+- [VariableUseKind](<../engine/ly.img.engine/-variable-use-kind.md>) — `ly.img.engine`
 - [VariationAxis](<../engine/ly.img.engine/-variation-axis.md>) — `ly.img.engine`
 - [VariationAxisValue](<../engine/ly.img.engine/-variation-axis-value.md>) — `ly.img.engine`
 - [Vector2](<../engine/ly.img.engine/-vector2.md>) — `ly.img.engine`
@@ -397,5 +442,6 @@ Complete catalog of 397 generated API digests.
 - [VideoBitrate.System](<../engine/ly.img.engine/-video-bitrate/-system.md>) — `ly.img.engine`
 - [VideoCodec](<../engine/ly.img.engine/-video-codec.md>) — `ly.img.engine`
 - [VideoThumbnailResult](<../engine/ly.img.engine/-video-thumbnail-result.md>) — `ly.img.engine`
+- [ZoomAutoFitAnimation](<../engine/ly.img.engine/-zoom-auto-fit-animation.md>) — `ly.img.engine`
 - [ZoomAutoFitAxis](<../engine/ly.img.engine/-zoom-auto-fit-axis.md>) — `ly.img.engine`
 - [ly.img.engine.*](<../engine/ly.img.engine/index.md>) — `ly.img.engine`

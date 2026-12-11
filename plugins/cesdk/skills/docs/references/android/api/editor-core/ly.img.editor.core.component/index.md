@@ -387,6 +387,14 @@ val Timeline.AddAudioOption.Id.music: EditorComponentId
 
 The id of the option returned by Timeline.AddAudioOption.Companion.rememberMusic.
 
+### newTextVariation
+
+```kotlin
+val InspectorBar.Button.Id.newTextVariation: EditorComponentId
+```
+
+The id of the inspector bar button returned by InspectorBar.Button.rememberNewTextVariation.
+
 ### nextPage
 
 ```kotlin
@@ -798,6 +806,15 @@ fun Timeline.AddAudioOption.Companion.rememberMusic(builder: Timeline.AddAudioOp
 
 A composable helper function that creates and remembers the "Add Audio" entry that opens the asset library's audio category. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions.
 
+### rememberNewTextVariation
+
+```kotlin
+@Composable
+fun InspectorBar.Button.rememberNewTextVariation(builder: InspectorBar.ButtonBuilder.() -> Unit = {}): Button<InspectorBar.ItemScope>
+```
+
+Creates a button that advances the variation of the selected text design. The button is visible when the selected text design allows changes to its text and size. The builder runs once and can override the default button properties.
+
 ### rememberNextPage
 
 ```kotlin
@@ -905,7 +922,7 @@ A composable helper function that creates and remembers an Button that sends bac
 fun InspectorBar.Button.rememberSeparateAudio(builder: InspectorBar.ButtonBuilder.() -> Unit = {}): Button<InspectorBar.ItemScope>
 ```
 
-A composable helper function that creates and remembers an Button that moves the audio of currently selected video clip into new audio clips, one per audio track, and mutes the video clip via EditorEvent.Selection.SeparateAudio. The button is visible when the selected design block is a DesignBlockType.Graphic with a FillType.Video fill that is not an animated sticker, its "fill/change" scope is allowed, and its video has audio, muted or not, and plays at 3x or slower. A video that has not loaded yet counts as a video with audio, because its audio tracks are known only after it loads. Note that builder lambda runs only once, therefore you should not have builder property reassignments based…
+A composable helper function that creates and remembers an Button that moves the audio of currently selected video clip into new audio clips, one per audio track, and mutes the video clip via EditorEvent.Selection.SeparateAudio. The button is visible when the selected design block is a DesignBlockType.Graphic with a FillType.Video fill that is not an animated sticker, its "fill/change" scope is allowed, and its video has audio, muted or not, and plays at 10x or slower. A video that has not loaded yet counts as a video with audio, because its audio tracks are known only after it loads. Note that builder lambda runs only once, therefore you should not have builder property reassignments based…
 
 ### rememberShape
 
@@ -977,7 +994,16 @@ A composable helper function that creates and remembers a Dock.Button that opens
 fun InspectorBar.Button.rememberTextBackground(builder: AbstractButtonBuilder<TextBackgroundItemScope>.() -> Unit = {}): Button<TextBackgroundItemScope>
 ```
 
-A composable helper function that creates and remembers an Button that opens text background options sheet via EditorEvent.Sheet.Open. The button is disabled for a text on a path, because the engine draws no background for it. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
+A composable helper function that creates and remembers an Button that opens text background options sheet via EditorEvent.Sheet.Open. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
+
+### rememberTextHighlight
+
+```kotlin
+@Composable
+fun InspectorBar.Button.rememberTextHighlight(builder: AbstractButtonBuilder<TextHighlightItemScope>.() -> Unit = {}): Button<TextHighlightItemScope>
+```
+
+A composable helper function that creates and remembers an Button that opens text highlight sheet via EditorEvent.Sheet.Open. Outside text editing, the sheet highlights the whole text of the selected block. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
 
 ### rememberTextLibrary
 
@@ -1059,6 +1085,15 @@ fun NavigationBar.Button.rememberUndo(builder: NavigationBar.ButtonBuilder.() ->
 ```
 
 A composable helper function that creates and remembers an Button that does undo operation in the editor via ly.img.engine.EditorApi.undo engine API. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
+
+### rememberVideoProject
+
+```kotlin
+@Composable
+fun Timeline.AddClipOption.Companion.rememberVideoProject(builder: Timeline.AddClipOptionBuilder.() -> Unit = {}): Timeline.AddClipOption
+```
+
+A composable helper function that creates and remembers the "Add Clip" entry that opens the system document picker for a saved scene file and merges its content into the scene at the playhead. A failed merge leaves the scene unchanged and reaches ly.img.editor.core.configuration.EditorConfiguration.onError. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions.
 
 ### rememberVoiceoverRecord
 
@@ -1376,6 +1411,14 @@ val InspectorBar.Button.Id.textBackground: EditorComponentId
 
 The id of the inspector bar button returned by InspectorBar.Button.rememberTextBackground.
 
+### textHighlight
+
+```kotlin
+val InspectorBar.Button.Id.textHighlight: EditorComponentId
+```
+
+The id of the inspector bar button returned by InspectorBar.Button.rememberTextHighlight.
+
 ### textLibrary
 
 ```kotlin
@@ -1447,6 +1490,14 @@ val NavigationBar.Button.Id.undo: EditorComponentId
 ```
 
 The id of the navigation bar button returned by NavigationBar.Button.rememberUndo.
+
+### videoProject
+
+```kotlin
+val Timeline.AddClipOption.Id.videoProject: EditorComponentId
+```
+
+The id of the option returned by Timeline.AddClipOption.Companion.rememberVideoProject.
 
 ### voiceoverRecord
 

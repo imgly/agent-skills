@@ -32,7 +32,7 @@ open override fun build(scope: Scope, id: EditorComponentId, modifier: Modifier,
 open override var decoration: ScopedDecoration<Scope>
 ```
 
-Decoration of the navigation bar. Useful when you want to add custom background, foreground, shadow, paddings etc. Default value is NavigationBar.Companion.DefaultDecoration.
+Decoration of the navigation bar. Useful when you want to add custom background, foreground, shadow, paddings etc. Default value is NavigationBar.Companion.DefaultDecoration. Note that the navigation bar renders nothing, not even its decoration, while listBuilder builds no item.
 
 ### horizontalArrangement
 

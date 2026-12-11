@@ -4,7 +4,7 @@
 - **Package:** `ly.img.engine`
 
 ```kotlin
-data class ExportVideoOptions(val h264Profile: Int = 77, val h264Level: Int = 52, val videoBitrate: Int = BITRATE_SYSTEM, val audioBitrate: Int = 0, val frameRate: Float? = null, val targetWidth: Float? = null, val targetHeight: Float? = null, val allowTextOverhang: Boolean = false, val videoCodec: VideoCodec = VideoCodec.AUTO, val audioCodec: AudioCodec = AudioCodec.AUTO, val exportAlpha: Boolean = false, val coverTimeOffset: Double? = null, val timeOffset: Double = 0.0, val duration: Double? = null, val av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME)
+data class ExportVideoOptions(val h264Profile: Int = 77, val h264Level: Int = 52, val videoBitrate: Int = BITRATE_SYSTEM, val audioBitrate: Int = 0, val frameRate: Float? = null, val targetWidth: Float? = null, val targetHeight: Float? = null, val allowTextOverhang: Boolean = false, val videoCodec: VideoCodec = VideoCodec.AUTO, val audioCodec: AudioCodec = AudioCodec.AUTO, val exportAlpha: Boolean = false, val coverTimeOffset: Double? = null, val timeOffset: Double = 0.0, val duration: Double? = null, val av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, val foregroundService: ExportForegroundService? = null)
 ```
 
 
@@ -17,6 +17,10 @@ constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: VideoBitra
 ```
 
 ```kotlin
+constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME)
+```
+
+```kotlin
 constructor(h264Profile: Int, h264Level: Int, videoBitrate: Int, audioBitrate: Int, frameRate: Float?, targetWidth: Float?, targetHeight: Float?, allowTextOverhang: Boolean, videoCodec: VideoCodec, audioCodec: AudioCodec, exportAlpha: Boolean, coverTimeOffset: Double?, timeOffset: Double, duration: Double?)
 ```
 
@@ -25,10 +29,10 @@ constructor(h264Profile: Int, h264Level: Int, videoBitrate: Int, audioBitrate: I
 ```
 
 ```kotlin
-constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME)
+constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, foregroundService: ExportForegroundService? = null)
 ```
 
-The video export options with a strongly typed video bitrate. All parameters match the primary constructor, except that videoBitrate selects the bitrate as a VideoBitrate: VideoBitrate.System (the platform encoder uses the shared resolution/framerate default), VideoBitrate.Auto (the same bounded default across platforms) or VideoBitrate.Custom (an explicit bitrate in bits per second). The constructor without av1EncodingMode, so that code compiled against the previous release keeps linking. It sets av1EncodingMode to AV1EncodingMode.REALTIME.
+The video export options with a strongly typed video bitrate. All parameters match the primary constructor, except that videoBitrate selects the bitrate as a VideoBitrate: VideoBitrate.System (the platform encoder uses the shared resolution/framerate default), VideoBitrate.Auto (the same bounded default across platforms) or VideoBitrate.Custom (an explicit bitrate in bits per second). The constructor without foregroundService. The JNI layer builds the options with it, and code compiled against the previous release calls it and its default arguments, so it keeps this signature and these defaults. It sets foregroundService to null.
 
 ### allowTextOverhang
 
@@ -62,6 +66,14 @@ val av1EncodingMode: AV1EncodingMode
 
 How an AV1 export trades speed for quality. Other codecs ignore it. AV1EncodingMode.QUALITY gives a sharper video at the same bitrate, but the export takes about ten times as long and about three times the memory. The default value is AV1EncodingMode.REALTIME.
 
+### copy
+
+```kotlin
+fun copy(h264Profile: Int = this.h264Profile, h264Level: Int = this.h264Level, videoBitrate: Int = this.videoBitrate, audioBitrate: Int = this.audioBitrate, frameRate: Float? = this.frameRate, targetWidth: Float? = this.targetWidth, targetHeight: Float? = this.targetHeight, allowTextOverhang: Boolean = this.allowTextOverhang, videoCodec: VideoCodec = this.videoCodec, audioCodec: AudioCodec = this.audioCodec, exportAlpha: Boolean = this.exportAlpha, coverTimeOffset: Double? = this.coverTimeOffset, timeOffset: Double = this.timeOffset, duration: Double? = this.duration, av1EncodingMode: AV1EncodingMode = this.av1EncodingMode): ExportVideoOptions
+```
+
+The copy without foregroundService, so that code compiled against the previous release keeps linking. It keeps the foregroundService of these options.
+
 ### coverTimeOffset
 
 ```kotlin
@@ -85,6 +97,14 @@ val exportAlpha: Boolean = false
 ```
 
 Keep the transparency of the page in the video, as a second stream. Only VideoCodec.VP8 and VideoCodec.VP9 in MimeType.WEBM keep it, and any other codec fails the export. The default value is false.
+
+### foregroundService
+
+```kotlin
+val foregroundService: ExportForegroundService? = null
+```
+
+Runs the export in a foreground service with a progress notification, so that it continues while the app is in the background. The default value is null: the export runs as before, and Android can stop it when the user leaves the app. Note that the app must declare the permissions that ExportForegroundService names.
 
 ### frameRate
 
@@ -132,7 +152,7 @@ An optional target width. If used, the block will be rendered large enough that 
 val timeOffset: Double = 0.0
 ```
 
-The time offset in seconds of the page's timeline from which the video starts. For a scene, the timeline of all its pages. Read by the BlockApi.exportVideo overloads that take no timeOffset parameter. The default value is 0.
+The time offset in seconds of the page's timeline from which the video starts. For a scene, the timeline of all its pages. For a block on a page, the timeline of that page. Read by the BlockApi.exportVideo overloads that take no timeOffset parameter. The default value is 0.
 
 ### videoBitrate
 

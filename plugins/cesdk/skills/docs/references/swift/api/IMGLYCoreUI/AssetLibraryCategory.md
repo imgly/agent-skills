@@ -95,7 +95,7 @@ Default stickers category.
 static var defaultText: AssetLibraryCategory { get }
 ```
 
-Default text category: plain text, text styles, text combinations, and curved text.
+Default text category: plain text, text styles, text designs, text combinations, and curved text.
 
 ### defaultVideos
 

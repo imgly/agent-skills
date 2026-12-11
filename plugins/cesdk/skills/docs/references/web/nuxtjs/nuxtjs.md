@@ -63,6 +63,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/next/nuxtjs/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/next/nuxtjs/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/next/nuxtjs/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/next/nuxtjs/concepts/pages-7b6bae/)
@@ -132,12 +134,15 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Photobook Editor](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/photobook-editor-pbedit/)
 
+#### [Folded Card Editor](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/folded-card-editor-fldcrd/)
+
 #### [Video Editing](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/video-editing-60764c/)
 
 - [Start with Video](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/start-with-video-swv001/)
 - [Video Captions](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/video-captions-vcap01/)
 - [Video Animations](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/video-animations-vanim1/)
 - [Automated Video Generation](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/automated-video-generation-8om1qg/)
+- [Memories Editor](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/memories-mmrs01/)
 
 #### [Plugins](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/plugins-63dc90/)
 
@@ -150,7 +155,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [Custom Built UIs](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/custom-built-uis-5a5cc4/)
 
 - [Postcard UI](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/postcard-editor-03mijr/)
-- [Photobook UI](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/photobook-ui-m5ob81/)
 - [Mobile UI](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/mobile-ui-h7k2m1/)
 - [Photo UI](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/photo-ui-w9p3t6/)
 - [Apparel UI](https://img.ly/docs/cesdk/next/nuxtjs/starterkits/apparel-ui-ec0cfb/)
@@ -275,6 +279,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Component Order API](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/customization/reference/component-order-api-d4e5f6/)
   - [Component Reference](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/customization/reference/component-reference-k2l3m4/)
 - [UI Extensions](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/ui-extensions-d194d1/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
   - [Quick Actions](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/ui-extensions/quick-actions-1e478d/)
   - [Add a Custom Feature](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/ui-extensions/add-custom-feature-2a26b6/)
   - [Register a New Component](https://img.ly/docs/cesdk/next/nuxtjs/user-interface/ui-extensions/register-new-component-b04a04/)
@@ -402,6 +407,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/next/nuxtjs/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/next/nuxtjs/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/nuxtjs/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/next/nuxtjs/create-video/merge-scenes-5e9a1d/)
 - [Transform](https://img.ly/docs/cesdk/next/nuxtjs/edit-video/transform-369f28/)
   - [Move](https://img.ly/docs/cesdk/next/nuxtjs/edit-video/transform/move-aa9d89/)
   - [Crop](https://img.ly/docs/cesdk/next/nuxtjs/edit-video/transform/crop-8b1741/)
@@ -422,6 +428,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 - [Add Sound Effects](https://img.ly/docs/cesdk/next/nuxtjs/create-audio/audio/add-sound-effects-9e984e/)
 - [Add Music](https://img.ly/docs/cesdk/next/nuxtjs/create-audio/audio/add-music-5b182c/)
+- [Record Voiceover](https://img.ly/docs/cesdk/next/nuxtjs/create-audio/audio/record-voiceover-07e8e1/)
 - [Adjust Volume](https://img.ly/docs/cesdk/next/nuxtjs/create-audio/audio/adjust-volume-7ecc4a/)
 - [Fade In and Out](https://img.ly/docs/cesdk/next/nuxtjs/create-audio/audio/fade-a4d7e2/)
 - [Adjust Speed](https://img.ly/docs/cesdk/next/nuxtjs/create-audio/audio/adjust-speed-908d57/)
@@ -437,13 +444,18 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/next/nuxtjs/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/next/nuxtjs/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/next/nuxtjs/text/text-on-path-e3b8a2/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/next/nuxtjs/text/linked-text-blocks-7c1e94/)
+- [Text Warp](https://img.ly/docs/cesdk/next/nuxtjs/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/next/nuxtjs/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/next/nuxtjs/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/nuxtjs/text/auto-size-5331b3/)
+- [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/next/nuxtjs/text/font-size-limits-dec4a0/)
 - [Text Effects](https://img.ly/docs/cesdk/next/nuxtjs/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/nuxtjs/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/nuxtjs/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/next/nuxtjs/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/next/nuxtjs/text/wrap-style-9e09e3/)
+- [Vertical Text](https://img.ly/docs/cesdk/next/nuxtjs/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/nuxtjs/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/next/nuxtjs/text/variable-fonts-32e788/)
 - [Language Support](https://img.ly/docs/cesdk/next/nuxtjs/text/language-support-a0f010/)
@@ -470,6 +482,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/photobook-spreads-c1fe9f/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/add-background-375a47/)
@@ -520,7 +533,9 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Create a Color Palette](https://img.ly/docs/cesdk/next/nuxtjs/colors/create-color-palette-7012e0/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/next/nuxtjs/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/next/nuxtjs/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/next/nuxtjs/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/next/nuxtjs/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/next/nuxtjs/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/next/nuxtjs/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/next/nuxtjs/fills-402ddc/)
@@ -552,6 +567,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/next/nuxtjs/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/next/nuxtjs/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/next/nuxtjs/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/nuxtjs/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/next/nuxtjs/animation-ce900c/)
 
@@ -664,6 +680,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.88](https://img.ly/docs/cesdk/next/nuxtjs/to-v1-88-1c21c3/)
 
+#### [To v1.89](https://img.ly/docs/cesdk/next/nuxtjs/to-v1-89-7c9a80/)
+
 
 ---
 
@@ -698,6 +716,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Corner Pin](https://img.ly/docs/cesdk/next/nuxtjs/animation/corner-pin-e8c5f8/)
+- [Batch Engine Calls](https://img.ly/docs/cesdk/next/nuxtjs/concepts/batch-69bc33/)
 - [Auto Layout](https://img.ly/docs/cesdk/next/nuxtjs/create-composition/auto-layout-c7e41a/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/next/nuxtjs/equal-distance-snapping-e9d15a/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/nuxtjs/filters-and-effects/custom-shaders-3853ab/)

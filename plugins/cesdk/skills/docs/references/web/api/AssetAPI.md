@@ -65,6 +65,11 @@ The behavior can be customized by providing an `applyAssetToBlock` function when
 ```javascript
 await engine.asset.applyToBlock('asset-source-id', assetResult.assets[0]);
 ```
+A style preset on a linked text block fails with the error of the first property that linked text blocks
+refuse. It then changes nothing. Linked text blocks refuse a text path, a vertical writing mode, a text warp
+and automatic font size. A linked block that has a next linked block also refuses line clipping off and auto
+height. A style that any of its linked text blocks locks, through a scope or a variable binding, is skipped
+on every linked block.
 
 ```typescript
 applyToBlock(sourceId: string, assetResult: AssetResult, block: DesignBlockId): Promise<void>
@@ -168,6 +173,11 @@ engine.asset.addSource({
   },
 });
 ```
+A style preset on a linked text block fails with the error of the first property that linked text blocks
+refuse. It then changes nothing. Linked text blocks refuse a text path, a vertical writing mode, a text warp
+and automatic font size. A linked block that has a next linked block also refuses line clipping off and auto
+height. A style that any of its linked text blocks locks, through a scope or a variable binding, is skipped
+on every linked block.
 
 ```typescript
 defaultApplyAssetToBlock(assetResult: AssetResult, block: DesignBlockId): Promise<void>
@@ -455,8 +465,15 @@ canManageAssets(sourceId: string): boolean
 ### addAssetToSource()
 
 Add an asset to a local asset source.
-Only works with local asset sources that support asset management.
+Only works with local asset sources that support asset management, and with `ly.img.transitions`.
 The asset will be validated against the source's supported MIME types.
+An asset with a Gray color outside [0, 1] fails with `BLOCK.COLOR_COMPONENT_OUT_OF_RANGE`.
+Note that `ly.img.transitions` needs `meta.type` to name a transition type, such as `push`. It rejects an
+asset without it, with an unknown type, or with an id the source already lists. A transition asset can store
+values, such as `transition/push/direction`, in `payload.properties`. An apply writes them, and the source lists
+them as the defaults of the asset. A `custom-shader` asset holds its program in `meta.shaderProgram` as
+`JSON.stringify` of a `CustomShaderProgramDefinition`, and its id is the program id. The first apply in a scene
+registers the program, and a later apply reuses it. GLSL that does not compile fails at the apply.
 ```javascript
 engine.asset.addAssetToSource('local-source', {
   id: 'asset-id',

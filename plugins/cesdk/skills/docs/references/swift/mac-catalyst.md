@@ -57,6 +57,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/pages-7b6bae/)
@@ -68,6 +70,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [Assets](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/assets-a84fdd/)
 
 #### [Editor State](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/edit-modes-1f5b6c/)
+
+#### [Host Input and Interactions](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/host-input-352221/)
 
 #### [Templating](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/templating-f94385/)
 
@@ -119,6 +123,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Upscale Constraints](https://img.ly/docs/cesdk/next/mac-catalyst/user-interface/customization/upscale-constraints-5d7365/)
   - [Size Constraints](https://img.ly/docs/cesdk/next/mac-catalyst/user-interface/customization/size-constraints-de35f3/)
   - [Drag & Drop](https://img.ly/docs/cesdk/next/mac-catalyst/user-interface/customization/drag-and-drop-d4a97b/)
+- [UI Extensions](https://img.ly/docs/cesdk/next/mac-catalyst/user-interface/ui-extensions-d194d1/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/next/mac-catalyst/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
 - [Build Your Own UI](https://img.ly/docs/cesdk/next/mac-catalyst/user-interface/build-your-own-ui-fe7527/)
 
 #### [Open the Editor](https://img.ly/docs/cesdk/next/mac-catalyst/open-the-editor-23a1db/)
@@ -220,6 +226,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/next/mac-catalyst/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/next/mac-catalyst/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/mac-catalyst/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/next/mac-catalyst/create-video/merge-scenes-5e9a1d/)
 - [Transform](https://img.ly/docs/cesdk/next/mac-catalyst/edit-video/transform-369f28/)
   - [Overview](https://img.ly/docs/cesdk/next/mac-catalyst/edit-video/transform/overview-22ed11/)
   - [Move](https://img.ly/docs/cesdk/next/mac-catalyst/edit-video/transform/move-aa9d89/)
@@ -259,13 +266,18 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/next/mac-catalyst/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/next/mac-catalyst/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/next/mac-catalyst/text/text-on-path-e3b8a2/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/next/mac-catalyst/text/linked-text-blocks-7c1e94/)
+- [Text Warp](https://img.ly/docs/cesdk/next/mac-catalyst/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/next/mac-catalyst/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/next/mac-catalyst/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/mac-catalyst/text/auto-size-5331b3/)
+- [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/next/mac-catalyst/text/font-size-limits-dec4a0/)
 - [Text Effects](https://img.ly/docs/cesdk/next/mac-catalyst/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/mac-catalyst/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/mac-catalyst/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/next/mac-catalyst/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/next/mac-catalyst/text/wrap-style-9e09e3/)
+- [Vertical Text](https://img.ly/docs/cesdk/next/mac-catalyst/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/mac-catalyst/text/custom-fonts-9565b3/)
 - [Language Support](https://img.ly/docs/cesdk/next/mac-catalyst/text/language-support-a0f010/)
 
@@ -290,6 +302,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/mac-catalyst/create-composition/layout-b66311/)
@@ -339,7 +352,9 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Apply Colors](https://img.ly/docs/cesdk/next/mac-catalyst/colors/apply-2211e3/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/next/mac-catalyst/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/next/mac-catalyst/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/next/mac-catalyst/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/next/mac-catalyst/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/next/mac-catalyst/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/next/mac-catalyst/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/next/mac-catalyst/fills-402ddc/)
@@ -371,6 +386,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/next/mac-catalyst/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/next/mac-catalyst/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/next/mac-catalyst/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/mac-catalyst/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/next/mac-catalyst/animation-ce900c/)
 
@@ -435,6 +451,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.88](https://img.ly/docs/cesdk/next/mac-catalyst/to-v1-88-1c21c3/)
 
+#### [To v1.89](https://img.ly/docs/cesdk/next/mac-catalyst/to-v1-89-7c9a80/)
+
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/next/mac-catalyst/cocoapods-spec-repository-ade324/)
 
 
@@ -471,6 +489,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Batch Engine Calls](https://img.ly/docs/cesdk/next/mac-catalyst/concepts/batch-69bc33/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/next/mac-catalyst/equal-distance-snapping-e9d15a/)
 - [Resume a Video Export](https://img.ly/docs/cesdk/next/mac-catalyst/export-save-publish/export/resume-video-export-03a8e8/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/mac-catalyst/filters-and-effects/custom-shaders-3853ab/)

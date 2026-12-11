@@ -61,6 +61,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/next/react-native/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/next/react-native/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/next/react-native/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/next/react-native/concepts/pages-7b6bae/)
@@ -72,6 +74,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [Assets](https://img.ly/docs/cesdk/next/react-native/concepts/assets-a84fdd/)
 
 #### [Editor State](https://img.ly/docs/cesdk/next/react-native/concepts/edit-modes-1f5b6c/)
+
+#### [Host Input and Interactions](https://img.ly/docs/cesdk/next/react-native/concepts/host-input-352221/)
 
 #### [Templating](https://img.ly/docs/cesdk/next/react-native/concepts/templating-f94385/)
 
@@ -108,9 +112,12 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Photobook Editor](https://img.ly/docs/cesdk/next/react-native/starterkits/photobook-editor-pbedit/)
 
+#### [Video Editing](https://img.ly/docs/cesdk/next/react-native/starterkits/video-editing-60764c/)
+
+- [Memories Editor](https://img.ly/docs/cesdk/next/react-native/starterkits/memories-mmrs01/)
+
 #### [Custom Built UIs](https://img.ly/docs/cesdk/next/react-native/starterkits/custom-built-uis-5a5cc4/)
 
-- [Memories UI](https://img.ly/docs/cesdk/next/react-native/starterkits/memories-mmrs01/)
 - [Postcard UI](https://img.ly/docs/cesdk/next/react-native/starterkits/postcard-editor-03mijr/)
 
 #### [Extensibility](https://img.ly/docs/cesdk/next/react-native/starterkits/extensibility-329f7e/)
@@ -187,6 +194,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Hide Elements](https://img.ly/docs/cesdk/next/react-native/user-interface/customization/hide-elements-fe945c/)
 - [UI Extensions](https://img.ly/docs/cesdk/next/react-native/user-interface/ui-extensions-d194d1/)
   - [Add New Button](https://img.ly/docs/cesdk/next/react-native/user-interface/ui-extensions/add-new-button-74884d/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/next/react-native/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
   - [Quick Actions](https://img.ly/docs/cesdk/next/react-native/user-interface/ui-extensions/quick-actions-1e478d/)
   - [Register a New Component](https://img.ly/docs/cesdk/next/react-native/user-interface/ui-extensions/register-new-component-b04a04/)
   - [Create Custom Panel](https://img.ly/docs/cesdk/next/react-native/user-interface/ui-extensions/create-custom-panel-d87b83/)
@@ -298,6 +306,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/next/react-native/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/next/react-native/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/react-native/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/next/react-native/create-video/merge-scenes-5e9a1d/)
 - [Apply Transitions](https://img.ly/docs/cesdk/next/react-native/create-video/apply-transitions-146026/)
 - [Edit Captions](https://img.ly/docs/cesdk/next/react-native/edit-video/edit-captions-ed9c17/)
 - [Update Caption Presets](https://img.ly/docs/cesdk/next/react-native/create-video/update-caption-presets-e9c385/)
@@ -332,13 +341,18 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/next/react-native/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/next/react-native/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/next/react-native/text/text-on-path-e3b8a2/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/next/react-native/text/linked-text-blocks-7c1e94/)
+- [Text Warp](https://img.ly/docs/cesdk/next/react-native/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/next/react-native/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/next/react-native/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/react-native/text/auto-size-5331b3/)
+- [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/next/react-native/text/font-size-limits-dec4a0/)
 - [Text Effects](https://img.ly/docs/cesdk/next/react-native/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/react-native/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/react-native/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/next/react-native/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/next/react-native/text/wrap-style-9e09e3/)
+- [Vertical Text](https://img.ly/docs/cesdk/next/react-native/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/react-native/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/next/react-native/text/variable-fonts-32e788/)
 - [Language Support](https://img.ly/docs/cesdk/next/react-native/text/language-support-a0f010/)
@@ -348,6 +362,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/next/react-native/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/react-native/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/next/react-native/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/next/react-native/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/next/react-native/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/react-native/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/react-native/create-composition/layout-b66311/)
@@ -398,7 +413,9 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Create a Color Palette](https://img.ly/docs/cesdk/next/react-native/colors/create-color-palette-7012e0/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/next/react-native/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/next/react-native/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/next/react-native/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/next/react-native/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/next/react-native/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/next/react-native/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/next/react-native/fills-402ddc/)
@@ -430,6 +447,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/next/react-native/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/next/react-native/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/next/react-native/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/react-native/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/next/react-native/animation-ce900c/)
 
@@ -516,6 +534,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [To v1.87](https://img.ly/docs/cesdk/next/react-native/to-v1-87-0bbae1/)
 
 #### [To v1.88](https://img.ly/docs/cesdk/next/react-native/to-v1-88-1c21c3/)
+
+#### [To v1.89](https://img.ly/docs/cesdk/next/react-native/to-v1-89-7c9a80/)
 
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/next/react-native/cocoapods-spec-repository-ade324/)
 

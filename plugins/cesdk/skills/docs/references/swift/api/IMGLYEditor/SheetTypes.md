@@ -163,6 +163,14 @@ struct TextBackground
 
 A sheet that is used to control the text background properties.
 
+### SheetTypes.TextHighlight
+
+```swift
+struct TextHighlight
+```
+
+A sheet that is used to control the highlight color of text.
+
 ### SheetTypes.TextOnPath
 
 ```swift
@@ -332,6 +340,14 @@ let style: SheetStyle
 The style of the sheet.
 
 ### TextBackground.style
+
+```swift
+let style: SheetStyle
+```
+
+The style of the sheet.
+
+### TextHighlight.style
 
 ```swift
 let style: SheetStyle

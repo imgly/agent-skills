@@ -59,6 +59,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/next/ios/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/next/ios/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/next/ios/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/next/ios/concepts/pages-7b6bae/)
@@ -70,6 +72,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [Assets](https://img.ly/docs/cesdk/next/ios/concepts/assets-a84fdd/)
 
 #### [Editor State](https://img.ly/docs/cesdk/next/ios/concepts/edit-modes-1f5b6c/)
+
+#### [Host Input and Interactions](https://img.ly/docs/cesdk/next/ios/concepts/host-input-352221/)
 
 #### [Templating](https://img.ly/docs/cesdk/next/ios/concepts/templating-f94385/)
 
@@ -106,9 +110,12 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Photobook Editor](https://img.ly/docs/cesdk/next/ios/starterkits/photobook-editor-pbedit/)
 
+#### [Video Editing](https://img.ly/docs/cesdk/next/ios/starterkits/video-editing-60764c/)
+
+- [Memories Editor](https://img.ly/docs/cesdk/next/ios/starterkits/memories-mmrs01/)
+
 #### [Custom Built UIs](https://img.ly/docs/cesdk/next/ios/starterkits/custom-built-uis-5a5cc4/)
 
-- [Memories UI](https://img.ly/docs/cesdk/next/ios/starterkits/memories-mmrs01/)
 - [Postcard UI](https://img.ly/docs/cesdk/next/ios/starterkits/postcard-editor-03mijr/)
 
 #### [Extensibility](https://img.ly/docs/cesdk/next/ios/starterkits/extensibility-329f7e/)
@@ -172,6 +179,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
   - [Hide Elements](https://img.ly/docs/cesdk/next/ios/user-interface/customization/hide-elements-fe945c/)
 - [UI Extensions](https://img.ly/docs/cesdk/next/ios/user-interface/ui-extensions-d194d1/)
   - [Add New Button](https://img.ly/docs/cesdk/next/ios/user-interface/ui-extensions/add-new-button-74884d/)
+  - [Place Your Own Controls on the Canvas](https://img.ly/docs/cesdk/next/ios/user-interface/ui-extensions/place-controls-on-canvas-fcafce/)
   - [Quick Actions](https://img.ly/docs/cesdk/next/ios/user-interface/ui-extensions/quick-actions-1e478d/)
   - [Register a New Component](https://img.ly/docs/cesdk/next/ios/user-interface/ui-extensions/register-new-component-b04a04/)
   - [Create Custom Panel](https://img.ly/docs/cesdk/next/ios/user-interface/ui-extensions/create-custom-panel-d87b83/)
@@ -299,6 +307,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Split](https://img.ly/docs/cesdk/next/ios/edit-video/split-464167/)
 - [Play in Reverse](https://img.ly/docs/cesdk/next/ios/create-video/reverse-playback-6ae748/)
 - [Join and Arrange](https://img.ly/docs/cesdk/next/ios/edit-video/join-and-arrange-3bbc30/)
+- [Merge Scenes](https://img.ly/docs/cesdk/next/ios/create-video/merge-scenes-5e9a1d/)
 - [Transform](https://img.ly/docs/cesdk/next/ios/edit-video/transform-369f28/)
   - [Overview](https://img.ly/docs/cesdk/next/ios/edit-video/transform/overview-22ed11/)
   - [Move](https://img.ly/docs/cesdk/next/ios/edit-video/transform/move-aa9d89/)
@@ -342,13 +351,18 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/next/ios/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/next/ios/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/next/ios/text/text-on-path-e3b8a2/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/next/ios/text/linked-text-blocks-7c1e94/)
+- [Text Warp](https://img.ly/docs/cesdk/next/ios/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/next/ios/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/next/ios/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/ios/text/auto-size-5331b3/)
+- [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/next/ios/text/font-size-limits-dec4a0/)
 - [Text Effects](https://img.ly/docs/cesdk/next/ios/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/ios/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/ios/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/next/ios/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/next/ios/text/wrap-style-9e09e3/)
+- [Vertical Text](https://img.ly/docs/cesdk/next/ios/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/ios/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/next/ios/text/variable-fonts-32e788/)
 - [Language Support](https://img.ly/docs/cesdk/next/ios/text/language-support-a0f010/)
@@ -374,6 +388,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/next/ios/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/ios/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/next/ios/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/next/ios/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/next/ios/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/ios/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/ios/create-composition/layout-b66311/)
@@ -424,7 +439,9 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Create a Color Palette](https://img.ly/docs/cesdk/next/ios/colors/create-color-palette-7012e0/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/next/ios/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/next/ios/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/next/ios/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/next/ios/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/next/ios/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/next/ios/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/next/ios/fills-402ddc/)
@@ -456,6 +473,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/next/ios/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/next/ios/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/next/ios/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/ios/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/next/ios/animation-ce900c/)
 
@@ -549,6 +567,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.88](https://img.ly/docs/cesdk/next/ios/to-v1-88-1c21c3/)
 
+#### [To v1.89](https://img.ly/docs/cesdk/next/ios/to-v1-89-7c9a80/)
+
 #### [CocoaPods Spec Repository](https://img.ly/docs/cesdk/next/ios/cocoapods-spec-repository-ade324/)
 
 
@@ -585,6 +605,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Batch Engine Calls](https://img.ly/docs/cesdk/next/ios/concepts/batch-69bc33/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/next/ios/equal-distance-snapping-e9d15a/)
 - [Resume a Video Export](https://img.ly/docs/cesdk/next/ios/export-save-publish/export/resume-video-export-03a8e8/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/ios/filters-and-effects/custom-shaders-3853ab/)

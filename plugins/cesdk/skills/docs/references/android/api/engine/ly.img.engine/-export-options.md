@@ -6,7 +6,7 @@
 The export options.
 
 ```kotlin
-data class ExportOptions(val pngCompressionLevel: Int = 5, val jpegQuality: Float = 0.9f, val webpQuality: Float = 1.0f, val targetWidth: Float? = null, val targetHeight: Float? = null, val exportPdfWithHighCompatibility: Boolean = true, val exportPdfWithUnderlayer: Boolean = false, val underlayerSpotColorName: String = "", val underlayerOffset: Float = 0.0f, val underlayerRenderRatio: Float = 1.0f, val underlayerMaxError: Float = 2.0f, val underlayerMinFeatureWidth: Float = 0.0f, val allowTextOverhang: Boolean = false, val exportPdfWithCropMarks: Boolean = false, val exportPdfWithRegistrationMarks: Boolean = false, val printMarkOffset: Float = -1.0F, val cropMarkLength: Float = 0.0f, val printMarkWidth: Float = 0.25f, val pdfImageQuality: Float = 1.0f, val pdfChunkSize: Int? = null, val outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, val outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, val embedProfiles: Boolean = false, val preserveBlack: Boolean = false, val exportArea: RectF? = null, val exportPdfPageSlices: Boolean = false, val exportPdfWithFoldMarks: Boolean = false, val pdfTitle: String = "", val pdfCreator: String = "", val pdfAuthor: String = "", val pdfSubject: String = "", val pdfKeywords: String = "", val exportSvgWithTextElements: Boolean = false)
+data class ExportOptions(val pngCompressionLevel: Int = 5, val jpegQuality: Float = 0.9f, val webpQuality: Float = 1.0f, val targetWidth: Float? = null, val targetHeight: Float? = null, val exportPdfWithHighCompatibility: Boolean = true, val exportPdfWithUnderlayer: Boolean = false, val underlayerSpotColorName: String = "", val underlayerOffset: Float = 0.0f, val underlayerRenderRatio: Float = 1.0f, val underlayerMaxError: Float = 2.0f, val underlayerMinFeatureWidth: Float = 0.0f, val allowTextOverhang: Boolean = false, val exportPdfWithCropMarks: Boolean = false, val exportPdfWithRegistrationMarks: Boolean = false, val printMarkOffset: Float = -1.0F, val cropMarkLength: Float = 0.0f, val printMarkWidth: Float = 0.25f, val pdfImageQuality: Float = 1.0f, val pdfChunkSize: Int? = null, val outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, val outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, val embedProfiles: Boolean = false, val preserveBlack: Boolean = false, val exportArea: RectF? = null, val exportPdfPageSlices: Boolean = false, val exportPdfWithFoldMarks: Boolean = false, val pdfTitle: String = "", val pdfCreator: String = "", val pdfAuthor: String = "", val pdfSubject: String = "", val pdfKeywords: String = "", val exportSvgWithTextElements: Boolean = false, val includeBleed: Boolean = true, val pdfxConformance: PdfXConformance = PdfXConformance.NONE, val exportPdfWithTags: Boolean = false)
 ```
 
 
@@ -19,7 +19,7 @@ constructor(pngCompressionLevel: Int, jpegQuality: Float, webpQuality: Float, ta
 ```
 
 ```kotlin
-constructor(pngCompressionLevel: Int = 5, jpegQuality: Float = 0.9f, webpQuality: Float = 1.0f, targetWidth: Float? = null, targetHeight: Float? = null, exportPdfWithHighCompatibility: Boolean = true, exportPdfWithUnderlayer: Boolean = false, underlayerSpotColorName: String = "", underlayerOffset: Float = 0.0f, underlayerRenderRatio: Float = 1.0f, underlayerMaxError: Float = 2.0f, underlayerMinFeatureWidth: Float = 0.0f, allowTextOverhang: Boolean = false, exportPdfWithCropMarks: Boolean = false, exportPdfWithRegistrationMarks: Boolean = false, printMarkOffset: Float = -1.0F, cropMarkLength: Float = 0.0f, printMarkWidth: Float = 0.25f, pdfImageQuality: Float = 1.0f, pdfChunkSize: Int? = null, outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, embedProfiles: Boolean = false, preserveBlack: Boolean = false, exportArea: RectF? = null, exportPdfPageSlices: Boolean = false, exportPdfWithFoldMarks: Boolean = false, pdfTitle: String = "", pdfCreator: String = "", pdfAuthor: String = "", pdfSubject: String = "", pdfKeywords: String = "", exportSvgWithTextElements: Boolean = false)
+constructor(pngCompressionLevel: Int = 5, jpegQuality: Float = 0.9f, webpQuality: Float = 1.0f, targetWidth: Float? = null, targetHeight: Float? = null, exportPdfWithHighCompatibility: Boolean = true, exportPdfWithUnderlayer: Boolean = false, underlayerSpotColorName: String = "", underlayerOffset: Float = 0.0f, underlayerRenderRatio: Float = 1.0f, underlayerMaxError: Float = 2.0f, underlayerMinFeatureWidth: Float = 0.0f, allowTextOverhang: Boolean = false, exportPdfWithCropMarks: Boolean = false, exportPdfWithRegistrationMarks: Boolean = false, printMarkOffset: Float = -1.0F, cropMarkLength: Float = 0.0f, printMarkWidth: Float = 0.25f, pdfImageQuality: Float = 1.0f, pdfChunkSize: Int? = null, outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, embedProfiles: Boolean = false, preserveBlack: Boolean = false, exportArea: RectF? = null, exportPdfPageSlices: Boolean = false, exportPdfWithFoldMarks: Boolean = false, pdfTitle: String = "", pdfCreator: String = "", pdfAuthor: String = "", pdfSubject: String = "", pdfKeywords: String = "", exportSvgWithTextElements: Boolean = false, includeBleed: Boolean = true, pdfxConformance: PdfXConformance = PdfXConformance.NONE, exportPdfWithTags: Boolean = false)
 ```
 
 The constructor without exportPdfPageSlices, so that a call that passes all these arguments, from Java for example, keeps working. It sets exportPdfPageSlices to false.
@@ -46,7 +46,7 @@ Length of one crop mark line and of one fold mark line, in design units. It shar
 val embedProfiles: Boolean = false
 ```
 
-Write the color profiles into the PDF: the Output profile of outputColorSpace as the OutputIntent with the condition Custom. /DefaultCMYK names the document CMYK profile that the DeviceCMYK values are written in. The file has none when that profile is the Output profile, or when outputProfileMode is not OutputProfileMode.OFF in a CMYK output. Then the OutputIntent describes the DeviceCMYK values. An RGB output without print marks has none either. sRGB becomes /DefaultRGB, except in an RGB export whose outputProfileMode is not OutputProfileMode.OFF. The file makes no PDF/X conformance claim. With outputProfileMode, each image keeps its samples. A tagged image keeps its profile as its tag, un…
+Write the color profiles into the PDF: the Output profile of outputColorSpace as the OutputIntent with the condition Custom. /DefaultCMYK names the document CMYK profile that the DeviceCMYK values are written in. The file has none when that profile is the Output profile, or when outputProfileMode is not OutputProfileMode.OFF in a CMYK output. Then the OutputIntent describes the DeviceCMYK values. An RGB output without print marks has none either. sRGB becomes /DefaultRGB, except in an RGB export whose outputProfileMode is not OutputProfileMode.OFF. The file makes no PDF/X conformance claim unless pdfxConformance sets one. With outputProfileMode, each image keeps its samples. A tagged image…
 
 ### exportArea
 
@@ -62,7 +62,7 @@ The rectangle of the block to export instead of the whole block, in design units
 val exportPdfPageSlices: Boolean = false
 ```
 
-Export each page slice of a page as its own PDF page, in reading order. Applies to the PDF export of a scene or of one page. Each PDF page holds the part of the page inside the page slice. It has the bleed of the page on all four sides. With a bleed or printer's marks, it has a TrimBox and a BleedBox, as a page has. At a fold, the bleed strip shows the content across the fold. A hidden page slice gets no PDF page. It keeps its room in the layout, and the content it owns shows in no PDF page. A page that is not included in the export keeps its PDF pages, without content. A page that is exported itself always gives a PDF page, and an export never gives a PDF with no page because of this optio…
+Export each page slice of a page as its own PDF page, in reading order. Applies to the PDF export of a scene or of one page. Each PDF page holds the part of the page inside the page slice. It has the bleed of the page on all four sides. With a bleed or printer's marks, it has a TrimBox and a BleedBox, as a page has. At a fold, the bleed strip shows the content across the fold. A hidden page slice gets no PDF page. It keeps its room in the layout, and the content it owns shows in no PDF page. A page or page slice that is not included in the export gets no PDF page. Its content shows in no PDF page. When every page slice in the export is hidden, the pages export whole. A PDF export fails when…
 
 ### exportPdfWithCropMarks
 
@@ -96,6 +96,14 @@ val exportPdfWithRegistrationMarks: Boolean = false
 
 Draw registration marks outside the bleed on every exported PDF page. A registration mark is the bullseye target a press operator aligns the plates by. One sits at the middle of each page edge, and each is painted in the PDF registration colorant All, so they appear on every separation. This grows the PDF MediaBox on the same terms as exportPdfWithCropMarks, and a page whose trim is not a rectangle gets no marks either. A registration mark has one fixed size, so there is no knob for it. The default value is false.
 
+### exportPdfWithTags
+
+```kotlin
+val exportPdfWithTags: Boolean = false
+```
+
+Write a tagged PDF: a structure tree that gives screen readers, copy and search the reading order. Linked text blocks are one Art element with one P per linked block, in the order of the links. Every other text block and every caption is one P, in page order. The pages follow the document order. On a page, the blocks go from the back layer to the front layer. Images, shapes and printer's marks are artifacts, which screen readers skip. The document language is the most common text/languageTag; text without a tag votes for no language. Linked text blocks count once. The vote counts each text item of the exported pages that the user did not hide. This includes text off the page, drawn as pixel…
+
 ### exportPdfWithUnderlayer
 
 ```kotlin
@@ -112,6 +120,14 @@ val exportSvgWithTextElements: Boolean = false
 
 If true, an SVG export writes text as <text> elements, so that other tools can edit it. If false, it writes the glyph outlines as paths. Ignored for other formats. The file names each font by family, weight and style. It holds no font data, so the font must be available where the file is opened. The default value is false.
 
+### includeBleed
+
+```kotlin
+val includeBleed: Boolean = true
+```
+
+If false, a page exports at its trim, without its bleed. The scene is not changed. With printer's marks, the content of a PDF page is clipped at the trim. Video export ignores this option. The default value is true.
+
 ### jpegQuality
 
 ```kotlin
@@ -126,7 +142,7 @@ The JPEG quality to use when encoding to JPEG. Valid values are (0-1], higher me
 val outputColorSpace: ProfileColorSpace
 ```
 
-The component space that a PDF export writes its colors in, and the Output profile slot it reads with SceneApi.setDocumentColorProfile. With ProfileColorSpace.RGB, the default, colors are written as DeviceRGB. With ProfileColorSpace.CMYK, every CMYK color is written as DeviceCMYK, and every spot color with CMYK values as a named Separation with a DeviceCMYK alternate. RGB colors stay DeviceRGB until outputProfileMode converts them. Any export that is not a PDF fails with EngineErrorCode.ENCODE_OUTPUT_COLOR_SPACE_UNSUPPORTED for CMYK. ProfileColorSpace.GRAY is not supported.
+The component space that a PDF, PNG or JPEG export writes its colors in, and the Output profile slot it reads with SceneApi.setDocumentColorProfile. With ProfileColorSpace.RGB, the default, colors are written as DeviceRGB. With ProfileColorSpace.CMYK, every CMYK color is written as DeviceCMYK, and every spot color with CMYK values as a named Separation with a DeviceCMYK alternate. RGB colors stay DeviceRGB until outputProfileMode converts them. A JPEG export with CMYK writes the inks of one CMYK JPEG file and renders nothing. The block must show one upright CMYK JPEG at its own pixel size, with no crop, effect, opacity or content above it. Otherwise the export fails with EngineErrorCode.ENC…
 
 ### outputProfileMode
 
@@ -134,7 +150,7 @@ The component space that a PDF export writes its colors in, and the Output profi
 val outputProfileMode: OutputProfileMode
 ```
 
-What a PDF export does with the document's Output profile of outputColorSpace. OutputProfileMode.OFF writes the colors as they are. OutputProfileMode.CONVERT converts every solid color into the Output profile: fills, strokes, text and the alternate of each spot color. OutputProfileMode.ASSIGN keeps the values of every solid color in the space of the Output profile. Those are CMYK colors in a CMYK output and RGB colors in an RGB output. It converts the other colors as OutputProfileMode.CONVERT does. With embedProfiles, the Output profile in the file labels the kept values. Without it, they stay device values, as the converted values of OutputProfileMode.CONVERT do. A spot color's alternate i…
+What a PDF export does with the document's Output profile of outputColorSpace. OutputProfileMode.OFF writes the colors as they are. OutputProfileMode.CONVERT converts every solid color into the Output profile: fills, strokes, text and the alternate of each spot color. OutputProfileMode.ASSIGN keeps the values of every solid color in the space of the Output profile. Those are CMYK colors in a CMYK output and RGB colors in an RGB output. It converts the other colors as OutputProfileMode.CONVERT does. With embedProfiles, the Output profile in the file labels the kept values. Without it, they stay device values, as the converted values of OutputProfileMode.CONVERT do. An RGB or CMYK output writ…
 
 ### pdfAuthor
 
@@ -192,6 +208,14 @@ val pdfTitle: String
 
 The Title in the document information of an exported PDF. Empty, the default, uses the name of the exported block.
 
+### pdfxConformance
+
+```kotlin
+val pdfxConformance: PdfXConformance
+```
+
+The PDF/X level that a PDF export claims. PdfXConformance.X4 needs embedProfiles, otherwise the export fails with EngineErrorCode.ENCODE_PDFX_OUTPUT_PROFILE_REQUIRED. Its OutputIntent names the printing condition, transparency stays live, and every page gets a TrimBox. PdfXConformance.X1A and PdfXConformance.X3 need flattened transparency, which the engine does not write, so the export fails with EngineErrorCode.ENCODE_PDFX_LEVEL_UNSUPPORTED. A file conforms only when the Output profile is a printer profile, such as a CMYK press profile. Other exports ignore this option. The default value is PdfXConformance.NONE.
+
 ### pngCompressionLevel
 
 ```kotlin
@@ -206,7 +230,7 @@ The PNG compression level to use, when exporting to PNG. Valid values are 0 to 9
 val preserveBlack: Boolean = false
 ```
 
-Keep black as black ink where outputProfileMode converts a color. With CMYK output, an exact RGB black becomes 0/0/0/100 K instead of a rich black. With RGB output, a K-only CMYK black becomes exact RGB black, and an exact RGB black stays exact. Images and PNG and JPEG exports ignore this option. Ignored when outputProfileMode is OutputProfileMode.OFF. The default value is false.
+Keep black as black ink where outputProfileMode converts a color. With CMYK output, an exact RGB black becomes 0/0/0/100 K instead of a rich black. With RGB output, a K-only CMYK black becomes exact RGB black, and an exact RGB black stays exact. Images and PNG and JPEG exports ignore this option. Ignored when outputProfileMode is OutputProfileMode.OFF. The default value is false. In a Gray output, an exact RGB black and a K-only CMYK black become gray 0.
 
 ### printMarkOffset
 

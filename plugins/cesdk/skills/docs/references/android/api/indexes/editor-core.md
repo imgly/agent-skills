@@ -1,6 +1,6 @@
 # ly.img:editor-core Android API Catalog
 
-Complete catalog of 275 generated API digests.
+Complete catalog of 277 generated API digests.
 
 - [AbstractButtonBuilder](<../editor-core/ly.img.editor.core.component/-abstract-button-builder.md>) — `ly.img.editor.core.component`
 - [AbstractCanvasMenuBuilder](<../editor-core/ly.img.editor.core.component/-abstract-canvas-menu-builder.md>) — `ly.img.editor.core.component`
@@ -202,6 +202,7 @@ Complete catalog of 275 generated API digests.
 - [SheetType.Shape](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-shape.md>) — `ly.img.editor.core.sheet`
 - [SheetType.Speed](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-speed.md>) — `ly.img.editor.core.sheet`
 - [SheetType.TextBackground](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-text-background.md>) — `ly.img.editor.core.sheet`
+- [SheetType.TextHighlight](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-text-highlight.md>) — `ly.img.editor.core.sheet`
 - [SheetType.TextOnPath](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-text-on-path.md>) — `ly.img.editor.core.sheet`
 - [SheetType.Transition](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-transition.md>) — `ly.img.editor.core.sheet`
 - [SheetType.Voiceover](<../editor-core/ly.img.editor.core.sheet/-sheet-type/-voiceover.md>) — `ly.img.editor.core.sheet`
@@ -221,6 +222,7 @@ Complete catalog of 275 generated API digests.
 - [TextAssetSource \[deprecated\]](<../editor-core/ly.img.editor.core.library.data/-text-asset-source.md>) — `ly.img.editor.core.library.data`
 - [TextBackgroundButtonBuilder](<../editor-core/ly.img.editor.core.component/-text-background-button-builder.md>) — `ly.img.editor.core.component`
 - [TextBackgroundItemScope](<../editor-core/ly.img.editor.core.component/-text-background-item-scope.md>) — `ly.img.editor.core.component`
+- [TextHighlightItemScope](<../editor-core/ly.img.editor.core.component/-text-highlight-item-scope.md>) — `ly.img.editor.core.component`
 - [Timeline](<../editor-core/ly.img.editor.core.component/-timeline.md>) — `ly.img.editor.core.component`
 - [Timeline.AbstractAddButtonBuilder](<../editor-core/ly.img.editor.core.component/-timeline/-abstract-add-button-builder.md>) — `ly.img.editor.core.component`
 - [Timeline.AbstractOptionBuilder](<../editor-core/ly.img.editor.core.component/-timeline/-abstract-option-builder.md>) — `ly.img.editor.core.component`

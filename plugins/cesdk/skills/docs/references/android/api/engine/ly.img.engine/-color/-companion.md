@@ -26,6 +26,14 @@ fun fromColor(@ColorInt color: Int): RGBAColor
 
 Returns a new instance of RGBAColor from color int (0xRRGGBBAA).
 
+### fromGray
+
+```kotlin
+fun fromGray(@FloatRange(from = 0.0, to = 1.0)gray: Float, @FloatRange(from = 0.0, to = 1.0)tint: Float = 1.0f): GrayColor
+```
+
+Returns a new instance of GrayColor from a 0-1 gray, where 0 is black and 1 is white. Default tint value is 1F.
+
 ### fromHex
 
 ```kotlin

@@ -16,7 +16,7 @@ interface AssetApi
 abstract fun addAsset(sourceId: String, asset: AssetDefinition)
 ```
 
-Adds the given asset to a local asset source.
+Adds the given asset to a local asset source, or to ly.img.transitions. An asset with a Gray color outside 0, 1 fails with EngineErrorCode.BLOCK_COLOR_COMPONENT_OUT_OF_RANGE. Note that ly.img.transitions needs the meta key type to name a transition type, such as push. It rejects an asset without it, with an unknown type, or with an id the source already lists. A transition asset can store values, such as transition/push/direction, in payload.properties. An apply writes them, and the source lists them as the defaults of the asset. A custom-shader asset holds its program in the meta key shaderProgram, as JSON in the shape of the web CustomShaderProgramDefinition, with channel sources such as…
 
 ### addLocalSourceFromJSON
 

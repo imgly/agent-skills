@@ -15,6 +15,12 @@
 case cmyk
 ```
 
+### ColorSpace.gray
+
+```swift
+case gray
+```
+
 ### ColorSpace.spotColor
 
 ```swift

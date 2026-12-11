@@ -1,5 +1,98 @@
 # EditorAPI
 
+## System Information
+
+Access memory usage, export limits, and system capabilities.
+
+### getLicenseInfo()
+
+Describes the license that the engine runs with: its state, kind, expiry, platforms and features.
+```javascript
+const info = engine.editor.getLicenseInfo();
+if (info.state === 'Valid' && info.expiresAt) {
+  console.log(`The license runs until ${info.expiresAt.toISOString()}`);
+}
+```
+Note that a license that the engine rejected reports its state and error code, but no expiry or
+features. Call {@link EditorAPI.inspectLicense} with the license file to read them.
+
+```typescript
+getLicenseInfo(): LicenseInfo
+```
+
+**Returns:** The license description. While the engine waits for the license server, the state is `Pending`.
+
+### inspectLicense()
+
+Reads and checks a license file for this engine, without unlocking the engine.
+```javascript
+const info = engine.editor.inspectLicense(licenseFile);
+if (info.state !== 'Valid') {
+  console.warn(info.errorCode, info.errorMessage);
+}
+```
+Note that the check runs offline. An API key needs the license server, so it gives the `Invalid`
+state; unlock the engine with it and call {@link EditorAPI.getLicenseInfo} instead.
+
+```typescript
+inspectLicense(license: string): LicenseInfo
+```
+
+**Parameters:**
+- `license` - The license file contents.
+
+**Returns:** The license description, with the error code of the first check that fails.
+
+### getAvailableMemory()
+
+Get the currently available memory.
+
+```typescript
+getAvailableMemory(): number
+```
+
+**Returns:** The available memory in bytes.
+
+### getUsedMemory()
+
+Get the engine's current memory usage.
+
+```typescript
+getUsedMemory(): number
+```
+
+**Returns:** The current memory usage in bytes.
+
+### releaseMemory()
+
+Free the memory that the engine can build again without a download.
+The engine frees the decoded images that the canvas did not draw last, and the video thumbnails. It also frees
+the files that no block uses, and the unused GPU textures. The files that blocks use stay, so no file downloads
+again. The next frames decode the freed images again when they need them.
+```javascript
+engine.editor.releaseMemory();
+```
+
+```typescript
+releaseMemory(): void
+```
+
+### getMaxExportSize()
+
+Get the export size limit in pixels on the current device. It bounds
+each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it.
+An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest
+square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export, with or without a color mask, renders in strips, so this limit does
+not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must
+also give a file under 4 GiB. A PNG, JPEG or WebP export with `outputProfileMode` or `embedProfiles` renders in one
+surface, so this limit bounds it.
+
+```typescript
+getMaxExportSize(): number
+```
+
+**Returns:** The upper export size limit in pixels.
+
 ## Event Subscriptions
 
 ### onStateChanged()
@@ -94,7 +187,7 @@ setEditMode(mode: EditMode, baseMode?: string): void
 ```
 
 **Parameters:**
-- `mode` - "Transform", "Crop", "Text", "Playback", "Trim", "Vector" or a custom value.
+- `mode` - "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "CornerPin" or a custom value.
 - `baseMode` - Optional base mode from which the custom mode will inherit the settings.
 
 ### getEditMode()
@@ -106,17 +199,18 @@ Edit modes represent different tools or interaction states within the editor. Co
 getEditMode(): EditMode
 ```
 
-**Returns:** "Transform", "Crop", "Text", "Playback", "Trim", "Vector" or a custom value.
+**Returns:** "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "CornerPin" or a custom value.
 
 ### getCursorType()
 
 Get the cursor type that should be displayed.
 In vector editing, `Pen` places an anchor, `PenAdd` adds one to a segment, `PenRemove` removes one,
 `PenClose` closes the path, `PenContinue` continues or joins an open path, and `Convert` bends an anchor. The
-engine does not return `Cell`.
+engine does not return `Cell`. `Link` shows that a click adds a new linked text block at the pointer.
+`Pointer` shows that a click presses the hovered button, such as the port of a text block.
 
 ```typescript
-getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert'
+getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert' | 'Link' | 'Pointer'
 ```
 
 **Returns:** The cursor type.
@@ -227,6 +321,83 @@ isInteractionActive(): boolean
 
 **Returns:** True if an interaction runs.
 
+### updateGestureInteraction()
+
+Update the running Gesture interaction with the state of two fingers.
+The first call starts the two-finger part and cancels the one-finger press, as a second finger does. A later
+`updateInteraction` ends the two-finger part, as lifting one finger does. The remaining finger then moves
+nothing until the next press. The next engine update applies the update.
+
+```typescript
+updateGestureInteraction(x: number, y: number, scale: number, rotation: number): void
+```
+
+**Parameters:**
+- `x` - The x coordinate of the centroid of the two fingers.
+- `y` - The y coordinate of the centroid of the two fingers.
+- `scale` - The distance between the fingers divided by that distance when this two-finger part began.
+- `rotation` - The turn of the fingers since this two-finger part began, in radians.
+
+### findInteractionAtScreenPoint()
+
+Find what a press at a screen point starts, as a pointer press of the current pointer type there would.
+A handle of the selection comes first, then the selected block (`Move`, or `TextSelect` in the Text edit
+mode), then `SelectRect` on the empty canvas for the Mouse pointer type. Every other press is a `Gesture`.
+Points are in the screen space of `findBlocksAtScreenPoint`: CSS pixels from the top left of the canvas.
+
+```typescript
+findInteractionAtScreenPoint(x: number, y: number): InteractionTarget
+```
+
+**Parameters:**
+- `x` - The x coordinate of the press.
+- `y` - The y coordinate of the press.
+
+**Returns:** The kind and the handle position to pass to `beginInteraction`.
+
+### tapAtScreenPoint()
+
+Tap or click at a screen point, as a press and a release of the current pointer type there would.
+The selection rules apply as for a pointer: scopes, pages, groups, and entering a group on the second tap.
+A tap on the empty canvas deselects. A second tap within 500 ms counts as a double tap, so it enters the
+Text or Crop edit mode or places the text cursor. Points are in the screen space of
+`findBlocksAtScreenPoint`.
+
+```typescript
+tapAtScreenPoint(x: number, y: number): DesignBlockId[]
+```
+
+**Parameters:**
+- `x` - The x coordinate of the tap.
+- `y` - The y coordinate of the tap.
+
+**Returns:** The selected blocks afterwards.
+
+### setPointerType()
+
+Set the pointer type that the semantic input calls act as.
+`Touch` makes hit areas larger, uses the touch drag and tap thresholds, shows no hover highlight, and lets
+a press stop camera animations. It applies to `findBlocksAtScreenPoint`, `findInteractionAtScreenPoint`,
+`tapAtScreenPoint` and the interactions. A pointer event of the platform input sets the pointer type of its
+own device until this is called again. `Mouse` by default.
+
+```typescript
+setPointerType(type: PointerType): void
+```
+
+**Parameters:**
+- `type` - The pointer type.
+
+### getPointerType()
+
+Query the pointer type that the semantic input calls act as.
+
+```typescript
+getPointerType(): PointerType
+```
+
+**Returns:** The pointer type.
+
 ## Vector Edit
 
 ### hasSelectedVectorNode()
@@ -250,6 +421,8 @@ addVectorNode(): void
 ### deleteVectorNode()
 
 Delete the currently selected vector node from the path.
+A path that the delete leaves with fewer than two nodes goes. The last path of the edited shape keeps its two
+nodes. A text baseline has one path, so it keeps its two nodes too.
 
 ```typescript
 deleteVectorNode(): void
@@ -307,6 +480,24 @@ cannot keep the deleted segment. The other animation tracks of the block stay.
 
 ```typescript
 deleteSelectedVectorSegment(): void
+```
+
+### reverseVectorPathDirection()
+
+Reverse the direction of the path in vector edit mode, as one undo step. The points of the path stay. Only the
+overlaps that the fill rule `NonZero` fills, the dashes, the caps of the line and the modifiers `trim` and `zigzag`
+change.
+The call reverses each contour with a selected anchor, control point or segment. Without a selection, it reverses
+every contour. A closed contour keeps its start point. The selection stays on the same points, and a path that is
+being drawn goes on at the same point.
+The keyframes of the animation track `shape/vector_path/path` hold the first contour. So when the call reverses
+that contour, it reverses the track too, in the same undo step.
+On a text baseline, the call toggles the direction of the text, see `setTextOnPathFlipped`, and the points stay.
+When the pen waits for its first click on a selection, the call starts the path edit as `selectAllVectorNodes`
+does. It turns draw mode off, and the next update reverses every contour of that path.
+
+```typescript
+reverseVectorPathDirection(): void
 ```
 
 ### toggleSelectedVectorNodeSmooth()
@@ -571,6 +762,38 @@ them. `undo`, `redo` and `setActiveHistory` take a pending step at once.
 addUndoStep(): void
 ```
 
+### beginUndoTransaction()
+
+Open an undo transaction, so the edits of many calls and engine updates become one undo step.
+Undo steps that `addUndoStep` or an engine action requests wait until the outermost transaction ends.
+Transactions nest: only the outermost `endUndoTransaction` commits the step. `undo`, `redo`,
+`removeUndoStep` and `setActiveHistory` throw while a transaction is open. Close each transaction in a
+`finally` block, or the history takes no further steps.
+`canUndo` and `canRedo` return false while a transaction is open.
+```javascript
+engine.editor.beginUndoTransaction();
+try {
+  engine.block.setPositionX(block, 10);
+  engine.editor.addUndoStep();
+} finally {
+  engine.editor.endUndoTransaction();
+}
+```
+
+```typescript
+beginUndoTransaction(): void
+```
+
+### endUndoTransaction()
+
+Close the innermost undo transaction.
+Closing the outermost transaction commits the requested undo step at once, so edits after this call
+start a new step. Throws without an open transaction.
+
+```typescript
+endUndoTransaction(): void
+```
+
 ### removeUndoStep()
 
 Remove the last history state from the undo stack.
@@ -588,6 +811,7 @@ removeUndoStep(): void
 Undo one step in the active history if an undo step is available.
 Scene edits made since the last undo step are discarded. Call addUndoStep first, so that
 redo can restore them.
+In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
 ```javascript
 engine.editor.undo();
 ```
@@ -601,6 +825,7 @@ undo(): void
 Redo one step in the active history if a redo step is available.
 Scene edits made since the last undo step are discarded. Call addUndoStep first
 to keep them, which clears the redo steps.
+In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
 ```javascript
 engine.editor.redo();
 ```
@@ -1031,60 +1256,6 @@ getGlobalScope(key: Scope): 'Allow' | 'Deny' | 'Defer'
 
 **Returns:** `Allow`, `Deny`, or `Defer` indicating the scope's permission level.
 
-## System Information
-
-Access memory usage, export limits, and system capabilities.
-
-### getAvailableMemory()
-
-Get the currently available memory.
-
-```typescript
-getAvailableMemory(): number
-```
-
-**Returns:** The available memory in bytes.
-
-### getUsedMemory()
-
-Get the engine's current memory usage.
-
-```typescript
-getUsedMemory(): number
-```
-
-**Returns:** The current memory usage in bytes.
-
-### releaseMemory()
-
-Free the memory that the engine can build again without a download.
-The engine frees the decoded images that the canvas did not draw last, and the video thumbnails. It also frees
-the files that no block uses, and the unused GPU textures. The files that blocks use stay, so no file downloads
-again. The next frames decode the freed images again when they need them.
-```javascript
-engine.editor.releaseMemory();
-```
-
-```typescript
-releaseMemory(): void
-```
-
-### getMaxExportSize()
-
-Get the export size limit in pixels on the current device. It bounds
-each image, gradient and effect that a PDF export draws as pixels at the scene DPI, not the page. Both sides must be below or equal to it.
-An export might still fail for other reasons, such as memory. The limit is at most 23170 px, the side of the largest
-square export whose pixels fit in 2 GiB. A PNG, JPEG, WebP, TGA or raw export, with or without a color mask, renders in strips, so this limit does
-not bound it. Only the side limit of its format does: JPEG 65500, WebP 16383 and TGA 65535 px. A buffered export must
-also give a file under 4 GiB. A PNG, JPEG or WebP export with `outputProfileMode` or `embedProfiles` renders in one
-surface, so this limit bounds it.
-
-```typescript
-getMaxExportSize(): number
-```
-
-**Returns:** The upper export size limit in pixels.
-
 ## Text
 
 ### getHyphenationLanguages()
@@ -1245,7 +1416,8 @@ isSoftProofEnabled(): boolean
 
 Set the color space that soft proofing simulates.
 The proof uses the Output profile of that space, then its Default profile, then the fallback
-profile. Creating or loading a scene, or applying a template, sets the color space to CMYK.
+profile. The fallback of Gray is a built-in gamma 2.2 gray profile, which no export uses.
+Creating or loading a scene, or applying a template, sets the color space to CMYK.
 A {@link setActiveHistory} call that switches to another scene does the same
 by the next update.
 A change notifies the {@link onStateChanged} subscribers.
@@ -1255,7 +1427,7 @@ setSoftProofColorSpace(colorSpace: SoftProofColorSpace): void
 ```
 
 **Parameters:**
-- `colorSpace` - `'RGB'` or `'CMYK'`. Defaults to `'CMYK'`.
+- `colorSpace` - `'RGB'`, `'CMYK'` or `'Gray'`. Defaults to `'CMYK'`.
 
 ### getSoftProofColorSpace()
 
@@ -1265,7 +1437,7 @@ Get the color space that soft proofing simulates.
 getSoftProofColorSpace(): SoftProofColorSpace
 ```
 
-**Returns:** `'RGB'` or `'CMYK'`.
+**Returns:** `'RGB'`, `'CMYK'` or `'Gray'`.
 
 ### convertColorToColorSpace()
 
@@ -1275,6 +1447,14 @@ uses the document or fallback CMYK profile.
 While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`.
 Await {@link loadColorProfiles} first. RGB-to-CMYK conversion uses a simple formula
 if the profile only converts CMYK to RGB or cannot load.
+A Gray color converts its tinted gray through the Default Gray profile in Managed scenes.
+Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1.
+Pure black sRGB keeps its alpha as the tint instead, as in a conversion to CMYK.
+A Gray color converts to Gray unchanged, with its tint.
+A conversion from Gray to CMYK gives black ink only, `k = (1 - gray) * tint`, and reads no profile.
+While the Default Gray profile loads, a conversion of another color to Gray, or of a Gray color to sRGB, throws
+`COLOR.PROFILE_NOT_LOADED`.
+A conversion through RGB can lose gamut.
 
 ```typescript
 convertColorToColorSpace(color: Color, colorSpace: 'sRGB'): RGBAColor
@@ -1442,7 +1622,7 @@ supported result confirms known format/codec-family support, not every
 profile or a later import. Starts no codec probes; unmeasured families
 remain unchecked. Host-provided editable document importers are separate.
 Engine updates drive pending work. A call that still waits when the engine
-is disposed settles only when its `abortSignal` aborts.
+is disposed rejects with an `EngineError` of code `ASYNC.OPERATION_CANCELLED`.
 
 ```typescript
 checkFileSupport(uri: string, options?: AbortOptions): Promise<FileSupport>
@@ -1543,6 +1723,22 @@ findAllMediaURIs(): string[]
 ```
 
 **Returns:** The URLs of all media resources referenced in the scene, deduplicated.
+
+### findAllResourceURIs()
+
+Get the URIs of all resources that the scene references, fonts included.
+Unlike {@link findAllMediaURIs}, this covers every block type and every URI scheme: images,
+videos, audio, the font files of the typefaces that text blocks use, and the color profiles. Buffer and bundle URIs
+are included, so filter by scheme where only remote files matter. Every listed URI can be moved
+with {@link relocateResource}, for example to move a scene from a staging to a production
+server. The fonts of the engine settings are not listed, because `relocateResource` does not
+move them.
+
+```typescript
+findAllResourceURIs(): string[]
+```
+
+**Returns:** The URIs, deduplicated and sorted.
 
 ### getResourceData()
 

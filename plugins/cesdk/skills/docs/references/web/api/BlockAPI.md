@@ -12,8 +12,8 @@ all four sides. At a fold, that bleed shows the content of the page slice beside
 page slice shows it and its content.
 Performs an internal update to resolve the final layout for the blocks. A PNG, JPEG, WebP, TGA or raw
 export renders all its strips in one engine call on the main thread, so the tab does not respond and does
-not repaint until the export ends. For a large export, use `exportToStream`, or turn on
-`featureFlags.exportWorker` so the export renders in a Web Worker.
+not repaint until the export ends. For a large export, use `exportToStream`, or pass `worker: true`
+so the export renders in a Web Worker.
 A page with `playback/coverTimeEnabled` set exports at its `playback/coverTime`, and its playback time
 does not change. An export of a scene shows each page at its own time.
 
@@ -26,6 +26,20 @@ export(handle: DesignBlockId, options?: ExportOptions): Promise<Blob>
 - `options` - The options for exporting the block type, including mime type and export settings.
 
 **Returns:** A promise that resolves with the exported image or is rejected with an error.
+
+### unstable_createExportSession()
+
+Opens a session that exports many blocks of the current scene in one Web Worker.
+The worker starts one engine and loads the scene once, so a batch of exports costs one engine
+start and one scene load instead of one for each export. Without `Worker` or `OffscreenCanvas`
+support, and in Node.js, the session exports on the main thread from the current scene.
+Call `dispose` when the batch is done.
+
+```typescript
+unstable_createExportSession(): Promise<ExportSession>
+```
+
+**Returns:** A promise that resolves with the session once the worker loaded the scene.
 
 ### exportToStream()
 
@@ -116,6 +130,9 @@ exportVideo(handle: DesignBlockId, options?: VideoExportOptions): Promise<Blob>
 `scene.getPages`, each for its own duration. A page with a duration of zero does not appear.
 A hidden page does not appear either. The pages must have the same size, otherwise the export fails.
 A page transition from `setTransition` blends a page into the next one, which starts that many seconds earlier.
+Any other block on a page exports alone, without its siblings and the page fill. The crop is the block's
+frame without animations, and its animations play inside that crop. Its animations, video fills and children
+play on the timeline of its page, and only its own sound is in the export.
 - `options` - The options for exporting the video, including mime type, h264 profile, level, bitrate, time offset, duration, framerate, target width and height.
 
 **Returns:** A promise that resolves with a video blob or is rejected with an error.
@@ -133,7 +150,7 @@ exportVideoToStream(handle: DesignBlockId, writable: WritableStream<Uint8Array>,
 ```
 
 **Parameters:**
-- `handle` - The page or the scene to export, as for `exportVideo`.
+- `handle` - The scene, a page or a block on a page to export, as for `exportVideo`.
 - `writable` - Receives the file, for example a file in the origin private file system
 (`FileSystemWritableFileStream`), or the writable side of a `TransformStream` whose readable side an upload reads.
 The stream is closed when the export succeeds and aborted when it fails. Drop what it received on a failure.
@@ -360,6 +377,10 @@ A text whose font has not loaded yet is placed with the metrics of the default f
 when its font arrives.
 The blocks are not attached to a parent. An SVG user unit is a pixel in a scene measured in pixels. In a scene
 measured in millimeters or inches it is a point, as Adobe Illustrator writes it.
+CSS `@keyframes` and SMIL animations become keyframes on the blocks. An animated group becomes a hidden block
+with keyframed transforms, and the parts of the group follow it. The blocks get the duration of one cycle of the
+animations. The import does not set looping: to repeat an infinite animation, the caller sets looping on the
+page or the blocks. An animation that cannot become keyframes logs a warning, and its element imports static.
 ```javascript
 const group = engine.block.createFromSVG('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="red"/></svg>');
 engine.block.appendChild(page, group);
@@ -374,16 +395,43 @@ createFromSVG(svg: string): DesignBlockId
 
 **Returns:** The group, or the only block.
 
+### convertSVGFillToBlocks()
+
+Replaces a block whose image fill shows an SVG with editable blocks of that SVG, as `createFromSVG` makes them.
+The call loads the file of the fill first, so it also works for a block that the canvas has not drawn yet.
+The new block keeps the parent and the sort order of the block. It is scaled to fit the frame of the block in
+the `Contain` fill mode, and to cover it in every other fill mode, centered, with the rotation and the flips of
+the block. It takes the name, the opacity, the blend mode, the visibility, the scopes, the time range and the
+in, loop and out animations of the block. The crop, the shape, the stroke, the effects, the blur and
+the drop shadow of the block are not kept. The block is destroyed, and the change is one undo step.
+Required scope: 'lifecycle/duplicate', 'lifecycle/destroy'
+```javascript
+const group = await engine.block.convertSVGFillToBlocks(sticker);
+```
+
+```typescript
+convertSVGFillToBlocks(id: DesignBlockId, options?: AbortOptions): Promise<DesignBlockId>
+```
+
+**Parameters:**
+- `id` - The block whose image fill shows an SVG.
+- `options` - An `abortSignal` that ends the wait.
+
+**Returns:** A Promise of the new group, or the only block.
+
 ### duplicate()
 
 Duplicates a block and its children.
 Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization.
 A scene cannot be duplicated, and the call throws for it.
 The duplicate of a page slice takes a copy of the blocks that the page slice owns on its
-page. The call runs an internal update for a page slice on a page, also while
-`features/implicitUpdatesEnabled` is off.
+page. The call runs an internal update for a page slice on a page or a linked text block,
+also while `features/implicitUpdatesEnabled` is off.
 A block that a page slice owns gets its Percent position and size in design units in the copy.
 The copy does not follow the size of its page.
+With API scope enforcement enabled, an attached page slice uses its spread's `spread/pageCount` permission.
+Its own `lifecycle/duplicate` flag does not control this operation, also for a copy that is not attached to the
+parent.
 
 ```typescript
 duplicate(id: DesignBlockId, attachToParent?: boolean): DesignBlockId
@@ -405,6 +453,8 @@ Destroying a page slice runs an internal update.
 A child of a component instance, its shape, or a part of its compound shape, cannot be destroyed
 (`BLOCK.INSTANCE_STRUCTURE_LOCKED`).
 Destroying the scene removes each custom shader program that no remaining block uses.
+With API scope enforcement enabled, an attached page slice uses its spread's `spread/pageCount` permission.
+Its own `lifecycle/destroy` flag does not control this operation.
 
 ```typescript
 destroy(id: DesignBlockId): void
@@ -434,6 +484,30 @@ forceLoadResources(ids: DesignBlockId[], options?: AbortOptions): Promise<void>
 resource fails to load, or when the file of an image fill cannot be decoded. Of a source set, the
 load checks the smallest raster entry or the largest SVG entry. It does not check a CMYK JPEG that
 has no color profile of its own. The state of each block then reports the result.
+
+### awaitDrawn()
+
+Waits until the canvas has drawn a block with all of its content.
+The wait ends with the first frame after this call that the canvas draws on the screen, while that frame draws
+the block and no block of its hierarchy that it draws is pending, such as an image, a font or a video frame
+that still loads. The call asks for a frame, so a scene that is already drawn and idle resolves after the next
+draw. An `update()` without a draw, an export or a thumbnail does not end the wait. An engine that no canvas
+draws never resolves, so end the wait with the `abortSignal` then. An open wait keeps the engine updating.
+A block that the viewport culls is not drawn, so the wait resolves `false` and does not wait for the block to
+scroll into view. A block with an error state is not pending, so the wait resolves `true`. A block that
+`setState` holds as pending keeps the wait open until that state ends, or until an abort.
+
+```typescript
+awaitDrawn(id: DesignBlockId, options?: AbortOptions): Promise<boolean>
+```
+
+**Parameters:**
+- `id` - The block to wait for, such as a page.
+- `options` - An `abortSignal` that ends the wait.
+
+**Returns:** A Promise that resolves `true` when the frame draws the block, and `false` when it does not: the
+  viewport culls it, it or a parent is hidden, it is not part of the scene that the engine draws, or it is
+  destroyed during the wait. It rejects when the block is invalid, or when the signal aborts.
 
 ## Block Fills
 
@@ -699,6 +773,7 @@ supportsFill(id: DesignBlockId): boolean
 ### isFillEnabled()
 
 Checks if the fill of a block is enabled.
+On a later linked block, the call reads the fill of the first linked block.
 The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic
 reports its fill as enabled while `getFill` returns `null`.
 ```javascript
@@ -717,6 +792,7 @@ isFillEnabled(id: DesignBlockId): boolean
 ### setFillEnabled()
 
 Enables or disables the fill of a block.
+On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks.
 ```javascript
 engine.block.setFillEnabled(block, false);
 ```
@@ -767,6 +843,7 @@ setFillOverprint(id: DesignBlockId, overprint: boolean): void
 ### getFill()
 
 Gets the fill block attached to a given block.
+On a later linked block, the call reads the fill of the first linked block.
 For example, a graphic has no fill right after `create('graphic')`, although `isFillEnabled`
 returns true.
 ```javascript
@@ -788,6 +865,8 @@ getFill(id: DesignBlockId): DesignBlockId | null
 ### setFill()
 
 Sets the fill block for a given block.
+On a later linked block, the call changes the fill of the first linked block.
+It needs `fill/change` on both blocks, and `fill/changeType` on the first block.
 The previous fill block is not destroyed automatically.
 On a page slice, the call also enables the fill, because a new page slice has its fill disabled.
 
@@ -802,6 +881,7 @@ setFill(id: DesignBlockId, fill: DesignBlockId): void
 ### setFillSolidColor()
 
 Sets the solid fill color of a block.
+On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks.
 
 ```typescript
 setFillSolidColor(id: DesignBlockId, r: number, g: number, b: number, a?: number): void
@@ -817,6 +897,7 @@ setFillSolidColor(id: DesignBlockId, r: number, g: number, b: number, a?: number
 ### getFillSolidColor()
 
 Gets the solid fill color of a block as RGBA values.
+On a later linked block, the call reads the fill of the first linked block.
 
 ```typescript
 getFillSolidColor(id: DesignBlockId): RGBA
@@ -844,6 +925,12 @@ Masks are dependent image assets. Scene and block strings store their URLs and m
 Use `onDisallowedResourceScheme` to persist mask bytes and return durable URLs, or save an archive that includes them.
 Allowing the buffer scheme does not persist bytes; the destination engine must restore those buffers separately.
 Missing or mismatched masks fail to decode.
+The engine owns the bytes of an ICC profile and reuses identical content. It frees the profile buffer when no
+image, undo step or export uses it. Scene and block strings store the profile URL, not its bytes, so persist the
+bytes as for a mask. A write to a profile buffer makes the profile fail its hash check. An image whose profile
+buffer the engine freed draws with the default profile of the color space that its JPEG declares, and logs a
+warning. When the image bytes are in a buffer, a load gives the image that color space. An image at another URL
+keeps its definition. So restore the buffers of a scene string before you load it.
 
 ```typescript
 unstable_setImportedImageDefinition(id: DesignBlockId, definition: ImportedImageDefinitionInput): void
@@ -936,6 +1023,31 @@ createAudiosFromVideo(videoFillBlock: DesignBlockId, options?: AudioFromVideoOpt
 
 **Returns:** An array of handles for the newly created audio blocks, one per track.
 
+### separateAudio()
+
+Moves the audio of a video clip into new audio blocks and mutes the clip.
+Each audio block plays the part of its track that the clip plays, at the same time on the page. It copies the
+trim, playback speed, reversed playback, looping, volume and audio fades of the video. A group that hides the
+start or the end of the clip hides it in the audio too. The audio blocks go into `options.parent` at
+`options.index`. The call adds no undo step.
+```javascript
+// Separate every audio track of the clip into the page of the clip
+const audioBlocks = engine.block.separateAudio(videoBlock);
+// Separate the first track into a track block, at the start, with a name
+const [audioBlock] = engine.block.separateAudio(videoBlock, { trackIndex: 0, parent: track, index: 0, name: 'Audio' });
+```
+Note: The audio blocks can still load after this call returns, as with `createAudioFromVideo`.
+
+```typescript
+separateAudio(block: DesignBlockId, options?: SeparateAudioOptions): DesignBlockId[]
+```
+
+**Parameters:**
+- `block` - The clip with a video fill.
+- `options` - Which track to separate, where the audio blocks go and their name.
+
+**Returns:** The new audio blocks in track order.
+
 ### getAudioInfoFromVideo()
 
 Gets information about all audio tracks from a video fill block.
@@ -986,6 +1098,8 @@ created then.
 
 Checks if a block supports a duration property.
 False for a page slice, which always lasts as long as its page.
+False for a frame, a page inside another block. It shows as long as its parent, and its keyframes run over the
+duration of its page. A frame of a saved scene keeps the duration it was saved with.
 
 ```typescript
 supportsDuration(id: DesignBlockId): boolean
@@ -1290,6 +1404,30 @@ mergeCaptionWithPrevious(id: DesignBlockId, options?: MergeCaptionOptions): Capt
 
 **Returns:** The caption that stays, and the UTF-16 index where the text of the merged caption starts in it.
 
+### exportCaptions()
+
+Writes the captions of a caption track as a SubRip (SRT) or WebVTT file.
+Each cue starts and ends where its caption plays on the page, so the file fits a video export of the page. A
+hidden or empty caption, and the part of a caption after the end of the page, are left out.
+A hidden caption track still exports its cues. WebVTT keeps the word
+timings of each caption as inline timestamps. One caption track holds the captions of one language: read
+`caption/languageTag` to name the file. To keep the captions out of the video, call
+`setIncludedInExport(track, false)` before the video export.
+```javascript
+const srt = engine.block.exportCaptions(captionTrack, 'text/srt');
+const blob = new Blob([srt], { type: 'text/srt' });
+```
+
+```typescript
+exportCaptions(id: DesignBlockId, mimeType?: CaptionMimeType): string
+```
+
+**Parameters:**
+- `id` - The caption track, or a caption on it.
+- `mimeType` - The file format. Defaults to `'text/srt'`.
+
+**Returns:** The file in UTF-8.
+
 ### setCaptionStart()
 
 Moves the start of a caption and keeps its end, as a trim of the start does.
@@ -1538,12 +1676,13 @@ setAudioFadeOut(id: DesignBlockId, duration: number, easing?: AnimationEasing): 
 
 Sets the playback speed multiplier of a block that supports playback control.
 Note: This also adjusts the trim and duration of the block.
-Video fills running faster than 3.0x are force muted until reduced to 3.0x or below.
-An audio block that `createAudioFromVideo` extracts from a video faster than 3.0x keeps that speed and is force
-muted too. This method still rejects a speed above 3.0x for it.
+Video fills running faster than 10.0x are force muted until reduced to 10.0x or below.
+An audio block that `createAudioFromVideo` extracts from a video faster than 10.0x keeps that speed and is force
+muted too. This method still rejects a speed above 10.0x for it.
 On a group, the speed changes no duration and acts only when `group/composition` is true:
 the children then run that many times faster.
 A clip whose duration this changes keeps its transitions, as with `setDuration`.
+Keyframes on `playback/speed` replace this speed while they exist, and the duration then stays as set.
 
 ```typescript
 setPlaybackSpeed(id: DesignBlockId, speed: number): void
@@ -1551,7 +1690,7 @@ setPlaybackSpeed(id: DesignBlockId, speed: number): void
 
 **Parameters:**
 - `id` - The block, video fill or group to update.
-- `speed` - The desired playback speed multiplier. Valid range is [0.25, 3.0] for audio blocks and
+- `speed` - The desired playback speed multiplier. Valid range is [0.25, 10.0] for audio blocks and
 [0.25, infinity) for video fills and groups.
 
 ### getPlaybackSpeed()
@@ -1770,6 +1909,8 @@ getUUID(id: DesignBlockId): string
 
 Checks if a block handle is valid.
 A block becomes invalid once it has been destroyed.
+Note that a block belongs to the engine that created it. Another engine can hand out the same
+number for a different block, so this check does not detect a block from another engine.
 
 ```typescript
 isValid(id: DesignBlockId | null): boolean
@@ -1808,10 +1949,6 @@ a `for` or `set` statement of a title provides are left out. So are `scene_root`
 names that start with `ubq.`, which the engine fills. A name is listed whether a variable of
 that name exists or not. This check does not recurse into children and ignores variable
 bindings.
-```javascript
-engine.block.setString(text, 'text/text', 'Dear {{ first }} {{ last }}');
-engine.block.findAllReferencedVariables(text); // ['first', 'last']
-```
 
 ```typescript
 findAllReferencedVariables(id: DesignBlockId): string[]
@@ -1838,6 +1975,9 @@ isIncludedInExport(id: DesignBlockId): boolean
 ### setIncludedInExport()
 
 Sets whether a block should be included in exports.
+A PDF export gives no page for a page that is not included, and with `exportPdfPageSlices` none for such a page
+slice. Every export leaves out the content that such a page slice owns, except a block that spans the page slices.
+A PDF export fails when no page is left.
 
 ```typescript
 setIncludedInExport(id: DesignBlockId, enabled: boolean): void
@@ -2161,6 +2301,8 @@ Grouping does not change the children's positions: they stay relative to the gro
 not to the group. In nested groups, they stay relative to the first ancestor that is not a
 group. The engine computes the group's position and size from the children's combined bounds.
 Moving the group moves all of its children by the same offset.
+The new group denies each scope that the current role denies for one of the blocks,
+so a group never allows a move or a delete that a block denies.
 ```javascript
 if (engine.block.isGroupable([block1, block2])) {
   const group = engine.block.group([block1, block2]);
@@ -2188,6 +2330,7 @@ Note that ungrouping destroys each child that the group played nothing of, when 
 allows a destroy. Such a child ends before the content start, or starts where the group stops playing.
 A child that another block follows or uses as a matte or an effect source stays, and so does every
 child while `playback/showAllBlocks` is on.
+Ungrouping removes the group, so it needs the group's `lifecycle/destroy` scope.
 ```javascript
 engine.block.ungroup(group);
 ```
@@ -2264,8 +2407,11 @@ block.
 the new vector path has the fill rule `NonZero`. So it draws as a compound shape in `Merge` mode.
 With the `editable` option, the new block is a combination. Its shape is a compound shape with a part for each
 block, bottom first, and `shape/compound/mode` holds the operation. A graphic gives its shape without its stroke.
-A text gives the vector path of its letters, and a line the vector path of its centre line. A part keeps no copy
-of its block, so `releaseCombination` gives each part back with the look of the combination.
+A text gives the vector path of its letters, and a line the vector path of its centre line. A part keeps the
+display names of its block: its name and its `fallback-name` metadata. `fallback-name` is the name that a block
+without a name shows, and the web editor sets it for a library asset. A text without `fallback-name` gives all its
+words on one line. A part keeps no other metadata, and not the kind or the look of its block. So
+`releaseCombination` gives each part back with the look of the combination.
 The new block draws the fill and the stroke of the prioritized block around the result. A line, or another
 block that draws its body with its stroke, gives its stroke and no fill. So the lines of a `Merge` draw as
 strokes. The frame of the new block fits the outline of the result, without its stroke. So an area that is cut
@@ -2336,13 +2482,14 @@ addToCombination(id: DesignBlockId, ids: DesignBlockId[]): DesignBlockId[]
 ### releaseCombination()
 
 Takes parts out of a combination and makes each a block again, where the part is on the canvas.
-Each part becomes the shape of a new block with the look of the combination. That block is a graphic, or an
-exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn
-at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that
-place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its
-centre line. An open part, such as a line, draws with a centre stroke. When the combination has no stroke, the
-block gets one in the first color of the fill. A nested combination becomes a combination with the size mode Auto
-on both axes. A nested combination whose last part leaves goes too.
+Each part becomes the shape of a new block with the look of the combination. The new block takes the display names
+of the part: its name and its `fallback-name` metadata. That block is a graphic, or an exclusion area for a
+combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves
+with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a
+text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part,
+such as a line, draws with a centre stroke. When the combination has no stroke, the block gets one in the first
+color of the fill. A nested combination becomes a combination with the size mode Auto on both axes. A nested
+combination whose last part leaves goes too.
 When no part stays, the combination is destroyed and the blocks take its place. So a combination without parts is
 destroyed, and the call returns no block. Otherwise the blocks go directly above it, and the combination keeps the
 parts that stay, also a single one. Its frame fits them on each axis whose size mode is Auto.
@@ -2413,11 +2560,13 @@ shape below the stroke shape. The group takes the opacity, the blend mode and a 
 so they apply to both shapes at once. The fill shape takes the drop shadow, because a group has none, and any other
 blur, which blurs only the fill. So the part of the stroke beyond the fill casts no shadow. Each shape takes the
 effects, the placeholder behavior and the time range. Otherwise the result is one shape that takes all of them. A
-stroke shape is filled with the stroke's fill, or with its color. A text shape is filled with the color of its
-first letter. The fill shape keeps the crop and the fill mode of an image. The result takes the name, the
-visibility, the scopes and the in, loop and out animations of the block. It takes the parent and the sort order of
-the block, and the block is destroyed. The keyframes of the block and of its shape are not kept, and neither is a
-text animation. A combination cannot be converted. Flatten it first.
+stroke shape is filled with the stroke's fill, or with its color. A text shape is filled with what its first letter
+shows: its own color, or the gradient, image or video of the text. The fill shape keeps the crop and the fill mode
+of an image. The result takes the name, the visibility, the scopes and the in, loop and out animations of the
+block. It also takes the `fallback-name` metadata of the block, or the words of a text, as `combine` gives them to
+a part. It takes the parent and the sort order of the block, and the block is destroyed. The keyframes of the block
+and of its shape are not kept, and neither is a text animation. A combination cannot be converted. Flatten it
+first.
 Required scopes: "lifecycle/duplicate", "lifecycle/destroy".
 Note that this triggers an internal update to lay the block out. When that update removes the block, such as an
 emptied text whose editing ends, the call throws.
@@ -2669,8 +2818,9 @@ removeSubshape(id: DesignBlockId, index: number): void
 ### replaceSubshape()
 
 Replaces a subshape of a compound shape, at any depth of nested compound shapes.
-The new subshape takes the index, the box and the placement with its keyframes. It also takes the name and the
-active state. The properties of the old outline, such as its corner radius, and its modifiers do not move. The old
+The new subshape takes the index, the box and the placement with its keyframes. It also takes the display names of
+the old subshape, its name and its `fallback-name` metadata, and the active state. The properties of the old
+outline, such as its corner radius, and its modifiers do not move. The old
 subshape is not destroyed. A shape has one owner, so the new subshape is detached from its previous block or
 compound shape.
 For the fill rule of a compound shape with a single part, see `releaseCombination`.
@@ -2955,6 +3105,7 @@ isClipped(id: DesignBlockId): boolean
 ### setClipped()
 
 Sets the clipped state of a block.
+Only pages and page slices clip. Clipping any other block type throws an error, and unclipping it succeeds.
 A clipped page slice cuts the blocks that it owns at its folds and at the page edges with their bleed. A click beside the page still selects them.
 
 ```typescript
@@ -2963,7 +3114,7 @@ setClipped(id: DesignBlockId, clipped: boolean): void
 
 **Parameters:**
 - `id` - The block to update.
-- `clipped` - Whether the block should clips its contents to its frame.
+- `clipped` - Whether the block should clip its contents to its frame.
 
 ### getMatte()
 
@@ -3031,6 +3182,7 @@ With the setting `features/implicitUpdatesEnabled` off, the call updates only wh
 it reads has no layout yet, as right after an undo.
 It reads the block, the members of a group and each transform parent. That update also lays out
 every other pending change.
+A flip to the current value changes nothing and runs no update.
 The block is mirrored around the center of its frame, so its rendered bounds do not move. For a
 block without rotation, anchor or skew, turning the flip on moves `getPositionX` and
 `getFrameX` to the visual right edge (x + width). Turning it off moves them back.
@@ -3052,6 +3204,7 @@ With the setting `features/implicitUpdatesEnabled` off, the call updates only wh
 it reads has no layout yet, as right after an undo.
 It reads the block, the members of a group and each transform parent. That update also lays out
 every other pending change.
+A flip to the current value changes nothing and runs no update.
 The block is mirrored around the center of its frame, so its rendered bounds do not move. For a
 block without rotation, anchor or skew, turning the flip on moves `getPositionY` and
 `getFrameY` to the visual bottom edge (y + height). Turning it off moves them back.
@@ -3744,6 +3897,8 @@ isAlwaysOnBottom(id: DesignBlockId): boolean
 
 Brings a block to the front of its siblings.
 Updates the sorting order so that the given block has the highest sorting order.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 bringToFront(id: DesignBlockId): void
@@ -3756,6 +3911,8 @@ bringToFront(id: DesignBlockId): void
 
 Sends a block to the back of its siblings.
 Updates the sorting order so that the given block has the lowest sorting order.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 sendToBack(id: DesignBlockId): void
@@ -3768,6 +3925,8 @@ sendToBack(id: DesignBlockId): void
 
 Brings a block one layer forward.
 Updates the sorting order to be higher than its next sibling.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 bringForward(id: DesignBlockId): void
@@ -3780,6 +3939,8 @@ bringForward(id: DesignBlockId): void
 
 Sends a block one layer backward.
 Updates the sorting order to be lower than its previous sibling.
+With API scope enforcement enabled, reordering a page requires `layer/move` on that page and on every page that it
+passes.
 
 ```typescript
 sendBackward(id: DesignBlockId): void
@@ -3893,6 +4054,8 @@ A new width of a page with page slices goes to its last page slice on a horizont
 On a vertical axis, it goes to every page slice. A page slice that this shrinks stops at 25 pixels at the DPI of
 the scene. So the page can end up wider than asked. A width of 0 or less on a page slice fails with
 `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 engine.block.setWidth(block, 2.5, true);
 ```
@@ -3910,6 +4073,7 @@ A Percent size, left or top stays Percent.
 ### setWidthMode()
 
 Sets the mode for the block's width.
+The Auto mode on a linked text block that has a next linked block fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width
 after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has
 in the new mode. `setSize` changes the mode and the size in one call.
@@ -3937,6 +4101,8 @@ A new height of a page with page slices goes to every page slice on a horizontal
 On a vertical axis, it goes to the last page slice. A page slice that this shrinks stops at 25 pixels at the
 DPI of the scene. So the page can end up higher than asked. A height of 0 or less on a page slice fails
 with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 engine.block.setHeight(block, 0.5);
 engine.block.setHeight(block, 2.5, true);
@@ -3955,6 +4121,7 @@ A Percent size, left or top stays Percent.
 ### setHeightMode()
 
 Sets the mode for the block's height.
+The Auto mode on a linked text block that has a next linked block fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height
 after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has
 in the new mode. `setSize` changes the mode and the size in one call.
@@ -4053,9 +4220,67 @@ hasTransformAnchor(id: DesignBlockId): boolean
 ```
 
 **Parameters:**
-- `id` - A graphic, text or caption block.
+- `id` - A graphic, text, caption or group block.
 
 **Returns:** Whether the block has an anchor.
+
+### setCornerPin()
+
+Pins the four corners of a block's frame onto a quad, so the block draws in perspective.
+The block keeps its position, size and rotation. The quad is stored in the `transform/cornerPin` properties as
+fractions of the frame, so a later resize keeps its shape.
+Note that this call performs an internal update to resolve the block's layout, as `setFlipHorizontal` does.
+Required scope: 'layer/resize'
+
+```typescript
+setCornerPin(id: DesignBlockId, quad: number[]): void
+```
+
+**Parameters:**
+- `id` - The graphic, text or caption block to pin.
+- `quad` - The corners in the parent's coordinates, in the order top left, top right, bottom right, bottom
+left, as one flat list of 8 numbers, `x` then `y` for each corner. The quad must be strictly convex: no crossing edges, no inward corner, no three corners
+on a line.
+
+### getCornerPin()
+
+Gets the quad that a block's frame corners are pinned onto.
+Note that this call performs an internal update to resolve the block's layout, as `setFlipHorizontal` does.
+
+```typescript
+getCornerPin(id: DesignBlockId): number[]
+```
+
+**Parameters:**
+- `id` - The graphic, text or caption block to query.
+
+**Returns:** The corners in the parent's coordinates, in the order top left, top right, bottom right, bottom left,
+as one flat list of 8 numbers, `x` then `y` for each corner. Without a pin, they are the corners of the frame.
+
+### resetCornerPin()
+
+Puts a block's corner pin back onto the corners of its frame.
+Required scope: 'layer/resize'
+
+```typescript
+resetCornerPin(id: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The graphic, text or caption block to reset.
+
+### hasCornerPin()
+
+Checks whether a block's corner pin moves any corner away from its frame.
+
+```typescript
+hasCornerPin(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** True when a corner pin warps the block. False for a block type that has no corner pin.
 
 ### getGlobalBoundingBoxX()
 
@@ -4175,10 +4400,58 @@ findBlocksAtScreenPoint(x: number, y: number): DesignBlockId[]
 
 **Returns:** The hit blocks, front-most first, pages included.
 
+### addScreenAnchor()
+
+Tracks a point of a block on screen, for a control that the app draws over the canvas.
+After each update, `onScreenAnchorsChanged` gets the positions of the anchors that moved or changed their
+state, in the frame that the engine drew. The first position of a new anchor comes with the
+next update. The engine does not save anchors with the scene, and undo does not change them.
+An anchor stays on its block when a loaded scene has that block. Otherwise it comes once with the state
+`Removed`.
+The anchors follow the depth and the page camera of the block, also when a track animates them. They follow its
+keyframes and other animations as the engine draws them, only in a scene without depth, corner pins or a page
+camera view. Otherwise they stay where the layout places the block, as the selection frame does.
+```javascript
+// A button 8 units below the bottom center of a page.
+const anchor = engine.block.addScreenAnchor(page, 0.5, 1, 0, 8);
+```
+
+```typescript
+addScreenAnchor(id: DesignBlockId, x: number, y: number, offsetX?: number | null, offsetY?: number | null): ScreenAnchor
+```
+
+**Parameters:**
+- `id` - The block to track. It must be part of the scene and have a frame.
+- `x` - The horizontal position of the anchor point in the block frame: 0 is its left edge, 1 its right edge.
+A value outside 0 to 1 gives a point outside the block. The point turns and scales with the block.
+- `y` - The vertical position of the anchor point: 0 is the top edge of the block, 1 its bottom edge.
+- `offsetX` - Added to the anchor point on screen, in the screen space of `getScreenSpaceBoundingBoxXYWH`.
+So a control keeps its distance to the block at each zoom level. Defaults to 0.
+- `offsetY` - Added to the anchor point on screen, in the same screen space. Defaults to 0.
+
+**Returns:** The handle of the anchor.
+
+### removeScreenAnchor()
+
+Stops tracking a screen anchor. The subscribers get no update for it.
+```javascript
+engine.block.removeScreenAnchor(anchor);
+```
+
+```typescript
+removeScreenAnchor(anchor: ScreenAnchor): void
+```
+
+**Parameters:**
+- `anchor` - The handle that `addScreenAnchor` returned.
+
 ### alignHorizontally()
 
 Aligns blocks horizontally.
 Aligns multiple blocks within their bounding box or a single block to its parent.
+On a page with page slices, a single block aligns to the page slice that holds it.
+A block that crosses a fold or does not fit in its page slice aligns to the whole page.
+A block with `spansPageSlices` set also aligns to the whole page.
 
 ```typescript
 alignHorizontally(ids: DesignBlockId[], horizontalBlockAlignment: TextHorizontalAlignment): void
@@ -4192,6 +4465,9 @@ alignHorizontally(ids: DesignBlockId[], horizontalBlockAlignment: TextHorizontal
 
 Aligns blocks vertically.
 Aligns multiple blocks within their bounding box or a single block to its parent.
+On a page with page slices, a single block aligns to the page slice that holds it.
+A block that crosses a fold or does not fit in its page slice aligns to the whole page.
+A block with `spansPageSlices` set also aligns to the whole page.
 
 ```typescript
 alignVertically(ids: DesignBlockId[], verticalBlockAlignment: TextVerticalAlignment): void
@@ -4231,6 +4507,8 @@ Resizes and positions a block to fill its parent.
 The crop values of the block are reset if it can be cropped. A block that follows a transform parent stops
 following it.
 A page slice takes its position from its page, so the call fails with `BLOCK.POSITION_PARENT_CONTROLLED` on one.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
 fillParent(id: DesignBlockId): void
@@ -4249,6 +4527,8 @@ Full-page blocks still fill the spread. Other content uses one scale factor.
 It stays relative to the center of its page slice.
 A page slice returns an error, because its page sets its size.
 A spread with a zero width or height returns an error.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 const pages = engine.scene.getPages();
 engine.block.resizeContentAware(pages, width: 100.0, 100.0);
@@ -4265,6 +4545,37 @@ resizeContentAware(ids: DesignBlockId[], width: number, height: number): void
 - `width` - The new width of the blocks.
 - `height` - The new height of the blocks.
 
+### resizePageSlicesContentAware()
+
+Resizes each page slice of the given pages to a size, and scales the content of each page slice with it.
+The content of each page slice scales with its own page slice, as for a fixed size page preset.
+A page without page slices takes the size, as for `resizeContentAware`.
+A width or height that is left out, or `null`, keeps the value of each page slice. So the page slices of a row
+keep different widths, and those of a column different heights. With both left out, nothing changes.
+Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a
+side left out, each of them scales its content by its own factor.
+A hidden page slice takes the size too, and keeps its room in the page.
+A page slice returns an error, because its page sets its size. A block that is not a page returns an error.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
+```javascript
+// Each page of the spread becomes 210 wide and keeps its height.
+engine.block.resizePageSlicesContentAware([spread], { width: 210 });
+```
+Performs an internal update to lay out pending changes, also with the setting `features/implicitUpdatesEnabled`
+off. A block with no layout on a page that single page mode hides returns an error.
+
+```typescript
+resizePageSlicesContentAware(ids: DesignBlockId[], size: {
+        width?: number | null;
+        height?: number | null;
+    }): void
+```
+
+**Parameters:**
+- `ids` - The pages to resize.
+- `size` - The new width and height of each page slice. Leave out a side to keep it.
+
 ### scale()
 
 Scales a block and its children proportionally.
@@ -4280,6 +4591,8 @@ engine.block.scale(block, 2.0, 0.5, 0.5);
 ```
 Scaling a page slice changes its size, and the page places its page slices again.
 A scale of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
 scale(id: DesignBlockId, scale: number, anchorX?: number, anchorY?: number): void
@@ -4298,9 +4611,13 @@ Convenient high-level functions that combine multiple operations into single, ea
 ### setSize()
 
 Update a block's size.
+A size mode of Auto on a linked text block that has a next linked block fails with
+`BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 The size of a group is always Absolute: a group takes `width` and `height` in design units and no `sizeMode`.
 A group keeps its aspect ratio, so `height` decides its size.
 A width or a height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
 setSize(id: DesignBlockId, width: number, height: number, options?: {
@@ -4540,6 +4857,15 @@ A camera can only be a child of its own scene, and it takes no children. A page 
 only be a child of a page with a rect shape. A video scene takes no page slice.
 A page slice that a block load or `duplicate` returns holds the blocks that it was saved
 with. The next update moves them onto the page, into the new place of the page slice.
+A page slice that is larger across the axis than the page slices of its new page resizes them and the page. A
+smaller one takes their size. So the call fails while a block that it resizes has a locked transform or does not
+allow the scope 'layer/resize'.
+The first page slice of a page gives the page its size across the axis, so the same holds for the page.
+With API scope enforcement enabled, adding a page slice requires `spread/pageCount` on its spread. Transferring a
+slice requires `spread/pageCount` on both spreads. Reordering or transferring a page requires `layer/move` on that
+page and on every page that it passes in the reading order of the book. A new page passes no page. A page that
+moves into or out of another page passes that page. A page that leaves the book passes every page of it.
+A block that holds a page, such as a group, passes the same pages as that page.
 For a scene that arranges its pages, the index counts the children without the camera.
 
 ```typescript
@@ -4560,6 +4886,15 @@ A camera can only be a child of its own scene, and it takes no children. A page 
 only be a child of a page with a rect shape. A video scene takes no page slice.
 A page slice that a block load or `duplicate` returns holds the blocks that it was saved
 with. The next update moves them onto the page, into the new place of the page slice.
+A page slice that is larger across the axis than the page slices of its new page resizes them and the page. A
+smaller one takes their size. So the call fails while a block that it resizes has a locked transform or does not
+allow the scope 'layer/resize'.
+The first page slice of a page gives the page its size across the axis, so the same holds for the page.
+With API scope enforcement enabled, adding a page slice requires `spread/pageCount` on its spread. Transferring a
+slice requires `spread/pageCount` on both spreads. Reordering or transferring a page requires `layer/move` on that
+page and on every page that it passes in the reading order of the book. A new page passes no page. A page that
+moves into or out of another page passes that page. A page that leaves the book passes every page of it.
+A block that holds a page, such as a group, passes the same pages as that page.
 
 ```typescript
 appendChild(parent: DesignBlockId, child: DesignBlockId): void
@@ -4584,15 +4919,29 @@ float properties. Image variables bind only to `fill/image/imageFileURI`,
 `BLOCK.PROPERTY_BOUND` until the binding is removed. A bound typeface also locks
 `setTypeface` and `setFont`. On a text block, a variable bound to `fill/solid/color` or
 the font size sets every run of the text, and `setTextColor` or `setTextFontSize` fails
-for any range. Keyframes, undo and scene loads still change it. Changing the
-design unit converts a bound length. A number variable whose bound properties all
+for any range. A variable bound to the line height also clears the line height of each
+paragraph of the block, and `setTextLineHeight` fails. The other captions of a caption's
+track take only the line height of the block. All linked text blocks hold the same
+stroke, drop shadow, background color, opacity and blend mode. A binding of one of these
+properties fails with `BLOCK.PROPERTY_BOUND` while another linked block binds it to
+another variable. Keyframes, undo and scene loads still
+change a bound property. Changing the design unit converts a bound length. A number variable whose bound properties all
 hold its value converts with them. Otherwise the variable keeps its value, and the
 next variable write sets the lengths in the new unit.
 The call writes the property. So it can run an internal update, as
 `engine.variable.setNumber` and `engine.variable.setImage` can.
+The alpha of a color property, such as `fill/color/value/alpha`, binds to a number
+variable apart from the color. A color variable bound to the color alone sets the whole
+color, its alpha included. It keeps an existing binding of the alpha, and the own alpha
+that `removeVariableBinding` of the alpha gave the block. Binding the alpha to the color
+variable of its color sets the whole color again. A number variable writes nothing while
+the color is CMYK, spot or Gray, and the binding stays. While a number variable binds the
+alpha, a write of the whole color keeps the bound alpha.
 ```javascript
 engine.variable.setColor('brand', { r: 1, g: 0, b: 0, a: 1 });
 engine.block.setVariableBinding(colorFill, 'fill/color/value', 'brand');
+engine.variable.setNumber('brandOpacity', 0.8);
+engine.block.setVariableBinding(colorFill, 'fill/color/value/alpha', 'brandOpacity');
 ```
 
 ```typescript
@@ -4607,6 +4956,8 @@ setVariableBinding(id: DesignBlockId, property: string, key: string): void
 ### getVariableBinding()
 
 Gets the variable that a block property is bound to.
+The alpha of a color property, such as `fill/color/value/alpha`, returns its number
+variable. Without one, it returns the color variable that sets the whole color.
 
 ```typescript
 getVariableBinding(id: DesignBlockId, property: string): string | null
@@ -4621,6 +4972,10 @@ getVariableBinding(id: DesignBlockId, property: string): string | null
 ### removeVariableBinding()
 
 Removes the variable binding of a block property. The property keeps its current value.
+Removing the binding of the alpha of a bound color property, such as
+`fill/color/value/alpha`, keeps the color bound. The current alpha becomes the own alpha
+of the block, also when the color variable set it. Removing the binding of the color
+keeps a binding of its alpha.
 
 ```typescript
 removeVariableBinding(id: DesignBlockId, property: string): void
@@ -4649,9 +5004,11 @@ Gets the type of the variables that `setVariableBinding` binds to a property of 
 Color variables bind to color properties and number variables to float properties. Image
 variables bind only to `fill/image/imageFileURI`, `fill/image/previewFileURI` and
 `fill/video/fileURI`. Typeface variables bind only to `text/typeface` and
-`caption/typeface`. String variables bind to no property.
+`caption/typeface`. String variables bind to no property. The alpha of a color property,
+such as `fill/color/value/alpha`, is a float property, so it reports number variables.
 ```javascript
 engine.block.getBindableVariableType(colorFill, 'fill/color/value'); // 'Color'
+engine.block.getBindableVariableType(colorFill, 'fill/color/value/alpha'); // 'Number'
 engine.block.getBindableVariableType(text, 'text/text'); // null
 ```
 
@@ -4724,6 +5081,11 @@ unstable_findLockingVariableBinding(id: DesignBlockId, edit: BlockEdit): Variabl
 ### findAllProperties()
 
 Gets all available properties of a block.
+Each color property, such as `fill/color/value`, comes with the float property
+`fill/color/value/alpha`. It reads and writes the alpha of the color, from 0 to 1, and
+keeps the other components. A CMYK, spot or Gray color reads 1, and a write of another value
+fails with `BLOCK.COLOR_ALPHA_UNSUPPORTED`. On a text, a write of
+`fill/solid/color/alpha` sets the alpha of every run.
 
 ```typescript
 findAllProperties(id: DesignBlockId): string[]
@@ -4733,6 +5095,53 @@ findAllProperties(id: DesignBlockId): string[]
 - `id` - The block whose properties should be queried.
 
 **Returns:** A list of the property names.
+
+### hasSameValue()
+
+Checks whether every block of a list holds the same value of a property.
+A text block whose runs hold more than one font size (`text/fontSize`) or text color (`fill/solid/color`)
+counts as different, also as the only block of the list. So does a text whose runs hold more than one stroke
+state, color or width (`stroke/enabled`, `stroke/color`, `stroke/width`). A text compares the stroke that its
+letters draw. An empty list holds the same value.
+```javascript
+// Show a mixed state when the selected blocks differ in opacity.
+const mixed = !engine.block.hasSameValue(engine.block.findAllSelected(), 'opacity');
+```
+
+```typescript
+hasSameValue(ids: DesignBlockId[], property: string): boolean
+```
+
+**Parameters:**
+- `ids` - The blocks to compare.
+- `property` - The property to compare, as for `getFloat` and the other getters by name.
+
+**Returns:** Whether every block holds the same value.
+
+### findBlocksWithProperty()
+
+Finds the blocks of a list that a list call setting a property would take.
+Keeps each block that has the property and passes every check of that call: its scope, its variable binding and
+the checks of the setter of the property. A list call with the result changes every block for a value that the
+property takes. A block that the list repeats is kept once.
+Scopes count only while the `debug/enforceScopesInAPIs` setting is on.
+For the alpha of a color property, such as `fill/color/value/alpha`, it keeps only the blocks
+whose color is sRGB. A CMYK, spot or Gray color takes only an alpha of 1.
+```javascript
+// Change the opacity of every selected block that allows it, and skip the others.
+const blocks = engine.block.findBlocksWithProperty(engine.block.findAllSelected(), 'opacity');
+engine.block.setFloat(blocks, 'opacity', 0.5);
+```
+
+```typescript
+findBlocksWithProperty(ids: DesignBlockId[], property: string): DesignBlockId[]
+```
+
+**Parameters:**
+- `ids` - The blocks to filter.
+- `property` - The property to set, as for `setFloat` and the other setters by name.
+
+**Returns:** The blocks that a list call takes, in their order.
 
 ### isPropertyReadable()
 
@@ -4789,6 +5198,9 @@ getEnumValues<T = string>(enumProperty: string): T[]
 ### setBool()
 
 Sets a boolean property on a block.
+On a linked text block, `text/automaticFontSizeEnabled` true fails with `BLOCK.LINKED_TEXT_AUTOMATIC_FONT_SIZE`.
+On a linked text block that has a next linked block, `text/clipLinesOutsideOfFrame` false fails with
+`BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 ```javascript
 engine.block.setBool(scene, 'scene/aspectRatioLock', false);
 ```
@@ -4855,6 +5267,9 @@ getInt(id: DesignBlockId, property: IntPropertyName): number
 ### setFloat()
 
 Sets a float property on a block.
+The alpha of a color property, such as `fill/color/value/alpha`, sets only the alpha of
+that color, from 0 to 1. A CMYK, spot or Gray color has no alpha, so any other value than 1
+fails with `BLOCK.COLOR_ALPHA_UNSUPPORTED`.
 ```javascript
 engine.block.setFloat(text, "text/letterSpacing", 0.2);
 engine.block.setFloat(text, "text/lineHeight", 1.2);
@@ -4872,6 +5287,8 @@ setFloat(id: DesignBlockId, property: FloatPropertyName, value: number): void
 ### getFloat()
 
 Gets a float property from a block.
+The alpha of a color property, such as `fill/color/value/alpha`, reads the alpha of that
+color, or 1 for a CMYK, spot or Gray color.
 ```javascript
 engine.block.getFloat(starShape, 'shape/star/innerDiameter');
 ```
@@ -5027,10 +5444,14 @@ getColor(id: DesignBlockId, property: ColorPropertyName): Color
 
 Sets an enum property on a block.
 Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice.
+On a linked text block, a `text/writingMode` other than `Horizontal` fails with `BLOCK.LINKED_TEXT_VERTICAL_TEXT`,
+and a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`.
 ```javascript
 engine.block.setEnum(text, 'text/horizontalAlignment', 'Center');
 engine.block.setEnum(text, 'text/verticalAlignment', 'Center');
 ```
+With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each
+of its page slices.
 
 ```typescript
 setEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T, value: BlockEnumType[T]): void
@@ -5058,6 +5479,37 @@ getEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T): BlockEnu
 - `property` - The name of the property to query.
 
 **Returns:** The value as a string.
+
+## Event Subscriptions
+
+### onScreenAnchorsChanged()
+
+Subscribes to the screen positions of the screen anchors.
+The callback runs at the end of each update in which an anchor moved or changed its state. It gets one update for
+each of these anchors. A new subscriber gets all anchors at the end of the next update that has an anchor. An
+anchor whose block was destroyed comes once with the state `Removed`, and then the engine ends it. Without a
+subscriber, the engine keeps it until the next subscriber gets it. A subscriber added after that does not get it,
+so an anchor that is missing from its first call has ended. With two subscribers, a callback that changes the scene
+can give the second subscriber the newer updates first and the older ones after them. Move the controls in the
+callback, so they show in the same frame as the canvas.
+```javascript
+const unsubscribe = engine.block.onScreenAnchorsChanged((updates) => {
+  for (const { anchor, x, y, state } of updates) {
+    const button = buttons.get(anchor);
+    button.style.transform = `translate(${x}px, ${y}px)`;
+    button.hidden = state !== 'Visible';
+  }
+});
+```
+
+```typescript
+onScreenAnchorsChanged(callback: (updates: ScreenAnchorUpdate[]) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - Gets the updates of the anchors that changed.
+
+**Returns:** A method to unsubscribe.
 
 ## Block Selection
 
@@ -5445,6 +5897,34 @@ sourceSet, video not yet decoded, or unsupported fill type).
 
 Create, manage, and apply various visual effects to blocks.
 
+### setCustomShaderProgram()
+
+Assigns a registered program to every custom_shader effect or custom-shader transition of a list, all or nothing.
+Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the
+list repeats is changed once. An empty list changes nothing.
+
+```typescript
+setCustomShaderProgram(blocks: DesignBlockId[], id: string): void
+```
+
+**Parameters:**
+- `blocks` - The effects or transitions.
+- `id` - A registered program ID, or an empty string.
+
+### setCustomShaderInputs()
+
+Replaces the named inputs of every custom_shader effect or custom-shader transition of a list, all or nothing.
+Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the
+list repeats is changed once. An empty list changes nothing.
+
+```typescript
+setCustomShaderInputs(blocks: DesignBlockId[], inputs: CustomShaderInputBinding[]): void
+```
+
+**Parameters:**
+- `blocks` - The effects or transitions.
+- `inputs` - The complete list of named bindings for every block.
+
 ### createEffect()
 
 Creates a new effect block.
@@ -5487,6 +5967,8 @@ getEffects(id: DesignBlockId): DesignBlockId[]
 ### insertEffect()
 
 Inserts an effect into a block's effect list at a given index.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 insertEffect(id: DesignBlockId, effectId: DesignBlockId, index: number): void
@@ -5500,6 +5982,8 @@ insertEffect(id: DesignBlockId, effectId: DesignBlockId, index: number): void
 ### appendEffect()
 
 Appends an effect to a block's effect list.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 appendEffect(id: DesignBlockId, effectId: DesignBlockId): void
@@ -5512,6 +5996,8 @@ appendEffect(id: DesignBlockId, effectId: DesignBlockId): void
 ### removeEffect()
 
 Removes an effect from a block's effect list at a given index.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 removeEffect(id: DesignBlockId, index: number): void
@@ -5955,6 +6441,8 @@ supportsBlurType(id: DesignBlockId, type: BlurType): boolean
 ### setBlur()
 
 Sets the blur effect for a block.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 setBlur(id: DesignBlockId, blurId: DesignBlockId): void
@@ -5988,6 +6476,8 @@ getBlur(id: DesignBlockId): DesignBlockId | null
 ### setBlurEnabled()
 
 Enables or disables the blur effect on a block.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 ```javascript
 engine.block.setBlurEnabled(block, true);
 ```
@@ -6399,7 +6889,8 @@ getStrokeFill(id: DesignBlockId): DesignBlockId | null
 ```
 
 **Parameters:**
-- `id` - The block whose stroke fill should be returned. Graphic blocks and pages are supported.
+- `id` - The block whose stroke fill should be returned. Graphic blocks, pages and text blocks are
+supported. Captions are not.
 
 **Returns:** The fill block that paints the stroke, or `null` when the stroke uses its color.
 
@@ -6410,6 +6901,8 @@ Color, gradient, stripe and image fills are supported; video and pixel stream fi
 An image covers the frame of the block and the part of the stroke outside it. The crop, the effects and the blur of the block apply only to its fill.
 The previous stroke fill block is not destroyed automatically. The fill block may not be the block's own fill.
 A stroke color with alpha 0 still hides the stroke; the fill's own colors set the opacity otherwise.
+On a text block, a fill clears the stroke color that letters set with `setTextStrokeColor`, so the fill paints the
+whole text.
 Required scope: 'stroke/change'
 
 ```typescript
@@ -6417,7 +6910,8 @@ setStrokeFill(id: DesignBlockId, fill: DesignBlockId | null): void
 ```
 
 **Parameters:**
-- `id` - The block whose stroke should be painted. Graphic blocks and pages are supported.
+- `id` - The block whose stroke should be painted. Graphic blocks, pages and text blocks are supported.
+Captions are not. A linked text block refuses a fill block and accepts `null`, which removes its stroke fill.
 - `fill` - The fill block, or `null` to paint the stroke with its color again.
 
 ## Block Drop Shadow
@@ -6627,9 +7121,7 @@ Create cutout operations and path-based modifications.
 
 Creates a cutout block from the contours of other blocks.
 The path is derived from either existing vector paths or by vectorizing the block's appearance.
-Performs an internal update to lay out pending changes, because the cutout reads the blocks' layout. With the
-setting `features/implicitUpdatesEnabled` off, the update runs only when a passed block has no layout, and it then
-lays out all pending changes. A block with no layout on a page that single page mode hides returns an error.
+Performs an internal update to lay out pending changes, as the overload with options does.
 
 ```typescript
 createCutoutFromBlocks(ids: DesignBlockId[], vectorizeDistanceThreshold?: number, simplifyDistanceThreshold?: number, useExistingShapeInformation?: boolean): DesignBlockId
@@ -6671,8 +7163,6 @@ createCutoutFromOperation(ids: DesignBlockId[], op: CutoutOperation): DesignBloc
 **Returns:** The newly created block or an error.
 
 ## Block Text
-
-Create, edit, and style text content.
 
 ### replaceText()
 
@@ -6730,7 +7220,7 @@ A gray, black or white that covers the largest part of the text is the default c
 applied, and the same rule applies to the background color. A pasted paragraph without a list keeps the list of
 the target paragraph. Without the `text/character` scope, only the text is inserted, with the style at the cursor.
 Without the `fill/change` scope, or when the text color is bound to a variable, no color is pasted. When the font
-size or the typeface of the block is bound to a variable, it is not pasted.
+size, the line height or the typeface of the block is bound to a variable, it is not pasted.
 While the block is being edited and no range is given, the selection is replaced and the cursor moves behind the
 inserted text.
 ```javascript
@@ -6773,7 +7263,8 @@ removeText(id: DesignBlockId, from?: number, to?: number): void
 
 ### setTextColor()
 
-Sets the color for a range of text.
+Sets the color for a range of text. A range that covers the whole text replaces a gradient, image or video fill
+of the block with a solid fill of the color.
 ```javascript
 engine.block.setTextColor(text, { r: 0.0, g: 0.0, b: 0.0, a: 1.0 }, 1, 4);
 ```
@@ -6808,10 +7299,12 @@ getTextColors(id: DesignBlockId, from?: number, to?: number): Array<Color>
 
 ### setTextBackgroundColor()
 
-Sets the background color for a range of text.
+Sets the background color for a range of text, and turns the background of the range on.
 The background is drawn as a rectangle behind each affected text run, or as a band along the curve for text
 on a path.
-A fully transparent color removes the background from the range.
+A fully transparent color keeps the background on. To remove the background, call
+`setTextBackgroundColorEnabled` with false.
+Unlike `setTextStrokeColor`, this also turns the background on.
 The run background is independent of the block-level background color
 ('backgroundColor/color'); it is drawn on top of the block-level background.
 ```javascript
@@ -6831,7 +7324,8 @@ setTextBackgroundColor(id: DesignBlockId, color: Color, from?: number, to?: numb
 ### getTextBackgroundColors()
 
 Gets the unique background colors within a range of text.
-Text without a background color is reported as a fully transparent color.
+A background that is off reports its color too, so `getTextBackgroundColorEnabled` tells whether it is drawn.
+Text without a background is reported as a fully transparent color.
 ```javascript
 const backgroundColorsInRange = engine.block.getTextBackgroundColors(text, 2, 5);
 ```
@@ -6846,6 +7340,172 @@ getTextBackgroundColors(id: DesignBlockId, from?: number, to?: number): Array<Co
 - `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
 
 **Returns:** The ordered unique list of background colors.
+
+### setTextBackgroundColorEnabled()
+
+Turns the background on or off for a range of text.
+Turning it off keeps its color, and turning it on again restores that color. Text that has no background gets
+the default color, sRGB (1, 0.921, 0.231, 1), when it turns on. Turning off a fully transparent black removes
+the background, so turning it on again gives the default color.
+Required scope: 'fill/change'
+```javascript
+engine.block.setTextBackgroundColorEnabled(text, false, 1, 4);
+```
+
+```typescript
+setTextBackgroundColorEnabled(id: DesignBlockId, enabled: boolean, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose background should be changed.
+- `enabled` - Whether the selected text range draws its background.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextBackgroundColorEnabled()
+
+Gets the unique background states within a range of text.
+Text without a background reports false.
+```javascript
+const backgroundStatesInRange = engine.block.getTextBackgroundColorEnabled(text, 2, 5);
+```
+
+```typescript
+getTextBackgroundColorEnabled(id: DesignBlockId, from?: number, to?: number): Array<boolean>
+```
+
+**Parameters:**
+- `id` - The text block whose background states should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of background states.
+
+### setTextStrokeEnabled()
+
+Turns the stroke on or off for a range of text.
+A range stroke overrides the block stroke ('stroke/enabled'): a range with its stroke on draws it even when the
+block stroke is off.
+On a text block, a range over the whole text sets the block's 'stroke/enabled' instead, and clears it on every
+letter. On a caption, a call without a range does so for every caption of its track that allows 'stroke/change'.
+A range on a caption changes only its letters.
+Required scope: 'stroke/change'
+```javascript
+engine.block.setTextStrokeEnabled(text, true, 1, 4);
+```
+
+```typescript
+setTextStrokeEnabled(id: DesignBlockId, enabled: boolean, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose stroke should be changed.
+- `enabled` - Whether the selected text range draws a stroke.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextStrokeEnabled()
+
+Gets the unique stroke states within a range of text.
+Text that sets no stroke state of its own reports the block value ('stroke/enabled').
+```javascript
+const strokeStatesInRange = engine.block.getTextStrokeEnabled(text, 2, 5);
+```
+
+```typescript
+getTextStrokeEnabled(id: DesignBlockId, from?: number, to?: number): Array<boolean>
+```
+
+**Parameters:**
+- `id` - The text block whose stroke states should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of stroke states.
+
+### setTextStrokeColor()
+
+Sets the stroke color for a range of text.
+A range stroke overrides the block stroke color ('stroke/color') and the block's stroke fill. It is a solid color
+only.
+On a text block, a range over the whole text sets the block's 'stroke/color' instead, and clears it on every
+letter. On a caption, a call without a range does so for every caption of its track that allows 'stroke/change'.
+A range on a caption changes only its letters.
+Note that a color for the whole text also removes the stroke fill of the block.
+Required scope: 'stroke/change'
+```javascript
+engine.block.setTextStrokeColor(text, { r: 1.0, g: 0.0, b: 0.0, a: 1.0 }, 1, 4);
+```
+
+```typescript
+setTextStrokeColor(id: DesignBlockId, color: Color, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose stroke color should be changed.
+- `color` - The new stroke color of the selected text range. Its alpha is the stroke opacity.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextStrokeColors()
+
+Gets the unique stroke colors within a range of text.
+Text that sets no stroke color of its own reports the block value ('stroke/color').
+```javascript
+const strokeColorsInRange = engine.block.getTextStrokeColors(text, 2, 5);
+```
+
+```typescript
+getTextStrokeColors(id: DesignBlockId, from?: number, to?: number): Array<Color>
+```
+
+**Parameters:**
+- `id` - The text block whose stroke colors should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of stroke colors.
+
+### setTextStrokeWidth()
+
+Sets the stroke width for a range of text.
+A range stroke width overrides the block stroke width ('stroke/width').
+On a text block, a range over the whole text sets the block's 'stroke/width' instead, and clears it on every
+letter. On a caption, a call without a range does so for every caption of its track that allows 'stroke/change'.
+A range on a caption changes only its letters.
+Required scope: 'stroke/change'
+```javascript
+engine.block.setTextStrokeWidth(text, 2.0, 1, 4);
+```
+
+```typescript
+setTextStrokeWidth(id: DesignBlockId, width: number, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block whose stroke width should be changed.
+- `width` - The new stroke width of the selected text range in design units. It must be finite and not negative.
+- `from` - The start index of the UTF-16 range to change. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range to change. Defaults to the end of the current selection or text.
+
+### getTextStrokeWidths()
+
+Gets the unique stroke widths within a range of text.
+Text that sets no stroke width of its own reports the block value ('stroke/width').
+```javascript
+const strokeWidthsInRange = engine.block.getTextStrokeWidths(text, 2, 5);
+```
+
+```typescript
+getTextStrokeWidths(id: DesignBlockId, from?: number, to?: number): Array<number>
+```
+
+**Parameters:**
+- `id` - The text block whose stroke widths should be returned.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+**Returns:** The ordered unique list of stroke widths in design units.
 
 ### setTextFontWeight()
 
@@ -7128,6 +7788,43 @@ const kernings = engine.block.getTextKernings(text); // e.g. [0] or [0.1, 0]
 
 ```typescript
 getTextKernings(id: DesignBlockId, from?: number, to?: number): number[]
+```
+
+**Parameters:**
+- `id` - The text block to query.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+### setTextHorizontalScale()
+
+Sets the horizontal scale of the glyphs in a grapheme range.
+Stretches or compresses the glyphs, their letter spacing and their kerning horizontally.
+The font size and the line height do not change. Text typed into the range takes the same scale.
+```javascript
+engine.block.setTextHorizontalScale(text, 2); // make the glyphs twice as wide
+engine.block.setTextHorizontalScale(text, 0.8, 0, 5); // compress the first 5 graphemes
+engine.block.setTextHorizontalScale(text, 1); // draw the glyphs as designed
+```
+
+```typescript
+setTextHorizontalScale(id: DesignBlockId, scale: number, from?: number, to?: number): void
+```
+
+**Parameters:**
+- `id` - The text block to modify.
+- `scale` - The factor from 0.01 to 10. 1 draws the glyphs as designed.
+- `from` - The start index of the UTF-16 range. Defaults to the start of the current selection or text.
+- `to` - The end index of the UTF-16 range. Defaults to the end of the current selection or text.
+
+### getTextHorizontalScales()
+
+Returns the unique horizontal scale factors across the grapheme range, in text order.
+```javascript
+const scales = engine.block.getTextHorizontalScales(text); // e.g. [1] or [2, 1]
+```
+
+```typescript
+getTextHorizontalScales(id: DesignBlockId, from?: number, to?: number): number[]
 ```
 
 **Parameters:**
@@ -7471,6 +8168,8 @@ engine.block.setTextLineHeight(text, 1.5);
 engine.block.setTextLineHeight(text, 1.5, 0);
 engine.block.setTextLineHeight(text, null); // reset all paragraphs to block default
 ```
+The call fails with `BLOCK.PROPERTY_BOUND` while the line height of the block is bound to a
+variable.
 
 ```typescript
 setTextLineHeight(id: DesignBlockId, lineHeight: number | null, paragraphIndex?: number): void
@@ -7478,7 +8177,8 @@ setTextLineHeight(id: DesignBlockId, lineHeight: number | null, paragraphIndex?:
 
 **Parameters:**
 - `id` - The text block to modify.
-- `lineHeight` - The line height multiplier, or `null` to reset to the block-level default.
+- `lineHeight` - The line height multiplier, a finite value above 0, or `null` to reset to
+the block-level default.
 - `paragraphIndex` - The 0-based index of the paragraph to modify. Negative values apply to all paragraphs.
 
 ### getTextLineHeight()
@@ -7591,14 +8291,16 @@ setFont(id: DesignBlockId, fontFileUri: string, typeface: Typeface): void
 
 ### setFontRequest()
 
-Sets an authored font request for a UTF-16 source-text range.
-Omitting both bounds sets the whole block, including while text is selected.
-Resolution is asynchronous; forceLoadResources waits for pending providers and fonts.
-Concrete font setters replace the request on their range.
+Calls `setFontRequest` for every block of a list, all or nothing. Checks every block before the first change, so
+a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list
+changes nothing and succeeds. Changes the whole text of each block.
 
 ```typescript
-setFontRequest(id: DesignBlockId, request: FontRequest, from?: number, to?: number): void
+setFontRequest(ids: DesignBlockId[], request: FontRequest): void
 ```
+
+**Parameters:**
+- `ids` - The blocks to change.
 
 ### getFontRequests()
 
@@ -7644,6 +8346,39 @@ getTypeface(id: DesignBlockId): Typeface
 
 **Returns:** the typeface property of the text block.
 
+### setTextAllowedTypefaces()
+
+Sets the typefaces that a font change may give a text block.
+`setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays
+as it is. An empty list allows every typeface. Required scope: 'text/character'.
+```javascript
+engine.block.setTextAllowedTypefaces(text, ['Roboto', 'Inter']);
+```
+
+```typescript
+setTextAllowedTypefaces(id: DesignBlockId, typefaceNames: string[]): void
+```
+
+**Parameters:**
+- `id` - The text block.
+- `typefaceNames` - The names of the allowed typefaces, as `Typeface.name` holds them.
+
+### getTextAllowedTypefaces()
+
+Gets the typefaces that a font change may give a text block. Font pickers offer only these.
+```javascript
+const allowed = engine.block.getTextAllowedTypefaces(text);
+```
+
+```typescript
+getTextAllowedTypefaces(id: DesignBlockId): string[]
+```
+
+**Parameters:**
+- `id` - The text block.
+
+**Returns:** The names of the allowed typefaces. An empty list allows every typeface.
+
 ### getTypefaces()
 
 Gets the unique typefaces within a range of text.
@@ -7684,6 +8419,7 @@ Returns the UTF-16 indices of the selected range of the text block that is curre
 edited. The range is half-open (exclusive): `from` is the index of the first selected code
 unit, `to` is one past the last selected code unit. When `from === to` the cursor is
 positioned between characters with no text selected.
+On a linked text block, the call can run an internal update first when the layout has pending changes.
 ```javascript
 const selectedRange = engine.block.getTextCursorRange();
 ```
@@ -7826,7 +8562,8 @@ getTextVisibleLineContent(id: DesignBlockId, lineIndex: number): string
 - `id` - The text block whose line content should be returned.
 - `lineIndex` - The index of the line whose content should be returned.
 
-**Returns:** The text content of the line.
+**Returns:** The text content of the line. When `text/ellipsizeOverflow` ends the line with an ellipsis, this is the
+text before the ellipsis, without it. The bounds of the line include the ellipsis.
 
 ### getTextCharacterInkBoxes()
 
@@ -7862,10 +8599,39 @@ getTextEffectiveHorizontalAlignment(id: DesignBlockId): 'Left' | 'Right' | 'Cent
 Only `'Auto'` is resolved — `'Justify'` is itself an effective alignment and is
 returned verbatim.
 
+### setTextArtwork()
+
+Sets graphics and text baselines on a regular text block.
+Rows follow hard line breaks and use the block's font sizes, alignment, and text animations.
+Pass `null` to remove the artwork and restore the block's original path or normal text layout.
+Artwork on a linked text block fails with `BLOCK.LINKED_TEXT_TEXT_ON_PATH`.
+
+```typescript
+setTextArtwork(id: DesignBlockId, artwork: TextArtwork | null): void
+```
+
+**Parameters:**
+- `id` - The text block to modify.
+- `artwork` - The graphics and their associated text areas, or `null` to clear.
+
+### getTextArtwork()
+
+Gets the graphics and text baselines set on a text block.
+
+```typescript
+getTextArtwork(id: DesignBlockId): TextArtwork | null
+```
+
+**Parameters:**
+- `id` - The text block to query.
+
+**Returns:** The artwork definition, or `null` if no artwork is set.
+
 ### setTextOnPath()
 
 Sets the SVG path that the text baseline follows.
 Pass `null` to restore normal straight-line text layout.
+A path on a linked text block fails with `BLOCK.LINKED_TEXT_TEXT_ON_PATH`.
 
 ```typescript
 setTextOnPath(id: DesignBlockId, svgPath: string | null): void
@@ -7939,17 +8705,124 @@ getTextOnPathFlipped(id: DesignBlockId): boolean
 
 **Returns:** `true` when text is on the underside of the curve.
 
+### linkTextBlocks()
+
+Links an empty text block after another text block. The linked blocks show one text.
+The first linked block holds the text and its style. Text that does not fit into a block continues in the next
+linked block, also on another page. `block` must be empty. It is a text block with no links, or the empty first
+block of other linked blocks. In the second case, all of its linked blocks join, in their order. When `previous`
+already has a next block, `block` goes between `previous` and that block. The text flows into the changed blocks
+during the next update. The call adds no undo step.
+All linked blocks have the same stroke, drop shadow, background color, opacity and blend mode. A block that joins
+takes them from the first block, and a block that leaves keeps them. A change of one of them on any linked block
+changes every linked block, and needs its scope on every linked block. A joining block that binds one of them to a
+variable cannot join. The effect blocks and the blur block of the first block replace the own effects and blur of a
+joining block.
+Every linked block except the last clips its lines and gets a fixed width and height. Later, such a block takes
+no automatic width or height. So `setWidthMode`, `setHeightMode` and `setSize` with `'Auto'` fail with
+`BLOCK.LINKED_TEXT_BLOCK_NOT_LAST` on it.
+Automatic font size turns off on every linked block, at the font size that the block shows. The call runs an
+update when a block has automatic font size, or a block before the last has an auto size.
+Required scope: "text/link" on `previous`, on the old next block of `previous`, on `block`, and on the last block
+that joins with `block`.
+Each joining block also needs "stroke/change", "appearance/shadow", "fill/change", "layer/opacity" and
+"layer/blendMode".
+It also needs "appearance/effect", "appearance/adjustments", "appearance/filter" and "appearance/blur".
+The "text/link" check also runs with "debug/enforceScopesInAPIs" off when the role is "Adopter".
+The call throws `BLOCK.NOT_VALID`, `BLOCK.NOT_A_TEXT_BLOCK`, `BLOCK.SCOPE_PERMISSION_DENIED`,
+`BLOCK.PROPERTY_BOUND`, `BLOCK.LINKED_TEXT_SELF_LINK`, `BLOCK.LINKED_TEXT_TEXT_ON_PATH`,
+`BLOCK.LINKED_TEXT_VERTICAL_TEXT`, `BLOCK.LINKED_TEXT_TEXT_WARP`, `BLOCK.LINKED_TEXT_ANIMATED_TEXT`,
+`BLOCK.NOT_ATTACHED_TO_SCENE`, `BLOCK.LINKED_TEXT_BLOCK_NOT_EMPTY` and `BLOCK.LINKED_TEXT_ALREADY_LINKED`, in this
+order.
+```javascript
+engine.block.linkTextBlocks(firstText, secondText);
+```
+
+```typescript
+linkTextBlocks(previous: DesignBlockId, block: DesignBlockId): void
+```
+
+**Parameters:**
+- `previous` - The text block that `block` continues. It can have links already.
+- `block` - An empty text block with no links, or the empty first block of other linked blocks.
+
+### unlinkTextBlockAfter()
+
+Removes the link after a text block.
+The text stays with the first block. The blocks after `id` stay linked as their own set, without text. A single
+block that remains is no longer linked. The text flows into the changed blocks during the next update. The call
+adds no undo step.
+The blocks after `id` get new effect and blur blocks, copies of the blocks that the linked blocks share.
+Required scope: "text/link" on the block and on every later linked block.
+The "text/link" check also runs with "debug/enforceScopesInAPIs" off when the role is "Adopter".
+The call throws `BLOCK.NOT_VALID`, `BLOCK.NOT_A_TEXT_BLOCK`, `BLOCK.SCOPE_PERMISSION_DENIED` and
+`BLOCK.LINKED_TEXT_NO_NEXT_BLOCK`, in this order.
+```javascript
+engine.block.unlinkTextBlockAfter(firstText);
+```
+
+```typescript
+unlinkTextBlockAfter(id: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - A text block that has a next linked block.
+
+### getLinkedTextBlocks()
+
+Gets the linked text blocks of a block, in reading order.
+Entry 0 holds the text and its style. The call throws `BLOCK.NOT_VALID` and `BLOCK.NOT_A_TEXT_BLOCK`.
+```javascript
+const linked = engine.block.getLinkedTextBlocks(text);
+```
+
+```typescript
+getLinkedTextBlocks(id: DesignBlockId): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - A text block.
+
+**Returns:** The linked blocks, or `[id]` for a text block with no links.
+
+### getTextOversetLength()
+
+Gets the length of the text that does not fit into a text block or its linked blocks.
+The length counts graphemes, the characters as a reader counts them: an emoji counts 1, also an emoji with a skin
+tone or a ZWJ sequence. It can differ from the `length` of a JavaScript string. For a linked block, this is the
+text after the last linked block, and every linked block returns the same number. After the first layout of the
+block, the length is 0 while a font of the text loads. It is also 0 for a block that does not clip its lines
+(`text/clipLinesOutsideOfFrame` false), because the block draws every line. Of linked blocks, only the last linked
+block can turn clipping off. The call can run an internal update when the layout has pending changes.
+The call throws `BLOCK.NOT_VALID` and `BLOCK.NOT_A_TEXT_BLOCK`. It throws `BLOCK.TEXT_NOT_LAID_OUT` for a block
+that is not in the scene, because the engine lays out no such block. With implicit updates off, it also throws
+before the first update. It also throws for a later linked block before its first layout, which waits for the fonts
+of the text.
+
+```typescript
+getTextOversetLength(id: DesignBlockId): number
+```
+
+**Parameters:**
+- `id` - A text block.
+
+**Returns:** The number of graphemes that do not fit, or 0 when all text fits.
+
 ## Block Colors
 
 ### getUsedColors()
 
 Gets the distinct colors that a block and all its descendants use.
 The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop,
-the stroke or each color of its stroke fill, the drop shadow and the background color. These are the colors that
-the Document Colors asset source lists, except that it leaves out the text run background colors.
+the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the
+background color. These are the colors that the Document Colors asset source lists, except that it leaves out
+the text run background colors.
 A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the
 text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no
-color. The block comes before its children, and the children keep their order.
+color.
+A later linked block draws the fill of the first linked block, so its own fill
+contributes no color.
+The block comes before its children, and the children keep their order.
 Note that two colors are equal only in the same color space with equal values. An sRGB color never matches a
 CMYK color, and a spot color matches by name, tint and external reference.
 ```javascript
@@ -7970,8 +8843,8 @@ getUsedColors(id: DesignBlockId): Array<Color>
 Replaces a color everywhere `getUsedColors` finds it in a block and all its descendants.
 A property whose scope the block does not allow keeps its color, and the call throws no error. The scopes are
 "fill/change" for the fill, the text runs and the background color, "text/character" for the text run background
-colors, "stroke/change" for the stroke and its stroke fill, and "appearance/shadow". A property that a variable
-binds also keeps its color.
+colors, "stroke/change" for the stroke, its stroke fill and the text run strokes, and "appearance/shadow". A
+property that a variable binds also keeps its color.
 Note that all writes form one undo step. A color that no block uses changes nothing and adds no undo step.
 ```javascript
 engine.block.replaceColor(page, { r: 1, g: 0, b: 0, a: 1 }, { r: 0, g: 0, b: 1, a: 1 });
@@ -8243,6 +9116,13 @@ Enables or disables a scope for a block.
 // Allow the user to move the image block.
 engine.block.setScopeEnabled(image, 'layer/move', true);
 ```
+The `spread/pageCount` scope belongs to a spread. A block that a Creator makes has it disabled. A scene from an
+older engine sets it to the block's `editor/managePages` value. `layer/move` on a page or page slice keeps its
+place in the reading order of the book. No move takes another page past it. The reading order lists the pages of
+the book, with the page slices of a spread at the place of the spread. Adding, duplicating or deleting a page
+passes no page. A page that moves into or out of another page passes that page. A page that leaves the book passes
+every page of it. `layer/resize` on a spread also sets its row or column layout. A global `Allow` of either scope
+also unlocks these.
 
 ```typescript
 setScopeEnabled(id: DesignBlockId, key: Scope, enabled: boolean): void
@@ -8277,6 +9157,16 @@ Checks if an operation is allowed by a block's scopes.
 // This will return true when the global scope is set to 'Defer'.
 engine.block.isAllowedByScope(image, 'layer/move');
 ```
+On a linked text block, "stroke/change", "appearance/shadow", "fill/change", "layer/opacity" and
+"layer/blendMode" are allowed only when all its linked text blocks allow them. "fill/change" also guards the
+text color, so a linked block that denies it locks the text color of every linked block. The same holds for
+"appearance/effect", "appearance/adjustments", "appearance/filter" and "appearance/blur", because all linked
+text blocks share the effects and the blur.
+For attached page slices, lifecycle queries use the containing spread's `spread/pageCount` permission.
+The query reports effective permissions even when API scope enforcement is disabled.
+A global lifecycle `Deny` still blocks a slice. `Allow` does not bypass its spread's `spread/pageCount`
+permission.
+`layer/resize` on a spread also requires it on each page slice of the spread.
 
 ```typescript
 isAllowedByScope(id: DesignBlockId, key: Scope): boolean

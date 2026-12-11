@@ -106,6 +106,14 @@ val TextCurves: AssetSourceType
 
 Curved text presets, used by the text-on-path picker.
 
+### TextDesigns
+
+```kotlin
+val TextDesigns: AssetSourceType
+```
+
+Text Design presets.
+
 ### TextPlain
 
 ```kotlin

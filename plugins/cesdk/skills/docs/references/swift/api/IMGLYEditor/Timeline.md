@@ -54,7 +54,9 @@ The “Add Clip” button. Use [`addClip(options:title:icon:isEnabled:)`](../../
 ### Buttons.addClip(options:title:icon:isEnabled:)
 
 ```swift
-static func addClip(@Timeline.AddClipOptionsBuilder options: @escaping Timeline.AddClipOptions = { _ in [.camera(), .library()] }, title: Timeline.ItemContext.To<any View>? = nil, icon: Timeline.ItemContext.To<any View>? = nil, isEnabled: @escaping Timeline.ItemContext.To<Bool> = { _ in true }) -> some Timeline.Item
+static func addClip(@Timeline.AddClipOptionsBuilder options: @escaping Timeline.AddClipOptions = { _ in
+      [.camera(), .library(), .videoProject()]
+    }, title: Timeline.ItemContext.To<any View>? = nil, icon: Timeline.ItemContext.To<any View>? = nil, isEnabled: @escaping Timeline.ItemContext.To<Bool> = { _ in true }) -> some Timeline.Item
 ```
 
 The default “Add Clip” button. `options`
@@ -668,6 +670,29 @@ let verticalSizeClass: UserInterfaceSizeClass?
 ```
 
 The vertical size class of the timeline.
+
+### AddClipOption.ID-swift.enum.videoProject
+
+```swift
+static var videoProject: EditorComponentID { get }
+```
+
+The id of [`videoProject(action:title:icon:isEnabled:isVisible:)`](../videoproject(action:title:icon:isenabled:isvisible:).md).
+
+### AddClipOption.videoProject(action:title:icon:isEnabled:isVisible:)
+
+```swift
+static func videoProject(action: @escaping Timeline.ItemContext.To<Void> = { $0.eventHandler.send(.addFromSceneFile) }, @ViewBuilder title: @escaping Timeline.ItemContext.To<some View> = { _ in
+      Group {
+        Text(.imgly.localized("ly_img_editor_timeline_add_clip_option_video_project"))
+        Text(.imgly.localized("ly_img_editor_timeline_add_clip_option_video_project_subtitle"))
+      }
+    }, @ViewBuilder icon: @escaping Timeline.ItemContext.To<some View> = { _ in
+      Image.imgly.addClipVideoProject
+    }, isEnabled: @escaping Timeline.ItemContext.To<Bool> = { _ in true }, isVisible: @escaping Timeline.ItemContext.To<Bool> = { _ in true }) -> Timeline.AddClipOption
+```
+
+Picks a saved scene file and merges it into the current page at the playhead. `action`
 
 ### AddAudioOption.ID-swift.enum.voiceover
 

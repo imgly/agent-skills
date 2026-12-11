@@ -41,10 +41,18 @@ Convenience function that registers a set of asset sources containing our exampl
 
 Convenience function that registers a set of demo asset sources containing our example assets. `baseURL`
 
+### api
+
+```swift
+@MainActor lazy var api: EngineAPI { get set }
+```
+
+The six API objects of the engine, for a helper that serves [`Engine`](../engine.md) and [`EngineActor`](../engineactor.md) alike.
+
 ### asset
 
 ```swift
-@MainActor lazy var asset: AssetAPI { get set }
+@MainActor var asset: AssetAPI { get }
 ```
 
 ### assetBaseURL
@@ -63,10 +71,26 @@ Convenience function that registers a set of demo asset sources containing our e
 
 The default base URL for loading CE.SDK asset definitions from the IMG.LY CDN. This URL points to the `cesdk-swift` platform-specific versioned asset directory on the IMG.LY CDN. Each source’s manifest is expected at `<baseURL>/<sourceID>/content.json`.
 
+### batch(oneUndoStep:_:)
+
+```swift
+@MainActor func batch<R>(oneUndoStep: Bool = false, _ build: (BatchBuilder) throws -> R) throws -> R
+```
+
+Runs many engine calls in one call into the engine, which costs less than calling each one on its own. `oneUndoStep`
+
+### batchSettled(oneUndoStep:_:)
+
+```swift
+@MainActor func batchSettled<R>(oneUndoStep: Bool = false, _ build: (BatchBuilder) throws -> R) throws -> R
+```
+
+Runs many engine calls in one call into the engine, as [`batch(oneUndoStep:_:)`](./batch(oneundostep:_:).md) does, and continues after a failed operation, as single calls that each catch their error. `oneUndoStep`
+
 ### block
 
 ```swift
-@MainActor lazy var block: BlockAPI { get set }
+@MainActor var block: BlockAPI { get }
 ```
 
 ### defaultAssetSourcesBaseURL
@@ -86,7 +110,7 @@ Returns the base URL that was passed to [`addDefaultAssetSources(baseURL:exclude
 ### editor
 
 ```swift
-@MainActor lazy var editor: EditorAPI { get set }
+@MainActor var editor: EditorAPI { get }
 ```
 
 ### Engine.AudioContext
@@ -400,7 +424,7 @@ case invalidURL
 ### event
 
 ```swift
-@MainActor lazy var event: EventAPI { get set }
+@MainActor var event: EventAPI { get }
 ```
 
 ### init(context:audioContext:license:userID:buildHost:)
@@ -510,6 +534,14 @@ Convenience function that populates a single asset source from its JSON manifest
 
 Convenience function that populates a single asset source from its JSON manifest file. `id`
 
+### prepareBatch(oneUndoStep:_:)
+
+```swift
+@MainActor func prepareBatch<R>(oneUndoStep: Bool = false, _ build: (BatchBuilder, BatchParameters) throws -> R) throws -> PreparedBatch<R>
+```
+
+Queues a batch once, to run it many times with other arguments. Each run costs less than a batch of the same operations, because the operations are not queued again. `oneUndoStep`
+
 ### sandbox
 
 ```swift
@@ -519,7 +551,7 @@ Convenience function that populates a single asset source from its JSON manifest
 ### scene
 
 ```swift
-@MainActor lazy var scene: SceneAPI { get set }
+@MainActor var scene: SceneAPI { get }
 ```
 
 ### unsafeRunCommand(_:)
@@ -531,5 +563,5 @@ Convenience function that populates a single asset source from its JSON manifest
 ### variable
 
 ```swift
-@MainActor lazy var variable: VariableAPI { get set }
+@MainActor var variable: VariableAPI { get }
 ```

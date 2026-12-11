@@ -68,6 +68,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Blocks](https://img.ly/docs/cesdk/next/node/concepts/blocks-90241e/)
 
+#### [Edit Several Blocks at Once](https://img.ly/docs/cesdk/next/node/concepts/edit-multiple-blocks-e7acef/)
+
 #### [Scenes](https://img.ly/docs/cesdk/next/node/concepts/scenes-e8596d/)
 
 #### [Pages](https://img.ly/docs/cesdk/next/node/concepts/pages-7b6bae/)
@@ -234,12 +236,14 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Edit Text](https://img.ly/docs/cesdk/next/node/text/edit-c5106b/)
 - [Copy and Paste Formatted Text](https://img.ly/docs/cesdk/next/node/text/copy-paste-862b90/)
 - [Text Styling](https://img.ly/docs/cesdk/next/node/text/styling-269c48/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/next/node/text/linked-text-blocks-7c1e94/)
 - [Text Designs](https://img.ly/docs/cesdk/next/node/text/text-designs-a1b2c3/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/node/text/auto-size-5331b3/)
 - [Text Effects](https://img.ly/docs/cesdk/next/node/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/node/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/next/node/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/next/node/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/next/node/text/wrap-style-9e09e3/)
 - [Customize Fonts](https://img.ly/docs/cesdk/next/node/text/custom-fonts-9565b3/)
 - [Language Support](https://img.ly/docs/cesdk/next/node/text/language-support-a0f010/)
 
@@ -263,6 +267,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Overview](https://img.ly/docs/cesdk/next/node/create-composition/overview-5b19c5/)
 - [Multi-Page Layouts](https://img.ly/docs/cesdk/next/node/create-composition/multi-page-4d2b50/)
 - [Folded Cards](https://img.ly/docs/cesdk/next/node/create-composition/folded-cards-452148/)
+- [Page Shapes](https://img.ly/docs/cesdk/next/node/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/next/node/create-composition/photobook-spreads-c1fe9f/)
 - [Create a Collage](https://img.ly/docs/cesdk/next/node/create-composition/collage-f7d28d/)
 - [Design a Layout](https://img.ly/docs/cesdk/next/node/create-composition/layout-b66311/)
@@ -310,7 +315,9 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Create a Color Palette](https://img.ly/docs/cesdk/next/node/colors/create-color-palette-7012e0/)
 - [Replace Individual Colors](https://img.ly/docs/cesdk/next/node/colors/replace-48cd71/)
 - [Adjust Colors](https://img.ly/docs/cesdk/next/node/colors/adjust-590d1e/)
+- [Grayscale](https://img.ly/docs/cesdk/next/node/colors/grayscale-7485c6/)
 - [Extract Dominant Colors](https://img.ly/docs/cesdk/next/node/colors/extract-colors-d4c0a1/)
+- [Replace Colors in a Design](https://img.ly/docs/cesdk/next/node/colors/replace-in-design-a64819/)
 - [Color Conversion](https://img.ly/docs/cesdk/next/node/colors/conversion-bcd82b/)
 
 #### [Fills](https://img.ly/docs/cesdk/next/node/fills-402ddc/)
@@ -342,6 +349,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Color Effects](https://img.ly/docs/cesdk/next/node/filters-and-effects/color-effects-211484/)
 - [Wipe Effects](https://img.ly/docs/cesdk/next/node/filters-and-effects/wipe-effects-a92cf6/)
 - [Stroke Effect](https://img.ly/docs/cesdk/next/node/filters-and-effects/stroke-effect-57fcc1/)
+- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/node/filters-and-effects/custom-shaders-3853ab/)
 
 #### [Animation](https://img.ly/docs/cesdk/next/node/animation-ce900c/)
 
@@ -413,6 +421,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [To v1.88](https://img.ly/docs/cesdk/next/node/to-v1-88-1c21c3/)
 
+#### [To v1.89](https://img.ly/docs/cesdk/next/node/to-v1-89-7c9a80/)
+
 
 ---
 
@@ -447,6 +457,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 ## Pages Outside the Navigation
 
+- [Batch Engine Calls](https://img.ly/docs/cesdk/next/node/concepts/batch-69bc33/)
 - [Add Music](https://img.ly/docs/cesdk/next/node/create-audio/audio/add-music-5b182c/)
 - [Add Sound Effects](https://img.ly/docs/cesdk/next/node/create-audio/audio/add-sound-effects-9e984e/)
 - [Adjust Audio Playback Speed](https://img.ly/docs/cesdk/next/node/create-audio/audio/adjust-speed-908d57/)
@@ -454,7 +465,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Fade Audio In and Out](https://img.ly/docs/cesdk/next/node/create-audio/audio/fade-a4d7e2/)
 - [Loop Audio](https://img.ly/docs/cesdk/next/node/create-audio/audio/loop-937be7/)
 - [Auto Layout](https://img.ly/docs/cesdk/next/node/create-composition/auto-layout-c7e41a/)
-- [Custom GLSL Shaders](https://img.ly/docs/cesdk/next/node/filters-and-effects/custom-shaders-3853ab/)
 - [Node.js - AWS ECS on Fargate](https://img.ly/docs/cesdk/next/node/get-started/cloud-aws-ecs-fargate-cldecs/)
 - [Node.js - Azure Container Apps](https://img.ly/docs/cesdk/next/node/get-started/cloud-azure-container-apps-cldazr/)
 - [Node.js - Google Cloud Run](https://img.ly/docs/cesdk/next/node/get-started/cloud-google-cloud-run-cldgcr/)

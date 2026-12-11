@@ -15,6 +15,14 @@ enum EffectType
 case adjustments
 ```
 
+### EffectType.blackAndWhiteColorMixer
+
+```swift
+case blackAndWhiteColorMixer
+```
+
+A black-and-white conversion with a perceived brightness change per hue range.
+
 ### EffectType.bulge
 
 ```swift
@@ -94,6 +102,14 @@ case greenScreen
 ```swift
 case halfTone
 ```
+
+### EffectType.hspSelectiveAdjustments
+
+```swift
+case hspSelectiveAdjustments
+```
+
+Changes the hue, saturation and perceived brightness of eight hue ranges.
 
 ### EffectType.invert
 

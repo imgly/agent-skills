@@ -32,7 +32,7 @@ A helper composable function for displaying a confirmation dialog when closing t
 
 ```kotlin
 @Composable
-fun ErrorDialog(_: Nothing = nothing, throwable: Throwable, modifier: Modifier = Modifier, icon: (@Composable () -> Unit)? = null, title: @Composable () -> Unit? = { Text(text = stringResource(R.string.ly_img_editor_dialog_error_title)) }, text: @Composable () -> Unit? = { Text( text = (throwable as? EngineException)?.getDisplayMessage(LocalContext.current) ?: throwable.message ?: "", ) }, confirmButton: @Composable () -> Unit = { TextButton( onClick = { error = null editorContext.eventHandler.send(EditorEvent.CloseEditor(throwable)) }, ) { Text(stringResource(R.string.ly_img_editor_dialog_error_confirm_text)) } }, dismissButton: (@Composable () -> Unit)? = null, onDismissRequest: () -> Unit = {}, properties: DialogProperties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false), __: Nothing = nothing)
+fun ErrorDialog(_: Nothing = nothing, throwable: Throwable, modifier: Modifier = Modifier, icon: (@Composable () -> Unit)? = null, title: @Composable () -> Unit? = { val title = if (throwable is EngineException) { R.string.ly_img_editor_dialog_error_title } else { R.string.ly_img_editor_dialog_error_generic_title } Text(text = stringResource(title)) }, text: @Composable () -> Unit? = { Text( text = if (throwable is EngineException) { throwable.getDisplayMessage(LocalContext.current) } else { stringResource(R.string.ly_img_editor_error_generic) }, ) }, confirmButton: @Composable () -> Unit = { TextButton( onClick = { error = null editorContext.eventHandler.send(EditorEvent.CloseEditor(throwable)) }, ) { Text(stringResource(R.string.ly_img_editor_dialog_error_confirm_text)) } }, dismissButton: (@Composable () -> Unit)? = null, onDismissRequest: () -> Unit = {}, properties: DialogProperties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false), __: Nothing = nothing)
 ```
 
 A helper composable function for displaying a dialog when the editor captures a throwable.
@@ -45,6 +45,15 @@ fun Loading(_: Nothing = nothing, onDismissRequest: () -> Unit = {}, properties:
 ```
 
 A helper composable function for displaying a loading overlay.
+
+### MinimumVideoDurationDialog
+
+```kotlin
+@Composable
+fun MinimumVideoDurationDialog(minimumDuration: Duration, _: Nothing = nothing, modifier: Modifier = Modifier, title: @Composable () -> Unit? = { Text(text = stringResource(R.string.ly_img_editor_dialog_video_min_length_title)) }, text: @Composable () -> Unit? = { Text(text = stringResource(R.string.ly_img_editor_dialog_video_min_length_text, minimumDuration.formatForClip())) }, onDismissRequest: () -> Unit = { minimumVideoDurationDialog = null }, confirmButton: @Composable () -> Unit = { TextButton(onClick = onDismissRequest) { Text(stringResource(R.string.ly_img_editor_dialog_video_min_length_button)) } }, properties: DialogProperties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true), __: Nothing = nothing)
+```
+
+A helper composable function for displaying a dialog when a video is shorter than the minimum duration.
 
 ### NoInternetDialog
 
@@ -59,10 +68,10 @@ A helper composable function for displaying a dialog when there is not internet.
 
 ```kotlin
 @Composable
-fun Overlay(_: Nothing = nothing, backHandler: @Composable () -> Unit = { val isBackHandlerEnabled by remember { combine( editorContext.engine.editor.onHistoryUpdatedWithKind().map { editorContext.engine.editor.canUndo() }, editorContext.state.map { it.isBackHandlerEnabled }, ) { canUndo, isBackHandlerEnabled -> canUndo && !isBackHandlerEnabled } }.collectAsState(false) BackHandler(isBackHandlerEnabled) { editorContext.eventHandler.send(EditorEvent.OnClose()) } }, loading: @Composable () -> Unit = { if (showLoading) { Loading() } }, errorDialog: @Composable () -> Unit = { this@BasicConfigurationBuilder.error?.let { ErrorDialog(throwable = it) } }, closeConfirmationDialog: @Composable () -> Unit = { if (showCloseConfirmationDialog) { CloseConfirmationDialog() } }, __: Nothing = nothing)
+fun Overlay(_: Nothing = nothing, backHandler: @Composable () -> Unit = { val isBackHandlerEnabled by remember { combine( editorContext.engine.editor.onHistoryUpdatedWithKind().map { editorContext.engine.editor.canUndo() }, editorContext.state.map { it.isBackHandlerEnabled }, ) { canUndo, isBackHandlerEnabled -> canUndo && !isBackHandlerEnabled } }.collectAsState(false) BackHandler(isBackHandlerEnabled) { editorContext.eventHandler.send(EditorEvent.OnClose()) } }, loading: @Composable () -> Unit = { if (showLoading) { Loading() } }, errorDialog: @Composable () -> Unit = { this@BasicConfigurationBuilder.error?.let { ErrorDialog(throwable = it) } }, closeConfirmationDialog: @Composable () -> Unit = { if (showCloseConfirmationDialog) { CloseConfirmationDialog() } }, minimumVideoDurationDialog: @Composable () -> Unit = { this@BasicConfigurationBuilder.minimumVideoDurationDialog?.let { MinimumVideoDurationDialog(minimumDuration = it) } }, __: Nothing = nothing)
 ```
 
-BackHandler(isBackHandlerEnabled) { editorContext.eventHandler.send(EditorEvent.OnClose()) } }, loading: @Composable () -> Unit = { if (showLoading) { Loading() } }, errorDialog: @Composable () -> Unit = { this@BasicConfigurationBuilder.error?.let { ErrorDialog(throwable = it) } }, closeConfirmationDialog: @Composable () -> Unit = { if (showCloseConfirmationDialog) { CloseConfirmationDialog() } }, __: Nothing = nothing) A helper function that renders the overlay based on showLoading, showCloseConfirmationDialog and error state objects.
+BackHandler(isBackHandlerEnabled) { editorContext.eventHandler.send(EditorEvent.OnClose()) } }, loading: @Composable () -> Unit = { if (showLoading) { Loading() } }, errorDialog: @Composable () -> Unit = { this@BasicConfigurationBuilder.error?.let { ErrorDialog(throwable = it) } }, closeConfirmationDialog: @Composable () -> Unit = { if (showCloseConfirmationDialog) { CloseConfirmationDialog() } }, minimumVideoDurationDialog: @Composable () -> Unit = { this@BasicConfigurationBuilder.minimumVideoDurationDialog?.let { MinimumVideoDurationDialog(minimumDuration = it) } }, __: Nothing = nothing) A helper function that renders the overlay based on showLoading, showCloseConfirmationDialog and erro…
 
 ### error
 
@@ -87,6 +96,14 @@ suspend fun getOrLoadScene(_: Nothing = nothing, sceneUri: Uri): DesignBlock
 ```
 
 A helper function that returns the currently active scene or creates it from the given sceneUri.
+
+### minimumVideoDurationDialog
+
+```kotlin
+var minimumVideoDurationDialog: Duration?
+```
+
+The minimum video duration that MinimumVideoDurationDialog shows in the overlay, or null to hide the dialog. videoExportDuration sets it when the page is shorter than ly.img.editor.core.state.EditorState.minVideoDuration.
 
 ### observeEditorEditMode
 
@@ -143,6 +160,14 @@ var systemGalleryConfiguration: SystemGalleryConfiguration
 ```
 
 Whether the in-app system gallery integration is active.
+
+### videoExportDuration
+
+```kotlin
+fun videoExportDuration(page: DesignBlock = requireNotNull(editorContext.engine.scene.getCurrentPage())): Double?
+```
+
+A helper function that returns how much of page a video export should cover, under the duration limits that EditorEvent.ApplyVideoDurationConstraints sets. A limit that is not positive is ignored, and so is a maximum below the minimum, as in the timeline.
 
 ### writeToFile
 
