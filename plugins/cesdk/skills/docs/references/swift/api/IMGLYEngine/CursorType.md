@@ -31,6 +31,14 @@ case convert
 
 Vector bend mode: a click on the hovered anchor toggles it between smooth and corner, and a drag pulls out new handles.
 
+### CursorType.link
+
+```swift
+case link
+```
+
+Linked text blocks: a click adds a new linked text block at the pointer.
+
 ### CursorType.move
 
 ```swift
@@ -82,6 +90,14 @@ case penRemove
 ```
 
 Vector editing: a click removes the hovered anchor.
+
+### CursorType.pointer
+
+```swift
+case pointer
+```
+
+A click presses the hovered button, such as the port of a text block.
 
 ### CursorType.resize
 

@@ -343,7 +343,7 @@ A view to select sticker assets.
 @AssetLibraryBuilder @MainActor static var text: any AssetLibraryContent { get }
 ```
 
-The default text asset library content: plain text, text styles, text combinations, and curved text.
+The default text asset library content: plain text, text styles, text designs, text combinations, and curved text.
 
 ### text(text:)
 
@@ -383,7 +383,7 @@ The default text style-presets content: a single section whose “See All” rev
 @AssetLibraryBuilder @MainActor static var textStylePresetGroups: any AssetLibraryContent { get }
 ```
 
-The grouped text style-presets overview: one section per asset group of the `ly.img.text.styles` source. Shown directly by the inspector-bar “Styles” sheet.
+The text styles and text designs sections. Shown in the “Styles” sheet.
 
 ### textTab
 

@@ -3,6 +3,8 @@
 - **Module:** `IMGLYEngine`
 - **DocC identifier:** `/documentation/IMGLYEngine/BlockAPI`
 
+Creates, changes and reads the blocks of a scene. A later linked block has no layout until the text flows into it, such as while a font loads. Until then, a text call that changes the text or its style on that block fails with `BLOCK.TEXT_NOT_LAID_OUT`, for example `replaceText` or `setTextFontSize`. Call it again after an update, when the fonts have loaded. The same calls on the first linked block or on a text block with no links do not fail this way. A style read without a range, such as `getTextFontSizes`, does not fail and returns the style of the whole text.
+
 ```swift
 final class BlockAPI
 ```
@@ -95,7 +97,7 @@ Appends a new or existing child to a block’s children. A move fails when it wo
 func appendEffect(_ id: DesignBlockID, effectID: DesignBlockID) throws
 ```
 
-Inserts an effect at the end of the list of effects. The same effect can appear multiple times in the list and won’t be removed if appended again. Required scope: “appearance/effect” `id`
+Inserts an effect at the end of the list of effects. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. The same effect can appear multiple times in the list and won’t be removed if appended again. Required scope: “appearance/effect” `id`
 
 ### appendMask(_:maskID:)
 
@@ -525,7 +527,7 @@ Distribute multiple blocks vertically within their bounding box so that the spac
 func duplicate(_ ids: [DesignBlockID], attachToParent: Bool = true) throws -> [DesignBlockID]
 ```
 
-Duplicate every block of a list, all or nothing. Checks every block before the first copy, so a block that fails copies no block. A block that the list repeats is copied once. An empty list copies nothing. A listed block and its listed child each get a copy. Required scope: “lifecycle/duplicate” `ids`
+Duplicate every block of a list, all or nothing. Checks every block before the first copy, so a block that fails copies no block. A block that the list repeats is copied once. An empty list copies nothing. A listed block and its listed child each get a copy. When the list holds a page slice on a page or a linked text block, the call runs one internal update. It runs before the first copy, also while `features/implicitUpdatesEnabled` is off. Required scope: “lifecycle/duplicate” `ids`
 
 ### duplicate(_:attachToParent:)-6xk4f
 
@@ -533,7 +535,7 @@ Duplicate every block of a list, all or nothing. Checks every block before the f
 func duplicate(_ id: DesignBlockID, attachToParent: Bool = true) throws -> DesignBlockID
 ```
 
-Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: “lifecycle/duplicate”, except for an attached page slice. If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page, also while `features/implicitUpdatesEnabled` is…
+Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: “lifecycle/duplicate”, except for an attached page slice. If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page or a linked text block, also while `features/impl…
 
 ### enterGroup(_:)
 
@@ -1307,7 +1309,7 @@ Get all the possible values of an enum given an enum property. `enumProperty`
 func getFill(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
-Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after `create(.graphic)`, although `isFillEnabled(_:)` returns true. `id`
+Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after `create(.graphic)`, although `isFillEnabled(_:)` returns true. On a later linked block, the call reads the fill of the first linked block. `id`
 
 ### getFillOverprint(_:)
 
@@ -1323,7 +1325,7 @@ Query whether the fill of the given design block is marked as overprint. `id`
 func getFillSolidColor(_ id: DesignBlockID) throws -> RGBA
 ```
 
-Get the fill color of the given design block. `id`
+Get the fill color of the given design block. On a later linked block, the call reads the fill of the first linked block. `id`
 
 ### getFlipHorizontal(_:)
 
@@ -1500,6 +1502,14 @@ func getKind(_ id: DesignBlockID) throws -> String
 ```
 
 Get the kind of the given block, fails if the block is invalid. `id`
+
+### getLinkedTextBlocks(_:)
+
+```swift
+func getLinkedTextBlocks(_ id: DesignBlockID) throws -> [DesignBlockID]
+```
+
+Gets the linked text blocks of a block, in reading order. `id`
 
 ### getLoopAnimation(_:)
 
@@ -1837,6 +1847,14 @@ func getTextAnimators(_ id: DesignBlockID) throws -> [DesignBlockID]
 
 Get the text animators of a block, in the order they apply. `id`
 
+### getTextArtwork(_:)
+
+```swift
+func getTextArtwork(_ id: DesignBlockID) throws -> String?
+```
+
+Returns the text block’s artwork definition as JSON, or `nil` if no artwork is set. `id`
+
 ### getTextAsHTML(_:in:)
 
 ```swift
@@ -1899,7 +1917,7 @@ Returns the ordered unique list of colors of the text in the selected range. `id
 func getTextCursorRange() throws -> Range<String.Index>?
 ```
 
-Returns the indices of the selected grapheme range of the text block that is currently being edited. If both the start and end index of the returned range have the same value, then the text cursor is positioned at that index. The selected grapheme range or `nil` if no text block is currently being edited.
+Returns the indices of the selected grapheme range of the text block that is currently being edited. If both the start and end index of the returned range have the same value, then the text cursor is positioned at that index. On a linked text block, the call can run an internal update first when the layout has pending changes. The selected grapheme range or `nil` if no text block is currently being edited.
 
 ### getTextDecorations(_:in:)
 
@@ -2028,6 +2046,14 @@ func getTextOpenTypeFeatures(_ id: DesignBlockID, in subrange: Range<String.Inde
 ```
 
 Returns the unique OpenType feature lists across the grapheme range. Each list holds one entry per tag, sorted by tag. A range without features returns one empty list. `id`
+
+### getTextOversetLength(_:)
+
+```swift
+func getTextOversetLength(_ id: DesignBlockID) throws -> Int
+```
+
+Gets the length of the text that does not fit into a text block or its linked blocks. `id`
 
 ### getTextParagraphIndices(_:in:)
 
@@ -2211,7 +2237,7 @@ Get the value of a URL property of the given design block. `id`
 func getUsedColors(_ id: DesignBlockID) throws -> [Color]
 ```
 
-Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the c…
+Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. A later linked block draws the fill of the fir…
 
 ### getUUID(_:)
 
@@ -2339,7 +2365,7 @@ Insert a new or existing child at a certain position in the parent’s children.
 func insertEffect(_ id: DesignBlockID, effectID: DesignBlockID, index: Int) throws
 ```
 
-Inserts an effect at the given index into the list of effects of the given block. The same effect can appear multiple times in the list and won’t be removed if appended again. Required scope: “appearance/effect” `id`
+Inserts an effect at the given index into the list of effects of the given block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. The same effect can appear multiple times in the list and won’t be removed if appended again. Required scope: “appearance/effect” `id`
 
 ### insertMask(_:maskID:index:)
 
@@ -2395,7 +2421,7 @@ Confirms that a given set of blocks can be aligned. A page slice cannot be align
 func isAllowedByScope(_ id: DesignBlockID, key: String) throws -> Bool
 ```
 
-Check if a scope is allowed for a given block. For attached page slices, lifecycle queries use the containing spread’s `spread/pageCount` permission. The query reports effective permissions even when API scope enforcement is disabled. A global lifecycle `Deny` still blocks a slice. `Allow` does not bypass its spread’s `spread/pageCount` permission. `layer/resize` on a spread also requires it on each page slice of the spread. `id`
+Check if a scope is allowed for a given block. `id`
 
 ### isAlwaysOnBottom(_:)
 
@@ -2507,7 +2533,7 @@ Queries whether an ‘effect’ block is enabled and therefore applies its effec
 func isFillEnabled(_ id: DesignBlockID) throws -> Bool
 ```
 
-Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while `getFill(_:)` returns `nil`. `id`
+Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while `getFill(_:)` returns `nil`. On a later linked block, the call reads the fill of the first linked block. `id`
 
 ### isForceMuted(_:)
 
@@ -2717,6 +2743,14 @@ Returns whether the block is visible on the canvas at the current playback time.
 
 Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode. Export the ranges with [`exportVideo(_:mimeType:options:onPreExport:uriResolver:isolation:)`](./exportvideo(_:mimetype:options:onpreexport:uriresolver:isolation:)-9w7zo.md), for example in parallel engines, and the audio of the whole range once with [`exportAudio(_:mimeType:options:)`](./exportaudio(_:mimetype:options:)-7znli.md) as [`MIMEType.mp4Audio`](../mimetype/mp4audio.md). A part that a crash or a cancel stopped is exported again, and the finished parts are kept. A cancelled task cancels the join. `partURLs`
 
+### linkTextBlocks(previous:block:)
+
+```swift
+func linkTextBlocks(previous: DesignBlockID, block: DesignBlockID) throws
+```
+
+Links an empty text block after another text block. The linked blocks show one text. `previous`
+
 ### load(from:isolation:)-1mwrm
 
 ```swift
@@ -2883,7 +2917,7 @@ Remove a program. Unknown IDs and programs referenced by any effect or transitio
 func removeEffect(_ id: DesignBlockID, index: Int) throws
 ```
 
-Removes the effect at the given index. Required scope: “appearance/effect” `id`
+Removes the effect at the given index. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: “appearance/effect” `id`
 
 ### removeKeyframes(_:property:)-5k7ex
 
@@ -3125,6 +3159,14 @@ func resizeContentAware(_ ids: [DesignBlockID], width: Float, height: Float) thr
 
 Resize all blocks to the given size. The content of the blocks is automatically adjusted to fit the new dimensions. A page with page slices scales every page slice by one factor. Full-page blocks still fill the spread. Other content uses one scale factor. It stays relative to the center of its page slice. A page slice returns an error, because its page sets its size. A spread with a zero width or height returns an error. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. Required scope: “layer/resize” `ids`
 
+### resizePageSlicesContentAware(_:width:height:)
+
+```swift
+func resizePageSlicesContentAware(_ ids: [DesignBlockID], width: Float? = nil, height: Float? = nil) throws
+```
+
+Resize each page slice of the given pages to a size, and scale the content of each page slice with it. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for `resizeContentAware`. A width or height of `nil` keeps the value of each page slice. So the page slices of a row keep different widths, and those of a column different heights. With both `nil`, nothing changes. Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a `nil` side, each of them scales its content by its own factor. A hidden page slice takes the size too, and keeps its room in the…
+
 ### saveToArchive(blocks:isolation:)
 
 ```swift
@@ -3349,7 +3391,7 @@ Set the blend mode of the given design block. Required scope: “layer/blendMode
 func setBlur(_ id: DesignBlockID, blurID: DesignBlockID) throws
 ```
 
-Connects `block`’s blur to the given `blur` block. Required scope: “appearance/blur” `id`
+Connects `block`’s blur to the given `blur` block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: “appearance/blur” `id`
 
 ### setBlurEnabled(_:enabled:)-1ubk0
 
@@ -3357,7 +3399,7 @@ Connects `block`’s blur to the given `blur` block. Required scope: “appearan
 func setBlurEnabled(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
-Enable or disable the blur of the given design block. `id`
+Enable or disable the blur of the given design block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. `id`
 
 ### setBlurEnabled(_:enabled:)-39pjg
 
@@ -3381,7 +3423,7 @@ Set a bool property of the given design block to the given value. Applies to eve
 func setBool(_ id: DesignBlockID, property: String, value: Bool) throws
 ```
 
-Set a bool property of the given design block to the given value. `id`
+Set a bool property of the given design block to the given value. On a linked text block, `text/automaticFontSizeEnabled` true fails with `BLOCK.LINKED_TEXT_AUTOMATIC_FONT_SIZE`. On a linked text block that has a next linked block, `text/clipLinesOutsideOfFrame` false fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`. `id`
 
 ### setCaptionStart(_:timeOffset:)
 
@@ -3813,7 +3855,7 @@ Set an enum property of the given design block to the given value. Applies to ev
 func setEnum(_ id: DesignBlockID, property: String, value: String) throws
 ```
 
-Set an enum property of the given design block to the given value. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each of its page slices. `id`
+Set an enum property of the given design block to the given value. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. On a linked text block, a `text/writingMode` other than `Horizontal` fails with `BLOCK.LINKED_TEXT_VERTICAL_TEXT`, and a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`. With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each of its page slices. `id`
 
 ### setFill(_:fill:)
 
@@ -3821,7 +3863,7 @@ Set an enum property of the given design block to the given value. Setting `scen
 func setFill(_ id: DesignBlockID, fill: DesignBlockID) throws
 ```
 
-Sets the block containing the fill properties of the given block. `id`
+Sets the block containing the fill properties of the given block. On a later linked block, the call changes the fill of the first linked block. It needs `fill/change` on both blocks, and `fill/changeType` on the first block. `id`
 
 ### setFillEnabled(_:enabled:)-334a3
 
@@ -3829,7 +3871,7 @@ Sets the block containing the fill properties of the given block. `id`
 func setFillEnabled(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
-Enable or disable the fill of the given design block. Required scope: “fill/change” `id`
+Enable or disable the fill of the given design block. On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks. Required scope: “fill/change” `id`
 
 ### setFillEnabled(_:enabled:)-4oixt
 
@@ -3869,7 +3911,7 @@ Set the fill color of the given design block. Applies to every block of a list, 
 func setFillSolidColor(_ id: DesignBlockID, r: Float, g: Float, b: Float, a: Float = 1) throws
 ```
 
-Set the fill color of the given design block. Required scope: “fill/change” `id`
+Set the fill color of the given design block. On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks. Required scope: “fill/change” `id`
 
 ### setFlipHorizontal(_:flip:)-6knzj
 
@@ -3989,7 +4031,7 @@ Update a block’s height and optionally maintain the crop. Applies to every blo
 func setHeightMode(_ id: DesignBlockID, mode: SizeMode) throws
 ```
 
-Set a block’s mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out height when its height leaves the Auto mode. Note that this triggers an internal update. Required scope: “layer/resize” `id`
+Set a block’s mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out height when its height leaves the Auto mode. Note that this triggers an internal update. The Auto mode on a linked text block that has a next linked block fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`. Required scope: “layer/resize”…
 
 ### setHeightMode(_:mode:)-7avpf
 
@@ -4021,7 +4063,7 @@ Set the “in” animation of the given block. `id`
 func setIncludedInExport(_ id: DesignBlockID, enabled: Bool) throws
 ```
 
-Set whether you want the given design block to be included in exported result. `id`
+Set whether you want the given design block to be included in exported result. A PDF export gives no page for a page that is not included, and with `exportPdfPageSlices` none for such a page slice. Every export leaves out the content that such a page slice owns, except a block that spans the page slices. A PDF export fails when no page is left. `id`
 
 ### setIncludedInExport(_:enabled:)-3vlmo
 
@@ -4735,6 +4777,14 @@ func setTextAllowedTypefaces(_ id: DesignBlockID, typefaceNames: [String]) throw
 
 Sets the typefaces that a font change may give the text block. `setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays as it is. `id`
 
+### setTextArtwork(_:definition:)
+
+```swift
+func setTextArtwork(_ id: DesignBlockID, definition: String?) throws
+```
+
+Sets or clears artwork that renders and animates with a text block. `id`
+
 ### setTextBackgroundColor(_:color:)
 
 ```swift
@@ -5021,7 +5071,7 @@ Sets or clears the SVG path that defines a text block’s baseline. Applies to e
 func setTextOnPath(_ id: DesignBlockID, svgPath: String?) throws
 ```
 
-Sets or clears the SVG path that defines a text block’s baseline. `id`
+Sets or clears the SVG path that defines a text block’s baseline. A path on a linked text block fails with `BLOCK.LINKED_TEXT_TEXT_ON_PATH`. `id`
 
 ### setTextOnPathFlipped(_:flipped:)-639ia
 
@@ -5365,7 +5415,7 @@ Update a block’s width and optionally maintain the crop. Applies to every bloc
 func setWidthMode(_ id: DesignBlockID, mode: SizeMode) throws
 ```
 
-Set a block’s mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out width when its width leaves the Auto mode. Note that this triggers an internal update. Required scope: “layer/resize” `id`
+Set a block’s mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has in the new mode. A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with `BLOCK.PAGE_SLICE_SIZE_MODE_INVALID`. A block whose shape is a compound shape keeps its laid-out width when its width leaves the Auto mode. Note that this triggers an internal update. The Auto mode on a linked text block that has a next linked block fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`. Required scope: “layer/resize” `id`
 
 ### setWidthMode(_:mode:)-9mjna
 
@@ -5686,6 +5736,14 @@ func ungroup(_ id: DesignBlockID) throws
 ```
 
 Ungroups a group. `id`
+
+### unlinkTextBlockAfter(_:)
+
+```swift
+func unlinkTextBlockAfter(_ id: DesignBlockID) throws
+```
+
+Removes the link after a text block. `id`
 
 ### unstable_findLockingVariableBinding(_:edit:)
 

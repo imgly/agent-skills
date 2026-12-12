@@ -425,8 +425,8 @@ Duplicates a block and its children.
 Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization.
 A scene cannot be duplicated, and the call throws for it.
 The duplicate of a page slice takes a copy of the blocks that the page slice owns on its
-page. The call runs an internal update for a page slice on a page, also while
-`features/implicitUpdatesEnabled` is off.
+page. The call runs an internal update for a page slice on a page or a linked text block,
+also while `features/implicitUpdatesEnabled` is off.
 A block that a page slice owns gets its Percent position and size in design units in the copy.
 The copy does not follow the size of its page.
 With API scope enforcement enabled, an attached page slice uses its spread's `spread/pageCount` permission.
@@ -773,6 +773,7 @@ supportsFill(id: DesignBlockId): boolean
 ### isFillEnabled()
 
 Checks if the fill of a block is enabled.
+On a later linked block, the call reads the fill of the first linked block.
 The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic
 reports its fill as enabled while `getFill` returns `null`.
 ```javascript
@@ -791,6 +792,7 @@ isFillEnabled(id: DesignBlockId): boolean
 ### setFillEnabled()
 
 Enables or disables the fill of a block.
+On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks.
 ```javascript
 engine.block.setFillEnabled(block, false);
 ```
@@ -841,6 +843,7 @@ setFillOverprint(id: DesignBlockId, overprint: boolean): void
 ### getFill()
 
 Gets the fill block attached to a given block.
+On a later linked block, the call reads the fill of the first linked block.
 For example, a graphic has no fill right after `create('graphic')`, although `isFillEnabled`
 returns true.
 ```javascript
@@ -862,6 +865,8 @@ getFill(id: DesignBlockId): DesignBlockId | null
 ### setFill()
 
 Sets the fill block for a given block.
+On a later linked block, the call changes the fill of the first linked block.
+It needs `fill/change` on both blocks, and `fill/changeType` on the first block.
 The previous fill block is not destroyed automatically.
 On a page slice, the call also enables the fill, because a new page slice has its fill disabled.
 
@@ -876,6 +881,7 @@ setFill(id: DesignBlockId, fill: DesignBlockId): void
 ### setFillSolidColor()
 
 Sets the solid fill color of a block.
+On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks.
 
 ```typescript
 setFillSolidColor(id: DesignBlockId, r: number, g: number, b: number, a?: number): void
@@ -891,6 +897,7 @@ setFillSolidColor(id: DesignBlockId, r: number, g: number, b: number, a?: number
 ### getFillSolidColor()
 
 Gets the solid fill color of a block as RGBA values.
+On a later linked block, the call reads the fill of the first linked block.
 
 ```typescript
 getFillSolidColor(id: DesignBlockId): RGBA
@@ -1942,10 +1949,6 @@ a `for` or `set` statement of a title provides are left out. So are `scene_root`
 names that start with `ubq.`, which the engine fills. A name is listed whether a variable of
 that name exists or not. This check does not recurse into children and ignores variable
 bindings.
-```javascript
-engine.block.setString(text, 'text/text', 'Dear {{ first }} {{ last }}');
-engine.block.findAllReferencedVariables(text); // ['first', 'last']
-```
 
 ```typescript
 findAllReferencedVariables(id: DesignBlockId): string[]
@@ -1972,6 +1975,9 @@ isIncludedInExport(id: DesignBlockId): boolean
 ### setIncludedInExport()
 
 Sets whether a block should be included in exports.
+A PDF export gives no page for a page that is not included, and with `exportPdfPageSlices` none for such a page
+slice. Every export leaves out the content that such a page slice owns, except a block that spans the page slices.
+A PDF export fails when no page is left.
 
 ```typescript
 setIncludedInExport(id: DesignBlockId, enabled: boolean): void
@@ -4067,6 +4073,7 @@ A Percent size, left or top stays Percent.
 ### setWidthMode()
 
 Sets the mode for the block's width.
+The Auto mode on a linked text block that has a next linked block fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width
 after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has
 in the new mode. `setSize` changes the mode and the size in one call.
@@ -4114,6 +4121,7 @@ A Percent size, left or top stays Percent.
 ### setHeightMode()
 
 Sets the mode for the block's height.
+The Auto mode on a linked text block that has a next linked block fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height
 after the mode, without `maintainCrop`: otherwise the crop is adjusted from the size that the old number has
 in the new mode. `setSize` changes the mode and the size in one call.
@@ -4537,6 +4545,37 @@ resizeContentAware(ids: DesignBlockId[], width: number, height: number): void
 - `width` - The new width of the blocks.
 - `height` - The new height of the blocks.
 
+### resizePageSlicesContentAware()
+
+Resizes each page slice of the given pages to a size, and scales the content of each page slice with it.
+The content of each page slice scales with its own page slice, as for a fixed size page preset.
+A page without page slices takes the size, as for `resizeContentAware`.
+A width or height that is left out, or `null`, keeps the value of each page slice. So the page slices of a row
+keep different widths, and those of a column different heights. With both left out, nothing changes.
+Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a
+side left out, each of them scales its content by its own factor.
+A hidden page slice takes the size too, and keeps its room in the page.
+A page slice returns an error, because its page sets its size. A block that is not a page returns an error.
+A page with page slices and its page slices change their size together. So the call fails while one of them has
+a locked transform or does not allow the scope 'layer/resize'.
+```javascript
+// Each page of the spread becomes 210 wide and keeps its height.
+engine.block.resizePageSlicesContentAware([spread], { width: 210 });
+```
+Performs an internal update to lay out pending changes, also with the setting `features/implicitUpdatesEnabled`
+off. A block with no layout on a page that single page mode hides returns an error.
+
+```typescript
+resizePageSlicesContentAware(ids: DesignBlockId[], size: {
+        width?: number | null;
+        height?: number | null;
+    }): void
+```
+
+**Parameters:**
+- `ids` - The pages to resize.
+- `size` - The new width and height of each page slice. Leave out a side to keep it.
+
 ### scale()
 
 Scales a block and its children proportionally.
@@ -4572,6 +4611,8 @@ Convenient high-level functions that combine multiple operations into single, ea
 ### setSize()
 
 Update a block's size.
+A size mode of Auto on a linked text block that has a next linked block fails with
+`BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 The size of a group is always Absolute: a group takes `width` and `height` in design units and no `sizeMode`.
 A group keeps its aspect ratio, so `height` decides its size.
 A width or a height of 0 or less on a page slice fails with `BLOCK.PAGE_SLICE_SIZE_INVALID`.
@@ -4880,7 +4921,10 @@ float properties. Image variables bind only to `fill/image/imageFileURI`,
 the font size sets every run of the text, and `setTextColor` or `setTextFontSize` fails
 for any range. A variable bound to the line height also clears the line height of each
 paragraph of the block, and `setTextLineHeight` fails. The other captions of a caption's
-track take only the line height of the block. Keyframes, undo and scene loads still
+track take only the line height of the block. All linked text blocks hold the same
+stroke, drop shadow, background color, opacity and blend mode. A binding of one of these
+properties fails with `BLOCK.PROPERTY_BOUND` while another linked block binds it to
+another variable. Keyframes, undo and scene loads still
 change a bound property. Changing the design unit converts a bound length. A number variable whose bound properties all
 hold its value converts with them. Otherwise the variable keeps its value, and the
 next variable write sets the lengths in the new unit.
@@ -5154,6 +5198,9 @@ getEnumValues<T = string>(enumProperty: string): T[]
 ### setBool()
 
 Sets a boolean property on a block.
+On a linked text block, `text/automaticFontSizeEnabled` true fails with `BLOCK.LINKED_TEXT_AUTOMATIC_FONT_SIZE`.
+On a linked text block that has a next linked block, `text/clipLinesOutsideOfFrame` false fails with
+`BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`.
 ```javascript
 engine.block.setBool(scene, 'scene/aspectRatioLock', false);
 ```
@@ -5397,6 +5444,8 @@ getColor(id: DesignBlockId, property: ColorPropertyName): Color
 
 Sets an enum property on a block.
 Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice.
+On a linked text block, a `text/writingMode` other than `Horizontal` fails with `BLOCK.LINKED_TEXT_VERTICAL_TEXT`,
+and a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`.
 ```javascript
 engine.block.setEnum(text, 'text/horizontalAlignment', 'Center');
 engine.block.setEnum(text, 'text/verticalAlignment', 'Center');
@@ -5918,6 +5967,8 @@ getEffects(id: DesignBlockId): DesignBlockId[]
 ### insertEffect()
 
 Inserts an effect into a block's effect list at a given index.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 insertEffect(id: DesignBlockId, effectId: DesignBlockId, index: number): void
@@ -5931,6 +5982,8 @@ insertEffect(id: DesignBlockId, effectId: DesignBlockId, index: number): void
 ### appendEffect()
 
 Appends an effect to a block's effect list.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 appendEffect(id: DesignBlockId, effectId: DesignBlockId): void
@@ -5943,6 +5996,8 @@ appendEffect(id: DesignBlockId, effectId: DesignBlockId): void
 ### removeEffect()
 
 Removes an effect from a block's effect list at a given index.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 removeEffect(id: DesignBlockId, index: number): void
@@ -6386,6 +6441,8 @@ supportsBlurType(id: DesignBlockId, type: BlurType): boolean
 ### setBlur()
 
 Sets the blur effect for a block.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 
 ```typescript
 setBlur(id: DesignBlockId, blurId: DesignBlockId): void
@@ -6419,6 +6476,8 @@ getBlur(id: DesignBlockId): DesignBlockId | null
 ### setBlurEnabled()
 
 Enables or disables the blur effect on a block.
+Linked text blocks share the effects and the blur.
+So a change on one linked text block reaches every linked block.
 ```javascript
 engine.block.setBlurEnabled(block, true);
 ```
@@ -6852,7 +6911,7 @@ setStrokeFill(id: DesignBlockId, fill: DesignBlockId | null): void
 
 **Parameters:**
 - `id` - The block whose stroke should be painted. Graphic blocks, pages and text blocks are supported.
-Captions are not.
+Captions are not. A linked text block refuses a fill block and accepts `null`, which removes its stroke fill.
 - `fill` - The fill block, or `null` to paint the stroke with its color again.
 
 ## Block Drop Shadow
@@ -7104,8 +7163,6 @@ createCutoutFromOperation(ids: DesignBlockId[], op: CutoutOperation): DesignBloc
 **Returns:** The newly created block or an error.
 
 ## Block Text
-
-Create, edit, and style text content.
 
 ### replaceText()
 
@@ -8362,6 +8419,7 @@ Returns the UTF-16 indices of the selected range of the text block that is curre
 edited. The range is half-open (exclusive): `from` is the index of the first selected code
 unit, `to` is one past the last selected code unit. When `from === to` the cursor is
 positioned between characters with no text selected.
+On a linked text block, the call can run an internal update first when the layout has pending changes.
 ```javascript
 const selectedRange = engine.block.getTextCursorRange();
 ```
@@ -8541,10 +8599,39 @@ getTextEffectiveHorizontalAlignment(id: DesignBlockId): 'Left' | 'Right' | 'Cent
 Only `'Auto'` is resolved — `'Justify'` is itself an effective alignment and is
 returned verbatim.
 
+### setTextArtwork()
+
+Sets graphics and text baselines on a regular text block.
+Rows follow hard line breaks and use the block's font sizes, alignment, and text animations.
+Pass `null` to remove the artwork and restore the block's original path or normal text layout.
+Artwork on a linked text block fails with `BLOCK.LINKED_TEXT_TEXT_ON_PATH`.
+
+```typescript
+setTextArtwork(id: DesignBlockId, artwork: TextArtwork | null): void
+```
+
+**Parameters:**
+- `id` - The text block to modify.
+- `artwork` - The graphics and their associated text areas, or `null` to clear.
+
+### getTextArtwork()
+
+Gets the graphics and text baselines set on a text block.
+
+```typescript
+getTextArtwork(id: DesignBlockId): TextArtwork | null
+```
+
+**Parameters:**
+- `id` - The text block to query.
+
+**Returns:** The artwork definition, or `null` if no artwork is set.
+
 ### setTextOnPath()
 
 Sets the SVG path that the text baseline follows.
 Pass `null` to restore normal straight-line text layout.
+A path on a linked text block fails with `BLOCK.LINKED_TEXT_TEXT_ON_PATH`.
 
 ```typescript
 setTextOnPath(id: DesignBlockId, svgPath: string | null): void
@@ -8618,6 +8705,109 @@ getTextOnPathFlipped(id: DesignBlockId): boolean
 
 **Returns:** `true` when text is on the underside of the curve.
 
+### linkTextBlocks()
+
+Links an empty text block after another text block. The linked blocks show one text.
+The first linked block holds the text and its style. Text that does not fit into a block continues in the next
+linked block, also on another page. `block` must be empty. It is a text block with no links, or the empty first
+block of other linked blocks. In the second case, all of its linked blocks join, in their order. When `previous`
+already has a next block, `block` goes between `previous` and that block. The text flows into the changed blocks
+during the next update. The call adds no undo step.
+All linked blocks have the same stroke, drop shadow, background color, opacity and blend mode. A block that joins
+takes them from the first block, and a block that leaves keeps them. A change of one of them on any linked block
+changes every linked block, and needs its scope on every linked block. A joining block that binds one of them to a
+variable cannot join. The effect blocks and the blur block of the first block replace the own effects and blur of a
+joining block.
+Every linked block except the last clips its lines and gets a fixed width and height. Later, such a block takes
+no automatic width or height. So `setWidthMode`, `setHeightMode` and `setSize` with `'Auto'` fail with
+`BLOCK.LINKED_TEXT_BLOCK_NOT_LAST` on it.
+Automatic font size turns off on every linked block, at the font size that the block shows. The call runs an
+update when a block has automatic font size, or a block before the last has an auto size.
+Required scope: "text/link" on `previous`, on the old next block of `previous`, on `block`, and on the last block
+that joins with `block`.
+Each joining block also needs "stroke/change", "appearance/shadow", "fill/change", "layer/opacity" and
+"layer/blendMode".
+It also needs "appearance/effect", "appearance/adjustments", "appearance/filter" and "appearance/blur".
+The "text/link" check also runs with "debug/enforceScopesInAPIs" off when the role is "Adopter".
+The call throws `BLOCK.NOT_VALID`, `BLOCK.NOT_A_TEXT_BLOCK`, `BLOCK.SCOPE_PERMISSION_DENIED`,
+`BLOCK.PROPERTY_BOUND`, `BLOCK.LINKED_TEXT_SELF_LINK`, `BLOCK.LINKED_TEXT_TEXT_ON_PATH`,
+`BLOCK.LINKED_TEXT_VERTICAL_TEXT`, `BLOCK.LINKED_TEXT_TEXT_WARP`, `BLOCK.LINKED_TEXT_ANIMATED_TEXT`,
+`BLOCK.NOT_ATTACHED_TO_SCENE`, `BLOCK.LINKED_TEXT_BLOCK_NOT_EMPTY` and `BLOCK.LINKED_TEXT_ALREADY_LINKED`, in this
+order.
+```javascript
+engine.block.linkTextBlocks(firstText, secondText);
+```
+
+```typescript
+linkTextBlocks(previous: DesignBlockId, block: DesignBlockId): void
+```
+
+**Parameters:**
+- `previous` - The text block that `block` continues. It can have links already.
+- `block` - An empty text block with no links, or the empty first block of other linked blocks.
+
+### unlinkTextBlockAfter()
+
+Removes the link after a text block.
+The text stays with the first block. The blocks after `id` stay linked as their own set, without text. A single
+block that remains is no longer linked. The text flows into the changed blocks during the next update. The call
+adds no undo step.
+The blocks after `id` get new effect and blur blocks, copies of the blocks that the linked blocks share.
+Required scope: "text/link" on the block and on every later linked block.
+The "text/link" check also runs with "debug/enforceScopesInAPIs" off when the role is "Adopter".
+The call throws `BLOCK.NOT_VALID`, `BLOCK.NOT_A_TEXT_BLOCK`, `BLOCK.SCOPE_PERMISSION_DENIED` and
+`BLOCK.LINKED_TEXT_NO_NEXT_BLOCK`, in this order.
+```javascript
+engine.block.unlinkTextBlockAfter(firstText);
+```
+
+```typescript
+unlinkTextBlockAfter(id: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - A text block that has a next linked block.
+
+### getLinkedTextBlocks()
+
+Gets the linked text blocks of a block, in reading order.
+Entry 0 holds the text and its style. The call throws `BLOCK.NOT_VALID` and `BLOCK.NOT_A_TEXT_BLOCK`.
+```javascript
+const linked = engine.block.getLinkedTextBlocks(text);
+```
+
+```typescript
+getLinkedTextBlocks(id: DesignBlockId): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - A text block.
+
+**Returns:** The linked blocks, or `[id]` for a text block with no links.
+
+### getTextOversetLength()
+
+Gets the length of the text that does not fit into a text block or its linked blocks.
+The length counts graphemes, the characters as a reader counts them: an emoji counts 1, also an emoji with a skin
+tone or a ZWJ sequence. It can differ from the `length` of a JavaScript string. For a linked block, this is the
+text after the last linked block, and every linked block returns the same number. After the first layout of the
+block, the length is 0 while a font of the text loads. It is also 0 for a block that does not clip its lines
+(`text/clipLinesOutsideOfFrame` false), because the block draws every line. Of linked blocks, only the last linked
+block can turn clipping off. The call can run an internal update when the layout has pending changes.
+The call throws `BLOCK.NOT_VALID` and `BLOCK.NOT_A_TEXT_BLOCK`. It throws `BLOCK.TEXT_NOT_LAID_OUT` for a block
+that is not in the scene, because the engine lays out no such block. With implicit updates off, it also throws
+before the first update. It also throws for a later linked block before its first layout, which waits for the fonts
+of the text.
+
+```typescript
+getTextOversetLength(id: DesignBlockId): number
+```
+
+**Parameters:**
+- `id` - A text block.
+
+**Returns:** The number of graphemes that do not fit, or 0 when all text fits.
+
 ## Block Colors
 
 ### getUsedColors()
@@ -8629,7 +8819,10 @@ background color. These are the colors that the Document Colors asset source lis
 the text run background colors.
 A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the
 text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no
-color. The block comes before its children, and the children keep their order.
+color.
+A later linked block draws the fill of the first linked block, so its own fill
+contributes no color.
+The block comes before its children, and the children keep their order.
 Note that two colors are equal only in the same color space with equal values. An sRGB color never matches a
 CMYK color, and a spot color matches by name, tint and external reference.
 ```javascript
@@ -8964,6 +9157,11 @@ Checks if an operation is allowed by a block's scopes.
 // This will return true when the global scope is set to 'Defer'.
 engine.block.isAllowedByScope(image, 'layer/move');
 ```
+On a linked text block, "stroke/change", "appearance/shadow", "fill/change", "layer/opacity" and
+"layer/blendMode" are allowed only when all its linked text blocks allow them. "fill/change" also guards the
+text color, so a linked block that denies it locks the text color of every linked block. The same holds for
+"appearance/effect", "appearance/adjustments", "appearance/filter" and "appearance/blur", because all linked
+text blocks share the effects and the blur.
 For attached page slices, lifecycle queries use the containing spread's `spread/pageCount` permission.
 The query reports effective permissions even when API scope enforcement is disabled.
 A global lifecycle `Deny` still blocks a slice. `Allow` does not bypass its spread's `spread/pageCount`

@@ -3,6 +3,8 @@
 - **Module:** `ly.img:engine`
 - **Package:** `ly.img.engine`
 
+Creates, changes and reads the blocks of a scene. A later linked block has no layout until the text flows into it, such as while a font loads. Until then, a text call that changes the text or its style on that block fails with BLOCK.TEXT_NOT_LAID_OUT, for example replaceText or setTextFontSize. Call it again after an update, when the fonts have loaded. The same calls on the first linked block or on a text block with no links do not fail this way. A style read without a range, such as getTextFontSizes, does not fail and returns the style of the whole text.
+
 ```kotlin
 interface BlockApi
 ```
@@ -101,7 +103,7 @@ Appends a new or existing child to a block's children. A move fails when it woul
 abstract fun appendEffect(block: DesignBlock, effectBlock: DesignBlock)
 ```
 
-Inserts an effect at the end of the list of effects. The same effect can appear multiple times in the list and won't be removed if appended again. Required scope: "appearance/effect"
+Inserts an effect at the end of the list of effects. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. The same effect can appear multiple times in the list and won't be removed if appended again. Required scope: "appearance/effect"
 
 ### appendMask
 
@@ -454,7 +456,7 @@ abstract fun duplicate(block: DesignBlock, attachToParent: Boolean = true): Desi
 abstract fun duplicate(blocks: List<DesignBlock>, attachToParent: Boolean = true): List<DesignBlock>
 ```
 
-Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: "lifecycle/duplicate", except for an attached page slice. If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page, also while features/implicitUpdatesEnabled is of…
+Duplicates a block including its children. Copies the current duration, even if initialization is pending on the original. The duplicate does not resume initialization. A scene cannot be duplicated, and the call throws for it. Required scope: "lifecycle/duplicate", except for an attached page slice. If the block is parented to a track that is set always-on-bottom, the duplicate is inserted in the same track immediately after the block. Otherwise, the duplicate is moved up in the hierarchy. The duplicate of a page slice takes a copy of the blocks that the page slice owns on its page. The call runs an internal update for a page slice on a page or a linked text block, also while features/impli…
 
 ### enterGroup
 
@@ -1144,7 +1146,7 @@ Query whether the fill of the given design block is marked as overprint.
 abstract fun getFillSolidColor(block: DesignBlock): RGBAColor
 ```
 
-Get the fill color of the given design block.
+Get the fill color of the given design block. On a later linked block, the call reads the fill of the first linked block.
 
 ### getFill
 
@@ -1152,7 +1154,7 @@ Get the fill color of the given design block.
 abstract fun getFill(block: DesignBlock): DesignBlock?
 ```
 
-Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after create(DesignBlockType.Graphic), although isFillEnabled returns true.
+Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after create(DesignBlockType.Graphic), although isFillEnabled returns true. On a later linked block, the call reads the fill of the first linked block.
 
 ### getFloat
 
@@ -1313,6 +1315,14 @@ abstract fun getKind(block: DesignBlock): String
 ```
 
 Get the kind of the given block, fails if the block is invalid.
+
+### getLinkedTextBlocks
+
+```kotlin
+abstract fun getLinkedTextBlocks(block: DesignBlock): List<DesignBlock>
+```
+
+Gets the linked text blocks of a block, in reading order. Entry 0 holds the text and its style. The call throws BLOCK.NOT_VALID and BLOCK.NOT_A_TEXT_BLOCK.
 
 ### getLoopAnimation
 
@@ -1537,7 +1547,7 @@ Get the current state of a block. Note If this block is in error state or this b
 abstract fun getString(block: DesignBlock, property: String): String
 ```
 
-Get the value of a string property of the given design block.
+Get the value of a string property of the given design block. Note that for "text/text", a later linked block returns the text that it shows. Then the call can run an internal update. While the text is edited, the last linked block also returns the text that does not fit.
 
 ### getStrokeColor
 
@@ -1667,6 +1677,14 @@ abstract fun getTextAnimators(block: DesignBlock): List<DesignBlock>
 
 Get the text animators of a block, in the order they apply.
 
+### getTextArtwork
+
+```kotlin
+abstract fun getTextArtwork(block: DesignBlock): String?
+```
+
+Returns the text block's artwork definition as JSON, or null if no artwork is set.
+
 ### getTextAsHTML
 
 ```kotlin
@@ -1729,7 +1747,7 @@ Returns the ordered unique list of colors of the text in the selected range.
 abstract fun getTextCursorRange(): IntRange?
 ```
 
-Returns the indices of the selected range of the text block that is currently being edited. If both the start and end index of the returned range have the same value, then the text cursor is positioned at that index.
+Returns the indices of the selected range of the text block that is currently being edited. If both the start and end index of the returned range have the same value, then the text cursor is positioned at that index. On a linked text block, the call can run an internal update first when the layout has pending changes.
 
 ### getTextDecorations
 
@@ -1858,6 +1876,14 @@ abstract fun getTextOpenTypeFeatures(block: DesignBlock, from: Int = -1, to: Int
 ```
 
 Returns the unique OpenType feature lists across the grapheme range. Each list holds one entry per tag, sorted by tag. A range without features returns one empty list.
+
+### getTextOversetLength
+
+```kotlin
+abstract fun getTextOversetLength(block: DesignBlock): Int
+```
+
+Gets the length of the text that does not fit into a text block or its linked blocks. The length counts graphemes, the characters as a reader counts them: an emoji counts 1, also an emoji with a skin tone or a ZWJ sequence. For a linked block, this is the text after the last linked block, and every linked block returns the same number. After the first layout of the block, the length is 0 while a font of the text loads. It is also 0 for a block that does not clip its lines (text/clipLinesOutsideOfFrame false), because the block draws every line. Of linked blocks, only the last linked block can turn clipping off. The call can run an internal update when the layout has pending changes.
 
 ### getTextParagraphIndices
 
@@ -2041,7 +2067,7 @@ Get the value of a uri property of the given design block.
 abstract fun getUsedColors(block: DesignBlock): List<Color>
 ```
 
-Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. The block comes before its children, and the c…
+Get the distinct colors that a block and all its descendants use. The colors come from the text runs and their background colors, the solid fill, each gradient fill color stop, the stroke or each color of its stroke fill, the stroke color of each text run, the drop shadow and the background color. These are the colors that the Document Colors asset source lists, except that it leaves out the text run background colors. A disabled fill, stroke, drop shadow or background color contributes no color, and a disabled fill also hides the text runs. The fill of a text block whose runs all have their own color paints nothing, so it contributes no color. A later linked block draws the fill of the fir…
 
 ### getVariableBinding
 
@@ -2162,7 +2188,7 @@ Insert a new or existing child at a certain position in the parent's children. A
 abstract fun insertEffect(block: DesignBlock, effectBlock: DesignBlock, index: Int)
 ```
 
-Inserts an effect at the given index into the list of effects of the given block. The same effect can appear multiple times in the list and won't be removed if appended again. Required scope: "appearance/effect"
+Inserts an effect at the given index into the list of effects of the given block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. The same effect can appear multiple times in the list and won't be removed if appended again. Required scope: "appearance/effect"
 
 ### insertMask
 
@@ -2226,7 +2252,7 @@ Confirms that a given set of blocks can be aligned. A page slice cannot be align
 abstract fun isAllowedByScope(block: DesignBlock, key: String): Boolean
 ```
 
-Check if a scope is allowed for a given block. For attached page slices, lifecycle queries use the containing spread's spread/pageCount permission. The query reports effective permissions even when API scope enforcement is disabled. A global lifecycle Deny still blocks a slice. Allow does not bypass its spread's spread/pageCount permission. layer/resize on a spread also requires it on each page slice of the spread.
+Check if a scope is allowed for a given block. On a linked text block, "stroke/change", "appearance/shadow", "fill/change", "layer/opacity" and "layer/blendMode" are allowed only when all its linked text blocks allow them. "fill/change" also guards the text color, so a linked block that denies it locks the text color of every linked block. The same holds for "appearance/effect", "appearance/adjustments", "appearance/filter" and "appearance/blur", because all linked text blocks share the effects and the blur. For attached page slices, lifecycle queries use the containing spread's spread/pageCount permission. The query reports effective permissions even when API scope enforcement is disabled.…
 
 ### isAlwaysOnBottom
 
@@ -2338,7 +2364,7 @@ Queries whether an effect block is enabled and therefore applies its effect.
 abstract fun isFillEnabled(block: DesignBlock): Boolean
 ```
 
-Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while getFill returns null.
+Query if the fill of the given design block is enabled. The flag does not depend on an attached fill block. It defaults to true, so a fresh graphic reports its fill as enabled while getFill returns null. On a later linked block, the call reads the fill of the first linked block.
 
 ### isFlipHorizontal
 
@@ -2573,6 +2599,14 @@ abstract suspend fun joinVideos(partUris: List<Uri>, audioUri: Uri? = null, mime
 
 Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode. Export the ranges with exportVideo, for example in parallel engines, and the audio of the whole range once with exportAudio as MimeType.AUDIO_MP4. A part that a crash or a cancel stopped is exported again, and the finished parts are kept. Cancelling the coroutine stops the join.
 
+### linkTextBlocks
+
+```kotlin
+abstract fun linkTextBlocks(previous: DesignBlock, block: DesignBlock)
+```
+
+Links an empty text block after another text block. The linked blocks show one text. The first linked block holds the text and its style. Text that does not fit into a block continues in the next linked block, also on another page. block must be empty. It is a text block with no links, or the empty first block of other linked blocks. In the second case, all of its linked blocks join, in their order. When previous already has a next block, block goes between previous and that block. The text flows into the changed blocks during the next update. The call adds no undo step.
+
 ### loadFromArchive
 
 ```kotlin
@@ -2667,7 +2701,7 @@ Subscribe to changes to the state of a block. Like getState, the state of a bloc
 abstract fun referencesAnyVariables(block: DesignBlock): Boolean
 ```
 
-Checks whether the given block references any text variables. Doesn't check the block's children or its variable bindings. Note that it reads only the static text of a text or caption block. findAllReferencedVariables lists every name that the text, the text keyframes and the page titles of a block read.
+Checks whether the given block references any text variables. Doesn't check the block's children or its variable bindings. Note that it reads only the static text of a text or caption block. findAllReferencedVariables lists every name that the text, the text keyframes and the page titles of a block read. Note that a later linked block reads the text that it shows. Then the call can run an internal update. With no layout yet, it shows no text, so the call returns false.
 
 ### registerCustomShaderProgram
 
@@ -2699,7 +2733,7 @@ Remove a program. Unknown IDs and programs referenced by any effect or transitio
 abstract fun removeEffect(block: DesignBlock, index: Int)
 ```
 
-Removes the effect at the given index. Required scope: "appearance/effect"
+Removes the effect at the given index. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: "appearance/effect"
 
 ### removeKeyframes
 
@@ -2787,7 +2821,7 @@ abstract fun removeText(block: DesignBlock, from: Int = -1, to: Int = -1)
 abstract fun removeText(blocks: List<DesignBlock>)
 ```
 
-Removes selected range of text of the given text block. Required scope: "text/edit"
+Removes selected range of text of the given text block. Required scope: "text/edit" Note that a later linked block counts the range in the text that it shows. Then the call can run an internal update. It fails with BLOCK.TEXT_NOT_LAID_OUT while that block has no layout. Note that on a later linked block, an empty range at the start of the block removes nothing. Any other empty range removes the character before it.
 
 ### removeTransition
 
@@ -2859,7 +2893,7 @@ abstract fun replaceText(block: DesignBlock, text: String, from: Int = -1, to: I
 abstract fun replaceText(blocks: List<DesignBlock>, text: String)
 ```
 
-Inserts the given text into the selected range of the text block. Required scope: "text/edit"
+Inserts the given text into the selected range of the text block. Required scope: "text/edit" Note that a later linked block counts the range in the text that it shows. Then the call can run an internal update. It fails with BLOCK.TEXT_NOT_LAID_OUT while that block has no layout.
 
 ### resetCornerPin
 
@@ -2900,6 +2934,14 @@ abstract fun resizeContentAware(blocks: List<DesignBlock>, width: Float, height:
 ```
 
 Resize all blocks to the given size. The content of the blocks is automatically adjusted to fit the new dimensions. Performs an internal update to lay out pending changes, also with the setting features/implicitUpdatesEnabled off. A block with no layout on a page that single page mode hides returns an error.
+
+### resizePageSlicesContentAware
+
+```kotlin
+abstract fun resizePageSlicesContentAware(blocks: List<DesignBlock>, width: Float? = null, height: Float? = null)
+```
+
+Resize each page slice of the given pages to a size, and scale the content of each page slice with it. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for resizeContentAware. Performs an internal update to lay out pending changes, also with the setting features/implicitUpdatesEnabled off. A block with no layout on a page that single page mode hides returns an error.
 
 ### saveToArchive
 
@@ -3096,7 +3138,7 @@ abstract fun setBlurEnabled(block: DesignBlock, enabled: Boolean)
 abstract fun setBlurEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
-Enable or disable the blur of the given design block.
+Enable or disable the blur of the given design block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block.
 
 ### setBlur
 
@@ -3104,7 +3146,7 @@ Enable or disable the blur of the given design block.
 abstract fun setBlur(block: DesignBlock, blurBlock: DesignBlock)
 ```
 
-Connects block's blur to the given blurBlock. Required scope: "appearance/blur"
+Connects block's blur to the given blurBlock. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: "appearance/blur"
 
 ### setBoolean
 
@@ -3116,7 +3158,7 @@ abstract fun setBoolean(block: DesignBlock, property: String, value: Boolean)
 abstract fun setBoolean(blocks: List<DesignBlock>, property: String, value: Boolean)
 ```
 
-Set a boolean property of the given design block to the given value.
+Set a boolean property of the given design block to the given value. On a linked text block, text/automaticFontSizeEnabled true fails with BLOCK.LINKED_TEXT_AUTOMATIC_FONT_SIZE. On a linked text block that has a next linked block, text/clipLinesOutsideOfFrame false fails with BLOCK.LINKED_TEXT_BLOCK_NOT_LAST.
 
 ### setCaptionStart
 
@@ -3448,7 +3490,7 @@ abstract fun setEnum(block: DesignBlock, property: String, value: String)
 abstract fun setEnum(blocks: List<DesignBlock>, property: String, value: String)
 ```
 
-Set an enum property of the given design block to the given value. Setting scene/mode to Video fails with BLOCK.PAGE_SLICE_IN_VIDEO_SCENE when the scene holds a page slice. With API scope enforcement enabled, changing page/pageSliceAxis requires layer/resize on the spread and on each of its page slices.
+Set an enum property of the given design block to the given value. Setting scene/mode to Video fails with BLOCK.PAGE_SLICE_IN_VIDEO_SCENE when the scene holds a page slice. On a linked text block, a text/writingMode other than Horizontal fails with BLOCK.LINKED_TEXT_VERTICAL_TEXT, and a text/warpStyle other than None fails with BLOCK.LINKED_TEXT_TEXT_WARP. With API scope enforcement enabled, changing page/pageSliceAxis requires layer/resize on the spread and on each of its page slices.
 
 ### setFillEnabled
 
@@ -3460,7 +3502,7 @@ abstract fun setFillEnabled(block: DesignBlock, enabled: Boolean)
 abstract fun setFillEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
-Enable or disable the fill of the given design block. Required scope: "fill/change"
+Enable or disable the fill of the given design block. On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks. Required scope: "fill/change"
 
 ### setFillOverprint
 
@@ -3484,7 +3526,7 @@ abstract fun setFillSolidColor(block: DesignBlock, color: RGBAColor)
 abstract fun setFillSolidColor(blocks: List<DesignBlock>, color: RGBAColor)
 ```
 
-Set the fill color of the given design block. Required scope: "fill/change"
+Set the fill color of the given design block. On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks. Required scope: "fill/change"
 
 ### setFill
 
@@ -3492,7 +3534,7 @@ Set the fill color of the given design block. Required scope: "fill/change"
 abstract fun setFill(block: DesignBlock, fill: DesignBlock)
 ```
 
-Sets the block containing the fill properties of the given block. On a page slice, the call also enables the fill, because a new page slice has its fill disabled. Note: The previous fill block is not destroyed automatically. Required scopes: "fill/change", "fill/changeType"
+Sets the block containing the fill properties of the given block. On a page slice, the call also enables the fill, because a new page slice has its fill disabled. Note: The previous fill block is not destroyed automatically. On a later linked block, the call changes the fill of the first linked block. It needs fill/change on both blocks, and fill/changeType on the first block. Required scopes: "fill/change", "fill/changeType"
 
 ### setFlipHorizontal
 
@@ -3576,7 +3618,7 @@ abstract fun setHeightMode(block: DesignBlock, mode: SizeMode)
 abstract fun setHeightMode(blocks: List<DesignBlock>, mode: SizeMode)
 ```
 
-Set a block's mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without maintainCrop: otherwise the crop is adjusted from the size that the old number has in the new mode. Required scope: "layer/resize" A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with BLOCK.PAGE_SLICE_SIZE_MODE_INVALID.
+Set a block's mode for its height. A switch between Absolute and Percent keeps the stored height and reads it in the new mode. Set the height after the mode, without maintainCrop: otherwise the crop is adjusted from the size that the old number has in the new mode. The Auto mode on a linked text block that has a next linked block fails with BLOCK.LINKED_TEXT_BLOCK_NOT_LAST. Required scope: "layer/resize" A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with BLOCK.PAGE_SLICE_SIZE_MODE_INVALID.
 
 ### setHeight
 
@@ -3616,7 +3658,7 @@ abstract fun setIncludedInExport(block: DesignBlock, enabled: Boolean)
 abstract fun setIncludedInExport(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
-Set if you want the given design block to be included in exported result.
+Set if you want the given design block to be included in exported result. A PDF export gives no page for a page that is not included, and with exportPdfPageSlices none for such a page slice. Every export leaves out the content that such a page slice owns, except a block that spans the page slices. A PDF export fails when no page is left.
 
 ### setInstanceVariant
 
@@ -4174,6 +4216,14 @@ abstract fun setTextAllowedTypefaces(block: DesignBlock, typefaceNames: List<Str
 
 Sets the typefaces that a font change may give the text block. setFont, setTypeface and a bound typeface variable then throw for any other typeface. The current font stays as it is. Required scope: "text/character"
 
+### setTextArtwork
+
+```kotlin
+abstract fun setTextArtwork(block: DesignBlock, definition: String?)
+```
+
+Sets or clears artwork that renders and animates with a text block. The JSON definition contains a rows array. Each row has a baseline array of [startX, startY, endX, endY] and an artwork array of layers. Each layer has bounds in [x, y, width, height] order and either an SVG string in svg or an image URI in uri. Coordinates are fractions of the block's width and height. Set cutout to true to cut the row's glyphs out of an artwork layer.
+
 ### setTextBackgroundColorEnabled
 
 ```kotlin
@@ -4416,7 +4466,7 @@ abstract fun setTextOnPath(block: DesignBlock, svgPath: String?)
 abstract fun setTextOnPath(blocks: List<DesignBlock>, svgPath: String?)
 ```
 
-Sets or clears the SVG path that defines a text block's baseline. When a path is set, text is laid out as a single line along the path. Pass null to restore normal text layout. The path must be a valid single-subpath SVG path in the block's local coordinate space.
+Sets or clears the SVG path that defines a text block's baseline. A path on a linked text block fails with BLOCK.LINKED_TEXT_TEXT_ON_PATH. When a path is set, text is laid out as a single line along the path. Pass null to restore normal text layout. The path must be a valid single-subpath SVG path in the block's local coordinate space.
 
 ### setTextOpenTypeFeatures
 
@@ -4652,7 +4702,7 @@ abstract fun setWidthMode(block: DesignBlock, mode: SizeMode)
 abstract fun setWidthMode(blocks: List<DesignBlock>, mode: SizeMode)
 ```
 
-Set a block's mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without maintainCrop: otherwise the crop is adjusted from the size that the old number has in the new mode. Required scope: "layer/resize" A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with BLOCK.PAGE_SLICE_SIZE_MODE_INVALID.
+Set a block's mode for its width. A switch between Absolute and Percent keeps the stored width and reads it in the new mode. Set the width after the mode, without maintainCrop: otherwise the crop is adjusted from the size that the old number has in the new mode. The Auto mode on a linked text block that has a next linked block fails with BLOCK.LINKED_TEXT_BLOCK_NOT_LAST. Required scope: "layer/resize" A page slice, and a page that holds page slices, take only the Absolute mode. Another mode fails with BLOCK.PAGE_SLICE_SIZE_MODE_INVALID.
 
 ### setWidth
 
@@ -4957,3 +5007,11 @@ abstract fun ungroup(block: DesignBlock)
 ```
 
 Ungroups a group. The children keep their times on the timeline, so their time offsets become relative to their new parent. A group with a playback/contentStart cuts off the part before that time from each child that crosses it. A child whose video or audio has not loaded keeps that part. A caption goes onto the first caption track of the page instead, at its time, and takes the track's animations. Ungrouping creates the caption track when the page has none.
+
+### unlinkTextBlockAfter
+
+```kotlin
+abstract fun unlinkTextBlockAfter(block: DesignBlock)
+```
+
+Removes the link after a text block. The text stays with the first block. The blocks after block stay linked as their own set, without text. A single block that remains is no longer linked. The text flows into the changed blocks during the next update. The call adds no undo step. The blocks after block get new effect and blur blocks, copies of the blocks that the linked blocks share.

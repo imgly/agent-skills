@@ -1854,6 +1854,66 @@ const val BLOCK_KEYFRAMES_VALUE_KIND_MISMATCH: String
 const val BLOCK_KEY_NOT_FOUND: String
 ```
 
+### BLOCK_LINKED_TEXT_ALREADY_LINKED
+
+```kotlin
+const val BLOCK_LINKED_TEXT_ALREADY_LINKED: String
+```
+
+### BLOCK_LINKED_TEXT_ANIMATED_TEXT
+
+```kotlin
+const val BLOCK_LINKED_TEXT_ANIMATED_TEXT: String
+```
+
+### BLOCK_LINKED_TEXT_AUTOMATIC_FONT_SIZE
+
+```kotlin
+const val BLOCK_LINKED_TEXT_AUTOMATIC_FONT_SIZE: String
+```
+
+### BLOCK_LINKED_TEXT_BLOCK_NOT_EMPTY
+
+```kotlin
+const val BLOCK_LINKED_TEXT_BLOCK_NOT_EMPTY: String
+```
+
+### BLOCK_LINKED_TEXT_BLOCK_NOT_LAST
+
+```kotlin
+const val BLOCK_LINKED_TEXT_BLOCK_NOT_LAST: String
+```
+
+### BLOCK_LINKED_TEXT_NO_NEXT_BLOCK
+
+```kotlin
+const val BLOCK_LINKED_TEXT_NO_NEXT_BLOCK: String
+```
+
+### BLOCK_LINKED_TEXT_SELF_LINK
+
+```kotlin
+const val BLOCK_LINKED_TEXT_SELF_LINK: String
+```
+
+### BLOCK_LINKED_TEXT_TEXT_ON_PATH
+
+```kotlin
+const val BLOCK_LINKED_TEXT_TEXT_ON_PATH: String
+```
+
+### BLOCK_LINKED_TEXT_TEXT_WARP
+
+```kotlin
+const val BLOCK_LINKED_TEXT_TEXT_WARP: String
+```
+
+### BLOCK_LINKED_TEXT_VERTICAL_TEXT
+
+```kotlin
+const val BLOCK_LINKED_TEXT_VERTICAL_TEXT: String
+```
+
 ### BLOCK_MAIN_COMPONENT_MISSING
 
 ```kotlin
@@ -2610,6 +2670,12 @@ const val BLOCK_TEXT_ANIMATOR_INDEX_OUT_OF_BOUNDS: String
 const val BLOCK_TEXT_ANIMATOR_NOT_AN_ANIMATOR: String
 ```
 
+### BLOCK_TEXT_ARTWORK_INVALID
+
+```kotlin
+const val BLOCK_TEXT_ARTWORK_INVALID: String
+```
+
 ### BLOCK_TEXT_CANNOT_TOGGLE_BOLD
 
 ```kotlin
@@ -2698,6 +2764,12 @@ const val BLOCK_TEXT_LIST_LEVEL_NEGATIVE: String
 
 ```kotlin
 const val BLOCK_TEXT_LIST_LEVEL_TOO_LARGE: String
+```
+
+### BLOCK_TEXT_NOT_LAID_OUT
+
+```kotlin
+const val BLOCK_TEXT_NOT_LAID_OUT: String
 ```
 
 ### BLOCK_TEXT_NO_BLOCK_BEING_EDITED
@@ -5404,6 +5476,12 @@ const val ENCODE_PDF_CREATE_FAILED: String
 
 ```kotlin
 const val ENCODE_PDF_CREATE_FAILED_RESOURCES: String
+```
+
+### ENCODE_PDF_HAS_NO_PAGE
+
+```kotlin
+const val ENCODE_PDF_HAS_NO_PAGE: String
 ```
 
 ### ENCODE_PDF_RENDER_INSUFFICIENT_RESOURCES

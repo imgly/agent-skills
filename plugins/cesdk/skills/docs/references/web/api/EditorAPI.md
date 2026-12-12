@@ -206,10 +206,11 @@ getEditMode(): EditMode
 Get the cursor type that should be displayed.
 In vector editing, `Pen` places an anchor, `PenAdd` adds one to a segment, `PenRemove` removes one,
 `PenClose` closes the path, `PenContinue` continues or joins an open path, and `Convert` bends an anchor. The
-engine does not return `Cell`.
+engine does not return `Cell`. `Link` shows that a click adds a new linked text block at the pointer.
+`Pointer` shows that a click presses the hovered button, such as the port of a text block.
 
 ```typescript
-getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert'
+getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert' | 'Link' | 'Pointer'
 ```
 
 **Returns:** The cursor type.

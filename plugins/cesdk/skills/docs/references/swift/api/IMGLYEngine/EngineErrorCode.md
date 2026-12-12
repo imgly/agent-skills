@@ -1853,6 +1853,66 @@ case blockKeyframesValueKindMismatch
 case blockKeyNotFound
 ```
 
+### EngineErrorCode.blockLinkedTextAlreadyLinked
+
+```swift
+case blockLinkedTextAlreadyLinked
+```
+
+### EngineErrorCode.blockLinkedTextAnimatedText
+
+```swift
+case blockLinkedTextAnimatedText
+```
+
+### EngineErrorCode.blockLinkedTextAutomaticFontSize
+
+```swift
+case blockLinkedTextAutomaticFontSize
+```
+
+### EngineErrorCode.blockLinkedTextBlockNotEmpty
+
+```swift
+case blockLinkedTextBlockNotEmpty
+```
+
+### EngineErrorCode.blockLinkedTextBlockNotLast
+
+```swift
+case blockLinkedTextBlockNotLast
+```
+
+### EngineErrorCode.blockLinkedTextNoNextBlock
+
+```swift
+case blockLinkedTextNoNextBlock
+```
+
+### EngineErrorCode.blockLinkedTextSelfLink
+
+```swift
+case blockLinkedTextSelfLink
+```
+
+### EngineErrorCode.blockLinkedTextTextOnPath
+
+```swift
+case blockLinkedTextTextOnPath
+```
+
+### EngineErrorCode.blockLinkedTextTextWarp
+
+```swift
+case blockLinkedTextTextWarp
+```
+
+### EngineErrorCode.blockLinkedTextVerticalText
+
+```swift
+case blockLinkedTextVerticalText
+```
+
 ### EngineErrorCode.blockMainComponentMissing
 
 ```swift
@@ -2609,6 +2669,12 @@ case blockTextAnimatorNotAnAnimator
 case blockTextAnimatorsUnsupported
 ```
 
+### EngineErrorCode.blockTextArtworkInvalid
+
+```swift
+case blockTextArtworkInvalid
+```
+
 ### EngineErrorCode.blockTextCannotToggleBold
 
 ```swift
@@ -2703,6 +2769,12 @@ case blockTextListLevelTooLarge
 
 ```swift
 case blockTextNoBlockBeingEdited
+```
+
+### EngineErrorCode.blockTextNotLaidOut
+
+```swift
+case blockTextNotLaidOut
 ```
 
 ### EngineErrorCode.blockTextNoTypeface
@@ -5391,6 +5463,12 @@ case encodePdfCreateFailed
 
 ```swift
 case encodePdfCreateFailedResources
+```
+
+### EngineErrorCode.encodePdfHasNoPage
+
+```swift
+case encodePdfHasNoPage
 ```
 
 ### EngineErrorCode.encodePdfRenderInsufficientResources

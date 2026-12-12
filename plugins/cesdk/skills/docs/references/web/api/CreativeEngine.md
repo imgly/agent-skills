@@ -31,6 +31,8 @@ setWheelEventTarget(target: HTMLElement): () => void
 ### element()
 
 Access the canvas element used by the CreativeEngine.
+It is `undefined` when `init` got a `canvas`, and in a Web Worker, where the engine draws into an
+`OffscreenCanvas` because a worker has no DOM.
 
 ```typescript
 get element(): HTMLCreativeEngineCanvasElement | undefined

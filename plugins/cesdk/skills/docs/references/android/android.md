@@ -112,9 +112,12 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Photobook Editor](https://img.ly/docs/cesdk/dev/android/starterkits/photobook-editor-pbedit/)
 
+#### [Video Editing](https://img.ly/docs/cesdk/dev/android/starterkits/video-editing-60764c/)
+
+- [Memories Editor](https://img.ly/docs/cesdk/dev/android/starterkits/memories-mmrs01/)
+
 #### [Custom Built UIs](https://img.ly/docs/cesdk/dev/android/starterkits/custom-built-uis-5a5cc4/)
 
-- [Memories UI](https://img.ly/docs/cesdk/dev/android/starterkits/memories-mmrs01/)
 - [Postcard UI](https://img.ly/docs/cesdk/dev/android/starterkits/postcard-editor-03mijr/)
 
 #### [Extensibility](https://img.ly/docs/cesdk/dev/android/starterkits/extensibility-329f7e/)
@@ -338,6 +341,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/dev/android/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/dev/android/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/dev/android/text/text-on-path-e3b8a2/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/dev/android/text/linked-text-blocks-7c1e94/)
 - [Text Warp](https://img.ly/docs/cesdk/dev/android/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/dev/android/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/android/text/enumerations-b5c1d2/)
@@ -347,6 +351,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Emojis](https://img.ly/docs/cesdk/dev/android/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/dev/android/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/dev/android/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/dev/android/text/wrap-style-9e09e3/)
 - [Vertical Text](https://img.ly/docs/cesdk/dev/android/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/dev/android/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/dev/android/text/variable-fonts-32e788/)

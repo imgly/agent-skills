@@ -387,6 +387,14 @@ val Timeline.AddAudioOption.Id.music: EditorComponentId
 
 The id of the option returned by Timeline.AddAudioOption.Companion.rememberMusic.
 
+### newTextVariation
+
+```kotlin
+val InspectorBar.Button.Id.newTextVariation: EditorComponentId
+```
+
+The id of the inspector bar button returned by InspectorBar.Button.rememberNewTextVariation.
+
 ### nextPage
 
 ```kotlin
@@ -797,6 +805,15 @@ fun Timeline.AddAudioOption.Companion.rememberMusic(builder: Timeline.AddAudioOp
 ```
 
 A composable helper function that creates and remembers the "Add Audio" entry that opens the asset library's audio category. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions.
+
+### rememberNewTextVariation
+
+```kotlin
+@Composable
+fun InspectorBar.Button.rememberNewTextVariation(builder: InspectorBar.ButtonBuilder.() -> Unit = {}): Button<InspectorBar.ItemScope>
+```
+
+Creates a button that advances the variation of the selected text design. The button is visible when the selected text design allows changes to its text and size. The builder runs once and can override the default button properties.
 
 ### rememberNextPage
 

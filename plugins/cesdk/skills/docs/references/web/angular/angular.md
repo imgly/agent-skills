@@ -142,6 +142,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Video Captions](https://img.ly/docs/cesdk/dev/angular/starterkits/video-captions-vcap01/)
 - [Video Animations](https://img.ly/docs/cesdk/dev/angular/starterkits/video-animations-vanim1/)
 - [Automated Video Generation](https://img.ly/docs/cesdk/dev/angular/starterkits/automated-video-generation-8om1qg/)
+- [Memories Editor](https://img.ly/docs/cesdk/dev/angular/starterkits/memories-mmrs01/)
 
 #### [Plugins](https://img.ly/docs/cesdk/dev/angular/starterkits/plugins-63dc90/)
 
@@ -443,6 +444,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Decorations](https://img.ly/docs/cesdk/dev/angular/text/decorations-d3c0a1/)
 - [Subscript and Superscript](https://img.ly/docs/cesdk/dev/angular/text/subscript-superscript-8f21ab/)
 - [Text on a Path](https://img.ly/docs/cesdk/dev/angular/text/text-on-path-e3b8a2/)
+- [Linked Text Blocks](https://img.ly/docs/cesdk/dev/angular/text/linked-text-blocks-7c1e94/)
 - [Text Warp](https://img.ly/docs/cesdk/dev/angular/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/dev/angular/text/text-designs-a1b2c3/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/angular/text/enumerations-b5c1d2/)
@@ -452,6 +454,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Emojis](https://img.ly/docs/cesdk/dev/angular/text/emojis-510651/)
 - [Adjust Spacing](https://img.ly/docs/cesdk/dev/angular/text/adjust-spacing-c1a3b6/)
 - [Hyphenation](https://img.ly/docs/cesdk/dev/angular/text/hyphenation-11f186/)
+- [Text Wrap Style](https://img.ly/docs/cesdk/dev/angular/text/wrap-style-9e09e3/)
 - [Vertical Text](https://img.ly/docs/cesdk/dev/angular/text/vertical-text-3066f4/)
 - [Customize Fonts](https://img.ly/docs/cesdk/dev/angular/text/custom-fonts-9565b3/)
 - [Variable Fonts](https://img.ly/docs/cesdk/dev/angular/text/variable-fonts-32e788/)

@@ -705,6 +705,22 @@ The id of the [`moveAsOverlay(action:title:icon:isEnabled:isVisible:)`](../movea
 
 Creates a [`InspectorBar.Button`](../button.md) that moves the selected design block from the background track to an overlay. `action`
 
+### Buttons.ID.newTextVariation
+
+```swift
+static var newTextVariation: EditorComponentID { get }
+```
+
+The id of the [`newTextVariation()`](../newtextvariation().md) button.
+
+### Buttons.newTextVariation()
+
+```swift
+@MainActor static func newTextVariation() -> some InspectorBar.Item
+```
+
+Creates a button that advances the variation of the selected text design. The button appears when the selected text design allows changes to its text and size.
+
 ### Context.Selection-swift.struct.parentBlock
 
 ```swift
@@ -988,11 +1004,16 @@ The id of the [`textOnPath(action:title:icon:isEnabled:isVisible:)`](../textonpa
 ### Buttons.textOnPath(action:title:icon:isEnabled:isVisible:)
 
 ```swift
-@MainActor static func textOnPath(action: @escaping InspectorBar.Context.To<Void> = { $0.eventHandler.send(.openSheet(type: .textOnPath())) }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
+@MainActor static func textOnPath(action: @escaping InspectorBar.Context.To<Void> = { context in
+      let hasArtwork = try context.engine.block.getTextArtwork(context.selection.block) != nil
+      let sheet: SheetType = hasArtwork ? .textOnPath(style: .only(detent: .imgly.medium)) : .textOnPath()
+      context.eventHandler.send(.openSheet(type: sheet))
+    }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
       Text(.imgly.localized("ly_img_editor_inspector_bar_button_text_on_path"))
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.textOnPath }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = {
       try $0.selection.type == .text &&
-        $0.engine.block.isAllowedByScope($0.selection.block, key: "text/character")
+        $0.engine.block.isAllowedByScope($0.selection.block, key: "text/character") &&
+        $0.engine.block.getLinkedTextBlocks($0.selection.block).count <= 1
     }) -> some InspectorBar.Item
 ```
 
@@ -1010,6 +1031,8 @@ The id of the [`textPresets(action:title:icon:isEnabled:isVisible:)`](../textpre
 
 ```swift
 @MainActor static func textPresets(action: @escaping InspectorBar.Context.To<Void> = { context in
+       
+      let isInTextChain = try context.engine.block.getLinkedTextBlocks(context.selection.block).count > 1
       context.eventHandler.send(.openSheet(type: .libraryReplace(
         .imgly.localized("ly_img_editor_inspector_bar_button_text_styles"),
         style: .only(detent: .imgly.medium),
@@ -1021,21 +1044,26 @@ The id of the [`textPresets(action:title:icon:isEnabled:isVisible:)`](../textpre
             source: .init(id: "ly.img.text"),
           )
         }
-        AssetLibrarySource.textPreset(
-          .title(.imgly.localized("ly_img_editor_asset_library_section_text_styles")),
-          source: .init(id: "ly.img.text.styles"),
-        )
-        AssetLibrarySource.textPreset(
-          .title(.imgly.localized("ly_img_editor_asset_library_section_curve_text")),
-          source: .init(id: "ly.img.text.curves"),
-        )
+        if isInTextChain {
+          AssetLibrarySource.textPreset(
+            .title(.imgly.localized("ly_img_editor_asset_library_section_text_styles")),
+            source: .init(id: "ly.img.text.styles"),
+          )
+        } else {
+          DefaultAssetLibrary.textStylePresetGroups
+          AssetLibrarySource.textPreset(
+            .title(.imgly.localized("ly_img_editor_asset_library_section_curve_text")),
+            source: .init(id: "ly.img.text.curves"),
+          )
+        }
       }))
     }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
       Text(.imgly.localized("ly_img_editor_inspector_bar_button_text_styles"))
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.textStyles }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = {
-      try $0.selection.type == .text &&
+      let sources = $0.engine.asset.findAllSources()
+      return try $0.selection.type == .text &&
         $0.engine.block.isAllowedByScope($0.selection.block, key: "text/character") &&
-        $0.engine.asset.findAllSources().contains("ly.img.text.styles")
+        (sources.contains("ly.img.text.styles") || sources.contains("ly.img.text.designs"))
     }) -> some InspectorBar.Item
 ```
 

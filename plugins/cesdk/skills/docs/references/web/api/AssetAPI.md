@@ -65,6 +65,11 @@ The behavior can be customized by providing an `applyAssetToBlock` function when
 ```javascript
 await engine.asset.applyToBlock('asset-source-id', assetResult.assets[0]);
 ```
+A style preset on a linked text block fails with the error of the first property that linked text blocks
+refuse. It then changes nothing. Linked text blocks refuse a text path, a vertical writing mode, a text warp
+and automatic font size. A linked block that has a next linked block also refuses line clipping off and auto
+height. A style that any of its linked text blocks locks, through a scope or a variable binding, is skipped
+on every linked block.
 
 ```typescript
 applyToBlock(sourceId: string, assetResult: AssetResult, block: DesignBlockId): Promise<void>
@@ -168,6 +173,11 @@ engine.asset.addSource({
   },
 });
 ```
+A style preset on a linked text block fails with the error of the first property that linked text blocks
+refuse. It then changes nothing. Linked text blocks refuse a text path, a vertical writing mode, a text warp
+and automatic font size. A linked block that has a next linked block also refuses line clipping off and auto
+height. A style that any of its linked text blocks locks, through a scope or a variable binding, is skipped
+on every linked block.
 
 ```typescript
 defaultApplyAssetToBlock(assetResult: AssetResult, block: DesignBlockId): Promise<void>

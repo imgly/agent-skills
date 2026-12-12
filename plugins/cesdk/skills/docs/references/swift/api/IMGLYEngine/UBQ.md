@@ -93,6 +93,12 @@ init?(size: CGSize, audioContext: UInt8)
 func isPlaying() -> Bool
 ```
 
+### lastDrawTime
+
+```swift
+var lastDrawTime: CFTimeInterval { get }
+```
+
 ### markReleased()
 
 ```swift

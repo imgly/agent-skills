@@ -147,8 +147,6 @@ The default implementation for applying an asset to the scene, placing the creat
 func defaultApplyAssetToBlock(assetResult: AssetResult, block: DesignBlockID, isolation _: isolated (any Actor)? = #isolation) async throws
 ```
 
-The default implementation for applying an asset to an existing block. This implementation is used when no `applyAssetToBlock` function is provided to `addSource`. `assetResult`
-
 ### fetchAsset(sourceID:assetID:options:isolation:)
 
 ```swift
