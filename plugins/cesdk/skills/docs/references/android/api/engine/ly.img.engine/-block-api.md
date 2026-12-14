@@ -1680,10 +1680,10 @@ Get the text animators of a block, in the order they apply.
 ### getTextArtwork
 
 ```kotlin
-abstract fun getTextArtwork(block: DesignBlock): String?
+abstract fun getTextArtwork(block: DesignBlock): TextArtwork?
 ```
 
-Returns the text block's artwork definition as JSON, or null if no artwork is set.
+Gets the graphics and text baselines set on a text block, or null if no artwork is set. This API is experimental.
 
 ### getTextAsHTML
 
@@ -2655,13 +2655,21 @@ abstract fun movePageSliceOutOfPage(pageSlice: DesignBlock, index: Int, options:
 
 Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when MovePageSliceOptions.convertSourceToPage acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the Block mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the m…
 
+### onClickConfirmed
+
+```kotlin
+abstract fun onClickConfirmed(): Flow<BlockClick>
+```
+
+Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Note: BlockClick is emitted once for each sequence, at the end of the engine update in which no further click can continue it: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag. Its BlockClick.clickCount is 1 for a confirmed single tap, 2 for a double tap, and so on, as in onClickedWithCount. It replaces a combination of GestureDetector.onSingleTapConfirmed with onClicked.
+
 ### onClickedWithCount
 
 ```kotlin
 abstract fun onClickedWithCount(): Flow<BlockClick>
 ```
 
-Subscribe to block click events with the number of cohesive clicks or taps. Note: BlockClick is emitted at the end of the engine update if a block has been clicked. Its BlockClick.clickCount is 1 for a single click or tap, 2 for the second click of a double click, and so on. Clicks count together when each follows the previous one within 500 ms and 30 px, or 60 px for taps. Note that the engine cannot know that a single tap stays single. To act only on a confirmed single tap, wait 500 ms after a count of 1 and drop the action when a count of 2 arrives for the block.
+Subscribe to block click events with the number of cohesive clicks or taps. Note: BlockClick is emitted at the end of the engine update if a block has been clicked. Its BlockClick.clickCount is 1 for a single click or tap, 2 for the second click of a double click, and so on. Clicks count together when each follows the previous one within 500 ms and 30 px, or 60 px for taps. Each click of a double click arrives, the first one with a count of 1. For one event per click sequence, use onClickConfirmed.
 
 ### onClicked
 
@@ -4219,10 +4227,10 @@ Sets the typefaces that a font change may give the text block. setFont, setTypef
 ### setTextArtwork
 
 ```kotlin
-abstract fun setTextArtwork(block: DesignBlock, definition: String?)
+abstract fun setTextArtwork(block: DesignBlock, artwork: TextArtwork?)
 ```
 
-Sets or clears artwork that renders and animates with a text block. The JSON definition contains a rows array. Each row has a baseline array of [startX, startY, endX, endY] and an artwork array of layers. Each layer has bounds in [x, y, width, height] order and either an SVG string in svg or an image URI in uri. Coordinates are fractions of the block's width and height. Set cutout to true to cut the row's glyphs out of an artwork layer.
+Sets or clears artwork that renders and animates with a text block. This API is experimental.
 
 ### setTextBackgroundColorEnabled
 

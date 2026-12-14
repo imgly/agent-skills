@@ -16,7 +16,7 @@ the middleware received, so writes to it reach the outer middlewares. Only the `
 the call to `engine.asset.apply` stops the apply.
 
 ```typescript
-registerApplyMiddleware(middleware: (sourceId: string, assetResult: AssetResult, apply: AssetAPI['apply'], context: ApplyAssetOptions) => Promise<DesignBlockId | undefined>): VoidFunction
+registerApplyMiddleware(middleware: (sourceId: string, assetResult: AssetResult, apply: AssetAPI['apply'], context: ApplyAssetOptions) => Promise<DesignBlockId | undefined>): () => void
 ```
 
 **Parameters:**
@@ -31,7 +31,7 @@ The middleware function receives the source ID, asset result, target block, and 
 It can perform custom logic before, after, or instead of the default block asset application.
 
 ```typescript
-registerApplyToBlockMiddleware(middleware: (sourceId: string, assetResult: AssetResult, block: DesignBlockId, applyToBlock: AssetAPI['applyToBlock']) => Promise<void>): VoidFunction
+registerApplyToBlockMiddleware(middleware: (sourceId: string, assetResult: AssetResult, block: DesignBlockId, applyToBlock: AssetAPI['applyToBlock']) => Promise<void>): () => void
 ```
 
 **Parameters:**
@@ -529,8 +529,6 @@ assetSourceContentsChanged(sourceID: string): void
 - `sourceID` - The asset source whose contents changed.
 
 ## Event Subscriptions
-
-Subscribe to asset source changes and lifecycle events.
 
 ### onAssetSourceAdded()
 

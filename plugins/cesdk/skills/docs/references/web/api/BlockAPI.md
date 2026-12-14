@@ -2225,9 +2225,8 @@ Subscribes to block click events with the number of cohesive clicks or
 taps: 1 for a single click or tap, 2 for the second click of a double
 click, and so on. Clicks count together when each follows the previous one within 500 ms
 and 30 px, or 60 px for taps.
-Note that the engine cannot know that a single tap stays single. To act
-only on a confirmed single tap, wait 500 ms after a count of 1 and drop the
-action when a count of 2 arrives for the block.
+Each click of a double click arrives, the first one with a count of 1.
+For one event per click sequence, use `onClickConfirmed`.
 ```javascript
 const unsubscribe = engine.block.onClickedWithCount((id, clickCount) => {
   if (clickCount === 2) engine.block.select(id);
@@ -2240,6 +2239,32 @@ onClickedWithCount(callback: (id: DesignBlockId, clickCount: number) => void): (
 
 **Parameters:**
 - `callback` - This function is called at the end of the engine update with the clicked block and the click count.
+
+**Returns:** A method to unsubscribe.
+
+### onClickConfirmed()
+
+Subscribe to the end of each click or tap sequence on a block, so a double
+tap does not arrive as two single taps.
+The callback runs once for each sequence, with the block and the final
+click count: 1 for a confirmed single click or tap, 2 for a double click or
+tap, and so on. The count is the one of `onClickedWithCount`. The call
+comes once no further click can continue the sequence: up to 500 ms after
+the last release, or at once when the next press is too far away or
+becomes a drag.
+```javascript
+const unsubscribe = engine.block.onClickConfirmed((id, clickCount) => {
+  if (clickCount === 1) engine.block.select(id);
+  if (clickCount === 2) engine.editor.setEditMode('Text');
+});
+```
+
+```typescript
+onClickConfirmed(callback: (id: DesignBlockId, clickCount: number) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - This function is called at the end of the engine update that ends the sequence, with the block and the click count.
 
 **Returns:** A method to unsubscribe.
 

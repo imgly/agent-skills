@@ -1031,30 +1031,35 @@ The id of the [`textPresets(action:title:icon:isEnabled:isVisible:)`](../textpre
 
 ```swift
 @MainActor static func textPresets(action: @escaping InspectorBar.Context.To<Void> = { context in
+      let sources = context.engine.asset.findAllSources()
        
       let isInTextChain = try context.engine.block.getLinkedTextBlocks(context.selection.block).count > 1
+       
+      let designs = context.textDesignPresets
       context.eventHandler.send(.openSheet(type: .libraryReplace(
         .imgly.localized("ly_img_editor_inspector_bar_button_text_styles"),
         style: .only(detent: .imgly.medium),
       ) {
          
-        AssetLibraryGroup(.imgly.localized("ly_img_editor_asset_library_section_plain_text")) {
-          AssetLibrarySource.textPreset(
-            .titleForGroup { TextPresetsGrid.sectionTitle(for: $0) },
-            source: .init(id: "ly.img.text"),
-          )
+        if sources.contains("ly.img.text") {
+          AssetLibraryGroup(.imgly.localized("ly_img_editor_asset_library_section_plain_text")) {
+            AssetLibrarySource.textPreset(
+              .titleForGroup { TextPresetsGrid.sectionTitle(for: $0) },
+              source: .init(id: "ly.img.text"),
+            )
+          }
         }
-        if isInTextChain {
-          AssetLibrarySource.textPreset(
-            .title(.imgly.localized("ly_img_editor_asset_library_section_text_styles")),
-            source: .init(id: "ly.img.text.styles"),
-          )
-        } else {
+        if sources.contains("ly.img.text.styles") {
           DefaultAssetLibrary.textStylePresetGroups
-          AssetLibrarySource.textPreset(
-            .title(.imgly.localized("ly_img_editor_asset_library_section_curve_text")),
-            source: .init(id: "ly.img.text.curves"),
-          )
+        }
+        if !isInTextChain {
+          designs
+          if sources.contains("ly.img.text.curves") {
+            AssetLibrarySource.textPreset(
+              .title(.imgly.localized("ly_img_editor_asset_library_section_curve_text")),
+              source: .init(id: "ly.img.text.curves"),
+            )
+          }
         }
       }))
     }, @ViewBuilder title: @escaping InspectorBar.Context.To<some View> = { _ in
@@ -1063,7 +1068,9 @@ The id of the [`textPresets(action:title:icon:isEnabled:isVisible:)`](../textpre
       let sources = $0.engine.asset.findAllSources()
       return try $0.selection.type == .text &&
         $0.engine.block.isAllowedByScope($0.selection.block, key: "text/character") &&
-        (sources.contains("ly.img.text.styles") || sources.contains("ly.img.text.designs"))
+        (sources.contains("ly.img.text.styles") ||
+          ($0.hasTextDesigns(in: sources) &&
+            $0.engine.block.getLinkedTextBlocks($0.selection.block).count <= 1))
     }) -> some InspectorBar.Item
 ```
 

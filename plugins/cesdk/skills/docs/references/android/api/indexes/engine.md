@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 443 generated API digests.
+Complete catalog of 453 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -374,6 +374,16 @@ Complete catalog of 443 generated API digests.
 - [TextAnimatorType](<../engine/ly.img.engine/-text-animator-type.md>) — `ly.img.engine`
 - [TextAnimatorType.Companion](<../engine/ly.img.engine/-text-animator-type/-companion.md>) — `ly.img.engine`
 - [TextAnimatorType.TextAnimator](<../engine/ly.img.engine/-text-animator-type/-text-animator.md>) — `ly.img.engine`
+- [TextArtwork](<../engine/ly.img.engine/-text-artwork.md>) — `ly.img.engine`
+- [TextArtworkPiece](<../engine/ly.img.engine/-text-artwork-piece.md>) — `ly.img.engine`
+- [TextArtworkPiece.Bounds](<../engine/ly.img.engine/-text-artwork-piece/-bounds.md>) — `ly.img.engine`
+- [TextArtworkPiece.Fit](<../engine/ly.img.engine/-text-artwork-piece/-fit.md>) — `ly.img.engine`
+- [TextArtworkPiece.Insets](<../engine/ly.img.engine/-text-artwork-piece/-insets.md>) — `ly.img.engine`
+- [TextArtworkPiece.Slices](<../engine/ly.img.engine/-text-artwork-piece/-slices.md>) — `ly.img.engine`
+- [TextArtworkPiece.Source](<../engine/ly.img.engine/-text-artwork-piece/-source.md>) — `ly.img.engine`
+- [TextArtworkPiece.Source.Svg](<../engine/ly.img.engine/-text-artwork-piece/-source/-svg.md>) — `ly.img.engine`
+- [TextArtworkPiece.Source.Uri](<../engine/ly.img.engine/-text-artwork-piece/-source/-uri.md>) — `ly.img.engine`
+- [TextArtworkRow](<../engine/ly.img.engine/-text-artwork-row.md>) — `ly.img.engine`
 - [TextCase](<../engine/ly.img.engine/-text-case.md>) — `ly.img.engine`
 - [TextDecorationConfig](<../engine/ly.img.engine/-text-decoration-config.md>) — `ly.img.engine`
 - [TextDecorationLine](<../engine/ly.img.engine/-text-decoration-line.md>) — `ly.img.engine`

@@ -1850,10 +1850,10 @@ Get the text animators of a block, in the order they apply. `id`
 ### getTextArtwork(_:)
 
 ```swift
-func getTextArtwork(_ id: DesignBlockID) throws -> String?
+func getTextArtwork(_ id: DesignBlockID) throws -> TextArtwork?
 ```
 
-Returns the text block’s artwork definition as JSON, or `nil` if no artwork is set. `id`
+Gets the graphics and text baselines set on a text block, or `nil` if no artwork is set. `id`
 
 ### getTextAsHTML(_:in:)
 
@@ -2798,6 +2798,22 @@ func movePageSliceOutOfPage(_ pageSlice: DesignBlockID, index: Int, options: Mov
 ```
 
 Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when `convertSourceToPage` acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the `Block` mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the move takes the las…
+
+### onClickConfirmed
+
+```swift
+var onClickConfirmed: AsyncStream<BlockClick> { get }
+```
+
+Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Each event carries the block and the final click count: 1 for a confirmed single click or tap, 2 for a double click or tap, and so on. The count is the one of [`onClickedWithCount`](onclickedwithcount.md). The event comes once no further click can continue the sequence: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag.
+
+### onClickConfirmedPublisher
+
+```swift
+var onClickConfirmedPublisher: AnyPublisher<BlockClick, Never> { get }
+```
+
+Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Each event carries the block and the final click count: 1 for a confirmed single click or tap, 2 for a double click or tap, and so on. The count is the one of [`onClickedWithCount`](onclickedwithcount.md). The event comes once no further click can continue the sequence: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag.
 
 ### onClicked
 
@@ -4777,10 +4793,10 @@ func setTextAllowedTypefaces(_ id: DesignBlockID, typefaceNames: [String]) throw
 
 Sets the typefaces that a font change may give the text block. `setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays as it is. `id`
 
-### setTextArtwork(_:definition:)
+### setTextArtwork(_:artwork:)
 
 ```swift
-func setTextArtwork(_ id: DesignBlockID, definition: String?) throws
+func setTextArtwork(_ id: DesignBlockID, artwork: TextArtwork?) throws
 ```
 
 Sets or clears artwork that renders and animates with a text block. `id`

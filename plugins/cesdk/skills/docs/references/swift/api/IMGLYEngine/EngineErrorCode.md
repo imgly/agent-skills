@@ -353,6 +353,12 @@ case assetStylePresetNotApplicable
 case assetTargetBlockNotValid
 ```
 
+### EngineErrorCode.assetTextDesignInvalidPreset
+
+```swift
+case assetTextDesignInvalidPreset
+```
+
 ### EngineErrorCode.assetTransformPresetFixedAspectMissingFields
 
 ```swift
@@ -2697,6 +2703,12 @@ case blockTextHtmlHasNoText
 
 ```swift
 case blockTextInvalidBaselineShift
+```
+
+### EngineErrorCode.blockTextInvalidDesignSeed
+
+```swift
+case blockTextInvalidDesignSeed
 ```
 
 ### EngineErrorCode.blockTextInvalidFontSize
