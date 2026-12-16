@@ -8,7 +8,7 @@ Types: LogLevel
 
 ## MimeType
 
-Types: MimeType, ImageMimeType, AudioMimeType, VideoMimeType, ApplicationMimeType
+Types: ImageMimeType, AudioMimeType, VideoMimeType, ApplicationMimeType
 
 ## abortOptions
 

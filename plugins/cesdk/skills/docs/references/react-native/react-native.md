@@ -344,6 +344,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Linked Text Blocks](https://img.ly/docs/cesdk/next/react-native/text/linked-text-blocks-7c1e94/)
 - [Text Warp](https://img.ly/docs/cesdk/next/react-native/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/next/react-native/text/text-designs-a1b2c3/)
+- [Text Components](https://img.ly/docs/cesdk/next/react-native/text/text-components-72ef8a/)
 - [Text Enumerations](https://img.ly/docs/cesdk/next/react-native/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/react-native/text/auto-size-5331b3/)
 - [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/next/react-native/text/font-size-limits-dec4a0/)
@@ -485,6 +486,10 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [To PDF](https://img.ly/docs/cesdk/next/react-native/conversion/to-pdf-eb937f/)
 
 #### [Improve Performance](https://img.ly/docs/cesdk/next/react-native/performance-3c12eb/)
+
+#### [Reduce CE.SDK Size with Traits](https://img.ly/docs/cesdk/next/react-native/reduce-sdk-size-2aed66/)
+
+- [Choose Image Formats](https://img.ly/docs/cesdk/next/react-native/image-format-traits-5b3f9c/)
 
 #### [Prebuilt XCFramework](https://img.ly/docs/cesdk/next/react-native/create-prebuilt-xcframework-c67971/)
 

@@ -353,6 +353,12 @@ case assetStylePresetNotApplicable
 case assetTargetBlockNotValid
 ```
 
+### EngineErrorCode.assetTextDesignInvalidPreset
+
+```swift
+case assetTextDesignInvalidPreset
+```
+
 ### EngineErrorCode.assetTransformPresetFixedAspectMissingFields
 
 ```swift
@@ -2697,6 +2703,12 @@ case blockTextHtmlHasNoText
 
 ```swift
 case blockTextInvalidBaselineShift
+```
+
+### EngineErrorCode.blockTextInvalidDesignSeed
+
+```swift
+case blockTextInvalidDesignSeed
 ```
 
 ### EngineErrorCode.blockTextInvalidFontSize
@@ -5339,6 +5351,12 @@ case encodeImageTgaOom
 case encodeImageTgaRequiresRgba32
 ```
 
+### EngineErrorCode.encodeImageTraitNotEnabled
+
+```swift
+case encodeImageTraitNotEnabled
+```
+
 ### EngineErrorCode.encodeImageUnknownMime
 
 ```swift
@@ -5817,6 +5835,78 @@ case fetchUriInvalid
 
 ```swift
 case fetchUrlParseFailed
+```
+
+### EngineErrorCode.imageCodecBuiltInFormat
+
+```swift
+case imageCodecBuiltInFormat
+```
+
+### EngineErrorCode.imageCodecContractViolation
+
+```swift
+case imageCodecContractViolation
+```
+
+### EngineErrorCode.imageCodecCorrupt
+
+```swift
+case imageCodecCorrupt
+```
+
+### EngineErrorCode.imageCodecLibraryNotLoaded
+
+```swift
+case imageCodecLibraryNotLoaded
+```
+
+### EngineErrorCode.imageCodecMissing
+
+```swift
+case imageCodecMissing
+```
+
+### EngineErrorCode.imageCodecTooLarge
+
+```swift
+case imageCodecTooLarge
+```
+
+### EngineErrorCode.imageCodecTraitNotEnabled
+
+```swift
+case imageCodecTraitNotEnabled
+```
+
+### EngineErrorCode.imageCodecUnsupported
+
+```swift
+case imageCodecUnsupported
+```
+
+### EngineErrorCode.imageEncoderFailed
+
+```swift
+case imageEncoderFailed
+```
+
+### EngineErrorCode.imageEncoderInvalidOptions
+
+```swift
+case imageEncoderInvalidOptions
+```
+
+### EngineErrorCode.imageEncoderNotFound
+
+```swift
+case imageEncoderNotFound
+```
+
+### EngineErrorCode.imageEncoderUnsupportedPixelFormat
+
+```swift
+case imageEncoderUnsupportedPixelFormat
 ```
 
 ### EngineErrorCode.licenseAlreadyUnlocked

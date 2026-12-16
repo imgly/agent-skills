@@ -354,6 +354,12 @@ const val ASSET_STYLE_PRESET_NOT_APPLICABLE: String
 const val ASSET_TARGET_BLOCK_NOT_VALID: String
 ```
 
+### ASSET_TEXT_DESIGN_INVALID_PRESET
+
+```kotlin
+const val ASSET_TEXT_DESIGN_INVALID_PRESET: String
+```
+
 ### ASSET_TRANSFORM_PRESET_FIXED_ASPECT_MISSING_FIELDS
 
 ```kotlin
@@ -2698,6 +2704,12 @@ const val BLOCK_TEXT_HTML_HAS_NO_TEXT: String
 
 ```kotlin
 const val BLOCK_TEXT_INVALID_BASELINE_SHIFT: String
+```
+
+### BLOCK_TEXT_INVALID_DESIGN_SEED
+
+```kotlin
+const val BLOCK_TEXT_INVALID_DESIGN_SEED: String
 ```
 
 ### BLOCK_TEXT_INVALID_FONT_SIZE
@@ -5340,6 +5352,12 @@ const val ENCODE_IMAGE_TGA_OOM: String
 const val ENCODE_IMAGE_TGA_REQUIRES_RGBA32: String
 ```
 
+### ENCODE_IMAGE_TRAIT_NOT_ENABLED
+
+```kotlin
+const val ENCODE_IMAGE_TRAIT_NOT_ENABLED: String
+```
+
 ### ENCODE_IMAGE_UNKNOWN_MIME
 
 ```kotlin
@@ -5818,6 +5836,78 @@ const val FETCH_URI_INVALID: String
 
 ```kotlin
 const val FETCH_URL_PARSE_FAILED: String
+```
+
+### IMAGE_CODEC_BUILT_IN_FORMAT
+
+```kotlin
+const val IMAGE_CODEC_BUILT_IN_FORMAT: String
+```
+
+### IMAGE_CODEC_CONTRACT_VIOLATION
+
+```kotlin
+const val IMAGE_CODEC_CONTRACT_VIOLATION: String
+```
+
+### IMAGE_CODEC_CORRUPT
+
+```kotlin
+const val IMAGE_CODEC_CORRUPT: String
+```
+
+### IMAGE_CODEC_LIBRARY_NOT_LOADED
+
+```kotlin
+const val IMAGE_CODEC_LIBRARY_NOT_LOADED: String
+```
+
+### IMAGE_CODEC_MISSING
+
+```kotlin
+const val IMAGE_CODEC_MISSING: String
+```
+
+### IMAGE_CODEC_TOO_LARGE
+
+```kotlin
+const val IMAGE_CODEC_TOO_LARGE: String
+```
+
+### IMAGE_CODEC_TRAIT_NOT_ENABLED
+
+```kotlin
+const val IMAGE_CODEC_TRAIT_NOT_ENABLED: String
+```
+
+### IMAGE_CODEC_UNSUPPORTED
+
+```kotlin
+const val IMAGE_CODEC_UNSUPPORTED: String
+```
+
+### IMAGE_ENCODER_FAILED
+
+```kotlin
+const val IMAGE_ENCODER_FAILED: String
+```
+
+### IMAGE_ENCODER_INVALID_OPTIONS
+
+```kotlin
+const val IMAGE_ENCODER_INVALID_OPTIONS: String
+```
+
+### IMAGE_ENCODER_NOT_FOUND
+
+```kotlin
+const val IMAGE_ENCODER_NOT_FOUND: String
+```
+
+### IMAGE_ENCODER_UNSUPPORTED_PIXEL_FORMAT
+
+```kotlin
+const val IMAGE_ENCODER_UNSUPPORTED_PIXEL_FORMAT: String
 ```
 
 ### LICENSE_ALREADY_UNLOCKED

@@ -273,6 +273,14 @@ func getBufferLength(url: URL) throws -> NSNumber
 
 Get the length of a buffer. `url`
 
+### getCapabilityState(_:)
+
+```swift
+func getCapabilityState(_ capability: String) throws -> String
+```
+
+Get where a capability of the platform stands: `"unchecked"` until something asks for it to be measured, `"pending"` while it is measured, then `"supported"` or `"unsupported"`. The engine knows its codecs, such as `"h264Encode"` or `"vp9Encode"`, when it starts. `capability`
+
 ### getCursorRotation()
 
 ```swift
@@ -1293,6 +1301,54 @@ func undo() throws
 
 Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
 
+### unstable_createImageThumbnail(url:maxEdge:isolation:)
+
+```swift
+func unstable_createImageThumbnail(url: URL, maxEdge: Int, isolation _: isolated (any Actor)? = #isolation) async throws -> Data
+```
+
+Renders a PNG thumbnail of the image at a URL. A codec image is decoded at the small size, with its orientation and color management applied. `url`
+
+### unstable_detectImageCodec(data:mimeType:fileExtension:)
+
+```swift
+func unstable_detectImageCodec(data: Data, mimeType: String? = nil, fileExtension: String? = nil) throws -> ImageCodecDetection?
+```
+
+Detects which decoder the engine would use for bytes, with the same routing as decoding. Calls no codec. `data`
+
+### unstable_detectImageCodec(url:isolation:)
+
+```swift
+func unstable_detectImageCodec(url: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> ImageCodecDetection?
+```
+
+Detects which decoder the engine uses for the image at a URL, with the same routing as decoding: magic bytes, the declared MIME type, then the extension. Calls no codec. `url`
+
+### unstable_getImageInfo(url:isolation:)
+
+```swift
+func unstable_getImageInfo(url: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> ImageSourceInfo
+```
+
+Reads the size, orientation and page count of the image at a URL without decoding its pixels. Works for the built-in formats and for registered image codecs. `url`
+
+### unstable_getRegisteredImageCodecs()
+
+```swift
+func unstable_getRegisteredImageCodecs() throws -> [ImageCodecDescriptor]
+```
+
+Lists the descriptors of all registered image codecs. The descriptors, in registration order.
+
+### unstable_getRegisteredImageEncoders()
+
+```swift
+func unstable_getRegisteredImageEncoders() throws -> [ImageEncoderDescriptor]
+```
+
+Lists the descriptors of all registered image encoders, including the default traits’. The descriptors, in registration order.
+
 ### unstable_isInteractionHappening()
 
 ```swift
@@ -1300,6 +1356,54 @@ func unstable_isInteractionHappening() throws -> Bool
 ```
 
 If an user interaction is happening, e.g., a resize edit with a drag handle or a touch gesture. true if an interaction is happening.
+
+### unstable_registerImageCodec(_:codec:)
+
+```swift
+func unstable_registerImageCodec(_ descriptor: ImageCodecDescriptor, codec: any ImageCodec) throws -> ImageCodecHandle
+```
+
+Registers an image codec, so the engine can load an image format it does not decode itself. `descriptor`
+
+### unstable_registerImageEncoder(_:encoder:)
+
+```swift
+func unstable_registerImageEncoder(_ descriptor: ImageEncoderDescriptor, encoder: any ImageEncoder) throws -> ImageEncoderHandle
+```
+
+Registers an image encoder, so `block.export(_:mimeType:)` with a MIME type string can write a format the engine does not encode itself. `descriptor`
+
+### unstable_registerNativeImageCodec(_:)
+
+```swift
+func unstable_registerNativeImageCodec(_ vtable: UnsafeRawPointer) throws -> ImageCodecHandle
+```
+
+Registers a native image codec through its C ABI vtable. `vtable`
+
+### unstable_registerNativeImageEncoder(_:)
+
+```swift
+func unstable_registerNativeImageEncoder(_ vtable: UnsafeRawPointer) throws -> ImageEncoderHandle
+```
+
+Registers a native image encoder through its C ABI vtable. `vtable`
+
+### unstable_unregisterImageCodec(_:)
+
+```swift
+func unstable_unregisterImageCodec(_ handle: ImageCodecHandle) throws
+```
+
+Unregisters an image codec. Images it decoded stay loaded. `handle`
+
+### unstable_unregisterImageEncoder(_:)
+
+```swift
+func unstable_unregisterImageEncoder(_ handle: ImageEncoderHandle) throws
+```
+
+Unregisters an image encoder. An export that it runs already still completes. `handle`
 
 ### updateGestureInteraction(at:scale:rotation:)
 

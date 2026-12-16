@@ -15,6 +15,12 @@ class UBQ
 var adaptsCanvasFrameRate: Bool { get set }
 ```
 
+### adoptImageCodecs(_:)
+
+```swift
+func adoptImageCodecs(_ adopters: UBQImageCodecAdopters)
+```
+
 ### afterEngineWork
 
 ```swift
@@ -73,6 +79,12 @@ func hasPendingWork() -> Bool
 
 ```swift
 func hasWorkAnUpdateRunsNow() -> Bool
+```
+
+### imageCodecAdopters()
+
+```swift
+func imageCodecAdopters() -> UBQImageCodecAdopters
 ```
 
 ### init(canvas:audioContext:)

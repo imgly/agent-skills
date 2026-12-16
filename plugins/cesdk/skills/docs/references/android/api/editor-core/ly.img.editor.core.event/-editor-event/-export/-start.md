@@ -6,7 +6,7 @@
 An event for starting an export process. This event triggers the ly.img.editor.EngineConfiguration.onExport callback.
 
 ```kotlin
-class Start : EditorEvent
+class Start(val format: ExportFormat? = null) : EditorEvent
 ```
 
 
@@ -15,5 +15,11 @@ class Start : EditorEvent
 ### Start
 
 ```kotlin
-constructor()
+constructor(format: ExportFormat? = null)
+```
+
+### format
+
+```kotlin
+val format: ExportFormat? = null
 ```

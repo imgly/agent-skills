@@ -81,10 +81,22 @@ var error: Throwable?
 
 Latest error of the editor. Depending on the type, NoInternetDialog or ErrorDialog composable is visible in the overlay.
 
+### exportFormat
+
+```kotlin
+fun exportFormat(default: ExportFormat): ExportFormat
+```
+
+The format of the running export that the user chose in the list of ly.img.editor.core.component.rememberExport, or default when the export started otherwise.
+
 ### export
 
 ```kotlin
 suspend fun export(_: Nothing = nothing, block: DesignBlock = requireNotNull(editorContext.engine.scene.get()), mimeType: MimeType = MimeType.PDF, preExport: suspend Engine.() -> Unit = { // The engine instance is background engine here and has nothing to do with editorContext.engine. this.scene.getPages().forEach { this.block.setScopeEnabled(it, key = "layer/visibility", enabled = true) this.block.setVisible(it, visible = true) } }): ByteBuffer
+```
+
+```kotlin
+suspend fun export(_: Nothing = nothing, block: DesignBlock = requireNotNull(editorContext.engine.scene.get()), format: ExportFormat, preExport: suspend Engine.() -> Unit = { // The engine instance is background engine here and has nothing to do with editorContext.engine. this.scene.getPages().forEach { this.block.setScopeEnabled(it, key = "layer/visibility", enabled = true) this.block.setVisible(it, visible = true) } }): ByteBuffer
 ```
 
 A helper function that exports the block.
@@ -117,6 +129,10 @@ A helper function that observes the edit mode of the the editor and sets extra c
 
 ```kotlin
 fun shareFile(_: Nothing = nothing, authority: String = ".ly.img.editor.fileprovider", file: File, mimeType: MimeType)
+```
+
+```kotlin
+fun shareFile(_: Nothing = nothing, authority: String = ".ly.img.editor.fileprovider", file: File, format: ExportFormat)
 ```
 
 A helper function that opens a system dialog to share the file. Note that the uri of the file is resolved on a background thread, therefore the system dialog is opened asynchronously. If the uri resolution fails, the error state is set instead of throwing.
@@ -173,6 +189,10 @@ A helper function that returns how much of page a video export should cover, und
 
 ```kotlin
 suspend fun writeToFile(_: Nothing = nothing, byteBuffer: ByteBuffer, mimeType: MimeType = MimeType.PDF, file: suspend () -> File = { val extension = "." + mimeType.key.split("/").last() File.createTempFile(UUID.randomUUID().toString(), extension) }): File
+```
+
+```kotlin
+suspend fun writeToFile(_: Nothing = nothing, byteBuffer: ByteBuffer, format: ExportFormat): File
 ```
 
 A helper function that writes byteBuffer into a file.

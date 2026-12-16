@@ -1,10 +1,12 @@
 # CreativeEngine
 
-## Engine Management
+## Plugin Management
 
 ### addPlugin()
 
 Add and initialize a plugin to the engine.
+The engine tracks the plugin only when its `initialize` succeeds. A plugin with the same name as an
+added one is added too.
 
 ```typescript
 addPlugin(plugin: EnginePlugin): Promise<void>
@@ -12,6 +14,68 @@ addPlugin(plugin: EnginePlugin): Promise<void>
 
 **Parameters:**
 - `plugin` - The plugin to add and initialize.
+
+### removePlugin()
+
+Remove a plugin and wait for its `dispose`.
+When several added plugins have the name, the engine removes the last one added. The plugin is removed
+even when its `dispose` throws.
+
+```typescript
+removePlugin(name: string): Promise<boolean>
+```
+
+**Parameters:**
+- `name` - The name of the plugin to remove.
+
+**Returns:** A promise that resolves to `true` when a plugin with the name was found.
+
+### getPlugins()
+
+List the added plugins, in the order they were added.
+
+```typescript
+getPlugins(): ReadonlyArray<{
+        name: string;
+        version: string;
+    }>
+```
+
+**Returns:** The name and version of each added plugin.
+
+## Experimental Features
+
+### unstable_setVideoExportInactivityTimeout()
+
+Configure the timeout for video export inactivity detection.
+Some browsers exhibit a bug where support for certain video codecs is
+offered, but when attempting to decode or encode in these codecs, the
+request will simply never return. We detect that situation using a
+timeout. To prevent this mechanism from triggering in situations where the
+export simply takes long because of a slow device, you can configure the
+timeout here.
+
+```typescript
+unstable_setVideoExportInactivityTimeout(timeout: number): void
+```
+
+**Parameters:**
+- `timeout` - Timeout in milliseconds. Defaults to 10 seconds.
+
+### unstable_setExportInactivityTimeout()
+
+Configure the timeout for block-exports in WebWorkers.
+If exporting a block hangs because resources take too long to initialize,
+the export will be aborted after this many ms.
+
+```typescript
+unstable_setExportInactivityTimeout(timeout: number): void
+```
+
+**Parameters:**
+- `timeout` - Timeout in milliseconds (default: 10 000)
+
+## Engine Management
 
 ### setWheelEventTarget()
 
@@ -43,6 +107,7 @@ get element(): HTMLCreativeEngineCanvasElement | undefined
 ### dispose()
 
 Dispose the engine and clean up all resources.
+First calls the `dispose` of each added plugin, newest first, without waiting for a returned promise.
 A call that still waits on the engine, such as a load or an export, rejects with an
 `EngineError` of code `ASYNC.OPERATION_CANCELLED`. A video or audio export that is still
 rendering stops.
@@ -79,38 +144,6 @@ getBaseURL(): string
 ```
 
 **Returns:** The absolute base URL configured for this engine instance.
-
-## Experimental Features
-
-### unstable_setVideoExportInactivityTimeout()
-
-Configure the timeout for video export inactivity detection.
-Some browsers exhibit a bug where support for certain video codecs is
-offered, but when attempting to decode or encode in these codecs, the
-request will simply never return. We detect that situation using a
-timeout. To prevent this mechanism from triggering in situations where the
-export simply takes long because of a slow device, you can configure the
-timeout here.
-
-```typescript
-unstable_setVideoExportInactivityTimeout(timeout: number): void
-```
-
-**Parameters:**
-- `timeout` - Timeout in milliseconds. Defaults to 10 seconds.
-
-### unstable_setExportInactivityTimeout()
-
-Configure the timeout for block-exports in WebWorkers.
-If exporting a block hangs because resources take too long to initialize,
-the export will be aborted after this many ms.
-
-```typescript
-unstable_setExportInactivityTimeout(timeout: number): void
-```
-
-**Parameters:**
-- `timeout` - Timeout in milliseconds (default: 10 000)
 
 ## Core APIs
 

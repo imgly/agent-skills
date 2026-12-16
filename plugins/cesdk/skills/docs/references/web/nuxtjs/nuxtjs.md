@@ -447,6 +447,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Linked Text Blocks](https://img.ly/docs/cesdk/next/nuxtjs/text/linked-text-blocks-7c1e94/)
 - [Text Warp](https://img.ly/docs/cesdk/next/nuxtjs/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/next/nuxtjs/text/text-designs-a1b2c3/)
+- [Text Components](https://img.ly/docs/cesdk/next/nuxtjs/text/text-components-72ef8a/)
 - [Text Enumerations](https://img.ly/docs/cesdk/next/nuxtjs/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/nuxtjs/text/auto-size-5331b3/)
 - [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/next/nuxtjs/text/font-size-limits-dec4a0/)
@@ -603,6 +604,10 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [To PDF](https://img.ly/docs/cesdk/next/nuxtjs/conversion/to-pdf-eb937f/)
 
 #### [Improve Performance](https://img.ly/docs/cesdk/next/nuxtjs/performance-3c12eb/)
+
+#### [Reduce CE.SDK Size with Traits](https://img.ly/docs/cesdk/next/nuxtjs/reduce-sdk-size-2aed66/)
+
+- [Choose Image Formats](https://img.ly/docs/cesdk/next/nuxtjs/image-format-traits-5b3f9c/)
 
 
 ### [Plugins](https://img.ly/docs/cesdk/next/nuxtjs/plugins-693c48/)

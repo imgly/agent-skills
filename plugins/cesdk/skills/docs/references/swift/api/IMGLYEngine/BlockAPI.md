@@ -141,6 +141,8 @@ Waits until the canvas has drawn a block with all of its content. `id`
 
 ### BlockAPI.Worker
 
+> **Deprecated:** The export worker is an EngineActor. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
 typealias Worker = Engine
 ```
@@ -555,32 +557,88 @@ Changes selection from a group’s selected block to that group. Nothing happens
 
 ### export(_:mimeType:options:onPreExport:uriResolver:onProgress:isolation:)-30x4y
 
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
-func export(_ id: DesignBlockID, mimeType: MIMEType, options: ExportOptions = .init(), onPreExport: (@MainActor @Sendable (BlockAPI.Worker) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> Blob
+func export(_ id: DesignBlockID, mimeType: MIMEType, options: ExportOptions = .init(), onPreExport: (@MainActor @Sendable (Engine) async throws -> Void)?, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> Blob
 ```
 
-Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. `id`
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
 
 ### export(_:mimeType:options:onPreExport:uriResolver:onProgress:isolation:)-8vkmg
 
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
-func export(_ ids: [DesignBlockID], mimeType: MIMEType, options: ExportOptions = .init(), onPreExport: (@MainActor @Sendable (BlockAPI.Worker) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<Blob, any Error>
+func export(_ ids: [DesignBlockID], mimeType: MIMEType, options: ExportOptions = .init(), onPreExport: (@MainActor @Sendable (Engine) async throws -> Void)?, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<Blob, any Error>
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### export(_:mimeType:options:onPreExport:uriResolver:onProgress:onData:)
+
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
+```swift
+@MainActor func export(_ id: DesignBlockID, mimeType: MIMEType = .pdf, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (Engine) async throws -> Void, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, onData: @escaping @Sendable (Data) throws -> Void) async throws
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### export(_:mimeType:options:onPreExportWorker:uriResolver:onProgress:isolation:)-4uefb
+
+```swift
+func export(_ ids: [DesignBlockID], mimeType: MIMEType, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<Blob, any Error>
 ```
 
 Exports multiple design block elements as files of the given mime type. Performs an internal update to resolve the final layout for the blocks. `ids`
 
-### export(_:mimeType:options:onPreExport:uriResolver:onProgress:onData:)
+### export(_:mimeType:options:onPreExportWorker:uriResolver:onProgress:isolation:)-4wr4d
 
 ```swift
-@MainActor func export(_ id: DesignBlockID, mimeType: MIMEType = .pdf, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (BlockAPI.Worker) async throws -> Void = { _ in }, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, onData: @escaping @Sendable (Data) throws -> Void) async throws
+func export(_ id: DesignBlockID, mimeType: String, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> Blob
+```
+
+Exports a design block element as a file of the given mime type, including the types of registered image encoders ([`unstable_registerImageEncoder(_:encoder:)`](../editorapi/unstable_registerimageencoder(_:encoder:).md)). Performs an internal update to resolve the final layout for the blocks. `id`
+
+### export(_:mimeType:options:onPreExportWorker:uriResolver:onProgress:isolation:)-7rar8
+
+```swift
+func export(_ ids: [DesignBlockID], mimeType: String, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<Blob, any Error>
+```
+
+Exports multiple design block elements as files of the given mime type, including the types of registered image encoders ([`unstable_registerImageEncoder(_:encoder:)`](../editorapi/unstable_registerimageencoder(_:encoder:).md)). Performs an internal update to resolve the final layout for the blocks. `ids`
+
+### export(_:mimeType:options:onPreExportWorker:uriResolver:onProgress:isolation:)-8yn7w
+
+```swift
+func export(_ id: DesignBlockID, mimeType: MIMEType, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> Blob
+```
+
+Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. `id`
+
+### export(_:mimeType:options:onPreExportWorker:uriResolver:onProgress:onData:)
+
+```swift
+@MainActor func export(_ id: DesignBlockID, mimeType: MIMEType = .pdf, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil, onData: @escaping @Sendable (Data) throws -> Void) async throws
 ```
 
 Exports a design block as a PDF whose bytes are delivered incrementally in chunks instead of one final blob, so the document is never held in memory as a whole. Use this when the destination is not a plain file, for example when uploading the document while it is being encoded. To write to a file use the `export` overload that takes a URL. Performs an internal update to resolve the final layout for the blocks. `id`
 
 ### export(_:to:mimeType:options:onPreExport:uriResolver:onProgress:)
 
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
-@MainActor func export(_ id: DesignBlockID, to url: URL, mimeType: MIMEType = .pdf, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (BlockAPI.Worker) async throws -> Void = { _ in }, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil) async throws
+@MainActor func export(_ id: DesignBlockID, to url: URL, mimeType: MIMEType = .pdf, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (Engine) async throws -> Void, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil) async throws
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### export(_:to:mimeType:options:onPreExportWorker:uriResolver:onProgress:)
+
+```swift
+@MainActor func export(_ id: DesignBlockID, to url: URL, mimeType: MIMEType = .pdf, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, onProgress: (@MainActor @Sendable (Int, Int) -> Void)? = nil) async throws
 ```
 
 Exports a design block as a PDF, writing its bytes into a file as they are produced instead of building the whole document in memory first. Prefer this over `export` for large multi-page documents such as photo books and magazines: peak memory is bounded by the working set of a single page rather than by the size of the finished document. Performs an internal update to resolve the final layout for the blocks. `id`
@@ -635,48 +693,108 @@ Exports a small image of a block to show in your app. A preview does not count a
 
 ### exportVideo(_:mimeType:options:onPreExport:uriResolver:isolation:)-12eg0
 
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
-func exportVideo(_ ids: [DesignBlockID], mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (BlockAPI.Worker) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<VideoExport, any Error>
+func exportVideo(_ ids: [DesignBlockID], mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (Engine) async throws -> Void)?, uriResolver: (@Sendable (String) async throws -> URL)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<VideoExport, any Error>
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### exportVideo(_:mimeType:options:onPreExport:uriResolver:isolation:)-9w7zo
+
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
+```swift
+func exportVideo(_ id: DesignBlockID, mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (Engine) async throws -> Void)?, uriResolver: (@Sendable (String) async throws -> URL)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<VideoExport, any Error>
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### exportVideo(_:mimeType:options:onPreExportWorker:uriResolver:isolation:)-47tuc
+
+```swift
+func exportVideo(_ ids: [DesignBlockID], mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<VideoExport, any Error>
 ```
 
 Exports multiple design blocks as video files of the given mime type. `ids`
 
-### exportVideo(_:mimeType:options:onPreExport:uriResolver:isolation:)-9w7zo
+### exportVideo(_:mimeType:options:onPreExportWorker:uriResolver:isolation:)-9iu7s
 
 ```swift
-func exportVideo(_ id: DesignBlockID, mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (BlockAPI.Worker) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<VideoExport, any Error>
+func exportVideo(_ id: DesignBlockID, mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil, isolation _: isolated (any Actor)? = #isolation) async throws -> AsyncThrowingStream<VideoExport, any Error>
 ```
 
 Exports a design block as a video file of the given mime type. `id`
 
 ### exportVideoPublisher(_:mimeType:options:onPreExport:uriResolver:)-9raux
 
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
-@MainActor func exportVideoPublisher(_ ids: [DesignBlockID], mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (BlockAPI.Worker) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AnyPublisher<VideoExport, any Error>
+@MainActor func exportVideoPublisher(_ ids: [DesignBlockID], mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (Engine) async throws -> Void)?, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AnyPublisher<VideoExport, any Error>
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### exportVideoPublisher(_:mimeType:options:onPreExport:uriResolver:)-9s526
+
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
+```swift
+@MainActor func exportVideoPublisher(_ id: DesignBlockID, mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (Engine) async throws -> Void)?, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AnyPublisher<VideoExport, any Error>
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### exportVideoPublisher(_:mimeType:options:onPreExportWorker:uriResolver:)-182xr
+
+```swift
+@MainActor func exportVideoPublisher(_ ids: [DesignBlockID], mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AnyPublisher<VideoExport, any Error>
 ```
 
 Exports multiple design blocks as video files of the given mime type. `ids`
 
-### exportVideoPublisher(_:mimeType:options:onPreExport:uriResolver:)-9s526
+### exportVideoPublisher(_:mimeType:options:onPreExportWorker:uriResolver:)-6d5ox
 
 ```swift
-@MainActor func exportVideoPublisher(_ id: DesignBlockID, mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExport: (@MainActor @Sendable (BlockAPI.Worker) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AnyPublisher<VideoExport, any Error>
+@MainActor func exportVideoPublisher(_ id: DesignBlockID, mimeType: MIMEType = .mp4, options: VideoExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AnyPublisher<VideoExport, any Error>
 ```
 
 Exports a design block as a video file of the given mime type. `id`
 
 ### exportWithColorMask(_:mimeType:maskColorR:maskColorG:maskColorB:options:onPreExport:uriResolver:)-1yiln
 
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
 ```swift
-@MainActor func exportWithColorMask(_ ids: [DesignBlockID], mimeType: MIMEType, maskColorR: Float, maskColorG: Float, maskColorB: Float, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (BlockAPI.Worker) async throws -> Void = { _ in }, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AsyncThrowingStream<[Blob], any Error>
+@MainActor func exportWithColorMask(_ ids: [DesignBlockID], mimeType: MIMEType, maskColorR: Float, maskColorG: Float, maskColorB: Float, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (Engine) async throws -> Void, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AsyncThrowingStream<[Blob], any Error>
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### exportWithColorMask(_:mimeType:maskColorR:maskColorG:maskColorB:options:onPreExport:uriResolver:)-7fbiu
+
+> **Deprecated:** onPreExport renders on the main thread. Use onPreExportWorker, which gets an isolated EngineActor.
+
+```swift
+@MainActor func exportWithColorMask(_ id: DesignBlockID, mimeType: MIMEType, maskColorR: Float, maskColorG: Float, maskColorB: Float, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (Engine) async throws -> Void, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> [Blob]
+```
+
+The form of this export whose `onPreExport` gets a worker [`Engine`](../engine.md) on the main actor, so the export renders on the main thread. A call without `onPreExport` takes the form without it, which exports off the main thread.
+
+### exportWithColorMask(_:mimeType:maskColorR:maskColorG:maskColorB:options:onPreExportWorker:uriResolver:)-3fy7x
+
+```swift
+@MainActor func exportWithColorMask(_ ids: [DesignBlockID], mimeType: MIMEType, maskColorR: Float, maskColorG: Float, maskColorB: Float, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> AsyncThrowingStream<[Blob], any Error>
 ```
 
 Exports multiple design block elements as files of the given mime type with color masks. Performs an internal update to resolve the final layout for the blocks. `ids`
 
-### exportWithColorMask(_:mimeType:maskColorR:maskColorG:maskColorB:options:onPreExport:uriResolver:)-7fbiu
+### exportWithColorMask(_:mimeType:maskColorR:maskColorG:maskColorB:options:onPreExportWorker:uriResolver:)-6j9la
 
 ```swift
-@MainActor func exportWithColorMask(_ id: DesignBlockID, mimeType: MIMEType, maskColorR: Float, maskColorG: Float, maskColorB: Float, options: ExportOptions = .init(), onPreExport: @MainActor @Sendable (BlockAPI.Worker) async throws -> Void = { _ in }, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> [Blob]
+@MainActor func exportWithColorMask(_ id: DesignBlockID, mimeType: MIMEType, maskColorR: Float, maskColorG: Float, maskColorB: Float, options: ExportOptions = .init(), onPreExportWorker: (@Sendable (isolated EngineActor) async throws -> Void)? = nil, uriResolver: (@Sendable (String) async throws -> URL)? = nil) async throws -> [Blob]
 ```
 
 Exports a design block element as a file of the given mime type. The export of a page slice gives the part of its page inside the page slice, with the bleed of the page on all four sides. At a fold, that bleed shows the content of the page slice beside it. The export of a hidden page slice shows it and its content. Performs an internal update to resolve the final layout for the blocks. `id`
@@ -1850,10 +1968,10 @@ Get the text animators of a block, in the order they apply. `id`
 ### getTextArtwork(_:)
 
 ```swift
-func getTextArtwork(_ id: DesignBlockID) throws -> String?
+func getTextArtwork(_ id: DesignBlockID) throws -> TextArtwork?
 ```
 
-Returns the text block’s artwork definition as JSON, or `nil` if no artwork is set. `id`
+Gets the graphics and text baselines set on a text block, or `nil` if no artwork is set. `id`
 
 ### getTextAsHTML(_:in:)
 
@@ -2741,7 +2859,7 @@ Returns whether the block is visible on the canvas at the current playback time.
 @MainActor func joinVideos(partURLs: [URL], audioURL: URL? = nil, mimeType: MIMEType = .mp4, progress: (@Sendable (Int, Int) -> Void)? = nil) async throws -> Blob
 ```
 
-Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode. Export the ranges with [`exportVideo(_:mimeType:options:onPreExport:uriResolver:isolation:)`](./exportvideo(_:mimetype:options:onpreexport:uriresolver:isolation:)-9w7zo.md), for example in parallel engines, and the audio of the whole range once with [`exportAudio(_:mimeType:options:)`](./exportaudio(_:mimetype:options:)-7znli.md) as [`MIMEType.mp4Audio`](../mimetype/mp4audio.md). A part that a crash or a cancel stopped is exported again, and the finished parts are kept. A cancelled task cancels the join. `partURLs`
+Joins the MP4 files of adjacent time ranges of one video export into one MP4 file, without a new encode. Export the ranges with `exportVideo(_:mimeType:options:onPreExport:uriResolver:isolation:)`, for example in parallel engines, and the audio of the whole range once with [`exportAudio(_:mimeType:options:)`](./exportaudio(_:mimetype:options:)-7znli.md) as [`MIMEType.mp4Audio`](../mimetype/mp4audio.md). A part that a crash or a cancel stopped is exported again, and the finished parts are kept. A cancelled task cancels the join. `partURLs`
 
 ### linkTextBlocks(previous:block:)
 
@@ -2798,6 +2916,22 @@ func movePageSliceOutOfPage(_ pageSlice: DesignBlockID, index: Int, options: Mov
 ```
 
 Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when `convertSourceToPage` acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the `Block` mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the move takes the las…
+
+### onClickConfirmed
+
+```swift
+var onClickConfirmed: AsyncStream<BlockClick> { get }
+```
+
+Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Each event carries the block and the final click count: 1 for a confirmed single click or tap, 2 for a double click or tap, and so on. It counts as [`onClickedWithCount`](onclickedwithcount.md) does, but from 1 again when a click lands on another block. The event comes once no further click can continue the sequence: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag.
+
+### onClickConfirmedPublisher
+
+```swift
+var onClickConfirmedPublisher: AnyPublisher<BlockClick, Never> { get }
+```
+
+Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Each event carries the block and the final click count: 1 for a confirmed single click or tap, 2 for a double click or tap, and so on. It counts as [`onClickedWithCount`](onclickedwithcount.md) does, but from 1 again when a click lands on another block. The event comes once no further click can continue the sequence: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag.
 
 ### onClicked
 
@@ -4777,10 +4911,10 @@ func setTextAllowedTypefaces(_ id: DesignBlockID, typefaceNames: [String]) throw
 
 Sets the typefaces that a font change may give the text block. `setFont`, `setTypeface` and a bound typeface variable then throw for any other typeface. The current font stays as it is. `id`
 
-### setTextArtwork(_:definition:)
+### setTextArtwork(_:artwork:)
 
 ```swift
-func setTextArtwork(_ id: DesignBlockID, definition: String?) throws
+func setTextArtwork(_ id: DesignBlockID, artwork: TextArtwork?) throws
 ```
 
 Sets or clears artwork that renders and animates with a text block. `id`

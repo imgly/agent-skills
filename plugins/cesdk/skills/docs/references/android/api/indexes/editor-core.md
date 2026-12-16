@@ -1,6 +1,6 @@
 # ly.img:editor-core Android API Catalog
 
-Complete catalog of 277 generated API digests.
+Complete catalog of 281 generated API digests.
 
 - [AbstractButtonBuilder](<../editor-core/ly.img.editor.core.component/-abstract-button-builder.md>) — `ly.img.editor.core.component`
 - [AbstractCanvasMenuBuilder](<../editor-core/ly.img.editor.core.component/-abstract-canvas-menu-builder.md>) — `ly.img.editor.core.component`
@@ -116,6 +116,9 @@ Complete catalog of 277 generated API digests.
 - [EditorViewMode.Pages](<../editor-core/ly.img.editor.core.state/-editor-view-mode/-pages.md>) — `ly.img.editor.core.state`
 - [EditorViewMode.Preview](<../editor-core/ly.img.editor.core.state/-editor-view-mode/-preview.md>) — `ly.img.editor.core.state`
 - [EngineRenderTarget](<../editor-core/ly.img.editor.core.engine/-engine-render-target.md>) — `ly.img.editor.core.engine`
+- [ExportFormat](<../editor-core/ly.img.editor.core/-export-format.md>) — `ly.img.editor.core`
+- [ExportFormat.Companion](<../editor-core/ly.img.editor.core/-export-format/-companion.md>) — `ly.img.editor.core`
+- [ExportFormat.Kind](<../editor-core/ly.img.editor.core/-export-format/-kind.md>) — `ly.img.editor.core`
 - [ExtendedColorScheme](<../editor-core/ly.img.editor.core.theme/-extended-color-scheme.md>) — `ly.img.editor.core.theme`
 - [Fill](<../editor-core/ly.img.editor.core.component.data/-fill.md>) — `ly.img.editor.core.component.data`
 - [FillStrokeButtonBuilder](<../editor-core/ly.img.editor.core.component/-fill-stroke-button-builder.md>) — `ly.img.editor.core.component`
@@ -167,6 +170,7 @@ Complete catalog of 277 generated API digests.
 - [NoContentEditorComponentBuilder](<../editor-core/ly.img.editor.core.component/-no-content-editor-component-builder.md>) — `ly.img.editor.core.component`
 - [Nothing](<../editor-core/ly.img.editor.core.component.data/-nothing.md>) — `ly.img.editor.core.component.data`
 - [RadialGradientFill](<../editor-core/ly.img.editor.core.component.data/-radial-gradient-fill.md>) — `ly.img.editor.core.component.data`
+- [RegisteredImageGetContent](<../editor-core/ly.img.editor.core.library.data/-registered-image-get-content.md>) — `ly.img.editor.core.library.data`
 - [RememberLastScope](<../editor-core/ly.img.editor.core.compose/-remember-last-scope.md>) — `ly.img.editor.core.compose`
 - [ScopedDecoration](<../editor-core/ly.img.editor.core/-scoped-decoration.md>) — `ly.img.editor.core`
 - [ScopedProperty](<../editor-core/ly.img.editor.core/-scoped-property.md>) — `ly.img.editor.core`

@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 443 generated API digests.
+Complete catalog of 469 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AngleUnit](<../engine/ly.img.engine/-angle-unit.md>) — `ly.img.engine`
@@ -266,6 +266,19 @@ Complete catalog of 443 generated API digests.
 - [HorizontalBlockAlignment](<../engine/ly.img.engine/-horizontal-block-alignment.md>) — `ly.img.engine`
 - [HorizontalContentFillAlignment](<../engine/ly.img.engine/-horizontal-content-fill-alignment.md>) — `ly.img.engine`
 - [HorizontalTextAlignment \[deprecated\]](<../engine/ly.img.engine/-horizontal-text-alignment.md>) — `ly.img.engine`
+- [ImageCodec](<../engine/ly.img.engine/-image-codec.md>) — `ly.img.engine`
+- [ImageCodecDescriptor](<../engine/ly.img.engine/-image-codec-descriptor.md>) — `ly.img.engine`
+- [ImageCodecDetection](<../engine/ly.img.engine/-image-codec-detection.md>) — `ly.img.engine`
+- [ImageCodecException](<../engine/ly.img.engine/-image-codec-exception.md>) — `ly.img.engine`
+- [ImageCodecException.Kind](<../engine/ly.img.engine/-image-codec-exception/-kind.md>) — `ly.img.engine`
+- [ImageCodecHandle](<../engine/ly.img.engine/-image-codec-handle.md>) — `ly.img.engine`
+- [ImageEncoder](<../engine/ly.img.engine/-image-encoder.md>) — `ly.img.engine`
+- [ImageEncoderDescriptor](<../engine/ly.img.engine/-image-encoder-descriptor.md>) — `ly.img.engine`
+- [ImageEncoderException](<../engine/ly.img.engine/-image-encoder-exception.md>) — `ly.img.engine`
+- [ImageEncoderException.Kind](<../engine/ly.img.engine/-image-encoder-exception/-kind.md>) — `ly.img.engine`
+- [ImageEncoderHandle](<../engine/ly.img.engine/-image-encoder-handle.md>) — `ly.img.engine`
+- [ImageInfo](<../engine/ly.img.engine/-image-info.md>) — `ly.img.engine`
+- [ImageSourceInfo](<../engine/ly.img.engine/-image-source-info.md>) — `ly.img.engine`
 - [InteractionKind](<../engine/ly.img.engine/-interaction-kind.md>) — `ly.img.engine`
 - [InteractionModifiers](<../engine/ly.img.engine/-interaction-modifiers.md>) — `ly.img.engine`
 - [InteractionTarget](<../engine/ly.img.engine/-interaction-target.md>) — `ly.img.engine`
@@ -287,6 +300,7 @@ Complete catalog of 443 generated API digests.
 - [LicenseState](<../engine/ly.img.engine/-license-state.md>) — `ly.img.engine`
 - [LicenseValidationException](<../engine/ly.img.engine/-license-validation-exception.md>) — `ly.img.engine`
 - [ListStyle](<../engine/ly.img.engine/-list-style.md>) — `ly.img.engine`
+- [MagicPattern](<../engine/ly.img.engine/-magic-pattern.md>) — `ly.img.engine`
 - [MaskType](<../engine/ly.img.engine/-mask-type.md>) — `ly.img.engine`
 - [MaskType.Companion](<../engine/ly.img.engine/-mask-type/-companion.md>) — `ly.img.engine`
 - [MaskType.Mask](<../engine/ly.img.engine/-mask-type/-mask.md>) — `ly.img.engine`
@@ -313,6 +327,7 @@ Complete catalog of 443 generated API digests.
 - [OutputProfileMode](<../engine/ly.img.engine/-output-profile-mode.md>) — `ly.img.engine`
 - [PathVertex](<../engine/ly.img.engine/-path-vertex.md>) — `ly.img.engine`
 - [PdfXConformance](<../engine/ly.img.engine/-pdf-x-conformance.md>) — `ly.img.engine`
+- [PixelFormat](<../engine/ly.img.engine/-pixel-format.md>) — `ly.img.engine`
 - [PointerType](<../engine/ly.img.engine/-pointer-type.md>) — `ly.img.engine`
 - [PositionMode](<../engine/ly.img.engine/-position-mode.md>) — `ly.img.engine`
 - [PreparedBatch](<../engine/ly.img.engine/-prepared-batch.md>) — `ly.img.engine`
@@ -321,6 +336,7 @@ Complete catalog of 443 generated API digests.
 - [ProfileSlot](<../engine/ly.img.engine/-profile-slot.md>) — `ly.img.engine`
 - [PropertyType](<../engine/ly.img.engine/-property-type.md>) — `ly.img.engine`
 - [RGBAColor](<../engine/ly.img.engine/-r-g-b-a-color.md>) — `ly.img.engine`
+- [Raster](<../engine/ly.img.engine/-raster.md>) — `ly.img.engine`
 - [ResolvedMovementConstraint](<../engine/ly.img.engine/-resolved-movement-constraint.md>) — `ly.img.engine`
 - [ResolvedUpscaleConstraint](<../engine/ly.img.engine/-resolved-upscale-constraint.md>) — `ly.img.engine`
 - [RunningSandbox](<../engine/ly.img.engine/-running-sandbox.md>) — `ly.img.engine`
@@ -374,6 +390,16 @@ Complete catalog of 443 generated API digests.
 - [TextAnimatorType](<../engine/ly.img.engine/-text-animator-type.md>) — `ly.img.engine`
 - [TextAnimatorType.Companion](<../engine/ly.img.engine/-text-animator-type/-companion.md>) — `ly.img.engine`
 - [TextAnimatorType.TextAnimator](<../engine/ly.img.engine/-text-animator-type/-text-animator.md>) — `ly.img.engine`
+- [TextArtwork](<../engine/ly.img.engine/-text-artwork.md>) — `ly.img.engine`
+- [TextArtworkPiece](<../engine/ly.img.engine/-text-artwork-piece.md>) — `ly.img.engine`
+- [TextArtworkPiece.Bounds](<../engine/ly.img.engine/-text-artwork-piece/-bounds.md>) — `ly.img.engine`
+- [TextArtworkPiece.Fit](<../engine/ly.img.engine/-text-artwork-piece/-fit.md>) — `ly.img.engine`
+- [TextArtworkPiece.Insets](<../engine/ly.img.engine/-text-artwork-piece/-insets.md>) — `ly.img.engine`
+- [TextArtworkPiece.Slices](<../engine/ly.img.engine/-text-artwork-piece/-slices.md>) — `ly.img.engine`
+- [TextArtworkPiece.Source](<../engine/ly.img.engine/-text-artwork-piece/-source.md>) — `ly.img.engine`
+- [TextArtworkPiece.Source.Svg](<../engine/ly.img.engine/-text-artwork-piece/-source/-svg.md>) — `ly.img.engine`
+- [TextArtworkPiece.Source.Uri](<../engine/ly.img.engine/-text-artwork-piece/-source/-uri.md>) — `ly.img.engine`
+- [TextArtworkRow](<../engine/ly.img.engine/-text-artwork-row.md>) — `ly.img.engine`
 - [TextCase](<../engine/ly.img.engine/-text-case.md>) — `ly.img.engine`
 - [TextDecorationConfig](<../engine/ly.img.engine/-text-decoration-config.md>) — `ly.img.engine`
 - [TextDecorationLine](<../engine/ly.img.engine/-text-decoration-line.md>) — `ly.img.engine`

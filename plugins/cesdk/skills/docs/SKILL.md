@@ -9,7 +9,7 @@ argument-hint: "[search-topic]"
 
 ## Version Notice
 
-> CE.SDK `1.89.0-rc.0` · generated `2026-12-11` · plugin `imgly-sdk`
+> CE.SDK `1.89.0-rc.1` · generated `2026-12-16` · plugin `imgly-sdk`
 > · canonical update source `imgly/agent-skills`.
 >
 > If this bundle is over six weeks old, or the user asks about updates, follow

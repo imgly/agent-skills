@@ -238,6 +238,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Text Styling](https://img.ly/docs/cesdk/next/node/text/styling-269c48/)
 - [Linked Text Blocks](https://img.ly/docs/cesdk/next/node/text/linked-text-blocks-7c1e94/)
 - [Text Designs](https://img.ly/docs/cesdk/next/node/text/text-designs-a1b2c3/)
+- [Text Components](https://img.ly/docs/cesdk/next/node/text/text-components-72ef8a/)
 - [Auto-Size](https://img.ly/docs/cesdk/next/node/text/auto-size-5331b3/)
 - [Text Effects](https://img.ly/docs/cesdk/next/node/text/effects-2dc9fc/)
 - [Emojis](https://img.ly/docs/cesdk/next/node/text/emojis-510651/)
@@ -382,6 +383,10 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [To PDF](https://img.ly/docs/cesdk/next/node/conversion/to-pdf-eb937f/)
 
 #### [Improve Performance](https://img.ly/docs/cesdk/next/node/performance-3c12eb/)
+
+#### [Reduce CE.SDK Size with Traits](https://img.ly/docs/cesdk/next/node/reduce-sdk-size-2aed66/)
+
+- [Choose Image Formats](https://img.ly/docs/cesdk/next/node/image-format-traits-5b3f9c/)
 
 
 ### [Plugins](https://img.ly/docs/cesdk/next/node/plugins-693c48/)
