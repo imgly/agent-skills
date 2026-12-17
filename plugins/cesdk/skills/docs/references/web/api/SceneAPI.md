@@ -346,6 +346,8 @@ saveToArchive(options?: SaveToArchiveOptions): Promise<Blob>
     - format: Compression format (None or Zstd). Defaults to Zstd.
     - level: Compression level (Fastest, Default, or Best). Defaults to Default.
     Bundled media is always stored uncompressed, because it already is in compressed formats.
+  - additionalFiles: Files to add, each a `{ path, data }` with a `Uint8Array`, such as a cover image.
+    Each path starts with `previews/`, and each file is stored uncompressed. A load skips these files.
 
 **Returns:** A promise that resolves with a Blob on success or an error on failure.
 

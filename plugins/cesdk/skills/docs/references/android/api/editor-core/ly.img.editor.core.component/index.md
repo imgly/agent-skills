@@ -691,7 +691,12 @@ A composable helper function that creates and remembers an Button that changes s
 fun NavigationBar.Button.rememberExport(builder: NavigationBar.ButtonBuilder.() -> Unit = {}): Button<NavigationBar.ItemScope>
 ```
 
-A composable helper function that creates and remembers an Button that starts export via EditorEvent.Export. Note that builder lambda runs only once, therefore you should not have builder property reassignments based on conditions. Check ly.img.editor.core.configuration.EditorConfiguration.Companion.remember for more details on this pattern.
+```kotlin
+@Composable
+fun NavigationBar.Button.rememberExport(showsFormats: Boolean, builder: NavigationBar.ButtonBuilder.() -> Unit = {}): Button<NavigationBar.ItemScope>
+```
+
+A composable helper function that creates and remembers an Button that starts export via EditorEvent.Export. While the editor's onExport exports the chosen format, marked with ly.img.editor.core.exportsChosenFormat as the starter kits do, the button first opens the list of the formats that it exports, the ly.img.editor.core.availableExportFormats of its kind: for an image onExport PNG, JPEG, WebP, PDF and the formats of the registered image encoders, such as TIFF from the image_tiff_encode trait; for a video onExport the MP4 and WebM formats that this device encodes. An entry starts the export via EditorEvent.Export.Start with its format, and onExport reads it from ly.img.editor.core.state.…
 
 ### rememberFillStroke
 

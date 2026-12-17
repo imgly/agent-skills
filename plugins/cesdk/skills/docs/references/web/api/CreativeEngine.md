@@ -1,10 +1,12 @@
 # CreativeEngine
 
-## Engine Management
+## Plugin Management
 
 ### addPlugin()
 
 Add and initialize a plugin to the engine.
+The engine tracks the plugin only when its `initialize` succeeds. A plugin with the same name as an
+added one is added too.
 
 ```typescript
 addPlugin(plugin: EnginePlugin): Promise<void>
@@ -13,72 +15,33 @@ addPlugin(plugin: EnginePlugin): Promise<void>
 **Parameters:**
 - `plugin` - The plugin to add and initialize.
 
-### setWheelEventTarget()
+### removePlugin()
 
-Install the mousewheel event handler for the CreativeEngine on a different element than the canvas.
-This can be useful if you are rendering HTML elements on top of the canvas
-and want to scroll the canvas when the mouse is over those elements.
+Remove a plugin and wait for its `dispose`.
+When several added plugins have the name, the engine removes the last one added. The plugin is removed
+even when its `dispose` throws.
 
 ```typescript
-setWheelEventTarget(target: HTMLElement): () => void
+removePlugin(name: string): Promise<boolean>
 ```
 
 **Parameters:**
-- `target` - The HTML element to attach the wheel event handler to.
+- `name` - The name of the plugin to remove.
 
-**Returns:** A function that removes the event handler from the target and adds it back to the canvas.
+**Returns:** A promise that resolves to `true` when a plugin with the name was found.
 
-### element()
+### getPlugins()
 
-Access the canvas element used by the CreativeEngine.
-It is `undefined` when `init` got a `canvas`, and in a Web Worker, where the engine draws into an
-`OffscreenCanvas` because a worker has no DOM.
+List the added plugins, in the order they were added.
 
 ```typescript
-get element(): HTMLCreativeEngineCanvasElement | undefined
+getPlugins(): ReadonlyArray<{
+        name: string;
+        version: string;
+    }>
 ```
 
-**Returns:** The element value.
-
-### dispose()
-
-Dispose the engine and clean up all resources.
-A call that still waits on the engine, such as a load or an export, rejects with an
-`EngineError` of code `ASYNC.OPERATION_CANCELLED`. A video or audio export that is still
-rendering stops.
-
-```typescript
-dispose(): void
-```
-
-### init<C extends Partial<Configuration>>()
-
-Initialize a CreativeEngine with an optional configuration.
-
-```typescript
-init<C extends Partial<Configuration>>(config?: C): Promise<CreativeEngine & (C extends {
-        readonly canvas: any;
-    } ? {
-        readonly element: undefined;
-    } : {
-        readonly element: HTMLCreativeEngineCanvasElement;
-    })>
-```
-
-**Parameters:**
-- `config` - Optional configuration object for engine initialization.
-
-**Returns:** A promise that resolves to an engine instance.
-
-### getBaseURL()
-
-Returns the configured base URL for the engine's assets.
-
-```typescript
-getBaseURL(): string
-```
-
-**Returns:** The absolute base URL configured for this engine instance.
+**Returns:** The name and version of each added plugin.
 
 ## Experimental Features
 
@@ -111,6 +74,99 @@ unstable_setExportInactivityTimeout(timeout: number): void
 
 **Parameters:**
 - `timeout` - Timeout in milliseconds (default: 10 000)
+
+## Engine Management
+
+### setWheelEventTarget()
+
+Install the mousewheel event handler for the CreativeEngine on a different element than the canvas.
+This can be useful if you are rendering HTML elements on top of the canvas
+and want to scroll the canvas when the mouse is over those elements.
+
+```typescript
+setWheelEventTarget(target: HTMLElement): () => void
+```
+
+**Parameters:**
+- `target` - The HTML element to attach the wheel event handler to.
+
+**Returns:** A function that removes the event handler from the target and adds it back to the canvas.
+
+### element()
+
+Access the canvas element used by the CreativeEngine.
+It is `undefined` when `init` got a `canvas`, and in a Web Worker, where the engine draws into an
+`OffscreenCanvas` because a worker has no DOM.
+
+```typescript
+get element(): HTMLCreativeEngineCanvasElement | undefined
+```
+
+**Returns:** The element value.
+
+### dispose()
+
+Dispose the engine and clean up all resources.
+First calls the `dispose` of each added plugin, newest first, without waiting for a returned promise.
+A call that still waits on the engine, such as a load or an export, rejects with an
+`EngineError` of code `ASYNC.OPERATION_CANCELLED`. A video or audio export that is still
+rendering stops.
+
+```typescript
+dispose(): void
+```
+
+### onFatalError()
+
+Subscribe to the fatal error of this engine.
+A fatal error is one that the engine cannot recover from, such as a failed internal check, running out of memory
+or a crash of the WebAssembly module. The engine then stops: it renders and updates no more, every call that
+waits for it rejects, and every later call throws. All of them use the error that the listener gets, an
+`EngineError` with the code `BINDING.ENGINE_FATAL`. The engine also logs it once, through its logger.
+The listener runs once, in a microtask after the error. A listener that subscribes after the error gets it too.
+Use it to show an error screen, then dispose the engine and create a new one.
+A WebAssembly trap, such as an out-of-bounds access, reaches the listener only when it happens in an engine update.
+In any other call it throws a `RuntimeError` from that call. A stack overflow in the engine does not reach the
+listener, because it looks like one in a callback of your app. An export that runs in a worker has an engine of its
+own: when that one crashes, the export rejects with the error of the crash, and this engine keeps working.
+
+```typescript
+onFatalError(listener: (error: EngineError) => void): () => void
+```
+
+**Parameters:**
+- `listener` - Called once with the fatal error.
+
+**Returns:** A function that removes the listener.
+
+### init<C extends Partial<Configuration>>()
+
+Initialize a CreativeEngine with an optional configuration.
+
+```typescript
+init<C extends Partial<Configuration>>(config?: C): Promise<CreativeEngine & (C extends {
+        readonly canvas: any;
+    } ? {
+        readonly element: undefined;
+    } : {
+        readonly element: HTMLCreativeEngineCanvasElement;
+    })>
+```
+
+**Parameters:**
+- `config` - Optional configuration object for engine initialization.
+
+**Returns:** A promise that resolves to an engine instance.
+
+### getBaseURL()
+
+Returns the configured base URL for the engine's assets.
+
+```typescript
+getBaseURL(): string
+```
+
+**Returns:** The absolute base URL configured for this engine instance.
 
 ## Core APIs
 

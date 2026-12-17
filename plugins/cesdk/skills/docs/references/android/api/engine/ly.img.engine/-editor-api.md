@@ -13,10 +13,14 @@ interface EditorApi
 ### addUndoStep
 
 ```kotlin
+abstract fun addUndoStep(options: UndoStepOptions)
+```
+
+```kotlin
 abstract fun addUndoStep()
 ```
 
-Adds a new undo step to the stack. A call adds a step also when nothing changed since the last step. Undoing such an empty step changes nothing, so call it only after an undoable change. On a history with no steps yet, such as a new one, the first call records the starting point, not a step. The step is taken at the engine's next update (its next frame). Edits made after the call until then join it, and calls before that update share one step. To give two edits their own steps, let a frame pass between them. undo, redo and setActiveHistory take a pending step at once.
+Adds a new undo step to the stack. A call adds a step also when nothing changed since the last step. Undoing such an empty step changes nothing, so call it only after an undoable change. On a history with no steps yet, such as a new one, the first call records the starting point, not a step. The step is taken at the engine's next update (its next frame). Edits made after the call until then join it, and calls before that update share one step. To give two edits their own steps, let a frame pass between them. undo, redo and setActiveHistory take a pending step at once. A pending first step of a history is the exception: undo changes nothing until the next update.
 
 ### addVectorNode
 
@@ -112,6 +116,14 @@ Create a resizable buffer that can hold arbitrary data.
 abstract fun createHistory(): History
 ```
 
+### createImageThumbnail
+
+```kotlin
+abstract suspend fun createImageThumbnail(uri: Uri, maxEdge: Int): ByteBuffer
+```
+
+Renders a PNG thumbnail of the image at a URI. A codec image is decoded at the small size, with its orientation and color management applied.
+
 ### defaultUriResolver
 
 ```kotlin
@@ -159,6 +171,22 @@ abstract fun destroyHistory(history: History)
 ```
 
 Destroy the given history, returns an error if the handle doesn't refer to a history.
+
+### detectImageCodecFromBytes
+
+```kotlin
+abstract fun detectImageCodecFromBytes(bytes: ByteBuffer, mimeType: String = "", extension: String = ""): ImageCodecDetection?
+```
+
+Detects which decoder the engine would use for bytes, with the same routing as decoding. Calls no codec.
+
+### detectImageCodec
+
+```kotlin
+abstract suspend fun detectImageCodec(uri: Uri): ImageCodecDetection?
+```
+
+Detects which decoder the engine uses for the image at a URI, with the same routing as decoding: magic bytes, the declared MIME type, then the extension. Calls no codec. After a codec declined and the image moved to the next one, it answers the codec that decodes the image now.
 
 ### endUndoTransaction
 
@@ -280,6 +308,14 @@ abstract fun getBufferLength(uri: Uri): Int
 
 Get the length of a buffer.
 
+### getCapabilityState
+
+```kotlin
+abstract fun getCapabilityState(capability: String): String
+```
+
+Get where a capability of the platform stands: "unchecked" until something asks for it to be measured, "pending" while it is measured, then "supported" or "unsupported". The engine knows its codecs, such as "h264Encode" or "vp9Encode", when it starts.
+
 ### getEditMode
 
 ```kotlin
@@ -328,6 +364,14 @@ abstract fun getHyphenationLanguages(): List<String>
 
 Queries the languages that text hyphenation has a dictionary for. A text block whose text/hyphens is Auto hyphenates by the dictionary of its text/languageTag.
 
+### getImageInfo
+
+```kotlin
+abstract suspend fun getImageInfo(uri: Uri): ImageSourceInfo
+```
+
+Reads the size, orientation and page count of the image at a URI without decoding its pixels.
+
 ### getLicenseInfo
 
 ```kotlin
@@ -367,6 +411,22 @@ abstract fun getPointerType(): PointerType
 ```
 
 Query the pointer type that the semantic input calls act as.
+
+### getRegisteredImageCodecs
+
+```kotlin
+abstract fun getRegisteredImageCodecs(): List<ImageCodecDescriptor>
+```
+
+Lists the descriptors of all registered image codecs, in registration order.
+
+### getRegisteredImageEncoders
+
+```kotlin
+abstract fun getRegisteredImageEncoders(): List<ImageEncoderDescriptor>
+```
+
+Lists the descriptors of all registered image encoders, in registration order. The encoder traits the app packages are registered when the engine starts.
 
 ### getResourceData
 
@@ -682,11 +742,20 @@ abstract fun onCarouselPageChanged(): Flow<DesignBlock>
 
 Subscribe to current page changes when page carousel mode is enabled. Note: This is only triggered when page carousel mode is enabled (features/pageCarouselEnabled).
 
+### onHistoryChanged
+
+```kotlin
+abstract fun onHistoryChanged(): Flow<HistoryEvent>
+```
+
+Subscribe to what changes in the undo/redo history. The flow emits once for each event, in the order the events happened, at the end of the engine update. An undo and a redo in one update give two emissions. See HistoryEventType for the types. Read canUndo and canRedo for the state of the history. More types can come, so handle a type that you do not know with the else branch of a when.
+
 ### onHistoryUpdatedWithKind
 
 ```kotlin
 abstract fun onHistoryUpdatedWithKind(): Flow<HistoryUpdate>
 ```
+> **Deprecated:** Use onHistoryChanged instead. Replace with `onHistoryChanged()`.
 
 Subscribe to changes to the undo/redo history. Each emitted HistoryUpdate describes what kind of update happened so consumers can distinguish a real change to the active history's snapshots (e.g. an edit, undo, or redo) from a pure activation via setActiveHistory.
 
@@ -721,6 +790,30 @@ abstract fun redo()
 ```
 
 Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps. In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
+
+### registerImageCodec
+
+```kotlin
+abstract fun registerImageCodec(descriptor: ImageCodecDescriptor, codec: ImageCodec): ImageCodecHandle
+```
+
+Registers an image codec implemented in Kotlin. The engine routes an image to the codec when no built-in format matches and one of the codec's magic patterns, MIME types or extensions does. A codec you register comes before the codecs of the image format traits, so it takes over a format that a trait also decodes. If it rejects an image as unsupported, the next codec that matches tries it. Built-in formats (JPEG, PNG, WebP, GIF, BMP, APNG, SVG) always stay with the engine: a descriptor that lists the MIME type or extension of one other than BMP is rejected with IMAGE_CODEC.BUILT_IN_FORMAT. Registering a codec id again replaces the earlier codec.
+
+### registerImageEncoder
+
+```kotlin
+abstract fun registerImageEncoder(descriptor: ImageEncoderDescriptor, encoder: ImageEncoder): ImageEncoderHandle
+```
+
+Registers an image encoder implemented in Kotlin. An export to one of the encoder's MIME types reaches it when the engine does not encode the type itself. PNG, JPEG, WebP, TGA, raw pixels, PDF and SVG always stay with the engine. Thumbnails and source sets never use a registered encoder. When several encoders list a MIME type, the latest registration wins. Registering an encoder id again replaces the earlier encoder.
+
+### registerNativeImageCodecLibrary
+
+```kotlin
+abstract fun registerNativeImageCodecLibrary(path: String, symbol: String): ImageCodecHandle
+```
+
+Loads a native image codec from a shared library and registers it.
 
 ### releaseMemory
 
@@ -1145,6 +1238,22 @@ abstract fun undo()
 ```
 
 Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
+
+### unregisterImageCodec
+
+```kotlin
+abstract fun unregisterImageCodec(handle: ImageCodecHandle)
+```
+
+Unregisters an image codec. Images it decoded stay loaded.
+
+### unregisterImageEncoder
+
+```kotlin
+abstract fun unregisterImageEncoder(handle: ImageEncoderHandle)
+```
+
+Unregisters an image encoder. An export that it runs already still completes.
 
 ### updateGestureInteraction
 

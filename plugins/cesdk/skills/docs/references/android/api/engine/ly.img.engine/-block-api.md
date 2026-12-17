@@ -68,6 +68,10 @@ abstract fun adjustCropToFillFrame(block: DesignBlock, minScaleRatio: Float)
 ```
 
 ```kotlin
+abstract fun adjustCropToFillFrame(block: DesignBlock, options: AdjustCropToFillFrameOptions)
+```
+
+```kotlin
 abstract fun adjustCropToFillFrame(blocks: List<DesignBlock>, minScaleRatio: Float)
 ```
 
@@ -546,6 +550,10 @@ abstract suspend fun export(block: DesignBlock, output: OutputStream, mimeType: 
 
 ```kotlin
 abstract fun export(block: DesignBlock, options: ExportOptions? = null, progressCallback: ((ExportPdfProgress) -> Unit)? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): Flow<ByteBuffer>
+```
+
+```kotlin
+abstract suspend fun export(block: DesignBlock, mimeType: String, options: ExportOptions? = null, onPreExport: suspend Engine.() -> Unit = {}, uriResolver: (suspend (Uri) -> Uri)? = null): ByteBuffer
 ```
 
 ```kotlin
@@ -1259,6 +1267,14 @@ abstract fun getHeight(block: DesignBlock): Float
 ```
 
 Query a block's height.
+
+### getImageFillColorProfile
+
+```kotlin
+abstract fun getImageFillColorProfile(fill: DesignBlock): ImageColorProfile?
+```
+
+Reads the ICC profile of the fill's image. The profile of an imported image definition comes first. A definition without a profile returns null, because it replaces the profile that the file embeds. Otherwise the profile is the one that the original JPEG, PNG or WebP file embeds. A fill with a source set reads its largest source. Pass its data to SceneApi.setDocumentColorProfileFromData with ProfileRole.OUTPUT to export in this profile. The image must be loaded. This method starts no download, so call forceLoadResources first. A PNG, JPEG or WebP export reads the Output/RGB slot, and a Gray PNG or JPEG export the Output/Gray slot. A CMYK JPEG export reads the Output/CMYK slot. An export fai…
 
 ### getInAnimation
 
@@ -2396,7 +2412,7 @@ Query whether the block is muted due to engine constraints.
 abstract fun isGroupable(blocks: List<DesignBlock>): Boolean
 ```
 
-Confirms that a given set of blocks can be grouped together. A caption or a caption track cannot be grouped, because a caption plays from the caption track of its page.
+Confirms that a given set of blocks can be grouped together. A caption or a caption track cannot be grouped, because a caption plays from the caption track of its page. A camera cannot be grouped, because a scene finds its camera among its own children.
 
 ### isHovered
 
@@ -2661,7 +2677,7 @@ Moves a page slice and its content to a new page without page slices. The new pa
 abstract fun onClickConfirmed(): Flow<BlockClick>
 ```
 
-Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Note: BlockClick is emitted once for each sequence, at the end of the engine update in which no further click can continue it: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag. Its BlockClick.clickCount is 1 for a confirmed single tap, 2 for a double tap, and so on, as in onClickedWithCount. It replaces a combination of GestureDetector.onSingleTapConfirmed with onClicked.
+Subscribe to the end of each click or tap sequence on a block, so a double tap does not arrive as two single taps. Note: BlockClick is emitted once for each sequence, at the end of the engine update in which no further click can continue it: up to 500 ms after the last release, or at once when the next press is too far away or becomes a drag. Its BlockClick.clickCount is 1 for a confirmed single tap, 2 for a double tap, and so on, as in onClickedWithCount, but from 1 again when a tap lands on another block. It replaces a combination of GestureDetector.onSingleTapConfirmed with onClicked.
 
 ### onClickedWithCount
 
@@ -3726,7 +3742,7 @@ abstract fun setKind(block: DesignBlock, kind: String)
 abstract fun setKind(blocks: List<DesignBlock>, kind: String)
 ```
 
-Set the kind of the given block, fails if the block is invalid.
+Set the kind of the given block, fails if the block is invalid. On a block that is linked to other text blocks, the kind pageTitle fails with BLOCK.LINKED_TEXT_PAGE_TITLE.
 
 ### setLoopAnimation
 

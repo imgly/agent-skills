@@ -160,7 +160,7 @@ val handler: Handler
 var idlingEnabled: Boolean
 ```
 
-Set this flag as true if you want the Engine to become idle if it has no pending work. This is useful for UI testing, as Espresso expects UI thread to become idle before making any assertions (without this flag your UI tests will always be stuck as main thread is never idle due to the never ending Engine update calls). Default value is false. Note that the flag is experimental and might be changed/removed.
+By default, the Engine stops scheduling updates when it has no pending work. Set this flag to false to keep updates running while the engine is active. Disabling idling wakes an idle engine.
 
 ### isBound
 

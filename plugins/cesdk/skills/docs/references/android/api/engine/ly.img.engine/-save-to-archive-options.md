@@ -6,7 +6,7 @@
 Options for saving a scene to an archive.
 
 ```kotlin
-data class SaveToArchiveOptions(val compression: CompressionOptions? = null)
+data class SaveToArchiveOptions(val compression: CompressionOptions? = null, val additionalFiles: List<ArchiveFile> = emptyList())
 ```
 
 
@@ -15,7 +15,13 @@ data class SaveToArchiveOptions(val compression: CompressionOptions? = null)
 ### SaveToArchiveOptions
 
 ```kotlin
-constructor(compression: CompressionOptions? = null)
+constructor(compression: CompressionOptions? = null, additionalFiles: List<ArchiveFile> = emptyList())
+```
+
+### additionalFiles
+
+```kotlin
+val additionalFiles: List<ArchiveFile>
 ```
 
 ### compression

@@ -9,13 +9,21 @@ final class EditorAPI
 
 ## Members
 
+### addUndoStep(_:)
+
+```swift
+func addUndoStep(_ options: UndoStepOptions) throws
+```
+
+Adds a new undo step to the stack. `options`
+
 ### addUndoStep()
 
 ```swift
 func addUndoStep() throws
 ```
 
-Adds a new undo step to the stack. A call adds a step also when nothing changed since the last step. Undoing such an empty step changes nothing, so call it only after an undoable change. On a history with no steps yet, such as a new one, the first call records the starting point, not a step. The step is taken at the engine’s next update (its next frame). Edits made after the call until then join it, and calls before that update share one step. To give two edits their own steps, let a frame pass between them. `undo`, `redo` and `setActiveHistory` take a pending step at once.
+Adds an undo step with no name. Undo and redo of it leave the camera where it is.
 
 ### addVectorNode()
 
@@ -272,6 +280,14 @@ func getBufferLength(url: URL) throws -> NSNumber
 ```
 
 Get the length of a buffer. `url`
+
+### getCapabilityState(_:)
+
+```swift
+func getCapabilityState(_ capability: String) throws -> String
+```
+
+Get where a capability of the platform stands: `"unchecked"` until something asks for it to be measured, `"pending"` while it is measured, then `"supported"` or `"unsupported"`. The engine knows its codecs, such as `"h264Encode"` or `"vp9Encode"`, when it starts. `capability`
 
 ### getCursorRotation()
 
@@ -717,7 +733,25 @@ func loadColorProfiles(isolation _: isolated (any Actor)? = #isolation) async th
 
 Loads the color profiles used for managed color conversion and preview. Waits for every profile the document names, and for the effective Default/CMYK profile, including the configured or bundled fallback. Only the Default/CMYK result decides the outcome: a profile of another slot that fails to load is logged and does not fail the call. Configuration changes during loading are resolved before completion. Call again after later changes. Returns immediately when every profile the document names is already loaded. Task cancellation ends this wait; the profile keeps loading for color conversion.
 
+### onHistoryChanged
+
+```swift
+var onHistoryChanged: AsyncStream<HistoryEvent> { get }
+```
+
+Subscribe to what changes in the undo/redo history. The stream emits once for each event, in the order the events happened, at the end of the engine update. An undo and a redo in one update give two values. See `HistoryEventType` for the types. Read `canUndo()` and `canRedo()` for the state of the history. More types can come, so switch over `type` with `@unknown default`.
+
+### onHistoryChangedPublisher
+
+```swift
+var onHistoryChangedPublisher: AnyPublisher<HistoryEvent, Never> { get }
+```
+
+Subscribe to what changes in the undo/redo history. The publisher emits once for each event, in the order the events happened, at the end of the engine update. An undo and a redo in one update give two values. See `HistoryEventType` for the types. Read `canUndo()` and `canRedo()` for the state of the history. More types can come, so switch over `type` with `@unknown default`.
+
 ### onHistoryUpdatedWithKind
+
+> **Deprecated:** Use 'onHistoryChanged' instead.
 
 ```swift
 var onHistoryUpdatedWithKind: AsyncStream<HistoryUpdate> { get }
@@ -726,6 +760,8 @@ var onHistoryUpdatedWithKind: AsyncStream<HistoryUpdate> { get }
 Subscribe to changes to the undo/redo history. Each emitted [`HistoryUpdate`](../historyupdate.md) describes the kind of update so consumers can distinguish a change to the active history’s snapshots (e.g. an edit, undo, or redo) from a pure activation via [`setActiveHistory(_:)`](./setactivehistory(_:).md).
 
 ### onHistoryUpdatedWithKindPublisher
+
+> **Deprecated:** Use 'onHistoryChangedPublisher' instead.
 
 ```swift
 var onHistoryUpdatedWithKindPublisher: AnyPublisher<HistoryUpdate, Never> { get }
@@ -1293,6 +1329,54 @@ func undo() throws
 
 Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
 
+### unstable_createImageThumbnail(url:maxEdge:isolation:)
+
+```swift
+func unstable_createImageThumbnail(url: URL, maxEdge: Int, isolation _: isolated (any Actor)? = #isolation) async throws -> Data
+```
+
+Renders a PNG thumbnail of the image at a URL. A codec image is decoded at the small size, with its orientation and color management applied. `url`
+
+### unstable_detectImageCodec(data:mimeType:fileExtension:)
+
+```swift
+func unstable_detectImageCodec(data: Data, mimeType: String? = nil, fileExtension: String? = nil) throws -> ImageCodecDetection?
+```
+
+Detects which decoder the engine would use for bytes, with the same routing as decoding. Calls no codec. `data`
+
+### unstable_detectImageCodec(url:isolation:)
+
+```swift
+func unstable_detectImageCodec(url: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> ImageCodecDetection?
+```
+
+Detects which decoder the engine uses for the image at a URL, with the same routing as decoding: magic bytes, the declared MIME type, then the extension. Calls no codec. `url`
+
+### unstable_getImageInfo(url:isolation:)
+
+```swift
+func unstable_getImageInfo(url: URL, isolation _: isolated (any Actor)? = #isolation) async throws -> ImageSourceInfo
+```
+
+Reads the size, orientation and page count of the image at a URL without decoding its pixels. Works for the built-in formats and for registered image codecs. `url`
+
+### unstable_getRegisteredImageCodecs()
+
+```swift
+func unstable_getRegisteredImageCodecs() throws -> [ImageCodecDescriptor]
+```
+
+Lists the descriptors of all registered image codecs. The descriptors, in registration order.
+
+### unstable_getRegisteredImageEncoders()
+
+```swift
+func unstable_getRegisteredImageEncoders() throws -> [ImageEncoderDescriptor]
+```
+
+Lists the descriptors of all registered image encoders, including the default traits’. The descriptors, in registration order.
+
 ### unstable_isInteractionHappening()
 
 ```swift
@@ -1300,6 +1384,54 @@ func unstable_isInteractionHappening() throws -> Bool
 ```
 
 If an user interaction is happening, e.g., a resize edit with a drag handle or a touch gesture. true if an interaction is happening.
+
+### unstable_registerImageCodec(_:codec:)
+
+```swift
+func unstable_registerImageCodec(_ descriptor: ImageCodecDescriptor, codec: any ImageCodec) throws -> ImageCodecHandle
+```
+
+Registers an image codec, so the engine can load an image format it does not decode itself. `descriptor`
+
+### unstable_registerImageEncoder(_:encoder:)
+
+```swift
+func unstable_registerImageEncoder(_ descriptor: ImageEncoderDescriptor, encoder: any ImageEncoder) throws -> ImageEncoderHandle
+```
+
+Registers an image encoder, so `block.export(_:mimeType:)` with a MIME type string can write a format the engine does not encode itself. `descriptor`
+
+### unstable_registerNativeImageCodec(_:)
+
+```swift
+func unstable_registerNativeImageCodec(_ vtable: UnsafeRawPointer) throws -> ImageCodecHandle
+```
+
+Registers a native image codec through its C ABI vtable. `vtable`
+
+### unstable_registerNativeImageEncoder(_:)
+
+```swift
+func unstable_registerNativeImageEncoder(_ vtable: UnsafeRawPointer) throws -> ImageEncoderHandle
+```
+
+Registers a native image encoder through its C ABI vtable. `vtable`
+
+### unstable_unregisterImageCodec(_:)
+
+```swift
+func unstable_unregisterImageCodec(_ handle: ImageCodecHandle) throws
+```
+
+Unregisters an image codec. Images it decoded stay loaded. `handle`
+
+### unstable_unregisterImageEncoder(_:)
+
+```swift
+func unstable_unregisterImageEncoder(_ handle: ImageEncoderHandle) throws
+```
+
+Unregisters an image encoder. An export that it runs already still completes. `handle`
 
 ### updateGestureInteraction(at:scale:rotation:)
 

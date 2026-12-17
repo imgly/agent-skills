@@ -275,6 +275,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Size Limits](https://img.ly/docs/cesdk/dev/ios/export-save-publish/export/size-limits-6f0695/)
 - [Create Thumbnail](https://img.ly/docs/cesdk/dev/ios/export-save-publish/create-thumbnail-749be1/)
 - [Thumbnail Previews](https://img.ly/docs/cesdk/dev/ios/export-save-publish/thumbnail-previews-dcf031/)
+- [Archive Previews](https://img.ly/docs/cesdk/dev/ios/export-save-publish/archive-previews-a5c510/)
 - [For Printing](https://img.ly/docs/cesdk/dev/ios/export-save-publish/for-printing-bca896/)
 
 #### [Save](https://img.ly/docs/cesdk/dev/ios/export-save-publish/save-c8b124/)
@@ -354,6 +355,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Linked Text Blocks](https://img.ly/docs/cesdk/dev/ios/text/linked-text-blocks-7c1e94/)
 - [Text Warp](https://img.ly/docs/cesdk/dev/ios/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/dev/ios/text/text-designs-a1b2c3/)
+- [Text Components](https://img.ly/docs/cesdk/dev/ios/text/text-components-72ef8a/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/ios/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/dev/ios/text/auto-size-5331b3/)
 - [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/dev/ios/text/font-size-limits-dec4a0/)
@@ -511,6 +513,10 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Improve Performance](https://img.ly/docs/cesdk/dev/ios/performance-3c12eb/)
 
+#### [Reduce CE.SDK Size with Traits](https://img.ly/docs/cesdk/dev/ios/reduce-sdk-size-2aed66/)
+
+- [Choose Image Formats](https://img.ly/docs/cesdk/dev/ios/image-format-traits-5b3f9c/)
+
 #### [Prebuilt XCFramework](https://img.ly/docs/cesdk/dev/ios/create-prebuilt-xcframework-c67971/)
 
 
@@ -606,5 +612,6 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 ## Pages Outside the Navigation
 
 - [Batch Engine Calls](https://img.ly/docs/cesdk/dev/ios/concepts/batch-69bc33/)
+- [Threading](https://img.ly/docs/cesdk/dev/ios/concepts/threading-290521/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/dev/ios/equal-distance-snapping-e9d15a/)
 - [Resume a Video Export](https://img.ly/docs/cesdk/dev/ios/export-save-publish/export/resume-video-export-03a8e8/)

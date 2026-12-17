@@ -27,6 +27,14 @@ let context: AssetContext
 
 Context how an asset was added or shall be used in the future. This is added to all assets coming from the engine.
 
+### creates
+
+```swift
+let creates: AssetBlockToCreate?
+```
+
+The block that the engine’s default apply creates from this asset. `findAssets` and `fetchAsset` set it on each result. It is `nil` when the source applies its assets itself, when the asset names nothing that it creates, and when only the file behind its URI can tell. Output only: applying an asset ignores it.
+
 ### credits
 
 ```swift
@@ -35,10 +43,10 @@ let credits: AssetCredits?
 
 Credits for the artist of the asset.
 
-### init(id:locale:label:tags:active:meta:payload:context:groups:credits:license:utm:)
+### init(id:locale:label:tags:active:meta:payload:context:groups:credits:license:utm:creates:)
 
 ```swift
-init(id: String, locale: Locale? = nil, label: String? = nil, tags: [String]? = nil, active: Bool = false, meta: [String : String]? = nil, payload: AssetPayload? = nil, context: AssetContext, groups: Groups? = nil, credits: AssetCredits? = nil, license: AssetLicense? = nil, utm: AssetUTM? = nil)
+init(id: String, locale: Locale? = nil, label: String? = nil, tags: [String]? = nil, active: Bool = false, meta: [String : String]? = nil, payload: AssetPayload? = nil, context: AssetContext, groups: Groups? = nil, credits: AssetCredits? = nil, license: AssetLicense? = nil, utm: AssetUTM? = nil, creates: AssetBlockToCreate? = nil)
 ```
 
 Initializes single asset result of a query from the engine. `id`

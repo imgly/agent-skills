@@ -483,7 +483,9 @@ forceLoadResources(ids: DesignBlockId[], options?: AbortOptions): Promise<void>
 **Returns:** A Promise that resolves once every resource has finished loading. It rejects when a
 resource fails to load, or when the file of an image fill cannot be decoded. Of a source set, the
 load checks the smallest raster entry or the largest SVG entry. It does not check a CMYK JPEG that
-has no color profile of its own. The state of each block then reports the result.
+has no color profile of its own. The state of each block then reports the result. An image that a
+registered image codec decodes has loaded once the codec read its header, so its block is then
+ready or in error, never pending.
 
 ### awaitDrawn()
 
@@ -939,6 +941,39 @@ unstable_setImportedImageDefinition(id: DesignBlockId, definition: ImportedImage
 **Parameters:**
 - `id` - The image fill.
 - `definition` - The color definition of the fill's current image.
+
+### getImageFillColorProfile()
+
+Reads the ICC profile of the fill's image.
+The profile of an imported image definition comes first. A definition without a profile returns
+`null`, because it replaces the profile that the file embeds. Otherwise the profile is the one
+that the original JPEG, PNG or WebP file embeds. A fill with a source set reads its largest source.
+The image must be loaded. This method starts no download, so await
+`engine.block.forceLoadResources()` first.
+A PNG, JPEG or WebP export reads the Output/RGB slot, and a Gray PNG or JPEG export the
+Output/Gray slot. A CMYK JPEG export reads the Output/CMYK slot. An export fails with
+`COLOR.OUTPUT_PROFILE_NOT_CONVERTIBLE` for a profile that cannot be an export target, such as
+that of some scanners. A scene that loads without the bytes of an imported profile can drop it,
+and this method then returns `null`.
+```javascript
+const profile = engine.block.getImageFillColorProfile(fill);
+if (profile?.space === 'RGB') {
+  engine.scene.setDocumentColorProfileFromData(
+    { role: 'Output', space: 'RGB' },
+    profile.data
+  );
+}
+```
+
+```typescript
+getImageFillColorProfile(id: DesignBlockId): ImageColorProfile | null
+```
+
+**Parameters:**
+- `id` - The image fill.
+
+**Returns:** The profile, or `null` when the image has no RGB, CMYK or Gray profile of its own or its
+profile is malformed.
 
 ### unstable_getImportedImageDefinition()
 
@@ -2074,6 +2109,7 @@ Sets the kind of a given block, a custom string for categorization of blocks.
 ```javascript
 engine.block.setKind(text, 'title');
 ```
+On a block that is linked to other text blocks, the kind `pageTitle` fails with `BLOCK.LINKED_TEXT_PAGE_TITLE`.
 
 ```typescript
 setKind(id: DesignBlockId, kind: string): void
@@ -2248,10 +2284,10 @@ Subscribe to the end of each click or tap sequence on a block, so a double
 tap does not arrive as two single taps.
 The callback runs once for each sequence, with the block and the final
 click count: 1 for a confirmed single click or tap, 2 for a double click or
-tap, and so on. The count is the one of `onClickedWithCount`. The call
-comes once no further click can continue the sequence: up to 500 ms after
-the last release, or at once when the next press is too far away or
-becomes a drag.
+tap, and so on. It counts as `onClickedWithCount` does, but from 1 again
+when a click lands on another block. The call comes once no further click
+can continue the sequence: up to 500 ms after the last release, or at once
+when the next press is too far away or becomes a drag.
 ```javascript
 const unsubscribe = engine.block.onClickConfirmed((id, clickCount) => {
   if (clickCount === 1) engine.block.select(id);
@@ -2298,7 +2334,8 @@ Checks if a set of blocks can be grouped.
 A scene block, a page or a page slice cannot be grouped, and neither can a block together
 with a group it sits inside, which would make that group a child of itself.
 A caption or a caption track cannot be grouped either, because a caption plays from the
-caption track of its page.
+caption track of its page. A camera cannot be grouped, because a scene finds its camera
+among its own children.
 Blocks that already belong to a group can be grouped again, which is how a
 group inside a group is made.
 ```javascript
@@ -4578,7 +4615,7 @@ A page without page slices takes the size, as for `resizeContentAware`.
 A width or height that is left out, or `null`, keeps the value of each page slice. So the page slices of a row
 keep different widths, and those of a column different heights. With both left out, nothing changes.
 Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a
-side left out, each of them scales its content by its own factor.
+side left out, each of them scales its content by its own factor, also when their new sizes are equal.
 A hidden page slice takes the size too, and keeps its room in the page.
 A page slice returns an error, because its page sets its size. A block that is not a page returns an error.
 A page with page slices and its page slices change their size together. So the call fails while one of them has
@@ -4685,6 +4722,8 @@ setPosition(id: DesignBlockId, x: number, y: number, options?: {
 
 Adds an image to the current page. The image will be automatically loaded
 and sized appropriately. In Video mode, timeline and animation options can be applied.
+Without `size`, the image is sized by the browser, or by the engine for formats that a registered
+image codec decodes.
 
 ```typescript
 addImage(url: string, options?: AddImageOptions): Promise<DesignBlockId>
@@ -5820,17 +5859,21 @@ getCropTranslationY(id: DesignBlockId): number
 Adjusts the crop position and scale of the given image block to fill its crop frame, while maintaining the position and size of the crop frame.
 On a page with a bleed, the content also covers the bleed, and the ratio includes the bleed.
 This needs the setting `page/imageFillCoversBleed`, which is on by default.
+With `keepScale`, the image only moves, as little as it takes to cover the frame. An image
+smaller than its frame keeps its size and stays inside the frame, so a gap remains. With
+`keepScale` in crop mode, an animated crop is adjusted at the playhead.
 ```javascript
 const adjustedScaleRatio = engine.block.adjustCropToFillFrame(image, 1.0);
+engine.block.adjustCropToFillFrame(image, { keepScale: true });
 ```
 
 ```typescript
-adjustCropToFillFrame(id: DesignBlockId, minScaleRatio: number): number
+adjustCropToFillFrame(id: DesignBlockId, options?: number | AdjustCropToFillFrameOptions): number
 ```
 
 **Parameters:**
 - `id` - The block whose crop should be adjusted.
-- `minScaleRatio` - The minimal crop scale ratio to use.
+- `options` - The minimal crop scale ratio to use, or an options object. Without it, the minimal scale ratio is 1.
 
 **Returns:** The adjusted scale ratio.
 
@@ -8657,6 +8700,23 @@ getTextArtwork(id: DesignBlockId): TextArtwork | null
 Sets the SVG path that the text baseline follows.
 Pass `null` to restore normal straight-line text layout.
 A path on a linked text block fails with `BLOCK.LINKED_TEXT_TEXT_ON_PATH`.
+A path sets the width and the height of the block, which keep the aspect ratio of the path. The block spans 7 font
+heights, and its letters get 1 font height of room on each side. This room turns and scales with the block. Turned
+in the same way, the font height counts as at most a quarter of the page width and of the page height. So very
+large letters can reach past the page. The block then shrinks to fit the page with that room. A block that would
+leave the page moves onto it, with its position keyframes. Only a block directly on the page, or in a track on the
+page that is not a caption track, moves. A block that follows a transform parent keeps its position. So does a
+block that `setPositionX` or `setPositionY` cannot move, or whose `layer/move` scope is off, also with
+`debug/enforceScopesInAPIs` off. The block keeps its position on an axis that its right or bottom edge places, or
+whose layout constraint is `Center`.
+Letters that do not fit on the path are not drawn. They show again with a smaller font size, a shorter text, a
+larger block, or no path.
+On a path, the automatic font size is at most a seventh of the longer side of the block. So the block of text with
+automatic font size spans 7 times the size that the text shows. The fit on the page can make it smaller. The path
+does not grow the text. Text that already follows a path keeps the longer side of its block. Long text still
+shrinks to fit the path, and `text/minAutomaticFontSize` still applies. A call with a path runs an internal update
+while a layout change is pending. It does so when the text has automatic font size, or a Percent position places
+the block.
 
 ```typescript
 setTextOnPath(id: DesignBlockId, svgPath: string | null): void

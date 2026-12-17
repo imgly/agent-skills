@@ -575,6 +575,12 @@ case bindingAssetSourceFetchUnsupported
 case bindingAssetSourceRemoveUnsupported
 ```
 
+### EngineErrorCode.bindingEngineFatal
+
+```swift
+case bindingEngineFatal
+```
+
 ### EngineErrorCode.bindingExportArgumentUnsupported
 
 ```swift
@@ -1893,6 +1899,12 @@ case blockLinkedTextBlockNotLast
 
 ```swift
 case blockLinkedTextNoNextBlock
+```
+
+### EngineErrorCode.blockLinkedTextPageTitle
+
+```swift
+case blockLinkedTextPageTitle
 ```
 
 ### EngineErrorCode.blockLinkedTextSelfLink
@@ -4433,10 +4445,22 @@ case editorCommandWrongArgCount
 case editorCropElementNotCroppable
 ```
 
+### EngineErrorCode.editorCropFrameHasNoArea
+
+```swift
+case editorCropFrameHasNoArea
+```
+
 ### EngineErrorCode.editorCropNoSelectedElement
 
 ```swift
 case editorCropNoSelectedElement
+```
+
+### EngineErrorCode.editorCropScaleInvalid
+
+```swift
+case editorCropScaleInvalid
 ```
 
 ### EngineErrorCode.editorCurrentPagesDuplicatePage
@@ -5351,6 +5375,12 @@ case encodeImageTgaOom
 case encodeImageTgaRequiresRgba32
 ```
 
+### EngineErrorCode.encodeImageTraitNotEnabled
+
+```swift
+case encodeImageTraitNotEnabled
+```
+
 ### EngineErrorCode.encodeImageUnknownMime
 
 ```swift
@@ -5831,6 +5861,78 @@ case fetchUriInvalid
 case fetchUrlParseFailed
 ```
 
+### EngineErrorCode.imageCodecBuiltInFormat
+
+```swift
+case imageCodecBuiltInFormat
+```
+
+### EngineErrorCode.imageCodecContractViolation
+
+```swift
+case imageCodecContractViolation
+```
+
+### EngineErrorCode.imageCodecCorrupt
+
+```swift
+case imageCodecCorrupt
+```
+
+### EngineErrorCode.imageCodecLibraryNotLoaded
+
+```swift
+case imageCodecLibraryNotLoaded
+```
+
+### EngineErrorCode.imageCodecMissing
+
+```swift
+case imageCodecMissing
+```
+
+### EngineErrorCode.imageCodecTooLarge
+
+```swift
+case imageCodecTooLarge
+```
+
+### EngineErrorCode.imageCodecTraitNotEnabled
+
+```swift
+case imageCodecTraitNotEnabled
+```
+
+### EngineErrorCode.imageCodecUnsupported
+
+```swift
+case imageCodecUnsupported
+```
+
+### EngineErrorCode.imageEncoderFailed
+
+```swift
+case imageEncoderFailed
+```
+
+### EngineErrorCode.imageEncoderInvalidOptions
+
+```swift
+case imageEncoderInvalidOptions
+```
+
+### EngineErrorCode.imageEncoderNotFound
+
+```swift
+case imageEncoderNotFound
+```
+
+### EngineErrorCode.imageEncoderUnsupportedPixelFormat
+
+```swift
+case imageEncoderUnsupportedPixelFormat
+```
+
 ### EngineErrorCode.licenseAlreadyUnlocked
 
 ```swift
@@ -6291,6 +6393,12 @@ case sceneArchiveEntryStagingFailed
 
 ```swift
 case sceneArchiveFetchFailed
+```
+
+### EngineErrorCode.sceneArchiveFilePathInvalid
+
+```swift
+case sceneArchiveFilePathInvalid
 ```
 
 ### EngineErrorCode.sceneArchiveInvalid

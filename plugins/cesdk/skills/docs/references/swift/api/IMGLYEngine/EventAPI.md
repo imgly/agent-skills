@@ -9,6 +9,14 @@ final class EventAPI
 
 ## Members
 
+### changesPublisher(_:)
+
+```swift
+func changesPublisher(_ filter: BlockChangeFilter = .init()) throws -> AnyPublisher<ChangeBatch, Never>
+```
+
+Subscribe to the property-level changes of each engine update. `filter`
+
 ### publisher(blocks:)
 
 ```swift
@@ -24,3 +32,11 @@ func subscribe(to blocks: [DesignBlockID]) -> AsyncStream<[BlockEvent]>
 ```
 
 Subscribe to block life-cycle events. `blocks`
+
+### subscribeChanges(_:)
+
+```swift
+func subscribeChanges(_ filter: BlockChangeFilter = .init()) throws -> AsyncStream<ChangeBatch>
+```
+
+Subscribe to the property-level changes of each engine update. `filter`

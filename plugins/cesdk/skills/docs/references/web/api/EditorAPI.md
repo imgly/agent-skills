@@ -108,23 +108,9 @@ onStateChanged(callback: () => void): (() => void)
 
 **Returns:** A method to unsubscribe from the event.
 
-### onHistoryUpdatedWithKind()
+### onHistoryUpdatedWithKind() *(deprecated)*
 
 Subscribe to undo/redo history changes.
-The callback receives a {@link HistoryUpdate} describing what kind of update happened so consumers can
-distinguish a real change to the active history's snapshots (e.g. an edit, undo, or redo) from a pure activation
-via `setActiveHistory`.
-```javascript
-const unsubscribe = engine.editor.onHistoryUpdatedWithKind((kind) => {
-  if (kind === 'Activated') {
-    // The active history was switched; no scene change happened on this event.
-    return;
-  }
-  const canUndo = engine.editor.canUndo();
-  const canRedo = engine.editor.canRedo();
-  console.log('History updated', { canUndo, canRedo });
-});
-```
 
 ```typescript
 onHistoryUpdatedWithKind(callback: (kind: HistoryUpdate) => void): (() => void)
@@ -132,6 +118,47 @@ onHistoryUpdatedWithKind(callback: (kind: HistoryUpdate) => void): (() => void)
 
 **Parameters:**
 - `callback` - Function called when the undo/redo history changes. The argument describes the kind of update.
+
+**Returns:** A method to unsubscribe from the event.
+
+### onHistoryChanged()
+
+Subscribe to what changes in the undo/redo history.
+The callback runs once for each event, in the order the events happened, at the end of the engine update. An undo
+and a redo in one update give two calls. The event has a `type`:
+- `Step`: a new undo step was recorded, by `addUndoStep` or an engine edit.
+- `Undo` and `Redo`: `undo` or `redo` stepped over one undo step.
+- `Activated`: `setActiveHistory` switched the active history, also when it set the history that was already
+  active.
+- `Changed`: any other change of `canUndo` or `canRedo`, such as an open or closed undo
+  transaction, `removeUndoStep`, or an undo or redo inside a text edit session.
+For `Step`, `Undo` and `Redo`, `stepName` is the name of the step. It is absent for the other types and for a
+step without a name. Treat it as an opaque key: engine edits use names such as `action.block.move`, and
+`addUndoStep({ name })` sets the name that the host gives.
+The event says what happened. Read `canUndo()` and `canRedo()` for the state of the history; both are reactive
+reads, so a UI that reads them updates without this event.
+More types can come, so handle a type that you do not know.
+```javascript
+const unsubscribe = engine.editor.onHistoryChanged(
+  ({ type, stepName }) => {
+    switch (type) {
+      case 'Undo':
+      case 'Redo':
+        console.log(type, stepName);
+        break;
+      default:
+        break;
+    }
+  }
+);
+```
+
+```typescript
+onHistoryChanged(callback: (event: HistoryEvent) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - Function called with each event of the history.
 
 **Returns:** A method to unsubscribe from the event.
 
@@ -258,6 +285,118 @@ unstable_isInteractionHappening(): boolean
 ```
 
 **Returns:** True if an interaction is happening.
+
+### unstable_registerImageCodec()
+
+Registers an image codec, so the engine can load an image format it does not decode itself.
+The engine uses the codec for an image when no built-in format (JPEG, PNG, WebP, GIF, BMP, APNG, SVG) matches and
+one of the codec's magic patterns, MIME types or extensions does. A codec you register comes before the codecs of
+the image format traits, so it takes over a format that a trait also decodes. If it rejects an image as
+unsupported, the next codec that matches tries it. A descriptor that lists the MIME type or extension of
+one other than BMP is rejected with `IMAGE_CODEC.BUILT_IN_FORMAT`. Registering a codec id again replaces the earlier codec.
+The codec's functions must move their work off the main thread, for example into a worker.
+
+```typescript
+unstable_registerImageCodec(descriptor: ImageCodecDescriptor, codec: HostImageCodec): ImageCodecHandle
+```
+
+**Parameters:**
+- `descriptor` - What the codec declares: id, version, MIME types, extensions, magic and pixel formats.
+- `codec` - The codec.
+
+**Returns:** A handle. Call `dispose()` on it to unregister the codec.
+
+### unstable_getRegisteredImageCodecs()
+
+Lists the descriptors of all registered image codecs.
+
+```typescript
+unstable_getRegisteredImageCodecs(): ImageCodecDescriptor[]
+```
+
+**Returns:** The descriptors, in registration order.
+
+### unstable_registerImageEncoder()
+
+Registers an image encoder, so `block.export` can write an image format the engine does not encode itself.
+An export whose `mimeType` is one of the encoder's MIME types, and that no built-in format (PNG, JPEG, WebP,
+TGA, SVG, PDF) handles, reaches the encoder with the page's unpremultiplied RGBA8 pixels and the export's
+`encoderOptions`. Registering a MIME type again replaces the earlier encoder for it until the later one is
+disposed. The encoder's function must move its work off the main thread, for example into a worker, and must
+copy `raster.pixels` before its first `await`.
+
+```typescript
+unstable_registerImageEncoder(descriptor: ImageEncoderDescriptor, encoder: HostImageEncoder): ImageEncoderHandle
+```
+
+**Parameters:**
+- `descriptor` - What the encoder declares: id, MIME types, file extension and options.
+- `encoder` - The encoder.
+
+**Returns:** A handle. Call `dispose()` on it to unregister the encoder.
+
+### unstable_getRegisteredImageEncoders()
+
+Lists the descriptors of all registered image encoders.
+
+```typescript
+unstable_getRegisteredImageEncoders(): ImageEncoderDescriptor[]
+```
+
+**Returns:** The descriptors, in registration order.
+
+### unstable_detectImageCodec()
+
+Detects which decoder the engine uses for an image, with the same routing as decoding: magic bytes, then the
+declared MIME type, then the file extension. Calls no codec.
+For a URI the engine loads the resource and also reads its declared type (an HTTP `Content-Type`, a `blob:`
+URL's `Blob.type`, a `data:` media type). After a codec declined an image and the next one took it, the result
+names the codec that decodes it now. For bytes, pass at least the first 4096 bytes and, when known, the file
+extension and MIME type: without them a format without magic bytes (TGA) is not detected.
+
+```typescript
+unstable_detectImageCodec(source: Uint8Array | string, options?: DetectImageCodecOptions): Promise<ImageCodecDetection | null>
+```
+
+**Parameters:**
+- `source` - The image URI, or its leading bytes.
+- `options` - For bytes: the `mimeType` the source declares and the file `extension`.
+
+**Returns:** The codec id and MIME type; `codecId` is `null` for a format the engine decodes itself (JPEG, PNG,
+WebP, GIF, BMP, APNG, SVG). `null` when no decoder takes the image.
+
+### unstable_getImageInfo()
+
+Reads the size, orientation and page count of an image without decoding its pixels. Works for the built-in
+formats and for registered image codecs.
+Width and height are as displayed: the EXIF orientation is applied, so orientations 5 to 8 swap them.
+
+```typescript
+unstable_getImageInfo(uri: string): Promise<ImageSourceInfo>
+```
+
+**Parameters:**
+- `uri` - The image URI. The resource is loaded if needed.
+
+**Returns:** The info. Rejects with `IMAGE_CODEC.UNSUPPORTED` when no decoder takes the image, with
+`IMAGE_CODEC.TRAIT_NOT_ENABLED` when only a trait that is off decodes it, with
+`FETCH.RESOURCE_FAILED` when it does not load, or with the codec's error.
+
+### unstable_createImageThumbnail()
+
+Renders a PNG thumbnail of an image with the engine, for formats the browser cannot display. A codec image is
+decoded at the small size, with its orientation and color management applied.
+
+```typescript
+unstable_createImageThumbnail(uri: string, maxEdge: number): Promise<Blob>
+```
+
+**Parameters:**
+- `uri` - The image URI. The resource is loaded if needed.
+- `maxEdge` - The longest side in pixels, clamped to 1-4096 and to the `maxImageSize` setting.
+A smaller image keeps its size.
+
+**Returns:** A PNG `Blob`. Rejects with the same errors as `unstable_getImageInfo`.
 
 ## Interaction
 
@@ -754,13 +893,24 @@ as a new one, the first call records the starting point, not a step. The step is
 engine's next update (its next frame). Edits made after the call until then join it, and calls
 before that update share one step. To give two edits their own steps, let a frame pass between
 them. `undo`, `redo` and `setActiveHistory` take a pending step at once.
+A pending first step of a history is the exception: `undo` changes nothing until the next `update`.
+The `name` is what undo and redo report for the step. The last name given before the step is taken wins.
+The empty string and `null` mean no name, and a step without one keeps the name of an engine edit made in the
+same update. An engine edit made after the call can replace the name. With `restoreView`, undoing or redoing this
+step also restores the camera (position and zoom level). Pass it on the step that records your edit; earlier steps
+need nothing. Once set, it stays for that step.
+Undo moves the camera to where it was before the step, and redo to where it was at the step.
 ```javascript
   engine.editor.addUndoStep();
+  engine.editor.addUndoStep({ name: 'my.edit', restoreView: true });
 ```
 
 ```typescript
-addUndoStep(): void
+addUndoStep(options?: UndoStepOptions): void
 ```
+
+**Parameters:**
+- `options` - The name of the step and whether undo and redo restore the camera view.
 
 ### beginUndoTransaction()
 
@@ -1156,11 +1306,12 @@ The given function must return an absolute path with a scheme. The input is allo
 to placeholders.
 
 ```typescript
-setURIResolverAsync(resolver?: AsyncURIResolver | null): void
+setURIResolverAsync(resolverOrModule?: AsyncURIResolver | URIResolverModule | null): void
 ```
 
 **Parameters:**
-- `resolver` - Custom async resolution function.
+- `resolverOrModule` - Custom async resolution function, or a `{ moduleUrl, exportName, config }` module reference.
+                  An export worker imports the module form itself, and calls a function back on this engine.
 
 ### defaultURIResolver()
 
@@ -1603,6 +1754,8 @@ getBufferLength(uri: string): number
 ### getFileFormats()
 
 Lists native image, audio and video formats available in this runtime.
+The MIME types of the registered image codecs, such as the image format
+traits, follow the native formats.
 Reflects current features, license and measured codec families. Starts no
 downloads or codec probes. Use `checkFileSupport` to inspect a concrete file.
 Host-provided editable document importers and fonts are outside this catalog.

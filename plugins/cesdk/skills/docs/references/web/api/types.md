@@ -16,7 +16,7 @@ Types: AbortOptions
 
 ## asset
 
-Types: Locale, Groups, SortingOrder, Source, AssetMetaData, AssetRGBColor, AssetCMYKColor, AssetGrayColor, AssetSpotColor, AssetColor, AssetFixedAspectRatio, AssetFreeAspectRatio, AssetContentAspectRatio, AssetFixedSize, AssetTransformPreset, AssetStringProperty, AssetNumberProperty, AssetBooleanProperty, AssetEnumProperty, AssetColorProperty, AssetProperty, AssetStylePresetAnimationProperties, AssetStylePresetTextAnimatorProperties, AssetStylePresetTextAnimator, AssetStylePresetAnimation, AssetStylePresetPropertyValue, AssetStylePresetProperties, AssetStylePresetScalableProperty, AssetStylePresetKeptProperty, AssetStylePreset, AssetPayload, Asset, AssetDefinition, AssetResult, CompleteAssetResult, AssetQueryData, AssetsQueryResult, AssetSource
+Types: Locale, Groups, SortingOrder, Source, AssetMetaData, AssetRGBColor, AssetCMYKColor, AssetGrayColor, AssetSpotColor, AssetColor, AssetFixedAspectRatio, AssetFreeAspectRatio, AssetContentAspectRatio, AssetFixedSize, AssetTransformPreset, AssetStringProperty, AssetNumberProperty, AssetBooleanProperty, AssetEnumProperty, AssetColorProperty, AssetProperty, AssetStylePresetAnimationProperties, AssetStylePresetTextAnimatorProperties, AssetStylePresetTextAnimator, AssetStylePresetAnimation, AssetStylePresetPropertyValue, AssetStylePresetProperties, AssetStylePresetScalableProperty, AssetStylePresetKeptProperty, AssetStylePreset, AssetPayload, Asset, AssetDefinition, AssetBlockToCreate, AssetResult, CompleteAssetResult, AssetQueryData, AssetsQueryResult, AssetSource
 
 ## audioTrackInfo
 
@@ -44,7 +44,7 @@ Types: CutoutOperation
 
 ## engine
 
-Types: Vector, PathVertex, KeyframePathVertex, KeyframeValue, KeyframeEasing, Keyframe, HistoryId, HistoryUpdate, NumberRange, Vec2, Vec3, Size2, Range, ClampArgs, ClampCameraCommandResult, SandboxState, SandboxLimits, SandboxPolicy, SandboxModuleBinding, SandboxHostSettleBinding, SandboxHandleBinding, EmscriptenClassHandle, UBQError, UBQResult, MouseButtonEvent, MouseMoveEvent, DragInputEvent, MouseWheelEvent, KeyboardKeyEvent, ZoomAutoFitAxis, SceneAutoLayoutDirection, MatteMode, BlockMatte, EngineTouchEvent, TouchRotateEvent, TouchPanEvent, TouchPinchEvent, TrackingMetadata, EditMode
+Types: Vector, PathVertex, KeyframePathVertex, KeyframeValue, KeyframeEasing, Keyframe, HistoryId, HistoryUpdate, HistoryEventType, HistoryEvent, NumberRange, Vec2, Vec3, Size2, Range, ClampArgs, ClampCameraCommandResult, SandboxState, SandboxLimits, SandboxPolicy, SandboxModuleBinding, SandboxHostSettleBinding, SandboxHandleBinding, EmscriptenClassHandle, UBQError, UBQResult, MouseButtonEvent, MouseMoveEvent, DragInputEvent, MouseWheelEvent, KeyboardKeyEvent, ZoomAutoFitAxis, SceneAutoLayoutDirection, MatteMode, BlockMatte, EngineTouchEvent, TouchRotateEvent, TouchPanEvent, TouchPinchEvent, TrackingMetadata, EditMode
 
 ## fontMetrics
 

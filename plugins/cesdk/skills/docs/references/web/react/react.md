@@ -107,6 +107,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 
 #### [Error Catalog](https://img.ly/docs/cesdk/dev/react/concepts/error-catalog-z3djzn/)
 
+#### [Fatal Engine Errors](https://img.ly/docs/cesdk/dev/react/concepts/fatal-errors-9e1343/)
+
 
 ### [Starter Kits](https://img.ly/docs/cesdk/dev/react/starterkits-kxg120/)
 
@@ -377,6 +379,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Size Limits](https://img.ly/docs/cesdk/dev/react/export-save-publish/export/size-limits-6f0695/)
 - [Create Thumbnail](https://img.ly/docs/cesdk/dev/react/export-save-publish/create-thumbnail-749be1/)
 - [Thumbnail Previews](https://img.ly/docs/cesdk/dev/react/export-save-publish/thumbnail-previews-dcf031/)
+- [Archive Previews](https://img.ly/docs/cesdk/dev/react/export-save-publish/archive-previews-a5c510/)
 - [For Printing](https://img.ly/docs/cesdk/dev/react/export-save-publish/for-printing-bca896/)
 
 #### [Save](https://img.ly/docs/cesdk/dev/react/export-save-publish/save-c8b124/)
@@ -447,6 +450,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Linked Text Blocks](https://img.ly/docs/cesdk/dev/react/text/linked-text-blocks-7c1e94/)
 - [Text Warp](https://img.ly/docs/cesdk/dev/react/text/text-warp-a7c4e9/)
 - [Text Designs](https://img.ly/docs/cesdk/dev/react/text/text-designs-a1b2c3/)
+- [Text Components](https://img.ly/docs/cesdk/dev/react/text/text-components-72ef8a/)
 - [Text Enumerations](https://img.ly/docs/cesdk/dev/react/text/enumerations-b5c1d2/)
 - [Auto-Size](https://img.ly/docs/cesdk/dev/react/text/auto-size-5331b3/)
 - [Font Size Limits and Allowed Typefaces](https://img.ly/docs/cesdk/dev/react/text/font-size-limits-dec4a0/)
@@ -603,6 +607,10 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [To PDF](https://img.ly/docs/cesdk/dev/react/conversion/to-pdf-eb937f/)
 
 #### [Improve Performance](https://img.ly/docs/cesdk/dev/react/performance-3c12eb/)
+
+#### [Reduce CE.SDK Size with Traits](https://img.ly/docs/cesdk/dev/react/reduce-sdk-size-2aed66/)
+
+- [Choose Image Formats](https://img.ly/docs/cesdk/dev/react/image-format-traits-5b3f9c/)
 
 
 ### [Plugins](https://img.ly/docs/cesdk/dev/react/plugins-693c48/)

@@ -9,7 +9,7 @@ this folder list them:
 
 - `angular.md` lists every page of https://img.ly/docs/cesdk/dev/angular/ with its title and link.
 
-The links point to the docs of CE.SDK `1.90.0-nightly.20261214`, the version of this bundle,
+The links point to the docs of CE.SDK `1.90.0-nightly.20261217`, the version of this bundle,
 under `https://img.ly/docs/cesdk/dev/`. The docs site keeps one copy per version, with the same
 page paths:
 
@@ -21,7 +21,7 @@ page paths:
 | Latest nightly | `https://img.ly/docs/cesdk/dev/` |
 
 1. **Check the version.** Read the CE.SDK version the project uses. If it is not
-   `1.90.0-nightly.20261214`, replace `https://img.ly/docs/cesdk/dev/` in each link with the root of that
+   `1.90.0-nightly.20261217`, replace `https://img.ly/docs/cesdk/dev/` in each link with the root of that
    version.
 2. **Read the index** in this folder and pick the pages that match the query.
 3. **Fetch each page as Markdown**: remove the trailing `/` from the link and add
@@ -75,12 +75,12 @@ and type shapes may differ from pre-trained knowledge.
 <-- IMGLY-TYPES-MD-START -->
 [CE.SDK Web API Index]|root: ../api
 
-CreativeEngine:{asset,block,editor,event,scene,variable,sandbox,actions,shortcuts,clipboard,reactor,version,addPlugin,unstable_setVideoExportInactivityTimeout,unstable_setExportInactivityTimeout},... (+12)
-BlockAPI:{export,unstable_createExportSession,exportToStream,getDominantColors,exportPreview,exportWithColorMask,exportVideo,exportVideoToStream,exportAudio,joinVideos,loadFromString,loadFromArchiveURL,loadFromURL,saveToString,saveToArchive},... (+531)
+CreativeEngine:{asset,block,editor,event,scene,variable,sandbox,actions,shortcuts,clipboard,reactor,version,addPlugin,removePlugin,getPlugins},... (+16)
+BlockAPI:{export,unstable_createExportSession,exportToStream,getDominantColors,exportPreview,exportWithColorMask,exportVideo,exportVideoToStream,exportAudio,joinVideos,loadFromString,loadFromArchiveURL,loadFromURL,saveToString,saveToArchive},... (+532)
 AssetAPI:{registerApplyMiddleware,registerApplyToBlockMiddleware,addSource,addLocalSource,addLocalAssetSourceFromJSONString,addLocalAssetSourceFromJSONURI,removeSource,findAllSources,findAssets,fetchAsset,getGroups,getSupportedMimeTypes,getCredits,name,url},... (+16)
 SceneAPI:{setDocumentColorProfile,setDocumentColorProfileFromData,getDocumentColorProfileInfo,removeDocumentColorProfile,setCMYKProfile,setCMYKProfileFromData,getCMYKProfileInfo,removeCMYKProfile,getColorRenderingIntent,setColorRenderingIntent,isBlackPointCompensationEnabled,setBlackPointCompensationEnabled,load,loadFromString,loadFromURL},... (+73)
-EditorAPI:{unlockWithLicense,getCapabilityState,checkCapabilities,startTracking,setTrackingMetadata,getTrackingMetadata,trackEvent,overrideTrackingEndpoint,beginExportTransaction,endExportTransaction,cancelExportTransaction,resolveExportTransaction,leaveExportTransaction,trackExportFailure,ingestTrackingEvents},... (+148)
-EventAPI:{subscribe}
+EditorAPI:{unlockWithLicense,getCapabilityState,checkCapabilities,whenCodecAnswered,startTracking,setTrackingMetadata,getTrackingMetadata,trackEvent,overrideTrackingEndpoint,beginExportTransaction,endExportTransaction,cancelExportTransaction,resolveExportTransaction,leaveExportTransaction,trackExportFailure},... (+158)
+EventAPI:{subscribe,subscribeChanges}
 VariableAPI:{findAll,setString,getString,remove,createValueSet,destroyValueSet,setValueSetName,getValueSetName,findAllValueSets,findValueSetByName,setActiveValueSet,getActiveValueSet,rename,findAllUses,moveUses},... (+12)
 Types:{AnimationType,AssetResult,BlendMode,Color,ExportOptions,PropertyType,Scope,TextCase,VideoExportOptions}
 <-- IMGLY-TYPES-MD-END -->

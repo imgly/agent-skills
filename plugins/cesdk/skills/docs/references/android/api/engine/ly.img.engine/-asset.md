@@ -6,7 +6,7 @@
 Single asset result of a findAssets query.
 
 ```kotlin
-data class Asset(val id: String, val context: AssetContext?, val label: String? = null, val locale: String? = null, val tags: List<String>? = null, val groups: List<String>? = null, val active: Boolean = false, val meta: Map<String, String>? = null, val payload: AssetPayload = AssetPayload(), val credits: AssetCredits? = null, val license: AssetLicense? = null, val utm: AssetUTM? = null)
+data class Asset(val id: String, val context: AssetContext?, val label: String? = null, val locale: String? = null, val tags: List<String>? = null, val groups: List<String>? = null, val active: Boolean = false, val meta: Map<String, String>? = null, val payload: AssetPayload = AssetPayload(), val credits: AssetCredits? = null, val license: AssetLicense? = null, val utm: AssetUTM? = null, val creates: AssetBlockToCreate? = null)
 ```
 
 
@@ -15,7 +15,7 @@ data class Asset(val id: String, val context: AssetContext?, val label: String? 
 ### Asset
 
 ```kotlin
-constructor(id: String, context: AssetContext?, label: String? = null, locale: String? = null, tags: List<String>? = null, groups: List<String>? = null, active: Boolean = false, meta: Map<String, String>? = null, payload: AssetPayload = AssetPayload(), credits: AssetCredits? = null, license: AssetLicense? = null, utm: AssetUTM? = null)
+constructor(id: String, context: AssetContext?, label: String? = null, locale: String? = null, tags: List<String>? = null, groups: List<String>? = null, active: Boolean = false, meta: Map<String, String>? = null, payload: AssetPayload = AssetPayload(), credits: AssetCredits? = null, license: AssetLicense? = null, utm: AssetUTM? = null, creates: AssetBlockToCreate? = null)
 ```
 
 ### active
@@ -33,6 +33,14 @@ val context: AssetContext?
 ```
 
 Context on how an asset was added and shall be used.
+
+### creates
+
+```kotlin
+val creates: AssetBlockToCreate? = null
+```
+
+The block that the engine's default apply creates from this asset. findAssets and fetchAsset set it on each result. It is null when the source applies its assets itself, when the asset names nothing that it creates, and when only the file behind its URI can tell. Output only: applying an asset ignores it.
 
 ### credits
 
