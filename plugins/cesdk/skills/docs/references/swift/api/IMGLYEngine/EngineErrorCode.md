@@ -4511,6 +4511,48 @@ case editorFontUriEmpty
 case editorGlobalScopeInvalidValue
 ```
 
+### EngineErrorCode.editorGradientStopNotRemovable
+
+```swift
+case editorGradientStopNotRemovable
+```
+
+### EngineErrorCode.editorGradientStopNotSelected
+
+```swift
+case editorGradientStopNotSelected
+```
+
+### EngineErrorCode.editorGradientStopOutOfRange
+
+```swift
+case editorGradientStopOutOfRange
+```
+
+### EngineErrorCode.editorGuideNotFound
+
+```swift
+case editorGuideNotFound
+```
+
+### EngineErrorCode.editorGuideParentInvalid
+
+```swift
+case editorGuideParentInvalid
+```
+
+### EngineErrorCode.editorHandlesNoTarget
+
+```swift
+case editorHandlesNoTarget
+```
+
+### EngineErrorCode.editorHandlesTargetNotEditable
+
+```swift
+case editorHandlesTargetNotEditable
+```
+
 ### EngineErrorCode.editorHistoryHandleInvalid
 
 ```swift
@@ -5267,6 +5309,18 @@ case encodeExportOptionsNotObject
 case encodeExportOptionsParseFailed
 ```
 
+### EngineErrorCode.encodeExportResumeMismatch
+
+```swift
+case encodeExportResumeMismatch
+```
+
+### EngineErrorCode.encodeExportResumeUnsupported
+
+```swift
+case encodeExportResumeUnsupported
+```
+
 ### EngineErrorCode.encodeExportTransactionBlockInvalid
 
 ```swift
@@ -5577,6 +5631,18 @@ case encodeResourceLoadFailedWithReason
 
 ```swift
 case encodeResultBufferFailed
+```
+
+### EngineErrorCode.encodeResumeFileFailed
+
+```swift
+case encodeResumeFileFailed
+```
+
+### EngineErrorCode.encodeResumeIntervalInvalid
+
+```swift
+case encodeResumeIntervalInvalid
 ```
 
 ### EngineErrorCode.encodeStagedResultTooLarge

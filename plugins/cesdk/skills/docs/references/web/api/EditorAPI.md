@@ -208,13 +208,16 @@ or modifiers, or a block without the "shape/change" scope.
 Note that with draw mode turned on in another edit mode right before, "Vector" on a combination edits no part. The
 pen then draws a new block right above the combination. A second call before the first click turns draw mode off
 and edits a part, see `setVectorEditDrawMode`.
+Note that "Handles" edits the gradient fill of the one selected block with handles on the canvas, see
+`setEditHandleTarget`. Without a selected block that has a linear, radial or conical gradient fill, the mode is
+"Transform" again.
 
 ```typescript
 setEditMode(mode: EditMode, baseMode?: string): void
 ```
 
 **Parameters:**
-- `mode` - "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "CornerPin" or a custom value.
+- `mode` - "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "Handles", "CornerPin" or a custom value.
 - `baseMode` - Optional base mode from which the custom mode will inherit the settings.
 
 ### getEditMode()
@@ -226,7 +229,7 @@ Edit modes represent different tools or interaction states within the editor. Co
 getEditMode(): EditMode
 ```
 
-**Returns:** "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "CornerPin" or a custom value.
+**Returns:** "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "Handles", "CornerPin" or a custom value.
 
 ### getCursorType()
 
@@ -234,10 +237,11 @@ Get the cursor type that should be displayed.
 In vector editing, `Pen` places an anchor, `PenAdd` adds one to a segment, `PenRemove` removes one,
 `PenClose` closes the path, `PenContinue` continues or joins an open path, and `Convert` bends an anchor. The
 engine does not return `Cell`. `Link` shows that a click adds a new linked text block at the pointer.
-`Pointer` shows that a click presses the hovered button, such as the port of a text block.
+`Pointer` shows that a click presses the hovered button, such as the port of a text block. `Add` shows that a
+click adds an item at the pointer, such as a stop on a gradient line.
 
 ```typescript
-getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert' | 'Link' | 'Pointer'
+getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert' | 'Link' | 'Pointer' | 'Add'
 ```
 
 **Returns:** The cursor type.
@@ -271,6 +275,73 @@ getTextCursorPositionInScreenSpaceY(): number
 ```
 
 **Returns:** The text cursor's y position in screen space.
+
+## Gradient Edit
+
+### setEditHandleTarget()
+
+Edit a gradient of the selected block with handles on the canvas, and enter the "Handles" edit mode.
+The handles move the start and end points of a linear gradient, and the center and radius of a radial
+gradient. They also move the color stops of both. A click on another block edits the same part of that block.
+A block without that part, or a selection of several blocks or none, sets the edit mode to "Transform".
+On the enabled radial, linear or mirrored blur of the block, they move its center and radius, its two control
+points, or its band center, direction and band size. A uniform blur is no target, because it covers the whole
+fill. A blur of a solid color fill is no target either, because it changes no pixel.
+```javascript
+engine.editor.setEditHandleTarget(engine.block.getFill(block));
+```
+
+```typescript
+setEditHandleTarget(target: DesignBlockId): void
+```
+
+**Parameters:**
+- `target` - The fill, the stroke fill or the enabled radial, linear or mirrored blur of the selected block. A
+  fill must be a linear, radial or conical gradient fill.
+
+### getEditHandleTarget()
+
+Get the gradient fill or blur that the "Handles" edit mode edits.
+
+```typescript
+getEditHandleTarget(): DesignBlockId | null
+```
+
+**Returns:** The fill, stroke fill or blur, or null outside the "Handles" edit mode.
+
+### setSelectedGradientStop()
+
+Select the color stop that the canvas handles and the color controls edit.
+Note that a write of another number of stops to the gradient, such as `setGradientColorStops`, selects the
+first stop.
+```javascript
+engine.editor.setSelectedGradientStop(0);
+```
+
+```typescript
+setSelectedGradientStop(index: number): void
+```
+
+**Parameters:**
+- `index` - The index of the stop in the color stops of the edit handle target.
+
+### getSelectedGradientStop()
+
+Get the selected color stop of the edit handle target.
+
+```typescript
+getSelectedGradientStop(): number
+```
+
+**Returns:** The index of the stop, or -1 outside the "Handles" edit mode. In the mode one stop is always selected.
+
+### removeSelectedGradientStop()
+
+Remove the selected color stop of the edit handle target, as one undo step.
+
+```typescript
+removeSelectedGradientStop(): void
+```
 
 ## Experimental
 

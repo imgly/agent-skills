@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 483 generated API digests.
+Complete catalog of 487 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AdjustCropToFillFrameOptions](<../engine/ly.img.engine/-adjust-crop-to-fill-frame-options.md>) — `ly.img.engine`
@@ -268,6 +268,10 @@ Complete catalog of 483 generated API digests.
 - [GlobalScope](<../engine/ly.img.engine/-global-scope.md>) — `ly.img.engine`
 - [GradientColorStop](<../engine/ly.img.engine/-gradient-color-stop.md>) — `ly.img.engine`
 - [GrayColor](<../engine/ly.img.engine/-gray-color.md>) — `ly.img.engine`
+- [Guide](<../engine/ly.img.engine/-guide.md>) — `ly.img.engine`
+- [GuideApi](<../engine/ly.img.engine/-guide-api.md>) — `ly.img.engine`
+- [GuideId](<../engine/ly.img.engine/-guide-id.md>) — `ly.img.engine`
+- [GuideOrientation](<../engine/ly.img.engine/-guide-orientation.md>) — `ly.img.engine`
 - [HandleVisibility](<../engine/ly.img.engine/-handle-visibility.md>) — `ly.img.engine`
 - [History](<../engine/ly.img.engine/-history.md>) — `ly.img.engine`
 - [HistoryEvent](<../engine/ly.img.engine/-history-event.md>) — `ly.img.engine`

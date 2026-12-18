@@ -50,6 +50,10 @@ Types: Vector, PathVertex, KeyframePathVertex, KeyframeValue, KeyframeEasing, Ke
 
 Types: FontMetrics
 
+## guide
+
+Types: GuideID, GuideOrientation, Guide
+
 ## pageTemplatePlacement
 
 Types: PageTemplatePlacement

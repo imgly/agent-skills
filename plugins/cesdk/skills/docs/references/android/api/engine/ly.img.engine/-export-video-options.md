@@ -4,7 +4,7 @@
 - **Package:** `ly.img.engine`
 
 ```kotlin
-data class ExportVideoOptions(val h264Profile: Int = 77, val h264Level: Int = 52, val videoBitrate: Int = BITRATE_SYSTEM, val audioBitrate: Int = 0, val frameRate: Float? = null, val targetWidth: Float? = null, val targetHeight: Float? = null, val allowTextOverhang: Boolean = false, val videoCodec: VideoCodec = VideoCodec.AUTO, val audioCodec: AudioCodec = AudioCodec.AUTO, val exportAlpha: Boolean = false, val coverTimeOffset: Double? = null, val timeOffset: Double = 0.0, val duration: Double? = null, val av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, val foregroundService: ExportForegroundService? = null)
+data class ExportVideoOptions(val h264Profile: Int = 77, val h264Level: Int = 52, val videoBitrate: Int = BITRATE_SYSTEM, val audioBitrate: Int = 0, val frameRate: Float? = null, val targetWidth: Float? = null, val targetHeight: Float? = null, val allowTextOverhang: Boolean = false, val videoCodec: VideoCodec = VideoCodec.AUTO, val audioCodec: AudioCodec = AudioCodec.AUTO, val exportAlpha: Boolean = false, val coverTimeOffset: Double? = null, val timeOffset: Double = 0.0, val duration: Double? = null, val av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, val foregroundService: ExportForegroundService? = null, val resumeDirectory: String? = null, val resumeInterval: Double = 10.0)
 ```
 
 
@@ -29,10 +29,10 @@ constructor(h264Profile: Int, h264Level: Int, videoBitrate: Int, audioBitrate: I
 ```
 
 ```kotlin
-constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, foregroundService: ExportForegroundService? = null)
+constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, foregroundService: ExportForegroundService? = null, resumeDirectory: String? = null, resumeInterval: Double = 10.0)
 ```
 
-The video export options with a strongly typed video bitrate. All parameters match the primary constructor, except that videoBitrate selects the bitrate as a VideoBitrate: VideoBitrate.System (the platform encoder uses the shared resolution/framerate default), VideoBitrate.Auto (the same bounded default across platforms) or VideoBitrate.Custom (an explicit bitrate in bits per second). The constructor without foregroundService. The JNI layer builds the options with it, and code compiled against the previous release calls it and its default arguments, so it keeps this signature and these defaults. It sets foregroundService to null.
+The video export options with a strongly typed video bitrate. All parameters match the primary constructor, except that videoBitrate selects the bitrate as a VideoBitrate: VideoBitrate.System (the platform encoder uses the shared resolution/framerate default), VideoBitrate.Auto (the same bounded default across platforms) or VideoBitrate.Custom (an explicit bitrate in bits per second). The constructor without foregroundService, resumeDirectory and resumeInterval. Code compiled against the previous release calls it and its default arguments, so it keeps this signature and these defaults. It sets foregroundService and resumeDirectory to null and resumeInterval to 10.
 
 ### allowTextOverhang
 
@@ -72,7 +72,7 @@ How an AV1 export trades speed for quality. Other codecs ignore it. AV1EncodingM
 fun copy(h264Profile: Int = this.h264Profile, h264Level: Int = this.h264Level, videoBitrate: Int = this.videoBitrate, audioBitrate: Int = this.audioBitrate, frameRate: Float? = this.frameRate, targetWidth: Float? = this.targetWidth, targetHeight: Float? = this.targetHeight, allowTextOverhang: Boolean = this.allowTextOverhang, videoCodec: VideoCodec = this.videoCodec, audioCodec: AudioCodec = this.audioCodec, exportAlpha: Boolean = this.exportAlpha, coverTimeOffset: Double? = this.coverTimeOffset, timeOffset: Double = this.timeOffset, duration: Double? = this.duration, av1EncodingMode: AV1EncodingMode = this.av1EncodingMode): ExportVideoOptions
 ```
 
-The copy without foregroundService, so that code compiled against the previous release keeps linking. It keeps the foregroundService of these options.
+The copy without foregroundService, resumeDirectory and resumeInterval, so that code compiled against the previous release keeps linking. It keeps the foregroundService, resumeDirectory and resumeInterval of these options.
 
 ### coverTimeOffset
 
@@ -129,6 +129,22 @@ val h264Profile: Int = 77
 ```
 
 Determines the encoder feature set and in turn the quality, size and speed of the encoding process. The default value is 77 (Main Profile).
+
+### resumeDirectory
+
+```kotlin
+val resumeDirectory: String? = null
+```
+
+A directory where the export keeps its progress, so the same export after a crash or a cancel resumes there. The export writes only files whose names start with ubq-resume-, and removes them when it succeeds. BlockApi.exportVideo of a page, or of a block in a page, to video/mp4, video/webm or image/gif takes a directory. exportAlpha works only with video/webm and image/gif. A scene, another file type and transparency in an MP4 fail with EngineErrorCode.ENCODE_EXPORT_RESUME_UNSUPPORTED. A changed scene, block, time range or option fails with EngineErrorCode.ENCODE_EXPORT_RESUME_MISMATCH. Files of another engine version or another video encoder do not count, so the export starts again from th…
+
+### resumeInterval
+
+```kotlin
+val resumeInterval: Double = 10.0
+```
+
+With a resumeDirectory, the export keeps a checkpoint before the first key frame after each interval, in seconds of the exported video. A crash or a cancel loses at most the frames since the last checkpoint, and each checkpoint costs a new encoder. A resume with an interval that gives another frame count fails with EngineErrorCode.ENCODE_EXPORT_RESUME_MISMATCH. It must be finite and at least 1, otherwise the export fails with EngineErrorCode.ENCODE_RESUME_INTERVAL_INVALID. The default value is 10.
 
 ### targetHeight
 

@@ -146,6 +146,14 @@ val event: EventApi
 
 This object is used to invoke event commands of Engine. It should be accessed after calling start and before calling stop otherwise it will throw an exception.
 
+### guide
+
+```kotlin
+val guide: GuideApi
+```
+
+This object is used to invoke ruler guide commands of Engine. It should be accessed after calling start and before calling stop otherwise it will throw an exception.
+
 ### handler
 
 ```kotlin

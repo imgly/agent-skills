@@ -47,7 +47,7 @@ Convenience function that registers a set of demo asset sources containing our e
 @MainActor lazy var api: EngineAPI { get set }
 ```
 
-The six API objects of the engine, for a helper that serves [`Engine`](../engine.md) and [`EngineActor`](../engineactor.md) alike.
+The seven API objects of the engine, for a helper that serves [`Engine`](../engine.md) and [`EngineActor`](../engineactor.md) alike.
 
 ### asset
 
@@ -425,6 +425,12 @@ case invalidURL
 
 ```swift
 @MainActor var event: EventAPI { get }
+```
+
+### guide
+
+```swift
+@MainActor var guide: GuideAPI { get }
 ```
 
 ### init(context:audioContext:license:userID:buildHost:)

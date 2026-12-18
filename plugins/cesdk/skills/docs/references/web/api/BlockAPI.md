@@ -2231,7 +2231,8 @@ Subscribe to user actions and state changes related to blocks.
 ### onSelectionChanged()
 
 Subscribes to changes in the selection. A pick, a change or the end of the active subshape of the selected block
-counts as a change. See `getActiveSubshape`.
+counts as a change. See `getActiveSubshape`. A change of the selected ruler guide counts too. See
+`engine.guide.getSelected`.
 
 ```typescript
 onSelectionChanged(callback: () => void): (() => void)
@@ -6511,6 +6512,9 @@ supportsBlurType(id: DesignBlockId, type: BlurType): boolean
 Sets the blur effect for a block.
 Linked text blocks share the effects and the blur.
 So a change on one linked text block reaches every linked block.
+A linear or mirrored blur that still has its default control points gets new ones at the block's mid height, when
+the fill image is cropped and its size is known: a linear blur on the block edges, a mirrored blur on the page
+edges, kept inside the fill image.
 
 ```typescript
 setBlur(id: DesignBlockId, blurId: DesignBlockId): void

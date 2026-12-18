@@ -305,6 +305,14 @@ func getCursorType() -> CursorType
 
 Get the type of cursor that should be displayed by the application. The cursor type.
 
+### getEditHandleTarget()
+
+```swift
+func getEditHandleTarget() -> DesignBlockID?
+```
+
+Get the gradient fill or blur that the [`EditMode.handles`](../editmode/handles.md) edit mode edits. The fill, stroke fill or blur, or `nil` outside the mode.
+
 ### getEditMode()
 
 ```swift
@@ -458,6 +466,14 @@ func getScaleHandlesVisibility() throws -> HandleVisibility
 ```
 
 Get when the corner (scale) handles are shown for the selected block.
+
+### getSelectedGradientStop()
+
+```swift
+func getSelectedGradientStop() -> Int
+```
+
+Get the selected color stop of the edit handle target. The index of the stop, or `-1` outside the “Handles” edit mode. In the mode one stop is always selected.
 
 ### getSelectedVectorNodeMirrorMode()
 
@@ -873,6 +889,14 @@ func removeMovementConstraint() throws
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution.
 
+### removeSelectedGradientStop()
+
+```swift
+func removeSelectedGradientStop() throws
+```
+
+Remove the selected color stop of the edit handle target, as one undo step.
+
 ### removeSizeConstraint(_:)-7swgf
 
 ```swift
@@ -968,6 +992,14 @@ func setBufferLength(url: URL, length: UInt) throws
 ```
 
 Set the length of a buffer. `url`
+
+### setEditHandleTarget(_:)
+
+```swift
+func setEditHandleTarget(_ target: DesignBlockID) throws
+```
+
+Edit a gradient of the selected block with handles on the canvas, and enter the [`EditMode.handles`](../editmode/handles.md) edit mode. `target`
 
 ### setEditMode(_:)
 
@@ -1072,6 +1104,14 @@ func setScaleHandlesVisibility(_ value: HandleVisibility) throws
 ```
 
 Set when the corner (scale) handles are shown for the selected block.
+
+### setSelectedGradientStop(_:)
+
+```swift
+func setSelectedGradientStop(_ index: Int) throws
+```
+
+Select the color stop that the canvas handles and the color controls edit. `index`
 
 ### setSelectedVectorNodeMirrorMode(_:)
 

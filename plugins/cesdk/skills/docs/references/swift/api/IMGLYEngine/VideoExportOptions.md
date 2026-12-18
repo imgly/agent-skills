@@ -97,21 +97,37 @@ convenience init(h264Profile: H264Profile, h264Level: Int32, videoBitrate: Int32
 
 Objective-C-compatible initializer retaining the existing construction selector.
 
-### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:)-9fjga
+### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:resumeDirectory:resumeInterval:)-71cbw
 
 ```swift
-@nonobjc init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: Int32 = 0, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil)
+@nonobjc convenience init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: VideoBitrate, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil, resumeDirectory: String? = nil, resumeInterval: Double = 10)
 ```
 
 The video export options. `h264Profile`
 
-### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:)-yx2t
+### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:resumeDirectory:resumeInterval:)-duvk
 
 ```swift
-@nonobjc convenience init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: VideoBitrate, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil)
+@nonobjc init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: Int32 = 0, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil, resumeDirectory: String? = nil, resumeInterval: Double = 10)
 ```
 
 The video export options. `h264Profile`
+
+### resumeDirectory
+
+```swift
+let resumeDirectory: String?
+```
+
+A directory where the export keeps its progress, so the same export after a crash or a cancel resumes there. The export writes only files whose names start with `ubq-resume-`, and removes them when it succeeds. `exportVideo` of a page, or of a block in a page, to [`MIMEType.mp4`](../mimetype/mp4.md), [`MIMEType.webm`](../mimetype/webm.md) or [`MIMEType.gif`](../mimetype/gif.md) takes a directory. `exportAlpha` works only with [`MIMEType.webm`](../mimetype/webm.md) and [`MIMEType.gif`](../mimetype/gif.md). A scene, a stream, another file type and transparency in an MP4 fail with [`EngineErrorCode.encodeExportResumeUnsupported`](../engineerrorcode/encodeexportresumeunsupported.md). A changed…
+
+### resumeInterval
+
+```swift
+let resumeInterval: Double
+```
+
+With a [`resumeDirectory`](resumedirectory.md), the export keeps a checkpoint before the first key frame after each interval, in seconds of the exported video. A crash or a cancel loses at most the frames since the last checkpoint, and each checkpoint costs a new encoder. A resume with an interval that gives another frame count fails with [`EngineErrorCode.encodeExportResumeMismatch`](../engineerrorcode/encodeexportresumemismatch.md). It must be finite and at least 1, otherwise the export fails with [`EngineErrorCode.encodeResumeIntervalInvalid`](../engineerrorcode/encoderesumeintervalinvalid.md).
 
 ### targetHeight
 

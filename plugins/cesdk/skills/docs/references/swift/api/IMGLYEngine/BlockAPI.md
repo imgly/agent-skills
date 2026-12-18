@@ -3003,7 +3003,7 @@ Subscribe to the screen positions of the screen anchors, as [`onScreenAnchorsCha
 var onSelectionChanged: AsyncStream<Void> { get }
 ```
 
-Subscribe to changes in the current set of selected blocks. A pick, a change or the end of the active subshape of the selected block counts as a change. See `getActiveSubshape(_:)`.
+Subscribe to changes in the current set of selected blocks. A pick, a change or the end of the active subshape of the selected block counts as a change. See `getActiveSubshape(_:)`. A change of the selected ruler guide counts too. See [`getSelected()`](../guideapi/getselected().md).
 
 ### onSelectionChangedPublisher
 
@@ -3011,7 +3011,7 @@ Subscribe to changes in the current set of selected blocks. A pick, a change or 
 var onSelectionChangedPublisher: AnyPublisher<Void, Never> { get }
 ```
 
-Subscribe to changes in the current set of selected blocks.
+Subscribe to changes in the current set of selected blocks. A change of the selected ruler guide counts too. See [`getSelected()`](../guideapi/getselected().md).
 
 ### onStateChanged(_:)
 
@@ -3541,7 +3541,7 @@ Set the blend mode of the given design block. Required scope: “layer/blendMode
 func setBlur(_ id: DesignBlockID, blurID: DesignBlockID) throws
 ```
 
-Connects `block`’s blur to the given `blur` block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: “appearance/blur” `id`
+Connects `block`‘s blur to the given `blur` block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. A linear or mirrored blur that still has its default control points gets new ones at the block’s mid height, when the fill image is cropped and its size is known: a linear blur on the block edges, a mirrored blur on the page edges, kept inside the fill image. Required scope: “appearance/blur” `id`
 
 ### setBlurEnabled(_:enabled:)-1ubk0
 

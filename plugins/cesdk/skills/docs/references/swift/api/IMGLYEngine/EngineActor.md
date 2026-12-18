@@ -17,7 +17,7 @@ actor EngineActor
 lazy var api: EngineAPI { get set }
 ```
 
-The six API objects of the engine, for a helper that serves [`Engine`](../engine.md) and [`EngineActor`](../engineactor.md) alike.
+The seven API objects of the engine, for a helper that serves [`Engine`](../engine.md) and [`EngineActor`](../engineactor.md) alike.
 
 ### asset
 
@@ -50,6 +50,14 @@ var event: EventAPI { get }
 ```
 
 The event API of the engine.
+
+### guide
+
+```swift
+var guide: GuideAPI { get }
+```
+
+The ruler guide API of the engine.
 
 ### init(joining:)
 

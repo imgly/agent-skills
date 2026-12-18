@@ -3,7 +3,7 @@
 - **Module:** `IMGLYEngine`
 - **DocC identifier:** `/documentation/IMGLYEngine/EngineAPI`
 
-The API of one engine: its six API objects. [`Engine`](engine.md) and [`EngineActor`](engineactor.md) both expose it as `api`. A helper that needs several API objects is written once on it and then serves both engine kinds:
+The API of one engine: its seven API objects. [`Engine`](engine.md) and [`EngineActor`](engineactor.md) both expose it as `api`. A helper that needs several API objects is written once on it and then serves both engine kinds:
 
 ```swift
 final class EngineAPI
@@ -42,6 +42,14 @@ let event: EventAPI
 ```
 
 The event API of the engine.
+
+### guide
+
+```swift
+let guide: GuideAPI
+```
+
+The ruler guide API of the engine.
 
 ### scene
 

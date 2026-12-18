@@ -2709,7 +2709,7 @@ Subscribe to the screen positions of the screen anchors. The flow emits at the e
 abstract fun onSelectionChanged(): Flow<Unit>
 ```
 
-Subscribe to changes in the current set of selected blocks. A pick, a change or the end of the active subshape of the selected block counts as a change. See getActiveSubshape.
+Subscribe to changes in the current set of selected blocks. A pick, a change or the end of the active subshape of the selected block counts as a change. See getActiveSubshape. A change of the selected ruler guide counts too. See GuideApi.getSelected.
 
 ### onStateChanged
 
@@ -3170,7 +3170,7 @@ Enable or disable the blur of the given design block. Linked text blocks share t
 abstract fun setBlur(block: DesignBlock, blurBlock: DesignBlock)
 ```
 
-Connects block's blur to the given blurBlock. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: "appearance/blur"
+Connects block's blur to the given blurBlock. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. A linear or mirrored blur that still has its default control points gets new ones at the block's mid height, when the fill image is cropped and its size is known: a linear blur on the block edges, a mirrored blur on the page edges, kept inside the fill image. Required scope: "appearance/blur"
 
 ### setBoolean
 

@@ -9,6 +9,14 @@
 
 ## Members
 
+### CursorType.add
+
+```swift
+case add
+```
+
+A click adds an item at the pointer, such as a stop on a gradient line.
+
 ### CursorType.arrow
 
 ```swift

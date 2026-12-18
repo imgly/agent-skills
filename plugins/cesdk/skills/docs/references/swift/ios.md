@@ -396,6 +396,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Design a Layout](https://img.ly/docs/cesdk/dev/ios/create-composition/layout-b66311/)
 - [Add a Background](https://img.ly/docs/cesdk/dev/ios/create-composition/add-background-375a47/)
 - [Position and Align](https://img.ly/docs/cesdk/dev/ios/create-composition/position-and-align-cc6b6a/)
+- [Grid & Rulers](https://img.ly/docs/cesdk/dev/ios/grid-and-rulers-gr1d5r/)
 - [Group and Ungroup Objects](https://img.ly/docs/cesdk/dev/ios/create-composition/group-and-ungroup-62565a/)
 - [Layers](https://img.ly/docs/cesdk/dev/ios/create-composition/layer-management-18f07a/)
 - [Lock Design](https://img.ly/docs/cesdk/dev/ios/create-composition/lock-design-0a81de/)

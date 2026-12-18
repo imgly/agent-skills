@@ -316,6 +316,14 @@ abstract fun getCapabilityState(capability: String): String
 
 Get where a capability of the platform stands: "unchecked" until something asks for it to be measured, "pending" while it is measured, then "supported" or "unsupported". The engine knows its codecs, such as "h264Encode" or "vp9Encode", when it starts.
 
+### getEditHandleTarget
+
+```kotlin
+abstract fun getEditHandleTarget(): DesignBlock?
+```
+
+Get the gradient fill or blur that the "Handles" edit mode edits.
+
 ### getEditMode
 
 ```kotlin
@@ -451,6 +459,14 @@ abstract fun getSafeAreaInsets(): SafeAreaInsets
 ```
 
 Get the global safe area insets.
+
+### getSelectedGradientStop
+
+```kotlin
+abstract fun getSelectedGradientStop(): Int
+```
+
+Get the selected color stop of the edit handle target.
 
 ### getSelectedVectorNodeMirrorMode
 
@@ -855,6 +871,14 @@ abstract fun removeMovementConstraint(scopes: List<MovementConstraintScope>)
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution. Remove the movement constraint for a specific scope. Removing a scope falls through to the next tier on subsequent resolution.
 
+### removeSelectedGradientStop
+
+```kotlin
+abstract fun removeSelectedGradientStop()
+```
+
+Remove the selected color stop of the edit handle target, as one undo step.
+
 ### removeSizeConstraint
 
 ```kotlin
@@ -947,6 +971,14 @@ abstract fun setBufferLength(uri: Uri, length: Int)
 
 Set the length of a buffer.
 
+### setEditHandleTarget
+
+```kotlin
+abstract fun setEditHandleTarget(target: DesignBlock)
+```
+
+Edit a gradient of the selected block with handles on the canvas, and enter the "Handles" edit mode. The handles move the start and end points of a linear gradient, and the center and radius of a radial gradient. They also move the color stops of both. A click on another block edits the same part of that block. A block without that part, or a selection of several blocks or none, sets the edit mode to "Transform". On the enabled radial, linear or mirrored blur of the block, they move its center and radius, its two control points, or its band center, direction and band size. A uniform blur is no target, because it covers the whole fill. A blur of a solid color fill is no target either, becaus…
+
 ### setEditMode
 
 ```kotlin
@@ -1014,6 +1046,14 @@ abstract fun setSafeAreaInsets(left: Float? = null, top: Float? = null, right: F
 ```
 
 Set the global safe area insets: the canvas edges that your UI covers. Zoom, auto-fit and clamping keep content inside the insets. Panning and pinching do not, and nothing is clipped. Set all to 0 to disable them, the default. The prebuilt editor does not use them.
+
+### setSelectedGradientStop
+
+```kotlin
+abstract fun setSelectedGradientStop(index: Int)
+```
+
+Select the color stop that the canvas handles and the color controls edit. Note: A write of another number of stops to the gradient, such as BlockApi.setGradientColorStops, selects the first stop.
 
 ### setSelectedVectorNodeMirrorMode
 

@@ -728,4 +728,5 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Batch Engine Calls](https://img.ly/docs/cesdk/dev/react/concepts/batch-69bc33/)
 - [Auto Layout](https://img.ly/docs/cesdk/dev/react/create-composition/auto-layout-c7e41a/)
 - [Equal-Distance Snapping](https://img.ly/docs/cesdk/dev/react/equal-distance-snapping-e9d15a/)
+- [Resume a Video Export](https://img.ly/docs/cesdk/dev/react/export-save-publish/export/resume-video-export-03a8e8/)
 - [React Canva Clone](https://img.ly/docs/cesdk/dev/react/prebuilt-solutions/canva-clone-19de75/)
