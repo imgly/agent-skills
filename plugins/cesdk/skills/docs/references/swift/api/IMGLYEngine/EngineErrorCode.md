@@ -1895,6 +1895,12 @@ case blockLinkedTextBlockNotLast
 case blockLinkedTextNoNextBlock
 ```
 
+### EngineErrorCode.blockLinkedTextPageTitle
+
+```swift
+case blockLinkedTextPageTitle
+```
+
 ### EngineErrorCode.blockLinkedTextSelfLink
 
 ```swift
@@ -4487,6 +4493,36 @@ case editorFontUriEmpty
 case editorGlobalScopeInvalidValue
 ```
 
+### EngineErrorCode.editorGradientStopNotRemovable
+
+```swift
+case editorGradientStopNotRemovable
+```
+
+### EngineErrorCode.editorGradientStopNotSelected
+
+```swift
+case editorGradientStopNotSelected
+```
+
+### EngineErrorCode.editorGradientStopOutOfRange
+
+```swift
+case editorGradientStopOutOfRange
+```
+
+### EngineErrorCode.editorHandlesNoTarget
+
+```swift
+case editorHandlesNoTarget
+```
+
+### EngineErrorCode.editorHandlesTargetNotEditable
+
+```swift
+case editorHandlesTargetNotEditable
+```
+
 ### EngineErrorCode.editorHistoryHandleInvalid
 
 ```swift
@@ -5505,18 +5541,6 @@ case encodePdfRenderSizeExceedsMax
 
 ```swift
 case encodePdfStagingWriteFailed
-```
-
-### EngineErrorCode.encodePdfxLevelUnsupported
-
-```swift
-case encodePdfxLevelUnsupported
-```
-
-### EngineErrorCode.encodePdfxOutputProfileRequired
-
-```swift
-case encodePdfxOutputProfileRequired
 ```
 
 ### EngineErrorCode.encodePixelBufferUnexpectedSize

@@ -2076,6 +2076,7 @@ Sets the kind of a given block, a custom string for categorization of blocks.
 ```javascript
 engine.block.setKind(text, 'title');
 ```
+On a block that is linked to other text blocks, the kind `pageTitle` fails with `BLOCK.LINKED_TEXT_PAGE_TITLE`.
 
 ```typescript
 setKind(id: DesignBlockId, kind: string): void
@@ -6472,6 +6473,9 @@ supportsBlurType(id: DesignBlockId, type: BlurType): boolean
 Sets the blur effect for a block.
 Linked text blocks share the effects and the blur.
 So a change on one linked text block reaches every linked block.
+A linear or mirrored blur that still has its default control points gets new ones at the block's mid height, when
+the fill image is cropped and its size is known: a linear blur on the block edges, a mirrored blur on the page
+edges, kept inside the fill image.
 
 ```typescript
 setBlur(id: DesignBlockId, blurId: DesignBlockId): void

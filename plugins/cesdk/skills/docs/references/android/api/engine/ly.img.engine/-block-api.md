@@ -3158,7 +3158,7 @@ Enable or disable the blur of the given design block. Linked text blocks share t
 abstract fun setBlur(block: DesignBlock, blurBlock: DesignBlock)
 ```
 
-Connects block's blur to the given blurBlock. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: "appearance/blur"
+Connects block's blur to the given blurBlock. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. A linear or mirrored blur that still has its default control points gets new ones at the block's mid height, when the fill image is cropped and its size is known: a linear blur on the block edges, a mirrored blur on the page edges, kept inside the fill image. Required scope: "appearance/blur"
 
 ### setBoolean
 
@@ -3730,7 +3730,7 @@ abstract fun setKind(block: DesignBlock, kind: String)
 abstract fun setKind(blocks: List<DesignBlock>, kind: String)
 ```
 
-Set the kind of the given block, fails if the block is invalid.
+Set the kind of the given block, fails if the block is invalid. On a block that is linked to other text blocks, the kind pageTitle fails with BLOCK.LINKED_TEXT_PAGE_TITLE.
 
 ### setLoopAnimation
 

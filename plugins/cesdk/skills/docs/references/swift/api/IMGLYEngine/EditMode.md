@@ -21,6 +21,14 @@ case cornerPin
 case crop
 ```
 
+### EditMode.handles
+
+```swift
+case handles
+```
+
+Edits a linear, radial or conical gradient fill with handles on the canvas, see [`setEditHandleTarget(_:)`](../editorapi/setedithandletarget(_:).md).
+
 ### EditMode.playback
 
 ```swift

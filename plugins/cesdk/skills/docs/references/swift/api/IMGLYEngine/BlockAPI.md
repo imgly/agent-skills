@@ -3525,7 +3525,7 @@ Set the blend mode of the given design block. Required scope: “layer/blendMode
 func setBlur(_ id: DesignBlockID, blurID: DesignBlockID) throws
 ```
 
-Connects `block`’s blur to the given `blur` block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. Required scope: “appearance/blur” `id`
+Connects `block`‘s blur to the given `blur` block. Linked text blocks share the effects and the blur. So a change on one linked text block reaches every linked block. A linear or mirrored blur that still has its default control points gets new ones at the block’s mid height, when the fill image is cropped and its size is known: a linear blur on the block edges, a mirrored blur on the page edges, kept inside the fill image. Required scope: “appearance/blur” `id`
 
 ### setBlurEnabled(_:enabled:)-1ubk0
 
@@ -4277,7 +4277,7 @@ Set the clock that the keyframes of every block of a list run over, all or nothi
 func setKind(_ ids: [DesignBlockID], kind: String) throws
 ```
 
-Get the kind of each block, fails if the block is invalid. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
+Set the kind of each block, fails if the block is invalid. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
 ### setKind(_:kind:)-65nfp
 
@@ -4285,7 +4285,7 @@ Get the kind of each block, fails if the block is invalid. Applies to every bloc
 func setKind(_ id: DesignBlockID, kind: String) throws
 ```
 
-Get the kind of the given block, fails if the block is invalid. `id`
+Set the kind of the given block, fails if the block is invalid. On a block that is linked to other text blocks, the kind `pageTitle` fails with `BLOCK.LINKED_TEXT_PAGE_TITLE`. `id`
 
 ### setLoopAnimation(_:animation:)
 
