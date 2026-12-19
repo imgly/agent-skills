@@ -533,7 +533,7 @@ abstract fun setAutoLayout(scene: DesignBlock, direction: SceneAutoLayoutDirecti
 abstract fun setAutoLayout(direction: SceneAutoLayoutDirection?)
 ```
 
-Arranges the pages of the scene one after another along the direction, or leaves them at free positions when direction is null. Switching to free placement keeps each page at its position on the canvas. Throws for an invalid block or a block that is not a scene.
+Arranges the pages of the scene one after another along the direction, or leaves them at free positions when direction is null. Switching to free placement keeps each page at its position on the canvas. Note that a switch to free placement performs an internal update when a layout change is pending. Throws for an invalid block or a block that is not a scene.
 
 ### setBlackPointCompensationEnabled
 

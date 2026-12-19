@@ -652,6 +652,7 @@ getAutoLayout(id?: DesignBlockId): SceneAutoLayoutDirection | null
 
 Arranges the pages of the scene one after another along the direction, or leaves them at free
 positions when `null`. Switching to free placement keeps each page at its position on the canvas.
+Note that a switch to free placement performs an internal update when a layout change is pending.
 ```javascript
 engine.scene.setAutoLayout('Vertical');
 engine.scene.setAutoLayout(null); // free placement

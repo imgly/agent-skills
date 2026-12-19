@@ -2447,6 +2447,12 @@ case blockSceneCreateDifferent
 case blockSceneDuplicationNotAllowed
 ```
 
+### EngineErrorCode.blockScenePageAlignmentUnsupported
+
+```swift
+case blockScenePageAlignmentUnsupported
+```
+
 ### EngineErrorCode.blockScopeInvalid
 
 ```swift
