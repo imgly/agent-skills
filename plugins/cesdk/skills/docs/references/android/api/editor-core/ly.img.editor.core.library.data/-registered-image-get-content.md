@@ -6,7 +6,7 @@
 ActivityResultContracts.GetContent that offers the formats the engine can decode instead of every image file. Other filters, such as video, pass through unchanged.
 
 ```kotlin
-class RegisteredImageGetContent(registeredImageMimeTypes: List<String>) : ActivityResultContracts.GetContent
+class RegisteredImageGetContent(registeredImageMimeTypes: () -> List<String>) : ActivityResultContracts.GetContent
 ```
 
 
@@ -15,7 +15,7 @@ class RegisteredImageGetContent(registeredImageMimeTypes: List<String>) : Activi
 ### RegisteredImageGetContent
 
 ```kotlin
-constructor(registeredImageMimeTypes: List<String>)
+constructor(registeredImageMimeTypes: () -> List<String>)
 ```
 
 ### createIntent
