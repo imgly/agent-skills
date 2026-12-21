@@ -34,6 +34,14 @@ abstract fun beginInteraction(kind: InteractionKind, handleX: Float, handleY: Fl
 
 Start an interaction on the selected blocks, as a press on one of their handles would. Snapping, constraints, reparenting and the undo history behave as for a pointer drag. Points are in the screen space of BlockApi.findBlocksAtScreenPoint. Commits pending edits as an undo step first, so that cancelInteraction reverts only this interaction.
 
+### beginUndoTransaction
+
+```kotlin
+abstract fun beginUndoTransaction()
+```
+
+Opens an undo transaction, so the edits of many calls and engine updates become one undo step. Undo steps that addUndoStep or an engine action requests wait until the outermost transaction ends. Transactions nest: only the outermost endUndoTransaction commits the step. undo, redo, removeUndoStep and setActiveHistory throw while a transaction is open. canUndo and canRedo return false while a transaction is open. Close each transaction in a finally block, or the history takes no further steps.
+
 ### canRedo
 
 ```kotlin
@@ -88,7 +96,7 @@ End the running interaction, as a pointer release would, and add its edit as one
 abstract fun convertColorToColorSpace(color: Color, colorSpace: ColorSpace): Color
 ```
 
-Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws COLOR.PROFILE_NOT_LOADED. Await loadColorProfiles first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load.
+Converts a color to the given color space. In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK uses the document or fallback CMYK profile. While the required profile loads from a URI, this conversion throws COLOR.PROFILE_NOT_LOADED. Await loadColorProfiles first. RGB-to-CMYK conversion uses a simple formula if the profile only converts CMYK to RGB or cannot load. A GrayColor converts its tinted gray through the Default Gray profile in Managed scenes. Without that profile, the gray has the sRGB curve. A conversion to ColorSpace.GRAY drops the alpha and sets the tint to 1. Pure black sRGB keeps its alpha as the tint instead, as in a conversion to CMYK. A GrayColo…
 
 ### createBuffer
 
@@ -103,6 +111,14 @@ Create a resizable buffer that can hold arbitrary data.
 ```kotlin
 abstract fun createHistory(): History
 ```
+
+### createImageThumbnail
+
+```kotlin
+abstract suspend fun createImageThumbnail(uri: Uri, maxEdge: Int): ByteBuffer
+```
+
+Renders a PNG thumbnail of the image at a URI. A codec image is decoded at the small size, with its orientation and color management applied.
 
 ### defaultUriResolver
 
@@ -134,7 +150,7 @@ Delete the currently selected path segment, as one undo step. Nothing is selecte
 abstract fun deleteVectorNode()
 ```
 
-Delete the currently selected vector node from the path.
+Delete the currently selected vector node from the path. A path that the delete leaves with fewer than two nodes goes. The last path of the edited shape keeps its two nodes. A text baseline has one path, so it keeps its two nodes too.
 
 ### destroyBuffer
 
@@ -152,6 +168,30 @@ abstract fun destroyHistory(history: History)
 
 Destroy the given history, returns an error if the handle doesn't refer to a history.
 
+### detectImageCodecFromBytes
+
+```kotlin
+abstract fun detectImageCodecFromBytes(bytes: ByteBuffer, mimeType: String = "", extension: String = ""): ImageCodecDetection?
+```
+
+Detects which decoder the engine would use for bytes, with the same routing as decoding. Calls no codec.
+
+### detectImageCodec
+
+```kotlin
+abstract suspend fun detectImageCodec(uri: Uri): ImageCodecDetection?
+```
+
+Detects which decoder the engine uses for the image at a URI, with the same routing as decoding: magic bytes, the declared MIME type, then the extension. Calls no codec. After a codec declined and the image moved to the next one, it answers the codec that decodes the image now.
+
+### endUndoTransaction
+
+```kotlin
+abstract fun endUndoTransaction()
+```
+
+Closes the innermost undo transaction. Closing the outermost one commits the requested undo step at once, so edits after this call start a new step. Throws without an open transaction.
+
 ### findAllMediaURIs
 
 ```kotlin
@@ -159,6 +199,14 @@ abstract fun findAllMediaURIs(): List<Uri>
 ```
 
 Returns all media URIs referenced by blocks in the scene. Note: This function retrieves URIs from image fills, video fills, and audio blocks, including their source sets. Only returns valid media URIs (http://, https://, file://), excluding transient resources like buffer URIs. Useful for determining which media files are referenced by a scene (e.g., for cleanup operations, CDN management).
+
+### findAllResourceURIs
+
+```kotlin
+abstract fun findAllResourceURIs(): List<Uri>
+```
+
+Returns the URIs of all resources that the scene references, fonts included. Unlike findAllMediaURIs, this covers every block type and every URI scheme: images, videos, audio, the font files of the typefaces that text blocks use, and the color profiles. Buffer and bundle URIs are included, so filter by scheme where only remote files matter. Every listed URI can be moved with relocateResource, for example to move a scene from a staging to a production server. The fonts of the engine settings are not listed, because relocateResource does not move them.
 
 ### findAllScopes
 
@@ -191,6 +239,14 @@ abstract fun findAllTransientResources(): List<Pair<Uri, Int>>
 ```
 
 Returns the Uris and sizes of all resources whose data would be lost if the scene was exported. Note: This function is useful for determining which resources need to be relocated (e.g., to a CDN) before exporting a scene since the resources are not included in the exported scene.
+
+### findInteractionAtScreenPoint
+
+```kotlin
+abstract fun findInteractionAtScreenPoint(x: Float, y: Float): InteractionTarget
+```
+
+Find what a press at a screen point starts, as a pointer press of the current pointer type there would. A handle of the selection comes first, then the selected block (InteractionKind.MOVE, or InteractionKind.TEXT_SELECT in the Text edit mode), then InteractionKind.SELECT_RECT on the empty canvas for PointerType.MOUSE. Every other press is a InteractionKind.GESTURE. Points are in the screen space of BlockApi.findBlocksAtScreenPoint.
 
 ### finishVectorDrawPath
 
@@ -248,6 +304,22 @@ abstract fun getBufferLength(uri: Uri): Int
 
 Get the length of a buffer.
 
+### getCapabilityState
+
+```kotlin
+abstract fun getCapabilityState(capability: String): String
+```
+
+Get where a capability of the platform stands: "unchecked" until something asks for it to be measured, "pending" while it is measured, then "supported" or "unsupported". The engine knows its codecs, such as "h264Encode" or "vp9Encode", when it starts.
+
+### getEditHandleTarget
+
+```kotlin
+abstract fun getEditHandleTarget(): DesignBlock?
+```
+
+Get the gradient fill or blur that the "Handles" edit mode edits.
+
 ### getEditMode
 
 ```kotlin
@@ -296,6 +368,22 @@ abstract fun getHyphenationLanguages(): List<String>
 
 Queries the languages that text hyphenation has a dictionary for. A text block whose text/hyphens is Auto hyphenates by the dictionary of its text/languageTag.
 
+### getImageInfo
+
+```kotlin
+abstract suspend fun getImageInfo(uri: Uri): ImageSourceInfo
+```
+
+Reads the size, orientation and page count of the image at a URI without decoding its pixels.
+
+### getLicenseInfo
+
+```kotlin
+abstract fun getLicenseInfo(): LicenseInfo
+```
+
+Describes the license that the engine runs with: its state, kind, expiry, platforms and features. Note that a license that the engine rejected reports its state and error code, but no expiry or features. Call inspectLicense with the license file to read them.
+
 ### getMaxExportSize
 
 ```kotlin
@@ -320,6 +408,30 @@ abstract fun getMovementConstraint(block: DesignBlock): ResolvedMovementConstrai
 
 Get the effective movement constraint for a block, picking the most specific matching rule: block page slice parent page blockType scene-wide. The returned ResolvedMovementConstraint.overshoot is a fraction of the block's own size.
 
+### getPointerType
+
+```kotlin
+abstract fun getPointerType(): PointerType
+```
+
+Query the pointer type that the semantic input calls act as.
+
+### getRegisteredImageCodecs
+
+```kotlin
+abstract fun getRegisteredImageCodecs(): List<ImageCodecDescriptor>
+```
+
+Lists the descriptors of all registered image codecs, in registration order.
+
+### getRegisteredImageEncoders
+
+```kotlin
+abstract fun getRegisteredImageEncoders(): List<ImageEncoderDescriptor>
+```
+
+Lists the descriptors of all registered image encoders, in registration order. The encoder traits the app packages are registered when the engine starts.
+
 ### getResourceData
 
 ```kotlin
@@ -335,6 +447,22 @@ abstract fun getRole(): String
 ```
 
 Get the current role of the user
+
+### getSafeAreaInsets
+
+```kotlin
+abstract fun getSafeAreaInsets(): SafeAreaInsets
+```
+
+Get the global safe area insets.
+
+### getSelectedGradientStop
+
+```kotlin
+abstract fun getSelectedGradientStop(): Int
+```
+
+Get the selected color stop of the edit handle target.
 
 ### getSelectedVectorNodeMirrorMode
 
@@ -553,6 +681,14 @@ abstract fun hasVectorDrawPathInProgress(): Boolean
 
 Check whether a vector path is currently being drawn in draw mode.
 
+### inspectLicense
+
+```kotlin
+abstract fun inspectLicense(license: String): LicenseInfo
+```
+
+Reads and checks a license file for this engine, without unlocking the engine. Note that the check runs offline. An API key needs the license server, so it gives the LicenseState.INVALID state; unlock the engine with it and call getLicenseInfo instead.
+
 ### isHighlightingEnabled
 
 ```kotlin
@@ -656,7 +792,31 @@ Subscribe to changes to the editor state.
 abstract fun redo()
 ```
 
-Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps.
+Redo one step in the history if a redo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first to keep them, which clears the redo steps. In the Text edit mode, redo reapplies only the text edits of the session that undo reverted.
+
+### registerImageCodec
+
+```kotlin
+abstract fun registerImageCodec(descriptor: ImageCodecDescriptor, codec: ImageCodec): ImageCodecHandle
+```
+
+Registers an image codec implemented in Kotlin. The engine routes an image to the codec when no built-in format matches and one of the codec's magic patterns, MIME types or extensions does. A codec you register comes before the codecs of the image format traits, so it takes over a format that a trait also decodes. If it rejects an image as unsupported, the next codec that matches tries it. Built-in formats (JPEG, PNG, WebP, GIF, BMP, APNG, SVG) always stay with the engine: a descriptor that lists the MIME type or extension of one other than BMP is rejected with IMAGE_CODEC.BUILT_IN_FORMAT. Registering a codec id again replaces the earlier codec.
+
+### registerImageEncoder
+
+```kotlin
+abstract fun registerImageEncoder(descriptor: ImageEncoderDescriptor, encoder: ImageEncoder): ImageEncoderHandle
+```
+
+Registers an image encoder implemented in Kotlin. An export to one of the encoder's MIME types reaches it when the engine does not encode the type itself. PNG, JPEG, WebP, TGA, raw pixels, PDF and SVG always stay with the engine. Thumbnails and source sets never use a registered encoder. When several encoders list a MIME type, the latest registration wins. Registering an encoder id again replaces the earlier encoder.
+
+### registerNativeImageCodecLibrary
+
+```kotlin
+abstract fun registerNativeImageCodecLibrary(path: String, symbol: String): ImageCodecHandle
+```
+
+Loads a native image codec from a shared library and registers it.
 
 ### releaseMemory
 
@@ -698,10 +858,22 @@ abstract fun removeMovementConstraint(scopes: List<MovementConstraintScope>)
 
 Remove the scene-wide default movement constraint. Removing a scope falls through to the next tier on subsequent resolution. Remove the movement constraint for a specific scope. Removing a scope falls through to the next tier on subsequent resolution.
 
+### removeSelectedGradientStop
+
+```kotlin
+abstract fun removeSelectedGradientStop()
+```
+
+Remove the selected color stop of the edit handle target, as one undo step.
+
 ### removeSizeConstraint
 
 ```kotlin
 abstract fun removeSizeConstraint(block: DesignBlock)
+```
+
+```kotlin
+abstract fun removeSizeConstraint(blocks: List<DesignBlock>)
 ```
 
 Remove the size constraint of a block.
@@ -737,6 +909,14 @@ abstract fun removeUpscaleConstraint(scopes: List<UpscaleConstraintScope>)
 ```
 
 Remove the scene-wide default upscale constraint. Remove the upscale constraint of a scope. A block then falls back to the scene-wide default.
+
+### reverseVectorPathDirection
+
+```kotlin
+abstract fun reverseVectorPathDirection()
+```
+
+Reverse the direction of the path in vector edit mode, as one undo step. The points of the path stay. Only the overlaps that the fill rule NonZero fills, the dashes, the caps of the line and the modifiers trim and zigzag change. The call reverses each contour with a selected anchor, control point or segment. Without a selection, it reverses every contour. A closed contour keeps its start point. The selection stays on the same points, and a path that is being drawn goes on at the same point. The keyframes of the animation track shape/vector_path/path hold the first contour. So when the call reverses that contour, it reverses the track too, in the same undo step. On a text baseline, the call…
 
 ### selectAllVectorNodes
 
@@ -778,6 +958,14 @@ abstract fun setBufferLength(uri: Uri, length: Int)
 
 Set the length of a buffer.
 
+### setEditHandleTarget
+
+```kotlin
+abstract fun setEditHandleTarget(target: DesignBlock)
+```
+
+Edit a gradient of the selected block with handles on the canvas, and enter the "Handles" edit mode. The handles move the start and end points of a linear gradient, and the center and radius of a radial gradient. They also move the color stops of both. A click on another block edits the same part of that block. A block without that part, or a selection of several blocks or none, sets the edit mode to "Transform". On the enabled radial, linear or mirrored blur of the block, they move its center and radius, its two control points, or its band center, direction and band size. A uniform blur is no target, because it covers the whole fill. A blur of a solid color fill is no target either, becaus…
+
 ### setEditMode
 
 ```kotlin
@@ -804,6 +992,10 @@ Set a scope to be globally allowed, denied, or deferred to the block-level.
 abstract fun setHighlightingEnabled(block: DesignBlock, enabled: Boolean)
 ```
 
+```kotlin
+abstract fun setHighlightingEnabled(blocks: List<DesignBlock>, enabled: Boolean)
+```
+
 Enable or disable selection and hover highlighting for a block.
 
 ### setMovementConstraint
@@ -818,6 +1010,14 @@ abstract fun setMovementConstraint(rules: List<MovementConstraintRule>)
 
 Set a rule that limits how far blocks can be positioned outside their parent page during user interactions (drag, resize, touch gestures, crop, nudge). Programmatic API calls are not affected. MovementConstraintRule.overshoot is a non-negative fraction of the moved block's own size: 0f pins blocks fully inside the page, 0.3f allows 30% to extend past the page bounds. The rule's MovementConstraintRule.scope determines which blocks it applies to.
 
+### setPointerType
+
+```kotlin
+abstract fun setPointerType(type: PointerType)
+```
+
+Set the pointer type that the semantic input calls act as. PointerType.TOUCH makes hit areas larger, uses the touch drag and tap thresholds, shows no hover highlight, and lets a press stop camera animations. PointerType.MOUSE by default. It applies to BlockApi.findBlocksAtScreenPoint, findInteractionAtScreenPoint, tapAtScreenPoint and the interactions. A touch event of the platform input sets the pointer type of its own device until this is called again.
+
 ### setRole
 
 ```kotlin
@@ -825,6 +1025,22 @@ abstract fun setRole(role: String)
 ```
 
 Set the role of the user and apply role-dependent defaults for scopes and settings
+
+### setSafeAreaInsets
+
+```kotlin
+abstract fun setSafeAreaInsets(left: Float? = null, top: Float? = null, right: Float? = null, bottom: Float? = null)
+```
+
+Set the global safe area insets: the canvas edges that your UI covers. Zoom, auto-fit and clamping keep content inside the insets. Panning and pinching do not, and nothing is clipped. Set all to 0 to disable them, the default. The prebuilt editor does not use them.
+
+### setSelectedGradientStop
+
+```kotlin
+abstract fun setSelectedGradientStop(index: Int)
+```
+
+Select the color stop that the canvas handles and the color controls edit. Note: A write of another number of stops to the gradient, such as BlockApi.setGradientColorStops, selects the first stop.
 
 ### setSelectedVectorNodeMirrorMode
 
@@ -838,6 +1054,10 @@ Set the bezier handle mirror mode for the currently selected vector node. Mirror
 
 ```kotlin
 abstract fun setSelectionEnabled(block: DesignBlock, enabled: Boolean)
+```
+
+```kotlin
+abstract fun setSelectionEnabled(blocks: List<DesignBlock>, enabled: Boolean)
 ```
 
 Enable or disable selection for a block.
@@ -904,6 +1124,10 @@ Set a string setting.
 abstract fun setSizeConstraint(block: DesignBlock, constraint: SizeConstraint)
 ```
 
+```kotlin
+abstract fun setSizeConstraint(blocks: List<DesignBlock>, constraint: SizeConstraint)
+```
+
 Set the smallest and the largest frame size that user interactions can give a block, in design units. Resizing, scaling, pinching and the crop handles stop at it. The edge opposite the dragged handle stays in place, and a proportional resize stops both axes. Programmatic API calls are not affected. A block that is outside its range can move toward it, but not further out. A group, a track or a multi-selection scales by one factor, so the range of each scaled block holds it. The ranges of the children of a group do not. The constraint is saved with the scene. Use removeSizeConstraint to clear it.
 
 ### setSoftProofColorSpace
@@ -912,7 +1136,7 @@ Set the smallest and the largest frame size that user interactions can give a bl
 abstract fun setSoftProofColorSpace(colorSpace: ProfileColorSpace)
 ```
 
-Set the color space that soft proofing simulates. The proof uses the Output profile of that space, then its Default profile, then the fallback profile. Creating or loading a scene, or applying a template, sets the color space to ProfileColorSpace.CMYK. A setActiveHistory call that switches to another scene does the same by the next update. A change emits on onStateChanged.
+Set the color space that soft proofing simulates. The proof uses the Output profile of that space, then its Default profile, then the fallback profile. The fallback of ProfileColorSpace.GRAY is a built-in gamma 2.2 gray profile, which no export uses. Creating or loading a scene, or applying a template, sets the color space to ProfileColorSpace.CMYK. A setActiveHistory call that switches to another scene does the same by the next update. A change emits on onStateChanged.
 
 ### setSoftProofEnabled
 
@@ -1018,6 +1242,14 @@ abstract fun supportsP3(): Boolean
 
 Returns whether the engine supports displaying and working in the P3 color space on the current device. If supported, the engine can be switched to a P3 color space using the "features/p3WorkingColorSpace" setting.
 
+### tapAtScreenPoint
+
+```kotlin
+abstract fun tapAtScreenPoint(x: Float, y: Float): List<DesignBlock>
+```
+
+Tap or click at a screen point, as a press and a release of the current pointer type there would. The selection rules apply as for a pointer: scopes, pages, groups, and entering a group on the second tap. A tap on the empty canvas deselects. Taps count for BlockApi.onClickedWithCount, and a second tap enters the Text or Crop edit mode or places the text cursor, as a double tap does. Two taps count as a double tap when they are less than 500 ms apart on the system clock. Points are in the screen space of BlockApi.findBlocksAtScreenPoint.
+
 ### toggleSelectedVectorNodeSmooth
 
 ```kotlin
@@ -1032,7 +1264,31 @@ Toggle the currently selected vector node between smooth (bezier handles) and co
 abstract fun undo()
 ```
 
-Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them.
+Undo one step in the history if an undo step is available. Scene edits made since the last undo step are discarded. Call addUndoStep first, so that redo can restore them. In the Text edit mode, undo steps through the text edits of the session. At the session start, it ends the Text edit mode.
+
+### unregisterImageCodec
+
+```kotlin
+abstract fun unregisterImageCodec(handle: ImageCodecHandle)
+```
+
+Unregisters an image codec. Images it decoded stay loaded.
+
+### unregisterImageEncoder
+
+```kotlin
+abstract fun unregisterImageEncoder(handle: ImageEncoderHandle)
+```
+
+Unregisters an image encoder. An export that it runs already still completes.
+
+### updateGestureInteraction
+
+```kotlin
+abstract fun updateGestureInteraction(x: Float, y: Float, scale: Float, rotation: Float)
+```
+
+Update the running InteractionKind.GESTURE interaction with the state of two fingers. The first call starts the two-finger part and cancels the one-finger press, as a second finger does. A later updateInteraction ends the two-finger part, as lifting one finger does. The remaining finger then moves nothing until the next press. The update runs no engine update: the next engine update applies it, as it does for a pointer event.
 
 ### updateInteraction
 

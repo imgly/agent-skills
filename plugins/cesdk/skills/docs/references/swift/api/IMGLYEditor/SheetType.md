@@ -179,6 +179,14 @@ static func textBackground(style: SheetStyle = .only(detent: .imgly.medium)) -> 
 
 Creates a [`SheetType`](../sheettype.md) that is used to control the text background properties. `style`
 
+### textHighlight(style:)
+
+```swift
+static func textHighlight(style: SheetStyle = .only(detent: .imgly.tiny)) -> Self
+```
+
+Creates a [`SheetType`](../sheettype.md) that is used to control the highlight color of text. The sheet changes the whole text of the selected text or caption block. While a text block is edited, it changes only the selected characters, if any. `style`
+
 ### textOnPath(style:)
 
 ```swift

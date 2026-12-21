@@ -23,6 +23,12 @@ case assetCannotApplyColorNoTarget
 case assetColorCmykMissingFields
 ```
 
+### EngineErrorCode.assetColorGrayMissingFields
+
+```swift
+case assetColorGrayMissingFields
+```
+
 ### EngineErrorCode.assetColorMissing
 
 ```swift
@@ -347,6 +353,12 @@ case assetStylePresetNotApplicable
 case assetTargetBlockNotValid
 ```
 
+### EngineErrorCode.assetTextDesignInvalidPreset
+
+```swift
+case assetTextDesignInvalidPreset
+```
+
 ### EngineErrorCode.assetTransformPresetFixedAspectMissingFields
 
 ```swift
@@ -515,6 +527,24 @@ case audioResamplerInitFailed
 case audioUnsupportedCodec
 ```
 
+### EngineErrorCode.batchMalformed
+
+```swift
+case batchMalformed
+```
+
+### EngineErrorCode.batchReferenceFailed
+
+```swift
+case batchReferenceFailed
+```
+
+### EngineErrorCode.batchUndoInOneUndoStep
+
+```swift
+case batchUndoInOneUndoStep
+```
+
 ### EngineErrorCode.bindingAssetPlatformSourceUnavailable
 
 ```swift
@@ -543,6 +573,24 @@ case bindingAssetSourceFetchUnsupported
 
 ```swift
 case bindingAssetSourceRemoveUnsupported
+```
+
+### EngineErrorCode.bindingExportArgumentUnsupported
+
+```swift
+case bindingExportArgumentUnsupported
+```
+
+### EngineErrorCode.bindingExportForegroundServicePermissionMissing
+
+```swift
+case bindingExportForegroundServicePermissionMissing
+```
+
+### EngineErrorCode.bindingExportForegroundServiceUnavailable
+
+```swift
+case bindingExportForegroundServiceUnavailable
 ```
 
 ### EngineErrorCode.bindingFacetCountNotNumber
@@ -615,6 +663,12 @@ case bindingNodeNotInitialized
 
 ```swift
 case bindingNoTextBlockBeingEdited
+```
+
+### EngineErrorCode.bindingTextEditingUnsupported
+
+```swift
+case bindingTextEditingUnsupported
 ```
 
 ### EngineErrorCode.bindingUriResolverInvalidResult
@@ -849,6 +903,12 @@ case bindingWasmMemAllocFailedHandle
 
 ```swift
 case bindingWasmPayloadColorCmykMissingFields
+```
+
+### EngineErrorCode.bindingWasmPayloadColorGrayMissingFields
+
+```swift
+case bindingWasmPayloadColorGrayMissingFields
 ```
 
 ### EngineErrorCode.bindingWasmPayloadColorMissingColorSpace
@@ -1247,6 +1307,12 @@ case blockCameraDestructionNotAllowed
 case blockCameraTransformLock
 ```
 
+### EngineErrorCode.blockCaptionFormatUnsupported
+
+```swift
+case blockCaptionFormatUnsupported
+```
+
 ### EngineErrorCode.blockCaptionIndexInvalid
 
 ```swift
@@ -1299,6 +1365,12 @@ case blockChildContainsParent
 
 ```swift
 case blockChildrenIndexOutOfBounds
+```
+
+### EngineErrorCode.blockColorAlphaUnsupported
+
+```swift
+case blockColorAlphaUnsupported
 ```
 
 ### EngineErrorCode.blockColorComponentOutOfRange
@@ -1413,6 +1485,12 @@ case blockConvertNothingVisible
 
 ```swift
 case blockConvertTextFontLoading
+```
+
+### EngineErrorCode.blockCornerPinNotConvex
+
+```swift
+case blockCornerPinNotConvex
 ```
 
 ### EngineErrorCode.blockCreationNotAllowed
@@ -1545,6 +1623,12 @@ case blockFillNoSolidColor
 
 ```swift
 case blockFillNoSolidColorFill
+```
+
+### EngineErrorCode.blockFillNotSvg
+
+```swift
+case blockFillNotSvg
 ```
 
 ### EngineErrorCode.blockFillNotValid
@@ -1727,6 +1811,12 @@ case blockKeyframesScaleAxesDiffer
 case blockKeyframesSpatialTangentUnsupported
 ```
 
+### EngineErrorCode.blockKeyframesSpeedTrackNeedsBlockClock
+
+```swift
+case blockKeyframesSpeedTrackNeedsBlockClock
+```
+
 ### EngineErrorCode.blockKeyframesTimeAfterVideoPass
 
 ```swift
@@ -1767,6 +1857,72 @@ case blockKeyframesValueKindMismatch
 
 ```swift
 case blockKeyNotFound
+```
+
+### EngineErrorCode.blockLinkedTextAlreadyLinked
+
+```swift
+case blockLinkedTextAlreadyLinked
+```
+
+### EngineErrorCode.blockLinkedTextAnimatedText
+
+```swift
+case blockLinkedTextAnimatedText
+```
+
+### EngineErrorCode.blockLinkedTextAutomaticFontSize
+
+```swift
+case blockLinkedTextAutomaticFontSize
+```
+
+### EngineErrorCode.blockLinkedTextBlockNotEmpty
+
+```swift
+case blockLinkedTextBlockNotEmpty
+```
+
+### EngineErrorCode.blockLinkedTextBlockNotLast
+
+```swift
+case blockLinkedTextBlockNotLast
+```
+
+### EngineErrorCode.blockLinkedTextNoNextBlock
+
+```swift
+case blockLinkedTextNoNextBlock
+```
+
+### EngineErrorCode.blockLinkedTextPageTitle
+
+```swift
+case blockLinkedTextPageTitle
+```
+
+### EngineErrorCode.blockLinkedTextSelfLink
+
+```swift
+case blockLinkedTextSelfLink
+```
+
+### EngineErrorCode.blockLinkedTextTextOnPath
+
+```swift
+case blockLinkedTextTextOnPath
+```
+
+### EngineErrorCode.blockLinkedTextTextWarp
+
+```swift
+case blockLinkedTextTextWarp
+```
+
+### EngineErrorCode.blockLinkedTextVerticalText
+
+```swift
+case blockLinkedTextVerticalText
 ```
 
 ### EngineErrorCode.blockMainComponentMissing
@@ -1913,6 +2069,12 @@ case blockNotABlurBlock
 case blockNotACaption
 ```
 
+### EngineErrorCode.blockNotACaptionTrack
+
+```swift
+case blockNotACaptionTrack
+```
+
 ### EngineErrorCode.blockNotACombination
 
 ```swift
@@ -2013,6 +2175,12 @@ case blockNotLaidOutAabb
 
 ```swift
 case blockNotLaidOutBeforeAdjustCrop
+```
+
+### EngineErrorCode.blockNotLaidOutCornerPin
+
+```swift
+case blockNotLaidOutCornerPin
 ```
 
 ### EngineErrorCode.blockNotLaidOutFlipH
@@ -2235,6 +2403,12 @@ case blockPropertyNotFoundWithHint
 
 ```swift
 case blockPropertyNotReadable
+```
+
+### EngineErrorCode.blockPropertyNotSettableForList
+
+```swift
+case blockPropertyNotSettableForList
 ```
 
 ### EngineErrorCode.blockPropertyNotWriteable
@@ -2507,6 +2681,12 @@ case blockTextAnimatorNotAnAnimator
 case blockTextAnimatorsUnsupported
 ```
 
+### EngineErrorCode.blockTextArtworkInvalid
+
+```swift
+case blockTextArtworkInvalid
+```
+
 ### EngineErrorCode.blockTextCannotToggleBold
 
 ```swift
@@ -2531,10 +2711,22 @@ case blockTextHtmlHasNoText
 case blockTextInvalidBaselineShift
 ```
 
+### EngineErrorCode.blockTextInvalidDesignSeed
+
+```swift
+case blockTextInvalidDesignSeed
+```
+
 ### EngineErrorCode.blockTextInvalidFontSize
 
 ```swift
 case blockTextInvalidFontSize
+```
+
+### EngineErrorCode.blockTextInvalidHorizontalScale
+
+```swift
+case blockTextInvalidHorizontalScale
 ```
 
 ### EngineErrorCode.blockTextInvalidKerning
@@ -2595,6 +2787,12 @@ case blockTextListLevelTooLarge
 
 ```swift
 case blockTextNoBlockBeingEdited
+```
+
+### EngineErrorCode.blockTextNotLaidOut
+
+```swift
+case blockTextNotLaidOut
 ```
 
 ### EngineErrorCode.blockTextNoTypeface
@@ -2687,6 +2885,12 @@ case blockTextTimingStartNotFinite
 case blockTextTooManyOpentypeSettings
 ```
 
+### EngineErrorCode.blockTextTypefaceNotAllowed
+
+```swift
+case blockTextTypefaceNotAllowed
+```
+
 ### EngineErrorCode.blockTextTypefaceUpdateFailed
 
 ```swift
@@ -2729,6 +2933,12 @@ case blockThresholdNotFinite
 case blockTransformLockedAnchorOrSkew
 ```
 
+### EngineErrorCode.blockTransformLockedCornerPin
+
+```swift
+case blockTransformLockedCornerPin
+```
+
 ### EngineErrorCode.blockTransformLockedDepth
 
 ```swift
@@ -2763,6 +2973,12 @@ case blockTransformLockedRotate
 
 ```swift
 case blockTransformLockedScale
+```
+
+### EngineErrorCode.blockTransformLockedSpreadResize
+
+```swift
+case blockTransformLockedSpreadResize
 ```
 
 ### EngineErrorCode.blockTransformParentCycle
@@ -2847,6 +3063,12 @@ case blockTypeCannotBeSelected
 
 ```swift
 case blockTypeCannotHaveAnchorOrSkew
+```
+
+### EngineErrorCode.blockTypeCannotHaveCornerPin
+
+```swift
+case blockTypeCannotHaveCornerPin
 ```
 
 ### EngineErrorCode.blockTypeCannotHaveDepth
@@ -3521,6 +3743,12 @@ case codecWebcodecsNotAvailableNode
 case codecWebcodecsNotSupported
 ```
 
+### EngineErrorCode.colorCmykSourceProfileMissing
+
+```swift
+case colorCmykSourceProfileMissing
+```
+
 ### EngineErrorCode.colorDocumentProfileNotSet
 
 ```swift
@@ -3713,6 +3941,12 @@ case computeCustomShaderCompileFailed
 case computeCustomShaderInvalidDefinition
 ```
 
+### EngineErrorCode.computeCustomShaderInvalidParameterValue
+
+```swift
+case computeCustomShaderInvalidParameterValue
+```
+
 ### EngineErrorCode.computeCustomShaderInvalidSource
 
 ```swift
@@ -3813,6 +4047,12 @@ case computeEmscriptenMakeContextCurrentFailed
 
 ```swift
 case computeGrDirectContextCreateFailed
+```
+
+### EngineErrorCode.computeHeifImageUnsupported
+
+```swift
+case computeHeifImageUnsupported
 ```
 
 ### EngineErrorCode.computeHttpDataNoBuffer
@@ -4067,6 +4307,12 @@ case editorBlockNoTrimSupport
 case editorBlockPlayedOnGroupClock
 ```
 
+### EngineErrorCode.editorCameraAnimationDurationInvalid
+
+```swift
+case editorCameraAnimationDurationInvalid
+```
+
 ### EngineErrorCode.editorCameraClampAcrossScenes
 
 ```swift
@@ -4113,6 +4359,18 @@ case editorCameraNotValid
 
 ```swift
 case editorCameraPositionClampNotEnabled
+```
+
+### EngineErrorCode.editorCameraTargetAmbiguous
+
+```swift
+case editorCameraTargetAmbiguous
+```
+
+### EngineErrorCode.editorCameraTargetOtherScene
+
+```swift
+case editorCameraTargetOtherScene
 ```
 
 ### EngineErrorCode.editorCameraZoomClampLimitsInvalid
@@ -4235,6 +4493,36 @@ case editorFontUriEmpty
 case editorGlobalScopeInvalidValue
 ```
 
+### EngineErrorCode.editorGradientStopNotRemovable
+
+```swift
+case editorGradientStopNotRemovable
+```
+
+### EngineErrorCode.editorGradientStopNotSelected
+
+```swift
+case editorGradientStopNotSelected
+```
+
+### EngineErrorCode.editorGradientStopOutOfRange
+
+```swift
+case editorGradientStopOutOfRange
+```
+
+### EngineErrorCode.editorHandlesNoTarget
+
+```swift
+case editorHandlesNoTarget
+```
+
+### EngineErrorCode.editorHandlesTargetNotEditable
+
+```swift
+case editorHandlesTargetNotEditable
+```
+
 ### EngineErrorCode.editorHistoryHandleInvalid
 
 ```swift
@@ -4251,6 +4539,12 @@ case editorInteractionAlreadyActive
 
 ```swift
 case editorInteractionHandleNotAvailable
+```
+
+### EngineErrorCode.editorInteractionKindMismatch
+
+```swift
+case editorInteractionKindMismatch
 ```
 
 ### EngineErrorCode.editorInteractionNotActive
@@ -4287,6 +4581,12 @@ case editorNoSceneAvailable
 
 ```swift
 case editorNoUndoStepAvailable
+```
+
+### EngineErrorCode.editorNoUndoTransactionOpen
+
+```swift
+case editorNoUndoTransactionOpen
 ```
 
 ### EngineErrorCode.editorPaddingNotFinite
@@ -4497,6 +4797,12 @@ case editorTransitionMaxDurationRatioInvalid
 
 ```swift
 case editorTrimOffsetUndefined
+```
+
+### EngineErrorCode.editorUndoTransactionOpen
+
+```swift
+case editorUndoTransactionOpen
 ```
 
 ### EngineErrorCode.editorUnitConversionFailed
@@ -4883,6 +5189,12 @@ case encodeBufferCopyAllocFailed
 case encodeCancelledByBlockError
 ```
 
+### EngineErrorCode.encodeCmykJpegContentUnsupported
+
+```swift
+case encodeCmykJpegContentUnsupported
+```
+
 ### EngineErrorCode.encodeColorMaskDataFailed
 
 ```swift
@@ -5075,6 +5387,12 @@ case encodeImageTgaOom
 case encodeImageTgaRequiresRgba32
 ```
 
+### EngineErrorCode.encodeImageTraitNotEnabled
+
+```swift
+case encodeImageTraitNotEnabled
+```
+
 ### EngineErrorCode.encodeImageUnknownMime
 
 ```swift
@@ -5147,6 +5465,12 @@ case encodeOutputFileExceedsBufferMax
 case encodeOutputProfileModeInvalid
 ```
 
+### EngineErrorCode.encodeOutputProfileModeOffUnsupported
+
+```swift
+case encodeOutputProfileModeOffUnsupported
+```
+
 ### EngineErrorCode.encodeOutputProfileUnsupportedFormat
 
 ```swift
@@ -5193,6 +5517,12 @@ case encodePdfCreateFailed
 
 ```swift
 case encodePdfCreateFailedResources
+```
+
+### EngineErrorCode.encodePdfHasNoPage
+
+```swift
+case encodePdfHasNoPage
 ```
 
 ### EngineErrorCode.encodePdfRenderInsufficientResources
@@ -5483,6 +5813,12 @@ case encodeVideoSceneHasNoPages
 case encodeVideoStagingWriteFailed
 ```
 
+### EngineErrorCode.eventScreenAnchorNotFound
+
+```swift
+case eventScreenAnchorNotFound
+```
+
 ### EngineErrorCode.eventSubscriptionNotFound
 
 ```swift
@@ -5523,6 +5859,78 @@ case fetchUriInvalid
 
 ```swift
 case fetchUrlParseFailed
+```
+
+### EngineErrorCode.imageCodecBuiltInFormat
+
+```swift
+case imageCodecBuiltInFormat
+```
+
+### EngineErrorCode.imageCodecContractViolation
+
+```swift
+case imageCodecContractViolation
+```
+
+### EngineErrorCode.imageCodecCorrupt
+
+```swift
+case imageCodecCorrupt
+```
+
+### EngineErrorCode.imageCodecLibraryNotLoaded
+
+```swift
+case imageCodecLibraryNotLoaded
+```
+
+### EngineErrorCode.imageCodecMissing
+
+```swift
+case imageCodecMissing
+```
+
+### EngineErrorCode.imageCodecTooLarge
+
+```swift
+case imageCodecTooLarge
+```
+
+### EngineErrorCode.imageCodecTraitNotEnabled
+
+```swift
+case imageCodecTraitNotEnabled
+```
+
+### EngineErrorCode.imageCodecUnsupported
+
+```swift
+case imageCodecUnsupported
+```
+
+### EngineErrorCode.imageEncoderFailed
+
+```swift
+case imageEncoderFailed
+```
+
+### EngineErrorCode.imageEncoderInvalidOptions
+
+```swift
+case imageEncoderInvalidOptions
+```
+
+### EngineErrorCode.imageEncoderNotFound
+
+```swift
+case imageEncoderNotFound
+```
+
+### EngineErrorCode.imageEncoderUnsupportedPixelFormat
+
+```swift
+case imageEncoderUnsupportedPixelFormat
 ```
 
 ### EngineErrorCode.licenseAlreadyUnlocked
@@ -6183,6 +6591,36 @@ case sceneMediaUriNotFound
 
 ```swift
 case sceneMediaUriParseFailed
+```
+
+### EngineErrorCode.sceneMergeOptionNotForMode
+
+```swift
+case sceneMergeOptionNotForMode
+```
+
+### EngineErrorCode.sceneMergeOptionsExclusive
+
+```swift
+case sceneMergeOptionsExclusive
+```
+
+### EngineErrorCode.sceneMergeResourceUnavailable
+
+```swift
+case sceneMergeResourceUnavailable
+```
+
+### EngineErrorCode.sceneMergeTargetChanged
+
+```swift
+case sceneMergeTargetChanged
+```
+
+### EngineErrorCode.sceneMergeTimeOutOfRange
+
+```swift
+case sceneMergeTimeOutOfRange
 ```
 
 ### EngineErrorCode.sceneMustExist

@@ -9,11 +9,25 @@ enum EditMode
 
 ## Members
 
+### EditMode.cornerPin
+
+```swift
+case cornerPin
+```
+
 ### EditMode.crop
 
 ```swift
 case crop
 ```
+
+### EditMode.handles
+
+```swift
+case handles
+```
+
+Edits a linear, radial or conical gradient fill with handles on the canvas, see [`setEditHandleTarget(_:)`](../editorapi/setedithandletarget(_:).md).
 
 ### EditMode.playback
 

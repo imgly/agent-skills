@@ -41,6 +41,24 @@ This object is used to invoke asset commands of Engine. It should be accessed af
 suspend fun awaitStart()
 ```
 
+### batchSettled
+
+```kotlin
+@MainThread
+fun <R> batchSettled(oneUndoStep: Boolean = false, build: (Batch) -> R): R
+```
+
+Runs many engine calls in one call into the engine, as batch does, and continues after a failed call. Each BatchResult gets the outcome that the single call would give in its own try and catch: BatchSettled.Fulfilled with the value, or BatchSettled.Rejected with the error. Read it with BatchResult.settled.
+
+### batch
+
+```kotlin
+@MainThread
+fun <R> batch(oneUndoStep: Boolean = false, build: (Batch) -> R): R
+```
+
+Runs many engine calls in one call into the engine, which saves the cost of crossing into the engine for each call. The callback queues calls on its Batch argument, with the names and the arguments of the single calls, and returns their BatchResults in any shape. The batch runs the calls in order, so a later call sees the effect of an earlier one. It gives the same results, errors, events and undo history as the single calls, unless oneUndoStep records it as one undo step. A call can take the block that an earlier call of the batch returns.
+
 ### bindOffscreen
 
 ```kotlin
@@ -94,6 +112,15 @@ val block: BlockApi
 ```
 
 This object is used to invoke block commands of Engine. It should be accessed after calling start and before calling stop otherwise it will throw an exception.
+
+### createActor
+
+```kotlin
+@MainThread
+suspend fun createActor(): EngineActor
+```
+
+Creates an EngineActor that works with the license of this engine and joins its tracking session, so that a helper engine, such as one for exports, does not count as a second user.
 
 ### dispatcher
 
@@ -188,6 +215,15 @@ fun pause()
 ```
 
 Pauses the current engine. All the resources of the engine will remain in the memory, however the engine will not consume any processing power. Call unpause to revert the effect. This method is useful when you want to save processing power resources when the engine is inactive in your current UI. It is also useful, when you have multiple engine instances: we highly recommend that you always keep 1 active engine at a time. When switching the current active engine, call pause on the remaining engine instances.
+
+### prepareBatch
+
+```kotlin
+@MainThread
+fun <R> prepareBatch(oneUndoStep: Boolean = false, build: (Batch, BatchParams) -> R): PreparedBatch<R>
+```
+
+Queues engine calls once, as batch does, and returns them as a PreparedBatch that runs many times with new arguments. Each run skips the queuing, which saves its cost. The callback gets BatchParams beside the Batch. A placeholder from it stands for a run argument, by its index, and goes into a call in place of a block, an Int, a Float, a Double or a Boolean. Strings and colors stay constants.
 
 ### removeSurfaceCreatedListener
 

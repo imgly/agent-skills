@@ -53,6 +53,14 @@ static let addClipLibrary: Image
 
 An icon image for adding a clip from the asset library to the timeline.
 
+### IMGLY.addClipVideoProject
+
+```swift
+static let addClipVideoProject: Image
+```
+
+An icon image for merging a saved video project into the timeline.
+
 ### IMGLY.addElement
 
 ```swift

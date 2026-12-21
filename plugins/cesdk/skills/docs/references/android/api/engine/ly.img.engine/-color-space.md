@@ -3,6 +3,8 @@
 - **Module:** `ly.img:engine`
 - **Package:** `ly.img.engine`
 
+The color space of a color. The engine identifies each member by its position, so a new member is appended.
+
 ```kotlin
 enum ColorSpace : Enum<ColorSpace>
 ```
@@ -14,6 +16,12 @@ enum ColorSpace : Enum<ColorSpace>
 
 ```kotlin
 enum entry CMYK
+```
+
+### GRAY
+
+```kotlin
+enum entry GRAY
 ```
 
 ### SPOT_COLOR

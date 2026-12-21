@@ -6,9 +6,12 @@
 
 Assigns an ICC profile to one document role and component space.
 Profiles save with the scene and are bundled into archives. Default/CMYK drives managed
-conversion. Output/RGB and Output/CMYK are the profiles that a PDF export converts to and
-embeds with `outputProfileMode` and `embedProfiles`. A PNG, JPEG or WebP export
-uses Output/RGB. Other slots store profiles only.
+conversion. Output/RGB, Output/CMYK and Output/Gray are the profiles that a PDF export converts to
+and embeds with `outputProfileMode` and `embedProfiles`. A PNG, JPEG or WebP export
+uses Output/RGB, and a Gray PNG or JPEG export uses Output/Gray. In a `Managed` scene, Default/Gray
+converts Gray colors and gray JPEG and PNG images without a profile of their own. It also converts
+the gray images of an imported PDF. An empty Default/Gray slot leaves them as sRGB. Default/RGB
+takes effect only in an RGB soft proof.
 Failure keeps the previous profile. Another assignment or removal in this slot, or scene
 replacement, supersedes pending loading. Other slots are independent. Undo and redo do not
 change profiles.
@@ -764,6 +767,64 @@ unchanged then.
 
 **Returns:** A Promise that resolves with the new page, or rejects with an error.
 
+### mergeSceneFromString()
+
+Adds the content of another scene to the current scene: at the start, at the end, or at a time.
+With `options.time`, the first page of the other scene goes into the timeline of the current
+page at that time. A clip that plays across the time splits there. Every block at or after the
+time moves later by the duration of the other page. The clips of the other page's background
+track join the background track. Its captions join the first caption track. Its other tracks
+and blocks become children of the page.
+With `options.pageIndex`, every page of the other scene is inserted at that index, in its
+order.
+Without both, the scene decides. A scene in the `'Video'` mode adds the other page after the
+end of its timeline. So does a scene without a mode whose current page holds a background track. Any other
+scene adds the pages after the last page. A scene in the `'Design'` mode refuses the time, and
+one in the `'Video'` mode refuses the page index.
+Units, page dimensions, typefaces and variables follow `insertPageTemplateFromString`. A file
+that the other scene holds only in the memory of another engine, a `buffer://` URI, fails the
+merge. Save that scene with a persistence callback first.
+Commits pending edits as an undo step first, so that an error reverts only the edits of the
+merge. Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+// Put an intro before the video.
+await engine.scene.mergeSceneFromString(intro, { time: 0 });
+// Add an outro after the end.
+await engine.scene.mergeSceneFromString(outro);
+```
+
+```typescript
+mergeSceneFromString(content: string, options?: SceneMergePlacement | null): Promise<DesignBlockId[]>
+```
+
+**Parameters:**
+- `content` - The scene file of the other scene, as `saveToString` writes it.
+- `options` - `time` for a video scene, `pageIndex` for a design scene. Without both, the
+content goes after the end.
+
+**Returns:** A Promise that resolves with the new top-level blocks: the new pages in a design
+scene, or the blocks that the video page gained. On an error, the scene is unchanged.
+
+### mergeSceneFromURL()
+
+Adds the content of the scene file at `url` to the current scene, as `mergeSceneFromString`
+does.
+Adds one undo step. Always performs an internal update that lays out pending changes.
+```javascript
+await engine.scene.mergeSceneFromURL('https://example.com/outro.scene');
+```
+
+```typescript
+mergeSceneFromURL(url: string, options?: (SceneMergePlacement & AbortOptions) | null): Promise<DesignBlockId[]>
+```
+
+**Parameters:**
+- `url` - The URL of the scene file. An archive URL is not supported.
+- `options` - `time` or `pageIndex` as for `mergeSceneFromString`, checked again when the
+fetch ends. An `abortSignal` stops the fetch, and the scene stays unchanged then.
+
+**Returns:** A Promise that resolves with the new top-level blocks, or rejects with an error.
+
 ### applyPageTemplateFromString()
 
 Replaces the content of a page with the page of a page template.
@@ -932,8 +993,9 @@ setZoomLevel(zoomLevel?: number): void
 
 ### getZoomLevel()
 
-Get the zoom level of the scene or for a camera in the scene in unit `dpx/dot`. A zoom level of 2.0 results in one pixel in the design to be two pixels
-on the screen.
+Get the zoom level of the scene or for a camera in the scene in unit `dpx/dot`: device pixels per dot, a pixel of
+the design at the scene's DPI. At a zoom level of 2.0, one dot is two device pixels. For the zoom percentage that
+the editor shows, divide the zoom level by `window.devicePixelRatio`.
 ```javascript
 const zoomLevel = engine.scene.getZoomLevel();
 ```
@@ -966,6 +1028,95 @@ zoomToBlock(id: DesignBlockId, paddingLeft?: number, paddingTop?: number, paddin
 - `paddingBottom` - Optional padding in screen pixels to the bottom of the block.
 
 **Returns:** A promise that resolves once the zoom was set or rejects with an error otherwise.
+
+### setCameraView()
+
+Moves the camera to a position or onto a block, and to a zoom level, at once or with an animation.
+The camera position and zoom clamps of the scene limit the target before the camera moves. A position or a zoom
+level disables the zoom auto-fit, as `setCameraPosition` and `setZoomLevel` do. A zoom without a position keeps
+the content at the centre of the view in place.
+Any other change of the camera position or zoom ends a running animation. The calls `setZoomLevel`,
+`setCameraPosition`, `zoomAtViewportPoint`, `zoomToBlock`, another `setCameraView` and `stopCameraAnimation` end
+it. A touch, a pinch, a wheel that moves the camera and an undo that restores the camera end it too. So do a write of a
+camera property, a new design unit and a scene load. A change of the safe area insets, of a clamp or of the
+viewport size does not end it. The zoom auto-fit waits until the animation ends.
+The call runs an update when the layout is pending, and after a move without animation.
+```javascript
+// Centre a block in the view, keeping the zoom level.
+await engine.scene.setCameraView(scene, { centerOn: block }, { animate: true });
+// Zoom to zoom level 2 around the centre of the view.
+await engine.scene.setCameraView(scene, { zoomLevel: 2 }, { animate: true });
+// Show a point of the page at once.
+await engine.scene.setCameraView(scene, { position: { x: 540, y: 540 } });
+```
+
+```typescript
+setCameraView(scene: DesignBlockId, target: CameraTarget, options?: SetCameraViewOptions): Promise<CameraMoveResult>
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+- `target` - The position or block and the zoom level to move to.
+- `options` - Whether and how to animate.
+
+**Returns:** A promise that resolves with `'Finished'` when the camera arrives, or with `'Interrupted'` when the
+animation ends early. It rejects when the engine is disposed first.
+
+### stopCameraAnimation()
+
+Ends a running camera animation of the scene where the camera is now. Its `setCameraView` promise resolves with
+`'Interrupted'`. Does nothing when no animation runs.
+An animated zoom auto-fit ends with its animation, as after a touch.
+
+```typescript
+stopCameraAnimation(scene: DesignBlockId): void
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+### getCameraState()
+
+Gets the camera of the scene: its position, zoom level, scale, translation, visible area and viewport size.
+An overlay that draws on top of the canvas maps a scene point to the viewport with `scale` and `translation`.
+```javascript
+const { scale, translation } = engine.scene.getCameraState(scene);
+const viewportX = sceneX * scale + translation.x;
+```
+The call runs an update when the layout is pending.
+
+```typescript
+getCameraState(scene: DesignBlockId): CameraState
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The camera. Every length is in CSS pixels.
+
+### getScrollableRect()
+
+Gets the area that the visible area can move in under the camera position clamp of the scene, at the current
+zoom level. A scrollbar uses it: the visible area is the thumb, and this area is the track.
+```javascript
+const area = engine.scene.getScrollableRect(scene);
+if (area != null) {
+  const [x, , width] = area;
+  const [visibleX, , visibleWidth] = engine.scene.getVisibleRect(scene);
+  const thumbStart = (visibleX - x) / width;
+  const thumbLength = visibleWidth / width;
+}
+```
+The call runs an update when the layout is pending.
+
+```typescript
+getScrollableRect(scene: DesignBlockId): XYWH | null
+```
+
+**Parameters:**
+- `scene` - The scene, or a block in the scene.
+
+**Returns:** The x, y, width and height of the area in design units, or `null` without a camera position clamp.
 
 ### enableZoomAutoFit()
 
@@ -1126,6 +1277,8 @@ applies at the next update, so the position can change again. The call
 disables the zoom auto-fit of the scene.
 ```javascript
 engine.scene.setCameraPosition(scene, 100, 200);
+// To centre a block, or to animate the move, use `setCameraView`.
+await engine.scene.setCameraView(scene, { centerOn: block }, { animate: true });
 ```
 
 ```typescript
@@ -1382,7 +1535,29 @@ unstable_isCameraZoomClampingEnabled(blockOrScene?: number | null): boolean
 
 ## Event Subscriptions
 
-### onZoomLevelChanged()
+### onCameraChanged()
+
+Subscribe to changes of the camera of the active scene: a pan, a zoom, a viewport resize or a change of the safe
+area insets.
+The callback runs once per engine update in which the camera changed, after the camera moved and before the
+frame draws. It gets the same state as `getCameraState`.
+```javascript
+// The overlay has `transform-origin: 0 0`.
+const unsubscribe = engine.scene.onCameraChanged((camera) => {
+  overlay.style.transform = `translate(${camera.translation.x}px, ${camera.translation.y}px) scale(${camera.scale})`;
+});
+```
+
+```typescript
+onCameraChanged(callback: (camera: CameraState) => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - Runs with the new camera.
+
+**Returns:** A method to unsubscribe.
+
+### onZoomLevelChanged() *(deprecated)*
 
 Subscribe to changes to the zoom level.
 ```javascript
@@ -1416,6 +1591,31 @@ onActiveChanged(callback: () => void): (() => void)
 
 **Parameters:**
 - `callback` - This function is called at the end of the engine update, if the active scene has changed.
+
+**Returns:** A method to unsubscribe.
+
+### onCurrentPageChanged()
+
+Subscribe to changes of the current page or the shown pages.
+The callback runs at the end of an engine update in which the result of `getCurrentPage` or
+`getCurrentPages` changed, or a new scene became active. Scrolling, zooming, selecting a block on
+another page, `setCurrentPages` and removing the current page can each trigger it. It works with and
+without single page mode. Subscribing performs an internal update, so the event compares against the
+settled current page.
+```javascript
+const unsubscribe = engine.scene.onCurrentPageChanged(() => {
+  const page = engine.scene.getCurrentPages()[0] ?? engine.scene.getCurrentPage();
+  console.log('The page in view is now', page);
+});
+```
+
+```typescript
+onCurrentPageChanged(callback: () => void): (() => void)
+```
+
+**Parameters:**
+- `callback` - This function is called at the end of the engine update, if the current page or the shown pages
+have changed.
 
 **Returns:** A method to unsubscribe.
 

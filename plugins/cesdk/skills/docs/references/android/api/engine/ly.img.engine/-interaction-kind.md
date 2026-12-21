@@ -36,6 +36,14 @@ enum entry CROP_SCALE
 
 Scales the content inside the crop frame, as an outer crop handle does. Needs the Crop edit mode.
 
+### GESTURE
+
+```kotlin
+enum entry GESTURE
+```
+
+A touch or pointer gesture that does what the platform input does from the press point, the selection, touch/pinchAction, touch/rotateAction and touch/singlePointPanning: a tap, a block move or transform, a scroll, or a camera pan and zoom. Ignores the handle position.
+
 ### MOVE
 
 ```kotlin
@@ -53,6 +61,30 @@ enum entry RESIZE
 ```kotlin
 enum entry ROTATE
 ```
+
+### SCALE
+
+```kotlin
+enum entry SCALE
+```
+
+Scales the one selected block around its center, as a pinch does. The factor is the distance from the block's center to the pointer, divided by that distance at the press. Ignores the handle position.
+
+### SELECT_RECT
+
+```kotlin
+enum entry SELECT_RECT
+```
+
+A marquee drag that selects the blocks in its rectangle and shows the rectangle. Needs a press on the empty canvas. Ignores the handle position.
+
+### TEXT_SELECT
+
+```kotlin
+enum entry TEXT_SELECT
+```
+
+A text selection drag in the edited text block. Needs the Text edit mode. Ignores the handle position.
 
 ### entries
 

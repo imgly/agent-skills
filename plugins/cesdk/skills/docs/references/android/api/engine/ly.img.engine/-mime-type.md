@@ -48,6 +48,16 @@ A WebM audio file, Opus by default, from BlockApi.exportAudio.
 enum entry BINARY
 ```
 
+Raw RGBA pixels, 8 bits per channel. With features/p3WorkingColorSpace on, the pixels can hold Display P3 values. The data has no color tag.
+
+### GIF
+
+```kotlin
+enum entry GIF
+```
+
+An animated GIF that loops forever, from BlockApi.exportVideo. It has no audio and at most 50 frames per second.
+
 ### JPEG
 
 ```kotlin

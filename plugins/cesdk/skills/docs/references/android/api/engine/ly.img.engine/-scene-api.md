@@ -117,7 +117,15 @@ abstract fun enableZoomAutoFit(block: DesignBlock, axis: ZoomAutoFitAxis, paddin
 ```
 
 ```kotlin
+abstract fun enableZoomAutoFit(block: DesignBlock, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f, animation: ZoomAutoFitAnimation)
+```
+
+```kotlin
 abstract fun enableZoomAutoFit(blocks: List<DesignBlock>, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
+```
+
+```kotlin
+abstract fun enableZoomAutoFit(blocks: List<DesignBlock>, axis: ZoomAutoFitAxis, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f, animation: ZoomAutoFitAnimation)
 ```
 
 Continually adjusts the zoom level to fit the width or height of a block's axis-aligned bounding box. The camera stays centred on the block on the fitted axis. This only shows an effect if the zoom level is not handled/overwritten by the UI. Without padding, this results in a tight view on the block. A scene stands for its visible content. A scene has one zoom auto-fit, so this call replaces the previous one. Calling setZoomLevel or zoomToBlock disables the continuous adjustment. The camera moves to the centre when the fit starts, and again when the block or the viewport changes. A pan in between stays.
@@ -195,6 +203,14 @@ abstract fun getCameraResizeAnchor(scene: DesignBlock): CameraResizeAnchor
 ```
 
 Gets the resize anchor of the camera of a scene.
+
+### getCameraState
+
+```kotlin
+abstract fun getCameraState(scene: DesignBlock): CameraState
+```
+
+Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area and the viewport size. Lengths are in dp, without the device pixel ratio. Note that the call runs an update when the layout is pending.
 
 ### getCameraZoomClamp
 
@@ -285,6 +301,14 @@ abstract fun getPages(): List<DesignBlock>
 
 Get the sorted list of pages in the scene.
 
+### getScrollableRect
+
+```kotlin
+abstract fun getScrollableRect(scene: DesignBlock): RectF?
+```
+
+Gets the area that the visible rectangle can move in under the camera position clamp of a scene, at the current zoom. It is in design units, in the space of getVisibleRect. Note that the call runs an update when the layout is pending.
+
 ### getVisibleRect
 
 ```kotlin
@@ -299,7 +323,7 @@ Gets the part of a scene that the safe area of the viewport shows. Note that the
 abstract fun getZoomLevel(): Float
 ```
 
-Get the zoom level of the scene or for a camera in the scene. Returns the current zoom level of the scene in unit dpx/dot. A zoom level of 2F results in one dot in the design to be two pixels on the screen.
+Get the zoom level of the scene or for a camera in the scene. Returns the current zoom level of the scene in unit dpx/dot. A zoom level of 2F results in one dot in the design to be two pixels on the screen. A dot is a pixel of the design at the scene's DPI. For the zoom percentage that the editor shows, divide the zoom level by the screen density.
 
 ### get
 
@@ -381,6 +405,18 @@ abstract suspend fun load(sceneUri: Uri, overrideEditorConfig: Boolean = false, 
 
 Load the contents of a scene file. A damaged scene, such as one with a missing key or a value of the wrong type, throws. A damaged block throws after the open scene is cleared, so load another scene after that error.
 
+### mergeScene
+
+```kotlin
+abstract suspend fun mergeScene(scene: String, time: Double? = null, pageIndex: Int? = null): List<DesignBlock>
+```
+
+```kotlin
+abstract suspend fun mergeScene(sceneUri: Uri, time: Double? = null, pageIndex: Int? = null): List<DesignBlock>
+```
+
+Adds the content of another scene to the current scene: at the start, at the end, or at a time. With time, the first page of the other scene goes into the timeline of the current page at that time. A clip that plays across the time splits there. Every block at or after the time moves later by the duration of the other page. The clips of the other page's background track join the background track. Its captions join the first caption track. Its other tracks and blocks become children of the page. With pageIndex, every page of the other scene is inserted at that index, in its order.
+
 ### onActiveChanged
 
 ```kotlin
@@ -388,6 +424,22 @@ abstract fun onActiveChanged(): Flow<Unit>
 ```
 
 Subscribe to changes to be called whenever the active scene changes. This may happen upon scene load or creation of a new scene.
+
+### onCameraChanged
+
+```kotlin
+abstract fun onCameraChanged(): Flow<CameraState>
+```
+
+Subscribe to changes to the camera: a pan, a zoom, a resize of the viewport or a change of the safe area insets. The flow emits once per engine update in which the camera changed, with the camera as getCameraState returns it.
+
+### onCurrentPageChanged
+
+```kotlin
+abstract fun onCurrentPageChanged(): Flow<Unit>
+```
+
+Subscribe to changes of the current page or the shown pages. An event arrives at the end of an engine update in which the result of getCurrentPage or getCurrentPages changed, or a new scene became active. Scrolling, zooming, selecting a block on another page, setCurrentPages and removing the current page can each send one. It works with and without single page mode. Subscribing performs an internal update, so the event compares against the settled current page.
 
 ### onNewerFormat
 
@@ -402,6 +454,7 @@ Subscribe to loads of a scene or block string that names a newer format than thi
 ```kotlin
 abstract fun onZoomLevelChanged(): Flow<Unit>
 ```
+> **Deprecated:** Use onCameraChanged instead. Replace with `onCameraChanged()`.
 
 Subscribe to changes to the zoom level.
 
@@ -522,7 +575,7 @@ Sets or removes the camera position clamp of a scene. The clamp replaces any ear
 abstract fun setCameraPosition(scene: DesignBlock, x: Float, y: Float)
 ```
 
-Moves the camera of a scene so that the centre of the safe area shows a scene point. The zoom stays. The camera position clamp of the scene applies at the next update, so the position can change again. The call disables the zoom auto-fit of the scene.
+Moves the camera of a scene so that the centre of the safe area shows a scene point. The zoom stays. The camera position clamp of the scene applies at the next update, so the position can change again. The call disables the zoom auto-fit of the scene. To centre on a block, use setCameraView(scene, CameraTarget(centerOn = block)).
 
 ### setCameraResizeAnchor
 
@@ -531,6 +584,14 @@ abstract fun setCameraResizeAnchor(scene: DesignBlock, anchor: CameraResizeAncho
 ```
 
 Sets the point of the viewport that keeps showing the same scene point when the viewport resizes. The camera moves in the update of the resize, before the camera position clamp applies. The zoom stays. A zoom auto-fit moves the camera after the anchor. The anchor is not saved with the scene.
+
+### setCameraView
+
+```kotlin
+abstract suspend fun setCameraView(scene: DesignBlock, target: CameraTarget, animation: CameraAnimation? = null): CameraMoveResult
+```
+
+Moves the camera to a position or onto a block, and to a zoom level, at once or with an animation. The camera position and zoom clamps of the scene limit the target before the animation starts. A position or a block disables the zoom auto-fit, as setCameraPosition does. A zoom level disables it too. A zoom without a position keeps the content at the centre of the view in place, as setZoomLevel does. Any other change of the camera position or zoom ends a running animation. The calls setZoomLevel, setCameraPosition, zoomAtViewportPoint, zoomToBlock, another setCameraView and stopCameraAnimation end it. A touch, a pinch, a wheel that moves the camera and an undo that restores the camera end it…
 
 ### setCameraZoomClamp
 
@@ -578,7 +639,7 @@ Assigns ICC bytes synchronously, with the same slots and persistence as setDocum
 abstract suspend fun setDocumentColorProfile(slot: ProfileSlot, uri: Uri)
 ```
 
-Assigns an ICC profile to one document role and component space. Profiles save with the scene and are bundled into archives. Default/CMYK drives managed conversion. Output/RGB and Output/CMYK are the profiles that a PDF export converts to and embeds with outputProfileMode and embedProfiles. A PNG or JPEG export uses Output/RGB. Other slots store profiles only. Failure or coroutine cancellation keeps the previous profile. Another assignment or removal in this slot, or scene replacement, supersedes pending loading. Other slots are independent. Undo and redo do not change profiles.
+Assigns an ICC profile to one document role and component space. Profiles save with the scene and are bundled into archives. Default/CMYK drives managed conversion. Output/RGB, Output/CMYK and Output/Gray are the profiles that a PDF export converts to and embeds with outputProfileMode and embedProfiles. A PNG or JPEG export uses Output/RGB, and a Gray PNG or JPEG export uses Output/Gray. In a Managed scene, Default/Gray converts Gray colors and gray JPEG and PNG images without a profile of their own. It also converts the gray images of an imported PDF. An empty Default/Gray slot leaves them as sRGB. Default/RGB takes effect only in an RGB soft proof. Failure or coroutine cancellation keeps…
 
 ### setFontSizeUnit
 
@@ -605,6 +666,14 @@ abstract fun setZoomLevel(level: Float)
 
 Set the zoom level of the scene, e.g., for headless versions. This only shows an effect if the zoom level is not handled/overwritten by the UI. Setting a zoom level of 2F results in one dot in the design to be two pixels on the screen.
 
+### stopCameraAnimation
+
+```kotlin
+abstract fun stopCameraAnimation(scene: DesignBlock)
+```
+
+Ends a running camera animation where the camera is now. Its setCameraView call returns CameraMoveResult.INTERRUPTED. Does nothing when no animation runs. An animated zoom auto-fit ends with its animation, as after a touch.
+
 ### viewportToScene
 
 ```kotlin
@@ -624,10 +693,10 @@ Sets the zoom level of a scene and keeps the scene point under a viewport point 
 ### zoomToBlock
 
 ```kotlin
-abstract suspend fun zoomToBlock(block: DesignBlock, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f)
+abstract suspend fun zoomToBlock(block: DesignBlock, paddingLeft: Float = 0.0f, paddingTop: Float = 0.0f, paddingRight: Float = 0.0f, paddingBottom: Float = 0.0f, animation: CameraAnimation? = null)
 ```
 
-Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. It is set asynchronous to ensure that the block dimensions are known.
+Sets the zoom and focus to show a block. Without padding, this results in a tight view on the block. It is set asynchronous to ensure that the block dimensions are known. To centre on a block and keep the zoom, use setCameraView(scene, CameraTarget(centerOn = block)).
 
 ### zoomToBlocks
 

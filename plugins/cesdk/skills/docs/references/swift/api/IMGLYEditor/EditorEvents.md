@@ -56,6 +56,14 @@ struct PhotoRoll
 
 An event for adding assets from the photo roll. The behavior depends on the mode passed to [`PhotoRollAssetSource`](../../../imglycore/photorollassetsource.md):
 
+### AddFrom.EditorEvents.AddFrom.SceneFile
+
+```swift
+struct SceneFile
+```
+
+An event for picking a saved scene file and merging it into the current scene at the playhead.
+
 ### AddFrom.EditorEvents.AddFrom.SystemCamera
 
 ```swift

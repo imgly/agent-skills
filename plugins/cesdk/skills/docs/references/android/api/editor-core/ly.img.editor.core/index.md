@@ -14,6 +14,14 @@ val LocalEditorScope: ProvidableCompositionLocal<EditorScope>
 
 Composition local containing currently active EditorScope. Avoid using this composition local at all cost.
 
+### availableExportFormats
+
+```kotlin
+fun Engine.availableExportFormats(kind: ExportFormat.Kind? = null): List<ExportFormat>
+```
+
+The formats of kind that the engine can export now: for ExportFormat.Kind.VIDEO, the video formats whose codec the engine reports as supported; for ExportFormat.Kind.IMAGE, PNG, JPEG, WebP, PDF and the formats of the registered image encoders. Without a kind, the scene decides: a video scene lists the video formats. Read it when the list opens: encoders can be registered at any time.
+
 ### currentLanguageCode
 
 ```kotlin
@@ -21,6 +29,14 @@ val EditorContext.currentLanguageCode: String
 ```
 
 The current language code derived from the Activity's configuration (e.g., "en", "de").
+
+### exportsChosenFormat
+
+```kotlin
+fun exportsChosenFormat(kind: ExportFormat.Kind, onExport: suspend EditorScope.() -> Unit): suspend EditorScope.() -> Unit
+```
+
+Marks onExport as one that exports the format chosen in the export list, such as with ly.img.editor.core.state.EditorState.exportFormat. While it is the editor's onExport, ly.img.editor.core.component.rememberExport lists the formats of kind. The starter kits mark their onExport, so an onExport that replaces it is not marked, and the button starts it with one tap.
 
 ### getDisplayDescription
 

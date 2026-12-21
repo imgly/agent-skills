@@ -1,10 +1,12 @@
 # CreativeEngine
 
-## Engine Management
+## Plugin Management
 
 ### addPlugin()
 
 Add and initialize a plugin to the engine.
+The engine tracks the plugin only when its `initialize` succeeds. A plugin with the same name as an
+added one is added too.
 
 ```typescript
 addPlugin(plugin: EnginePlugin): Promise<void>
@@ -12,6 +14,68 @@ addPlugin(plugin: EnginePlugin): Promise<void>
 
 **Parameters:**
 - `plugin` - The plugin to add and initialize.
+
+### removePlugin()
+
+Remove a plugin and wait for its `dispose`.
+When several added plugins have the name, the engine removes the last one added. The plugin is removed
+even when its `dispose` throws.
+
+```typescript
+removePlugin(name: string): Promise<boolean>
+```
+
+**Parameters:**
+- `name` - The name of the plugin to remove.
+
+**Returns:** A promise that resolves to `true` when a plugin with the name was found.
+
+### getPlugins()
+
+List the added plugins, in the order they were added.
+
+```typescript
+getPlugins(): ReadonlyArray<{
+        name: string;
+        version: string;
+    }>
+```
+
+**Returns:** The name and version of each added plugin.
+
+## Experimental Features
+
+### unstable_setVideoExportInactivityTimeout()
+
+Configure the timeout for video export inactivity detection.
+Some browsers exhibit a bug where support for certain video codecs is
+offered, but when attempting to decode or encode in these codecs, the
+request will simply never return. We detect that situation using a
+timeout. To prevent this mechanism from triggering in situations where the
+export simply takes long because of a slow device, you can configure the
+timeout here.
+
+```typescript
+unstable_setVideoExportInactivityTimeout(timeout: number): void
+```
+
+**Parameters:**
+- `timeout` - Timeout in milliseconds. Defaults to 10 seconds.
+
+### unstable_setExportInactivityTimeout()
+
+Configure the timeout for block-exports in WebWorkers.
+If exporting a block hangs because resources take too long to initialize,
+the export will be aborted after this many ms.
+
+```typescript
+unstable_setExportInactivityTimeout(timeout: number): void
+```
+
+**Parameters:**
+- `timeout` - Timeout in milliseconds (default: 10 000)
+
+## Engine Management
 
 ### setWheelEventTarget()
 
@@ -31,6 +95,8 @@ setWheelEventTarget(target: HTMLElement): () => void
 ### element()
 
 Access the canvas element used by the CreativeEngine.
+It is `undefined` when `init` got a `canvas`, and in a Web Worker, where the engine draws into an
+`OffscreenCanvas` because a worker has no DOM.
 
 ```typescript
 get element(): HTMLCreativeEngineCanvasElement | undefined
@@ -41,6 +107,10 @@ get element(): HTMLCreativeEngineCanvasElement | undefined
 ### dispose()
 
 Dispose the engine and clean up all resources.
+First calls the `dispose` of each added plugin, newest first, without waiting for a returned promise.
+A call that still waits on the engine, such as a load or an export, rejects with an
+`EngineError` of code `ASYNC.OPERATION_CANCELLED`. A video or audio export that is still
+rendering stops.
 
 ```typescript
 dispose(): void
@@ -75,37 +145,76 @@ getBaseURL(): string
 
 **Returns:** The absolute base URL configured for this engine instance.
 
-## Experimental Features
+## Core APIs
 
-### unstable_setVideoExportInactivityTimeout()
+### batch<R>()
 
-Configure the timeout for video export inactivity detection.
-Some browsers exhibit a bug where support for certain video codecs is
-offered, but when attempting to decode or encode in these codecs, the
-request will simply never return. We detect that situation using a
-timeout. To prevent this mechanism from triggering in situations where the
-export simply takes long because of a slow device, you can configure the
-timeout here.
+Runs many engine calls in one call into the engine, which costs less than calling each one on its own.
+The callback queues operations on its `batch` argument, with the names and arguments of the single calls, and
+returns their results in any shape: one result, an array or an object. The batch runs the operations in order,
+so a later one sees the effect of an earlier one, and gives the same results, events and undo history as the
+single calls, unless `options.oneUndoStep` records it as one undo step. An operation can take the block that an
+earlier operation returns.
+```javascript
+const [type, x] = engine.batch((batch) => {
+  const block = batch.block.create('graphic');
+  batch.block.appendChild(page, block);
+  batch.block.setPositionX(block, 100);
+  return [batch.block.getType(block), batch.block.getPositionX(block)];
+});
+```
 
 ```typescript
-unstable_setVideoExportInactivityTimeout(timeout: number): void
+batch<R>(build: (batch: BatchBuilder<Color>) => R, options?: BatchOptions): BatchValues<R>
 ```
 
 **Parameters:**
-- `timeout` - Timeout in milliseconds. Defaults to 10 seconds.
+- `build` - Queues the operations. It runs once, before any operation runs, so it cannot read a result.
+- `options` - `oneUndoStep: true` records the whole batch as one undo step.
 
-### unstable_setExportInactivityTimeout()
+**Returns:** The value that `build` returns, with each operation result replaced by its value.
 
-Configure the timeout for block-exports in WebWorkers.
-If exporting a block hangs because resources take too long to initialize,
-the export will be aborted after this many ms.
+### batchSettled<R>()
+
+Runs many engine calls in one call into the engine, as `batch` does, and continues after a failed operation.
+Each operation result becomes `{ status: 'fulfilled', value }` or `{ status: 'rejected', reason }`, in the shape
+of `Promise.allSettled`, as single calls that each catch their error would give.
 
 ```typescript
-unstable_setExportInactivityTimeout(timeout: number): void
+batchSettled<R>(build: (batch: BatchBuilder<Color>) => R, options?: BatchOptions): BatchSettledValues<R>
 ```
 
 **Parameters:**
-- `timeout` - Timeout in milliseconds (default: 10 000)
+- `build` - Queues the operations, as for `batch`.
+- `options` - The options, as for `batch`.
+
+**Returns:** The value that `build` returns, with each operation result replaced by its outcome.
+
+### prepareBatch<R>()
+
+Encodes the operations of a batch once, for many runs with new arguments, which costs less than `batch` for each
+run.
+The callback queues operations as the callback of `batch` does. Instead of a value, an argument can take a
+placeholder of `params`, such as `params.number(0)`, which each run replaces with its argument at that index. The
+callback runs once, here, so it must not branch on a placeholder.
+```javascript
+const move = engine.prepareBatch((batch, params) => {
+  batch.block.setPositionX(params.block(0), params.number(1));
+  return batch.block.getPositionY(params.block(0));
+});
+const y = move.run([block, 100]);
+move.dispose();
+```
+
+```typescript
+prepareBatch<R>(build: (batch: BatchBuilder<Color>, params: BatchParameters) => R, options?: BatchOptions): PreparedBatch<R>
+```
+
+**Parameters:**
+- `build` - Queues the operations, as for `batch`, with placeholders from `params`.
+- `options` - `oneUndoStep: true` records each run as one undo step.
+
+**Returns:** The prepared batch. Each run gives the same results, events and undo history as the single calls.
 
 ## Asset Sources
 

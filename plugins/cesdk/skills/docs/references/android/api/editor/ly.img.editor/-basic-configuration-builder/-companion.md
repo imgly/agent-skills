@@ -18,6 +18,14 @@ const val KEY_STATE_ERROR: String
 
 The key to find the BasicConfigurationBuilder.error state property.
 
+### KEY_STATE_MINIMUM_VIDEO_DURATION_DIALOG
+
+```kotlin
+const val KEY_STATE_MINIMUM_VIDEO_DURATION_DIALOG: String
+```
+
+The key to find the BasicConfigurationBuilder.minimumVideoDurationDialog state property.
+
 ### KEY_STATE_SHOW_CONFIRMATION_DIALOG
 
 ```kotlin
