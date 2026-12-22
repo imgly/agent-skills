@@ -4969,6 +4969,273 @@ appendChild(parent: DesignBlockId, child: DesignBlockId): void
 - `parent` - The block whose children should be updated.
 - `child` - The child to insert. Can be an existing child of `parent`.
 
+## Tables
+
+### getRowCount()
+
+Returns the number of row tracks.
+
+```typescript
+getRowCount(table: DesignBlockId): number
+```
+
+**Parameters:**
+- `table` - The table block ID.
+
+### getColumnCount()
+
+Returns the number of column tracks.
+
+```typescript
+getColumnCount(table: DesignBlockId): number
+```
+
+**Parameters:**
+- `table` - The table block ID.
+
+### getTableCell()
+
+Returns the cell’s content block. A covered coordinate resolves to the merged cell’s anchor.
+
+```typescript
+getTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number): DesignBlockId
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `rowIndex` - The zero-based row coordinate.
+- `columnIndex` - The zero-based column coordinate.
+
+### getTableCellRowSpan()
+
+Returns the row span of the cell, including from a covered coordinate.
+
+```typescript
+getTableCellRowSpan(table: DesignBlockId, rowIndex: number, columnIndex: number): number
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `rowIndex` - The zero-based row coordinate.
+- `columnIndex` - The zero-based column coordinate.
+
+### getTableCellColumnSpan()
+
+Returns the column span of the cell, including from a covered coordinate.
+
+```typescript
+getTableCellColumnSpan(table: DesignBlockId, rowIndex: number, columnIndex: number): number
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `rowIndex` - The zero-based row coordinate.
+- `columnIndex` - The zero-based column coordinate.
+
+### insertTableRows()
+
+Inserts rows before the given zero-based boundary. The last boundary appends.
+New cells start empty and inherit styles from the previous row, or the next row when inserted at the start.
+
+```typescript
+insertTableRows(table: DesignBlockId, atRowIndex: number, rowCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `atRowIndex` - The zero-based row boundary.
+- `rowCount` - The number of consecutive rows.
+
+### appendTableRows()
+
+Appends rows after the last row.
+New cells start empty and inherit their styles from the last row.
+
+```typescript
+appendTableRows(table: DesignBlockId, rowCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `rowCount` - The number of consecutive rows.
+
+### deleteTableRows()
+
+Deletes consecutive rows starting at the given zero-based index.
+
+```typescript
+deleteTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startRowIndex` - The zero-based index of the first row.
+- `rowCount` - The number of consecutive rows.
+
+### moveTableRows()
+
+Moves consecutive rows. The zero-based destination is measured after removing the moved rows.
+
+```typescript
+moveTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number, destinationRowIndex: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startRowIndex` - The zero-based index of the first row.
+- `rowCount` - The number of consecutive rows.
+- `destinationRowIndex` - The destination row index after the move removes the selected rows.
+
+### resizeTableRows()
+
+Sets the minimum height in design units. Rows can still grow to fit their content.
+
+```typescript
+resizeTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number, minRowHeight: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startRowIndex` - The zero-based index of the first row.
+- `rowCount` - The number of consecutive rows.
+- `minRowHeight` - The minimum row height in design units.
+
+### insertTableColumns()
+
+Inserts columns before the given zero-based boundary. The last boundary appends.
+New cells start empty and inherit styles from the previous column,
+or the next column when inserted at the start.
+
+```typescript
+insertTableColumns(table: DesignBlockId, atColumnIndex: number, columnCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `atColumnIndex` - The zero-based column boundary.
+- `columnCount` - The number of consecutive columns.
+
+### appendTableColumns()
+
+Appends columns after the last column.
+New cells start empty and inherit their styles from the last column.
+
+```typescript
+appendTableColumns(table: DesignBlockId, columnCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `columnCount` - The number of consecutive columns.
+
+### deleteTableColumns()
+
+Deletes consecutive columns starting at the given zero-based index.
+
+```typescript
+deleteTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startColumnIndex` - The zero-based index of the first column.
+- `columnCount` - The number of consecutive columns.
+
+### moveTableColumns()
+
+Moves consecutive columns. The zero-based destination is measured after removing the moved columns.
+
+```typescript
+moveTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: number, destinationColumnIndex: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startColumnIndex` - The zero-based index of the first column.
+- `columnCount` - The number of consecutive columns.
+- `destinationColumnIndex` - The destination column index after the move removes the selected columns.
+
+### resizeTableColumns()
+
+Sets the exact width in design units.
+
+```typescript
+resizeTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: number, columnWidth: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startColumnIndex` - The zero-based index of the first column.
+- `columnCount` - The number of consecutive columns.
+- `columnWidth` - The column width in design units.
+
+### mergeTableCells()
+
+Merges a rectangle of complete cells. Start indices are zero-based and end indices are exclusive.
+
+```typescript
+mergeTableCells(table: DesignBlockId, startRowIndex: number, startColumnIndex: number, endRowIndexExclusive: number, endColumnIndexExclusive: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `startRowIndex` - The zero-based index of the first row.
+- `startColumnIndex` - The zero-based index of the first column.
+- `endRowIndexExclusive` - The exclusive row boundary.
+- `endColumnIndexExclusive` - The exclusive column boundary.
+
+### unmergeTableCell()
+
+Restores the constituent cells of a merged cell. A covered coordinate resolves to the same merged cell.
+
+```typescript
+unmergeTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `rowIndex` - The zero-based row coordinate.
+- `columnIndex` - The zero-based column coordinate.
+
+### splitTableCell()
+
+Splits the cell at a zero-based coordinate into parts along the `row` or `column` axis.
+
+```typescript
+splitTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number, axis: 'row' | 'column', partCount: number): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `rowIndex` - The zero-based row coordinate.
+- `columnIndex` - The zero-based column coordinate.
+- `axis` - The split direction, either `row` or `column`.
+- `partCount` - The number of resulting cells.
+
+### splitTable()
+
+Splits before a zero-based row index and returns the new lower table.
+
+```typescript
+splitTable(table: DesignBlockId, atRowIndex: number): DesignBlockId
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `atRowIndex` - The zero-based row boundary.
+
+### joinTables()
+
+Appends the rows of another table, then invalidates its block ID.
+
+```typescript
+joinTables(table: DesignBlockId, otherTable: DesignBlockId): void
+```
+
+**Parameters:**
+- `table` - The table block ID.
+- `otherTable` - The table block whose rows are appended.
+
 ## Block Properties
 
 Get and set any block property by name using low-level, generic accessors.
@@ -5509,8 +5776,8 @@ getColor(id: DesignBlockId, property: ColorPropertyName): Color
 
 Sets an enum property on a block.
 Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice.
-On a linked text block, a `text/writingMode` other than `Horizontal` fails with `BLOCK.LINKED_TEXT_VERTICAL_TEXT`,
-and a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`.
+On a linked text block, a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`. A
+`text/writingMode` on a linked text block sets the writing mode of every linked block.
 ```javascript
 engine.block.setEnum(text, 'text/horizontalAlignment', 'Center');
 engine.block.setEnum(text, 'text/verticalAlignment', 'Center');
@@ -8820,9 +9087,9 @@ It also needs "appearance/effect", "appearance/adjustments", "appearance/filter"
 The "text/link" check also runs with "debug/enforceScopesInAPIs" off when the role is "Adopter".
 The call throws `BLOCK.NOT_VALID`, `BLOCK.NOT_A_TEXT_BLOCK`, `BLOCK.SCOPE_PERMISSION_DENIED`,
 `BLOCK.PROPERTY_BOUND`, `BLOCK.LINKED_TEXT_SELF_LINK`, `BLOCK.LINKED_TEXT_TEXT_ON_PATH`,
-`BLOCK.LINKED_TEXT_VERTICAL_TEXT`, `BLOCK.LINKED_TEXT_TEXT_WARP`, `BLOCK.LINKED_TEXT_ANIMATED_TEXT`,
-`BLOCK.NOT_ATTACHED_TO_SCENE`, `BLOCK.LINKED_TEXT_BLOCK_NOT_EMPTY` and `BLOCK.LINKED_TEXT_ALREADY_LINKED`, in this
-order.
+`BLOCK.LINKED_TEXT_TEXT_WARP`, `BLOCK.LINKED_TEXT_ANIMATED_TEXT`, `BLOCK.NOT_ATTACHED_TO_SCENE`,
+`BLOCK.LINKED_TEXT_BLOCK_NOT_EMPTY` and `BLOCK.LINKED_TEXT_ALREADY_LINKED`, in this order. `block` takes the
+writing mode of the first linked block.
 ```javascript
 engine.block.linkTextBlocks(firstText, secondText);
 ```

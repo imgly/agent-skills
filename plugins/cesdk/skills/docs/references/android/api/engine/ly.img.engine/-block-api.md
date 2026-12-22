@@ -133,6 +133,22 @@ abstract fun appendSubshape(block: DesignBlock, subshapeBlock: DesignBlock)
 
 Appends a subshape to a compound shape. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: "shape/change"
 
+### appendTableColumns
+
+```kotlin
+abstract fun appendTableColumns(table: DesignBlock, columnCount: Int)
+```
+
+Appends columns after the last column. New cells start empty and inherit their styles from the last column.
+
+### appendTableRows
+
+```kotlin
+abstract fun appendTableRows(table: DesignBlock, rowCount: Int)
+```
+
+Appends rows after the last row. New cells start empty and inherit their styles from the last row.
+
 ### appendTextAnimator
 
 ```kotlin
@@ -409,6 +425,22 @@ abstract fun create(blockType: String): DesignBlock
 > **Deprecated:** Use type safe overload instead. Replace with `this.create(DesignBlockType.)`.
 
 Create a new block. New text and graphic blocks use clip/defaultDurationValue (5 seconds by default). Duration is provisional until an engine update after placement and media loading initializes it once using clip/initialDurationMode. Waiting for forceLoadAVResource alone does not guarantee that update has run. An explicit setDuration call takes precedence. Finish parent and time-offset placement before that update. Custom asset callbacks that defer placement across updates must set the final duration explicitly.
+
+### deleteTableColumns
+
+```kotlin
+abstract fun deleteTableColumns(table: DesignBlock, startColumnIndex: Int, columnCount: Int)
+```
+
+Deletes consecutive columns starting at the given zero-based index.
+
+### deleteTableRows
+
+```kotlin
+abstract fun deleteTableRows(table: DesignBlock, startRowIndex: Int, rowCount: Int)
+```
+
+Deletes consecutive rows starting at the given zero-based index.
 
 ### destroy
 
@@ -923,6 +955,14 @@ abstract fun getColor(block: DesignBlock, property: String): Color
 ```
 
 Get the value of a color property of the given design block.
+
+### getColumnCount
+
+```kotlin
+abstract fun getColumnCount(table: DesignBlock): Int
+```
+
+Returns the number of column tracks.
 
 ### getComponentProperty
 
@@ -1517,6 +1557,14 @@ abstract fun getRotation(block: DesignBlock): Float
 
 Query a block's rotation in the scene's angle unit (radians by default, see SceneApi.setAngleUnit).
 
+### getRowCount
+
+```kotlin
+abstract fun getRowCount(table: DesignBlock): Int
+```
+
+Returns the number of row tracks.
+
 ### getScreenSpaceBoundingBoxRect
 
 ```kotlin
@@ -1676,6 +1724,30 @@ abstract fun getSubshapes(block: DesignBlock): List<DesignBlock>
 ```
 
 Get the subshapes of a compound shape, in the order in which they combine.
+
+### getTableCellColumnSpan
+
+```kotlin
+abstract fun getTableCellColumnSpan(table: DesignBlock, rowIndex: Int, columnIndex: Int): Int
+```
+
+Returns the column span of the cell, including from a covered coordinate.
+
+### getTableCellRowSpan
+
+```kotlin
+abstract fun getTableCellRowSpan(table: DesignBlock, rowIndex: Int, columnIndex: Int): Int
+```
+
+Returns the row span of the cell, including from a covered coordinate.
+
+### getTableCell
+
+```kotlin
+abstract fun getTableCell(table: DesignBlock, rowIndex: Int, columnIndex: Int): DesignBlock
+```
+
+Returns the cell’s content block. A covered coordinate resolves to the merged cell’s anchor.
 
 ### getTextAllowedTypefaces
 
@@ -2230,6 +2302,22 @@ abstract fun insertSubshape(block: DesignBlock, subshapeBlock: DesignBlock, inde
 
 Inserts a subshape at the given index of a compound shape. A compound shape in a component instance keeps its subshapes: edit the component instead. The subshape at index 0 is the base, and each later subshape combines with the result so far by shape/compound/mode. The placement properties of the subshape (shape/position/x, shape/width, shape/rotation, ...) place it in the compound's coordinate space. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: "shape/change"
 
+### insertTableColumns
+
+```kotlin
+abstract fun insertTableColumns(table: DesignBlock, atColumnIndex: Int, columnCount: Int)
+```
+
+Inserts columns before the given zero-based boundary. The last boundary appends. New cells start empty and inherit styles from the previous column, or the next column when inserted at the start.
+
+### insertTableRows
+
+```kotlin
+abstract fun insertTableRows(table: DesignBlock, atRowIndex: Int, rowCount: Int)
+```
+
+Inserts rows before the given zero-based boundary. The last boundary appends. New cells start empty and inherit styles from the previous row, or the next row when inserted at the start.
+
 ### insertTextAnimator
 
 ```kotlin
@@ -2607,6 +2695,14 @@ abstract fun isVisible(block: DesignBlock): Boolean
 
 Query a block's visibility. Reports the visibility you set, not the current view. A page that single page mode takes out of view stays visible; use getCurrentPages to read the view.
 
+### joinTables
+
+```kotlin
+abstract fun joinTables(table: DesignBlock, otherTable: DesignBlock)
+```
+
+Appends the rows of another table, then invalidates its block ID.
+
 ### joinVideos
 
 ```kotlin
@@ -2655,6 +2751,14 @@ abstract fun mergeCaptionWithPrevious(block: DesignBlock, keepCurrent: Boolean =
 
 Merges a caption with the caption before it in its parent. The merged text is the previous text, one space when both texts are not empty, and the text of the caption. The merged caption starts where the previous one starts and lasts until the later of the two ends. Each word keeps its time on the timeline. The other caption is destroyed. The call adds one undo step. Styles set on a range of the text, such as a color, stay on their words.
 
+### mergeTableCells
+
+```kotlin
+abstract fun mergeTableCells(table: DesignBlock, startRowIndex: Int, startColumnIndex: Int, endRowIndexExclusive: Int, endColumnIndexExclusive: Int)
+```
+
+Merges a rectangle of complete cells. Start indices are zero-based and end indices are exclusive.
+
 ### movePageSliceIntoPage
 
 ```kotlin
@@ -2670,6 +2774,22 @@ abstract fun movePageSliceOutOfPage(pageSlice: DesignBlock, index: Int, options:
 ```
 
 Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when MovePageSliceOptions.convertSourceToPage acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the Block mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the m…
+
+### moveTableColumns
+
+```kotlin
+abstract fun moveTableColumns(table: DesignBlock, startColumnIndex: Int, columnCount: Int, destinationColumnIndex: Int)
+```
+
+Moves consecutive columns. The zero-based destination is measured after removing the moved columns.
+
+### moveTableRows
+
+```kotlin
+abstract fun moveTableRows(table: DesignBlock, startRowIndex: Int, rowCount: Int, destinationRowIndex: Int)
+```
+
+Moves consecutive rows. The zero-based destination is measured after removing the moved rows.
 
 ### onClickConfirmed
 
@@ -2966,6 +3086,22 @@ abstract fun resizePageSlicesContentAware(blocks: List<DesignBlock>, width: Floa
 ```
 
 Resize each page slice of the given pages to a size, and scale the content of each page slice with it. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for resizeContentAware. Performs an internal update to lay out pending changes, also with the setting features/implicitUpdatesEnabled off. A block with no layout on a page that single page mode hides returns an error.
+
+### resizeTableColumns
+
+```kotlin
+abstract fun resizeTableColumns(table: DesignBlock, startColumnIndex: Int, columnCount: Int, columnWidth: Float)
+```
+
+Sets the exact width in design units.
+
+### resizeTableRows
+
+```kotlin
+abstract fun resizeTableRows(table: DesignBlock, startRowIndex: Int, rowCount: Int, minRowHeight: Float)
+```
+
+Sets the minimum height in design units. Rows can still grow to fit their content.
 
 ### saveToArchive
 
@@ -3514,7 +3650,7 @@ abstract fun setEnum(block: DesignBlock, property: String, value: String)
 abstract fun setEnum(blocks: List<DesignBlock>, property: String, value: String)
 ```
 
-Set an enum property of the given design block to the given value. Setting scene/mode to Video fails with BLOCK.PAGE_SLICE_IN_VIDEO_SCENE when the scene holds a page slice. On a linked text block, a text/writingMode other than Horizontal fails with BLOCK.LINKED_TEXT_VERTICAL_TEXT, and a text/warpStyle other than None fails with BLOCK.LINKED_TEXT_TEXT_WARP. With API scope enforcement enabled, changing page/pageSliceAxis requires layer/resize on the spread and on each of its page slices.
+Set an enum property of the given design block to the given value. Setting scene/mode to Video fails with BLOCK.PAGE_SLICE_IN_VIDEO_SCENE when the scene holds a page slice. On a linked text block, a text/warpStyle other than None fails with BLOCK.LINKED_TEXT_TEXT_WARP. A text/writingMode on a linked text block sets the writing mode of every linked block. With API scope enforcement enabled, changing page/pageSliceAxis requires layer/resize on the spread and on each of its page slices.
 
 ### setFillEnabled
 
@@ -4756,6 +4892,22 @@ abstract fun splitCaption(block: DesignBlock, textIndex: Int, minimumDuration: D
 
 Splits the text of a caption at a text index into two captions. The caption keeps the text before the index. A duplicate after it in its parent gets the text from the index on, and the rest of the time. Each word keeps its time on the timeline. The call adds one undo step. Unlike split, which cuts the time and gives both halves the whole text, this call cuts the text. Styles set on a range of the text, such as a color, stay on their words. Note: The first part ends where the first timed word at or after the index starts, at least minimumDuration away from both ends. Without such a word, the duration divides in proportion to the characters of each part.
 
+### splitTableCell
+
+```kotlin
+abstract fun splitTableCell(table: DesignBlock, rowIndex: Int, columnIndex: Int, axis: String, partCount: Int)
+```
+
+Splits the cell at a zero-based coordinate into parts along the row or column axis.
+
+### splitTable
+
+```kotlin
+abstract fun splitTable(table: DesignBlock, atRowIndex: Int): DesignBlock
+```
+
+Splits before a zero-based row index and returns the new lower table.
+
 ### split
 
 ```kotlin
@@ -5039,3 +5191,11 @@ abstract fun unlinkTextBlockAfter(block: DesignBlock)
 ```
 
 Removes the link after a text block. The text stays with the first block. The blocks after block stay linked as their own set, without text. A single block that remains is no longer linked. The text flows into the changed blocks during the next update. The call adds no undo step. The blocks after block get new effect and blur blocks, copies of the blocks that the linked blocks share.
+
+### unmergeTableCell
+
+```kotlin
+abstract fun unmergeTableCell(table: DesignBlock, rowIndex: Int, columnIndex: Int)
+```
+
+Restores the constituent cells of a merged cell. A covered coordinate resolves to the same merged cell.

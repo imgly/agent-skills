@@ -489,6 +489,7 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 - [Page Shapes](https://img.ly/docs/cesdk/dev/sveltekit/create-composition/page-shapes-3ea68b/)
 - [Photobook Spreads](https://img.ly/docs/cesdk/dev/sveltekit/create-composition/photobook-spreads-c1fe9f/)
 - [Design a Layout](https://img.ly/docs/cesdk/dev/sveltekit/create-composition/layout-b66311/)
+- [Tables](https://img.ly/docs/cesdk/dev/sveltekit/create-composition/tables-e6b4f2/)
 - [Add a Background](https://img.ly/docs/cesdk/dev/sveltekit/create-composition/add-background-375a47/)
 - [Position and Align](https://img.ly/docs/cesdk/dev/sveltekit/create-composition/position-and-align-cc6b6a/)
 - [Grid & Rulers](https://img.ly/docs/cesdk/dev/sveltekit/grid-and-rulers-gr1d5r/)
@@ -689,6 +690,8 @@ Creative Editor SDK (CE.SDK) is a fully customizable design editor for web, mobi
 #### [To v1.88](https://img.ly/docs/cesdk/dev/sveltekit/to-v1-88-1c21c3/)
 
 #### [To v1.89](https://img.ly/docs/cesdk/dev/sveltekit/to-v1-89-7c9a80/)
+
+#### [To v1.90](https://img.ly/docs/cesdk/dev/sveltekit/to-v1-90-0caffa/)
 
 
 ---

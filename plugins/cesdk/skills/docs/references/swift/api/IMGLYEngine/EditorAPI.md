@@ -953,6 +953,14 @@ func removeUpscaleConstraint() throws
 
 Remove the scene-wide default upscale constraint.
 
+### resolveFontRequest(_:isolation:)
+
+```swift
+func resolveFontRequest(_ request: FontRequest, isolation _: isolated (any Actor)? = #isolation) async throws -> String
+```
+
+Loads the font that a text block would use for this request, without creating a block. Pass the returned URI to [`getFontMetrics(fontFileURI:isolation:)`](./getfontmetrics(fontfileuri:isolation:).md) to measure the selected face. `request`
+
 ### reverseVectorPathDirection()
 
 ```swift

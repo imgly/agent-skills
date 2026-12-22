@@ -131,6 +131,22 @@ func appendSubshape(_ id: DesignBlockID, subshapeID: DesignBlockID) throws
 
 Appends a subshape to a compound shape. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: “shape/change” `id`
 
+### appendTableColumns(_:columnCount:)
+
+```swift
+func appendTableColumns(_ table: DesignBlockID, columnCount: Int32) throws
+```
+
+Appends columns after the last column. New cells start empty and inherit their styles from the last column. `table`
+
+### appendTableRows(_:rowCount:)
+
+```swift
+func appendTableRows(_ table: DesignBlockID, rowCount: Int32) throws
+```
+
+Appends rows after the last row. New cells start empty and inherit their styles from the last row. `table`
+
 ### appendTextAnimator(_:animatorID:)
 
 ```swift
@@ -482,6 +498,22 @@ func createTransition(_ type: TransitionType) throws -> DesignBlockID
 ```
 
 Creates a new transition, fails if type is unknown. Its `transition/overlap` value is initialized from the current `clip/defaultTransitionOverlapEnabled` editor setting, and its `transition/maxDurationRatio` from `clip/defaultTransitionMaxDurationRatio`. `type`
+
+### deleteTableColumns(_:startColumnIndex:columnCount:)
+
+```swift
+func deleteTableColumns(_ table: DesignBlockID, startColumnIndex: Int32, columnCount: Int32) throws
+```
+
+Deletes consecutive columns starting at the given zero-based index. `table`
+
+### deleteTableRows(_:startRowIndex:rowCount:)
+
+```swift
+func deleteTableRows(_ table: DesignBlockID, startRowIndex: Int32, rowCount: Int32) throws
+```
+
+Deletes consecutive rows starting at the given zero-based index. `table`
 
 ### destroy(_:)-3nltp
 
@@ -1213,6 +1245,14 @@ func getColor(_ id: DesignBlockID, property: String) throws -> Color
 
 Get the value of a color property of the given design block. `id`
 
+### getColumnCount(_:)
+
+```swift
+func getColumnCount(_ table: DesignBlockID) throws -> Int
+```
+
+Returns the number of column tracks. `table`
+
 ### getComponentProperty(_:name:)
 
 ```swift
@@ -1813,6 +1853,14 @@ func getRotation(_ id: DesignBlockID) throws -> Float
 
 Query a block’s rotation in the scene’s angle unit (radians by default, see `SceneAPI.setAngleUnit`). `id`
 
+### getRowCount(_:)
+
+```swift
+func getRowCount(_ table: DesignBlockID) throws -> Int
+```
+
+Returns the number of row tracks. `table`
+
 ### getScreenSpaceBoundingBox(containing:)
 
 ```swift
@@ -1964,6 +2012,30 @@ func getSubshapes(_ id: DesignBlockID) throws -> [DesignBlockID]
 ```
 
 Get the subshapes of a compound shape, in the order in which they combine. `id`
+
+### getTableCell(_:rowIndex:columnIndex:)
+
+```swift
+func getTableCell(_ table: DesignBlockID, rowIndex: Int32, columnIndex: Int32) throws -> DesignBlockID
+```
+
+Returns the cell’s content block. A covered coordinate resolves to the merged cell’s anchor. `table`
+
+### getTableCellColumnSpan(_:rowIndex:columnIndex:)
+
+```swift
+func getTableCellColumnSpan(_ table: DesignBlockID, rowIndex: Int32, columnIndex: Int32) throws -> Int
+```
+
+Returns the column span of the cell, including from a covered coordinate. `table`
+
+### getTableCellRowSpan(_:rowIndex:columnIndex:)
+
+```swift
+func getTableCellRowSpan(_ table: DesignBlockID, rowIndex: Int32, columnIndex: Int32) throws -> Int
+```
+
+Returns the row span of the cell, including from a covered coordinate. `table`
 
 ### getTextAllowedTypefaces(_:)
 
@@ -2525,6 +2597,22 @@ func insertSubshape(_ id: DesignBlockID, subshapeID: DesignBlockID, index: Int) 
 
 Inserts a subshape at the given index of a compound shape. A compound shape in a component instance keeps its subshapes: edit the component instead. The subshape at index 0 is the base, and each later subshape combines with the result so far by `shape/compound/mode`. The placement properties of the subshape (`shape/position/x`, `shape/width`, `shape/rotation`, …) place it in the compound’s coordinate space. A shape has one owner, so the subshape is detached from its previous block or compound shape. Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes. Required scope: “shape/change” `id`
 
+### insertTableColumns(_:atColumnIndex:columnCount:)
+
+```swift
+func insertTableColumns(_ table: DesignBlockID, atColumnIndex: Int32, columnCount: Int32) throws
+```
+
+Inserts columns before the given zero-based boundary. The last boundary appends. New cells start empty and inherit styles from the previous column, or the next column when inserted at the start. `table`
+
+### insertTableRows(_:atRowIndex:rowCount:)
+
+```swift
+func insertTableRows(_ table: DesignBlockID, atRowIndex: Int32, rowCount: Int32) throws
+```
+
+Inserts rows before the given zero-based boundary. The last boundary appends. New cells start empty and inherit styles from the previous row, or the next row when inserted at the start. `table`
+
 ### insertTextAnimator(_:animatorID:index:)
 
 ```swift
@@ -2869,6 +2957,14 @@ func isVisibleAtCurrentPlaybackTime(_ id: DesignBlockID) throws -> Bool
 
 Returns whether the block is visible on the canvas at the current playback time. `id`
 
+### joinTables(_:otherTable:)
+
+```swift
+func joinTables(_ table: DesignBlockID, otherTable: DesignBlockID) throws
+```
+
+Appends the rows of another table, then invalidates its block ID. `table`
+
 ### joinVideos(partURLs:audioURL:mimeType:progress:)
 
 ```swift
@@ -2917,6 +3013,14 @@ func mergeCaptionWithPrevious(_ id: DesignBlockID, keepCurrent: Bool = false) th
 
 Merges a caption with the caption before it in its parent. The merged text is the previous text, one space when both texts are not empty, and the text of the caption. The merged caption starts where the previous one starts and lasts until the later of the two ends. Each word keeps its time on the timeline. The other caption is destroyed. The call adds one undo step. Styles set on a range of the text, such as a color, stay on their words. `id`
 
+### mergeTableCells(_:startRowIndex:startColumnIndex:endRowIndexExclusive:endColumnIndexExclusive:)
+
+```swift
+func mergeTableCells(_ table: DesignBlockID, startRowIndex: Int32, startColumnIndex: Int32, endRowIndexExclusive: Int32, endColumnIndexExclusive: Int32) throws
+```
+
+Merges a rectangle of complete cells. Start indices are zero-based and end indices are exclusive. `table`
+
 ### movePageSliceIntoPage(_:page:index:options:)
 
 ```swift
@@ -2932,6 +3036,22 @@ func movePageSliceOutOfPage(_ pageSlice: DesignBlockID, index: Int, options: Mov
 ```
 
 Moves a page slice and its content to a new page without page slices. The new page joins the parent of the source page. The id of the page slice becomes invalid. The content keeps its ids. The page slices after it close the gap. An enabled fill of the page slice stays. Otherwise the new page takes the fill of the source page when `convertSourceToPage` acts, and a white fill when it does not. The new page keeps the shape, the effects, the blur and the drop shadow of the page slice. A page applies its shape and a blur in the `Block` mode to its content too. So such a blur blurs the content of the new page, and a new page that clips its content cuts it at its shape. When the move takes the las…
+
+### moveTableColumns(_:startColumnIndex:columnCount:destinationColumnIndex:)
+
+```swift
+func moveTableColumns(_ table: DesignBlockID, startColumnIndex: Int32, columnCount: Int32, destinationColumnIndex: Int32) throws
+```
+
+Moves consecutive columns. The zero-based destination is measured after removing the moved columns. `table`
+
+### moveTableRows(_:startRowIndex:rowCount:destinationRowIndex:)
+
+```swift
+func moveTableRows(_ table: DesignBlockID, startRowIndex: Int32, rowCount: Int32, destinationRowIndex: Int32) throws
+```
+
+Moves consecutive rows. The zero-based destination is measured after removing the moved rows. `table`
 
 ### onClickConfirmed
 
@@ -3316,6 +3436,22 @@ func resizePageSlicesContentAware(_ ids: [DesignBlockID], width: Float? = nil, h
 ```
 
 Resize each page slice of the given pages to a size, and scale the content of each page slice with it. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for `resizeContentAware`. A width or height of `nil` keeps the value of each page slice. So the page slices of a row keep different widths, and those of a column different heights. With both `nil`, nothing changes. Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a `nil` side, each of them scales its content by its own factor, also when their new sizes are equal. A hidden page slice takes th…
+
+### resizeTableColumns(_:startColumnIndex:columnCount:columnWidth:)
+
+```swift
+func resizeTableColumns(_ table: DesignBlockID, startColumnIndex: Int32, columnCount: Int32, columnWidth: Float) throws
+```
+
+Sets the exact width in design units. `table`
+
+### resizeTableRows(_:startRowIndex:rowCount:minRowHeight:)
+
+```swift
+func resizeTableRows(_ table: DesignBlockID, startRowIndex: Int32, rowCount: Int32, minRowHeight: Float) throws
+```
+
+Sets the minimum height in design units. Rows can still grow to fit their content. `table`
 
 ### saveToArchive(blocks:isolation:)
 
@@ -4005,7 +4141,7 @@ Set an enum property of the given design block to the given value. Applies to ev
 func setEnum(_ id: DesignBlockID, property: String, value: String) throws
 ```
 
-Set an enum property of the given design block to the given value. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. On a linked text block, a `text/writingMode` other than `Horizontal` fails with `BLOCK.LINKED_TEXT_VERTICAL_TEXT`, and a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`. With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each of its page slices. `id`
+Set an enum property of the given design block to the given value. Setting `scene/mode` to `Video` fails with `BLOCK.PAGE_SLICE_IN_VIDEO_SCENE` when the scene holds a page slice. On a linked text block, a `text/warpStyle` other than `None` fails with `BLOCK.LINKED_TEXT_TEXT_WARP`. A `text/writingMode` on a linked text block sets the writing mode of every linked block. With API scope enforcement enabled, changing `page/pageSliceAxis` requires `layer/resize` on the spread and on each of its page slices. `id`
 
 ### setFill(_:fill:)
 
@@ -5599,6 +5735,22 @@ func splitCaptionAtTime(_ id: DesignBlockID, atTime: Double, minimumDuration: Do
 
 Splits a caption at a time into two captions, and cuts its text before a word. The caption ends at `atTime`. A duplicate after it in its parent starts there and gets the text from the cut on. Each word keeps its time on the timeline. The call adds one undo step. Unlike `split`, which gives both halves the whole text, this call also cuts the text. Styles set on a range of the text, such as a color, stay on their words. `id`
 
+### splitTable(_:atRowIndex:)
+
+```swift
+func splitTable(_ table: DesignBlockID, atRowIndex: Int32) throws -> DesignBlockID
+```
+
+Splits before a zero-based row index and returns the new lower table. `table`
+
+### splitTableCell(_:rowIndex:columnIndex:axis:partCount:)
+
+```swift
+func splitTableCell(_ table: DesignBlockID, rowIndex: Int32, columnIndex: Int32, axis: String, partCount: Int32) throws
+```
+
+Splits the cell at a zero-based coordinate into parts along the `row` or `column` axis. `table`
+
 ### supportsAnimation(_:)
 
 ```swift
@@ -5894,6 +6046,14 @@ func unlinkTextBlockAfter(_ id: DesignBlockID) throws
 ```
 
 Removes the link after a text block. `id`
+
+### unmergeTableCell(_:rowIndex:columnIndex:)
+
+```swift
+func unmergeTableCell(_ table: DesignBlockID, rowIndex: Int32, columnIndex: Int32) throws
+```
+
+Restores the constituent cells of a merged cell. A covered coordinate resolves to the same merged cell. `table`
 
 ### unstable_findLockingVariableBinding(_:edit:)
 

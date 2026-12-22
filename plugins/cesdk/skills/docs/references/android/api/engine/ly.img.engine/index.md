@@ -99,6 +99,14 @@ suspend fun Engine.populateAssetSource(id: String, jsonUri: Uri, replaceBaseUri:
 
 Creates and adds a new local asset source with id. A describing content json file is fetched from jsonUri and containing assets are added to the local asset source. Note: Check "https://cdn.img.ly/packages/imgly/cesdk-android/1.89.0/assets/ly.img.sticker/content.json" for the structure of the json file.
 
+### resolveFontRequest
+
+```kotlin
+suspend fun EditorApi.resolveFontRequest(request: FontRequest): String
+```
+
+Loads the face that BlockApi.setFontRequest would select, including the fallback, without creating or changing a text block. Pass the returned URI to EditorApi.getFontMetrics. Cancelling the coroutine cancels the request.
+
 ### setMoveHandleVisibility
 
 ```kotlin

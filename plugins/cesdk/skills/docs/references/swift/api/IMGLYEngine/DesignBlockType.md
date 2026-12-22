@@ -83,6 +83,12 @@ case stack
 
 Deprecated. Use the scene instead, which arranges its pages.
 
+### DesignBlockType.table
+
+```swift
+case table
+```
+
 ### DesignBlockType.text
 
 ```swift

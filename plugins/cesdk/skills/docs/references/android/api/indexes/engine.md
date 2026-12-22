@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 487 generated API digests.
+Complete catalog of 488 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AdjustCropToFillFrameOptions](<../engine/ly.img.engine/-adjust-crop-to-fill-frame-options.md>) — `ly.img.engine`
@@ -169,6 +169,7 @@ Complete catalog of 487 generated API digests.
 - [DesignBlockType.PageSlice](<../engine/ly.img.engine/-design-block-type/-page-slice.md>) — `ly.img.engine`
 - [DesignBlockType.Scene](<../engine/ly.img.engine/-design-block-type/-scene.md>) — `ly.img.engine`
 - [DesignBlockType.Stack \[deprecated\]](<../engine/ly.img.engine/-design-block-type/-stack.md>) — `ly.img.engine`
+- [DesignBlockType.Table](<../engine/ly.img.engine/-design-block-type/-table.md>) — `ly.img.engine`
 - [DesignBlockType.Text](<../engine/ly.img.engine/-design-block-type/-text.md>) — `ly.img.engine`
 - [DesignBlockType.Track](<../engine/ly.img.engine/-design-block-type/-track.md>) — `ly.img.engine`
 - [DesignUnit](<../engine/ly.img.engine/-design-unit.md>) — `ly.img.engine`

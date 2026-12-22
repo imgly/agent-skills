@@ -1873,6 +1873,24 @@ getMimeType(uri: string, options?: AbortOptions): Promise<string>
 
 **Returns:** Promise resolving to the resource's MIME type.
 
+### resolveFontRequest()
+
+Loads the face that `block.setFontRequest` would select, including the default fallback,
+without creating or changing a block. Pass the URI to `getFontMetrics` to measure the face.
+Replacing the typeface resolver cancels pending queries.
+
+```typescript
+resolveFontRequest(request: FontRequest, options?: {
+        abortSignal?: AbortSignal | null;
+    } | null): Promise<string>
+```
+
+**Parameters:**
+- `request` - The font identity accepted by `block.setFontRequest`.
+- `options` - An optional signal that cancels the query.
+
+**Returns:** The loaded font URI, including the selected font instance.
+
 ### getFontMetrics()
 
 Gets the font metrics for a given font file URI.

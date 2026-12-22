@@ -6,7 +6,7 @@
 The export options.
 
 ```kotlin
-data class ExportOptions(val pngCompressionLevel: Int = 5, val jpegQuality: Float = 0.9f, val webpQuality: Float = 1.0f, val targetWidth: Float? = null, val targetHeight: Float? = null, val exportPdfWithHighCompatibility: Boolean = true, val exportPdfWithUnderlayer: Boolean = false, val underlayerSpotColorName: String = "", val underlayerOffset: Float = 0.0f, val underlayerRenderRatio: Float = 1.0f, val underlayerMaxError: Float = 2.0f, val underlayerMinFeatureWidth: Float = 0.0f, val allowTextOverhang: Boolean = false, val exportPdfWithCropMarks: Boolean = false, val exportPdfWithRegistrationMarks: Boolean = false, val printMarkOffset: Float = -1.0F, val cropMarkLength: Float = 0.0f, val printMarkWidth: Float = 0.25f, val pdfImageQuality: Float = 1.0f, val pdfChunkSize: Int? = null, val outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, val outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, val embedProfiles: Boolean = false, val preserveBlack: Boolean = false, val exportArea: RectF? = null, val exportPdfPageSlices: Boolean = false, val exportPdfWithFoldMarks: Boolean = false, val pdfTitle: String = "", val pdfCreator: String = "", val pdfAuthor: String = "", val pdfSubject: String = "", val pdfKeywords: String = "", val exportSvgWithTextElements: Boolean = false, val includeBleed: Boolean = true, val pdfxConformance: PdfXConformance = PdfXConformance.NONE, val exportPdfWithTags: Boolean = false, val encoderOptions: String = "")
+data class ExportOptions(val pngCompressionLevel: Int = 5, val jpegQuality: Float = 0.9f, val webpQuality: Float = 1.0f, val targetWidth: Float? = null, val targetHeight: Float? = null, val exportPdfWithHighCompatibility: Boolean? = null, val exportPdfWithUnderlayer: Boolean = false, val underlayerSpotColorName: String = "", val underlayerOffset: Float = 0.0f, val underlayerRenderRatio: Float = 1.0f, val underlayerMaxError: Float = 2.0f, val underlayerMinFeatureWidth: Float = 0.0f, val allowTextOverhang: Boolean = false, val exportPdfWithCropMarks: Boolean = false, val exportPdfWithRegistrationMarks: Boolean = false, val printMarkOffset: Float = -1.0F, val cropMarkLength: Float = 0.0f, val printMarkWidth: Float = 0.25f, val pdfImageQuality: Float = 1.0f, val pdfChunkSize: Int? = null, val outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, val outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, val embedProfiles: Boolean = false, val preserveBlack: Boolean = false, val exportArea: RectF? = null, val exportPdfPageSlices: Boolean = false, val exportPdfWithFoldMarks: Boolean = false, val pdfTitle: String = "", val pdfCreator: String = "", val pdfAuthor: String = "", val pdfSubject: String = "", val pdfKeywords: String = "", val exportSvgWithTextElements: Boolean = false, val includeBleed: Boolean = true, val pdfxConformance: PdfXConformance = PdfXConformance.NONE, val exportPdfWithTags: Boolean = false, val encoderOptions: String = "", val pdfImageMaxDPI: Float? = null, val pdfImageMinDPI: Float? = null, val pdfImageCropToFrame: Boolean = false)
 ```
 
 
@@ -19,14 +19,22 @@ constructor(pngCompressionLevel: Int, jpegQuality: Float, webpQuality: Float, ta
 ```
 
 ```kotlin
+constructor(pngCompressionLevel: Int, jpegQuality: Float, webpQuality: Float, targetWidth: Float?, targetHeight: Float?, exportPdfWithHighCompatibility: Boolean, exportPdfWithUnderlayer: Boolean, underlayerSpotColorName: String, underlayerOffset: Float, underlayerRenderRatio: Float, underlayerMaxError: Float, underlayerMinFeatureWidth: Float, allowTextOverhang: Boolean, exportPdfWithCropMarks: Boolean, exportPdfWithRegistrationMarks: Boolean, printMarkOffset: Float, cropMarkLength: Float, printMarkWidth: Float, pdfImageQuality: Float, pdfChunkSize: Int?, outputColorSpace: ProfileColorSpace, outputProfileMode: OutputProfileMode, embedProfiles: Boolean, preserveBlack: Boolean, exportArea: RectF?, exportPdfPageSlices: Boolean, exportPdfWithFoldMarks: Boolean)
+```
+
+```kotlin
 constructor(pngCompressionLevel: Int, jpegQuality: Float, webpQuality: Float, targetWidth: Float?, targetHeight: Float?, exportPdfWithHighCompatibility: Boolean, exportPdfWithUnderlayer: Boolean, underlayerSpotColorName: String, underlayerOffset: Float, underlayerRenderRatio: Float, underlayerMaxError: Float, underlayerMinFeatureWidth: Float, allowTextOverhang: Boolean, exportPdfWithCropMarks: Boolean, exportPdfWithRegistrationMarks: Boolean, printMarkOffset: Float, cropMarkLength: Float, printMarkWidth: Float, pdfImageQuality: Float, pdfChunkSize: Int?, outputColorSpace: ProfileColorSpace, outputProfileMode: OutputProfileMode, embedProfiles: Boolean, preserveBlack: Boolean, exportArea: RectF?, exportPdfPageSlices: Boolean, exportPdfWithFoldMarks: Boolean, pdfTitle: String, pdfCreator: String, pdfAuthor: String, pdfSubject: String, pdfKeywords: String, exportSvgWithTextElements: Boolean, includeBleed: Boolean, pdfxConformance: PdfXConformance, exportPdfWithTags: Boolean)
 ```
 
 ```kotlin
-constructor(pngCompressionLevel: Int = 5, jpegQuality: Float = 0.9f, webpQuality: Float = 1.0f, targetWidth: Float? = null, targetHeight: Float? = null, exportPdfWithHighCompatibility: Boolean = true, exportPdfWithUnderlayer: Boolean = false, underlayerSpotColorName: String = "", underlayerOffset: Float = 0.0f, underlayerRenderRatio: Float = 1.0f, underlayerMaxError: Float = 2.0f, underlayerMinFeatureWidth: Float = 0.0f, allowTextOverhang: Boolean = false, exportPdfWithCropMarks: Boolean = false, exportPdfWithRegistrationMarks: Boolean = false, printMarkOffset: Float = -1.0F, cropMarkLength: Float = 0.0f, printMarkWidth: Float = 0.25f, pdfImageQuality: Float = 1.0f, pdfChunkSize: Int? = null, outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, embedProfiles: Boolean = false, preserveBlack: Boolean = false, exportArea: RectF? = null, exportPdfPageSlices: Boolean = false, exportPdfWithFoldMarks: Boolean = false, pdfTitle: String = "", pdfCreator: String = "", pdfAuthor: String = "", pdfSubject: String = "", pdfKeywords: String = "", exportSvgWithTextElements: Boolean = false, includeBleed: Boolean = true, pdfxConformance: PdfXConformance = PdfXConformance.NONE, exportPdfWithTags: Boolean = false, encoderOptions: String = "")
+constructor(pngCompressionLevel: Int, jpegQuality: Float, webpQuality: Float, targetWidth: Float?, targetHeight: Float?, exportPdfWithHighCompatibility: Boolean, exportPdfWithUnderlayer: Boolean, underlayerSpotColorName: String, underlayerOffset: Float, underlayerRenderRatio: Float, underlayerMaxError: Float, underlayerMinFeatureWidth: Float, allowTextOverhang: Boolean, exportPdfWithCropMarks: Boolean, exportPdfWithRegistrationMarks: Boolean, printMarkOffset: Float, cropMarkLength: Float, printMarkWidth: Float, pdfImageQuality: Float, pdfChunkSize: Int?, outputColorSpace: ProfileColorSpace, outputProfileMode: OutputProfileMode, embedProfiles: Boolean, preserveBlack: Boolean, exportArea: RectF?, exportPdfPageSlices: Boolean, exportPdfWithFoldMarks: Boolean, pdfTitle: String, pdfCreator: String, pdfAuthor: String, pdfSubject: String, pdfKeywords: String, exportSvgWithTextElements: Boolean, includeBleed: Boolean, pdfxConformance: PdfXConformance, exportPdfWithTags: Boolean, encoderOptions: String)
 ```
 
-The constructor without exportPdfPageSlices, so that a call that passes all these arguments, from Java for example, keeps working. It sets exportPdfPageSlices to false. The constructor without encoderOptions, so that a call that passes all these arguments, from Java for example, keeps working. It sets encoderOptions to empty.
+```kotlin
+constructor(pngCompressionLevel: Int = 5, jpegQuality: Float = 0.9f, webpQuality: Float = 1.0f, targetWidth: Float? = null, targetHeight: Float? = null, exportPdfWithHighCompatibility: Boolean? = null, exportPdfWithUnderlayer: Boolean = false, underlayerSpotColorName: String = "", underlayerOffset: Float = 0.0f, underlayerRenderRatio: Float = 1.0f, underlayerMaxError: Float = 2.0f, underlayerMinFeatureWidth: Float = 0.0f, allowTextOverhang: Boolean = false, exportPdfWithCropMarks: Boolean = false, exportPdfWithRegistrationMarks: Boolean = false, printMarkOffset: Float = -1.0F, cropMarkLength: Float = 0.0f, printMarkWidth: Float = 0.25f, pdfImageQuality: Float = 1.0f, pdfChunkSize: Int? = null, outputColorSpace: ProfileColorSpace = ProfileColorSpace.RGB, outputProfileMode: OutputProfileMode = OutputProfileMode.OFF, embedProfiles: Boolean = false, preserveBlack: Boolean = false, exportArea: RectF? = null, exportPdfPageSlices: Boolean = false, exportPdfWithFoldMarks: Boolean = false, pdfTitle: String = "", pdfCreator: String = "", pdfAuthor: String = "", pdfSubject: String = "", pdfKeywords: String = "", exportSvgWithTextElements: Boolean = false, includeBleed: Boolean = true, pdfxConformance: PdfXConformance = PdfXConformance.NONE, exportPdfWithTags: Boolean = false, encoderOptions: String = "", pdfImageMaxDPI: Float? = null, pdfImageMinDPI: Float? = null, pdfImageCropToFrame: Boolean = false)
+```
+
+The constructor without exportPdfPageSlices, so that a call that passes all these arguments, from Java for example, keeps working. It sets exportPdfPageSlices to false. The constructor without pdfImageMaxDPI and pdfImageMinDPI, so that a call that passes all these arguments, from Java for example, keeps working. It leaves both options unset.
 
 ### allowTextOverhang
 
@@ -66,7 +74,7 @@ The options of a registered image encoder (EditorApi.registerImageEncoder, or an
 val exportArea: RectF? = null
 ```
 
-The rectangle of the block to export instead of the whole block, in design units. Not supported for PDF. The rectangle is in the block's own space, before rotation. (0, 0) is the block's top-left corner. For a scene, the rectangle is in scene coordinates. Its width and height must be greater than 0. The export composes the rectangle like a full export of the block. The rectangle may reach outside the block. The block's margin, stroke and allowTextOverhang do not enlarge it. The output has the aspect ratio of the rectangle, at the export resolution of the scene. targetWidth and targetHeight scale the rectangle. An output smaller than 1 px is an error. The export skips most blocks on a page w…
+The rectangle of the block to export instead of the whole block, in design units. For PDF, the rectangle is the trim of the one page: the page bleed and the printer's marks grow around it. A PDF export with a rectangle that gives several pages fails. The rectangle is in the block's own space, before rotation. (0, 0) is the block's top-left corner. For a scene, the rectangle is in scene coordinates. Its width and height must be greater than 0. The export composes the rectangle like a full export of the block. The rectangle may reach outside the block. The block's margin, stroke and allowTextOverhang do not enlarge it. The output has the aspect ratio of the rectangle, at the export resolution…
 
 ### exportPdfPageSlices
 
@@ -95,10 +103,11 @@ Draw fold marks outside the bleed on each exported PDF page of a page with page 
 ### exportPdfWithHighCompatibility
 
 ```kotlin
-val exportPdfWithHighCompatibility: Boolean = true
+val exportPdfWithHighCompatibility: Boolean? = null
 ```
+> **Deprecated:** Use pdfImageMaxDPI, pdfImageMinDPI and pdfImageCropToFrame instead. Will be removed in a future version. Setting this logs a warning.
 
-Export the PDF document with a higher compatibility to different PDF viewers. Bitmap images, stripe fills, conical gradients, gradients with transparency and fills with effects are rasterized with the DPI setting instead of embedding them directly. A linear or radial gradient without transparency stays a vector. When outputProfileMode is not OutputProfileMode.OFF, or with embedProfiles, a rasterized image converts or is tagged from its rendered RGB. The profile of each image and the original bytes of a CMYK JPEG reach the file only with this option off. The default value is true.
+Deprecated. Use pdfImageMaxDPI, pdfImageMinDPI and pdfImageCropToFrame instead. Will be removed in a future version. true rasterizes every image at the scene DPI, and every non-solid fill except an opaque linear or radial gradient. false embeds every image at its own resolution, which is what leaving this unset does. pdfImageMaxDPI or pdfImageMinDPI overrides this option when either is set, and so does a truepdfImageCropToFrame. A tiled image fill reaches the PDF as pixels at the scene DPI. A gray image in it stays an image, unless this or pdfImageCropToFrame is true. When outputProfileMode is not OutputProfileMode.OFF, or with embedProfiles, a rasterized image converts or is tagged from it…
 
 ### exportPdfWithRegistrationMarks
 
@@ -188,13 +197,37 @@ val pdfCreator: String
 
 The Creator in the document information of an exported PDF: the application that made the content. Empty, the default, writes IMG.LY.
 
+### pdfImageCropToFrame
+
+```kotlin
+val pdfImageCropToFrame: Boolean = false
+```
+
+Whether an exported PDF holds only the part of each image that its frame and the page show. The default value is false: an embedded image then keeps its whole source, also the part that a crop hides. A JPEG that no DPI option resamples keeps the blocks of the shown part as they are, so it loses no quality and is not encoded again. A block is 8 or 16 pixels wide, so up to 15 pixels past the frame stay in the file, and the PDF clips them. An image is a rectangle, so with a crop rotation the corners that the frame hides stay in the file too. A JPEG that the export cannot cut, such as a damaged file, fails the export. Another image that does not show whole is encoded again, so pdfImageQuality a…
+
+### pdfImageMaxDPI
+
+```kotlin
+val pdfImageMaxDPI: Float? = null
+```
+
+The highest resolution, in DPI on the page, at which an image is embedded in an exported PDF. An image above the cap is downscaled to it; an image below it is embedded unchanged, and its original file is embedded verbatim where the engine can do that. 0 caps nothing, which is also what leaving this unset does. A set value, 0 included, makes the export ignore exportPdfWithHighCompatibility. A negative value and a value that is not finite are rejected. A fill with an effect or a blur, a video, a stripe fill, a conical or partly transparent gradient, a tiled image fill, the image of a stroke and the image fill of a text reach the PDF at the scene DPI. A tagged PDF keeps text with a partly tran…
+
+### pdfImageMinDPI
+
+```kotlin
+val pdfImageMinDPI: Float? = null
+```
+
+The lowest resolution, in DPI on the page, at which an image is embedded in an exported PDF. An image below this value is upscaled to it and encoded again, so pdfImageQuality applies. The file size grows with the square of the scale, and peak memory grows, because the export decodes the full image first. The upscale resamples only the part of a fill that shows on the page, and the size check counts that part. An upscaled part above the size limit of a pixel layer fails the export. 0 upscales nothing, which is also what leaving this unset does. A set value, 0 included, makes the export ignore exportPdfWithHighCompatibility. A negative value, a value that is not finite, and a value above a po…
+
 ### pdfImageQuality
 
 ```kotlin
 val pdfImageQuality: Float = 1.0f
 ```
 
-The encoding quality to use for images that have to be rasterized during PDF export, e.g. images with effects or blurs applied, or any bitmap image when exportPdfWithHighCompatibility is enabled. Valid values are (0-1]. Exactly 1.0 (the default) keeps the lossless encoding, like webpQuality. Any value below 1.0 re-encodes rasterized images as lossy JPEG at the given quality, which produces much smaller files. Only rasterized content that is fully opaque can be re-encoded, because JPEG has no alpha channel. Content that keeps transparency, for example when exporting a block or a page without a background fill, stays losslessly encoded whatever this option is set to. Images whose original JPE…
+The encoding quality to use for images that have to be rasterized during PDF export, e.g. images with effects or blurs applied. Valid values are (0-1]. Exactly 1.0 (the default) keeps the lossless encoding, like webpQuality. Any value below 1.0 re-encodes rasterized images as lossy JPEG at the given quality, which produces much smaller files. Only rasterized content that is fully opaque can be re-encoded, because JPEG has no alpha channel. Content that keeps transparency, for example when exporting a block or a page without a background fill, stays losslessly encoded whatever this option is set to. Images whose original JPEG data is embedded directly are never re-encoded and are not affecte…
 
 ### pdfKeywords
 

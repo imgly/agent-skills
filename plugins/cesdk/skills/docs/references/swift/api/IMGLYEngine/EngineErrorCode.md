@@ -2657,6 +2657,12 @@ case blockSvgPathParseFailed
 case blockSvgTooManyParts
 ```
 
+### EngineErrorCode.blockTableEditInvalid
+
+```swift
+case blockTableEditInvalid
+```
+
 ### EngineErrorCode.blockTargetNotAnAnimation
 
 ```swift
@@ -5285,6 +5291,12 @@ case encodeEntityNotPartOfPage
 case encodeExportAreaInvalid
 ```
 
+### EngineErrorCode.encodeExportAreaPdfMultiplePages
+
+```swift
+case encodeExportAreaPdfMultiplePages
+```
+
 ### EngineErrorCode.encodeExportAreaPdfUnsupported
 
 ```swift
@@ -5571,6 +5583,24 @@ case encodePdfCreateFailedResources
 
 ```swift
 case encodePdfHasNoPage
+```
+
+### EngineErrorCode.encodePdfImageCropToFrameFailed
+
+```swift
+case encodePdfImageCropToFrameFailed
+```
+
+### EngineErrorCode.encodePdfImageMaxDpiInvalid
+
+```swift
+case encodePdfImageMaxDpiInvalid
+```
+
+### EngineErrorCode.encodePdfImageMinDpiInvalid
+
+```swift
+case encodePdfImageMinDpiInvalid
 ```
 
 ### EngineErrorCode.encodePdfRenderInsufficientResources
