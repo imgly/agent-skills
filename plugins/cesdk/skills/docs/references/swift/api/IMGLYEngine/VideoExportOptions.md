@@ -71,6 +71,12 @@ let duration: Double
 let exportAlpha: Bool
 ```
 
+### fitSourceSet
+
+```swift
+let fitSourceSet: Bool
+```
+
 ### framerate
 
 ```swift
@@ -97,18 +103,18 @@ convenience init(h264Profile: H264Profile, h264Level: Int32, videoBitrate: Int32
 
 Objective-C-compatible initializer retaining the existing construction selector.
 
-### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:)-9fjga
+### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:fitSourceSet:)-25aai
 
 ```swift
-@nonobjc init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: Int32 = 0, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil)
+@nonobjc convenience init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: VideoBitrate, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil, fitSourceSet: Bool = false)
 ```
 
 The video export options. `h264Profile`
 
-### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:)-yx2t
+### init(h264Profile:h264Level:videoBitrate:audioBitrate:timeOffset:duration:framerate:targetWidth:targetHeight:allowTextOverhang:videoCodec:audioCodec:exportAlpha:coverTimeOffset:av1EncodingMode:backgroundTask:fitSourceSet:)-9qbsa
 
 ```swift
-@nonobjc convenience init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: VideoBitrate, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil)
+@nonobjc init(h264Profile: H264Profile = .main, h264Level: Int32 = 52, videoBitrate: Int32 = 0, audioBitrate: Int32 = 0, timeOffset: Double = 0, duration: Double = 0, framerate: Float? = nil, targetWidth: Float = 0, targetHeight: Float = 0, allowTextOverhang: Bool = false, videoCodec: VideoCodec = .auto, audioCodec: AudioCodec = .auto, exportAlpha: Bool = false, coverTimeOffset: Double? = nil, av1EncodingMode: AV1EncodingMode = .realtime, backgroundTask: BackgroundExportTask? = nil, fitSourceSet: Bool = false)
 ```
 
 The video export options. `h264Profile`
