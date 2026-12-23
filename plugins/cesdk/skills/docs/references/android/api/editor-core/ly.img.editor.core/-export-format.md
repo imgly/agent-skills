@@ -3,7 +3,7 @@
 - **Module:** `ly.img:editor-core`
 - **Package:** `ly.img.editor.core`
 
-A format that the export button of the navigation bar offers, such as PNG, TIFF from the image_tiff_encode trait or MP4 with H.264. ly.img.editor.core.component.rememberExport lists the availableExportFormats.
+A format that the export button of the navigation bar offers, such as PNG, TIFF from the image_tiff_encode trait, MP4 with H.264 or an animated GIF. ly.img.editor.core.component.rememberExport lists the availableExportFormats.
 
 ```kotlin
 data class ExportFormat(val mimeType: String, val extension: String, val videoCodec: VideoCodec? = null)
@@ -50,4 +50,4 @@ val videoCodec: VideoCodec? = null
 val videoMimeType: MimeType
 ```
 
-The MimeType of a video format, for ly.img.engine.BlockApi.exportVideo.
+The MimeType of a video format or of GIF, for ly.img.engine.BlockApi.exportVideo.

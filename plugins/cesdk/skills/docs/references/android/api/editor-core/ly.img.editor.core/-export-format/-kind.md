@@ -26,7 +26,7 @@ PNG, JPEG, WebP, PDF and the formats of the registered image encoders.
 enum entry VIDEO
 ```
 
-The MP4 and WebM formats that this device encodes.
+The MP4 and WebM formats that this device encodes, then GIF. A GIF of a block that is not a page keeps the area outside the block transparent.
 
 ### entries
 

@@ -33,7 +33,23 @@ A utility that calls the streamed `BlockAPI.export` overload. This fuses `export
 @MainActor static func exportVideo(_ engine: Engine, _ eventHandler: any EditorEventHandler, mimeType: MIMEType? = nil, duration: TimeInterval? = nil) async throws -> (Data, UTType)
 ```
 
-A utility that calls `BlockAPI.exportVideo` and displays a progress indicator. `engine`
+A utility that calls `BlockAPI.exportVideo` and displays a progress indicator. A [`MIMEType.gif`](../../imglyengine/mimetype/gif.md) export plays at 15 fps and scales a page taller than 720 pixels down to 720 pixels. `engine`
+
+### gifExportFrameRate
+
+```swift
+static let gifExportFrameRate: Float
+```
+
+The frame rate of a [`MIMEType.gif`](../../imglyengine/mimetype/gif.md) export, as the web editor’s Export GIF button uses. Without a frame rate, the engine plays a GIF at the scene frame rate, and 15 fps keeps the file small.
+
+### gifExportTargetHeight(_:block:)
+
+```swift
+@MainActor static func gifExportTargetHeight(_ engine: Engine, block: DesignBlockID) throws -> Float?
+```
+
+The `targetHeight` for a GIF export of `block`, as the web editor’s Export GIF button uses: 720 pixels for a block that is taller, so the file stays small, else `nil` for the block’s own height. `exportVideo` applies it to [`MIMEType.gif`](../../imglyengine/mimetype/gif.md). `engine`
 
 ### OnExport.Callback
 
@@ -50,6 +66,14 @@ typealias Handler = @MainActor @Sendable (Engine, any EditorEventHandler, () asy
 ```
 
 The handler type that receives an `existing` closure for chaining.
+
+### requestedMIMEType(_:)
+
+```swift
+@MainActor static func requestedMIMEType(_ eventHandler: any EditorEventHandler) -> MIMEType?
+```
+
+The format that the user picked for the running export, such as in an export menu that sends [`startExport(mimeType:)`](../editorevent/startexport(mimetype:).md). `eventHandler`
 
 ### static(mimeType:)
 

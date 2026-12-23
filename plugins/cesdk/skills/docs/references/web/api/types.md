@@ -80,7 +80,7 @@ Types: Scope
 
 ## settingTypes
 
-Types: SettingStringPropertyName, SettingColorPropertyName, SettingBoolPropertyName, SettingFloatPropertyName, SettingDoublePropertyName, SettingEnumPropertyName, SettingIntPropertyName, ClipInitialDurationMode, TouchPinchAction, TouchRotateAction, CameraClampingOvershootMode, ControlGizmoMoveHandleVisibility, ControlGizmoResizeHandlesVisibility, ControlGizmoScaleHandlesVisibility, ControlGizmoRotateHandlesVisibility, DoubleClickSelectionMode, ColorPickerColorMode, TimelineTrackVisibility, SettingEnumValues, SettingEnumType
+Types: SettingStringPropertyName, SettingColorPropertyName, SettingBoolPropertyName, SettingFloatPropertyName, SettingDoublePropertyName, SettingEnumPropertyName, SettingIntPropertyName, ClipInitialDurationMode, TouchPinchAction, TouchRotateAction, CameraClampingOvershootMode, ControlGizmoMoveHandleVisibility, ControlGizmoResizeHandlesVisibility, ControlGizmoScaleHandlesVisibility, ControlGizmoRotateHandlesVisibility, ControlGizmoRotationMode, DoubleClickSelectionMode, ColorPickerColorMode, TimelineTrackVisibility, SettingEnumValues, SettingEnumType
 
 ## settings
 

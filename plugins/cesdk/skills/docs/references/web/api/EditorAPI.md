@@ -111,6 +111,20 @@ onStateChanged(callback: () => void): (() => void)
 ### onHistoryUpdatedWithKind() *(deprecated)*
 
 Subscribe to undo/redo history changes.
+The callback receives a {@link HistoryUpdate} describing what kind of update happened so consumers can
+distinguish a real change to the active history's snapshots (e.g. an edit, undo, or redo) from a pure activation
+via `setActiveHistory`.
+```javascript
+const unsubscribe = engine.editor.onHistoryUpdatedWithKind((kind) => {
+  if (kind === 'Activated') {
+    // The active history was switched; no scene change happened on this event.
+    return;
+  }
+  const canUndo = engine.editor.canUndo();
+  const canRedo = engine.editor.canRedo();
+  console.log('History updated', { canUndo, canRedo });
+});
+```
 
 ```typescript
 onHistoryUpdatedWithKind(callback: (kind: HistoryUpdate) => void): (() => void)

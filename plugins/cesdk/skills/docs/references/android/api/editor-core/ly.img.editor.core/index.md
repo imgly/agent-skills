@@ -6,6 +6,14 @@
 
 ## Top-level declarations
 
+### GIF_EXPORT_FRAME_RATE
+
+```kotlin
+const val GIF_EXPORT_FRAME_RATE: Float = 15.0f
+```
+
+The frame rate of a GIF from the export list, as the web editor's Export GIF button uses. Pass it to ly.img.engine.ExportVideoOptions.frameRate together with ExportFormat.GIF: without a frame rate, the engine plays a GIF at the scene frame rate, and 15 fps keeps the file small.
+
 ### LocalEditorScope
 
 ```kotlin
@@ -20,7 +28,7 @@ Composition local containing currently active EditorScope. Avoid using this comp
 fun Engine.availableExportFormats(kind: ExportFormat.Kind? = null): List<ExportFormat>
 ```
 
-The formats of kind that the engine can export now: for ExportFormat.Kind.VIDEO, the video formats whose codec the engine reports as supported; for ExportFormat.Kind.IMAGE, PNG, JPEG, WebP, PDF and the formats of the registered image encoders. Without a kind, the scene decides: a video scene lists the video formats. Read it when the list opens: encoders can be registered at any time.
+The formats of kind that the engine can export now: for ExportFormat.Kind.VIDEO, the video formats whose codec the engine reports as supported, then GIF; for ExportFormat.Kind.IMAGE, PNG, JPEG, WebP, PDF and the formats of the registered image encoders. Without a kind, the scene decides: a video scene lists the video formats. Read it when the list opens: encoders can be registered at any time.
 
 ### currentLanguageCode
 
@@ -53,3 +61,11 @@ fun EngineException.getDisplayMessage(context: Context): String
 ```
 
 Resolves this structured engine error to the customer-facing message to display. Looks up the authored ly_img_engine_error_<code> string resource for this exception's code, interpolating any {{name}} placeholders with the matching args, and falling back to the engine's English message when no copy is authored — so a surface never shows a blank or a raw code.
+
+### gifExportTargetHeight
+
+```kotlin
+fun Engine.gifExportTargetHeight(block: DesignBlock): Float?
+```
+
+The targetHeight for a GIF export of block, as the web editor's Export GIF button uses: 720 pixels for a block that is taller, so the file stays small, else null for the block's own height. Pass it to ly.img.engine.ExportVideoOptions.targetHeight together with ExportFormat.GIF.

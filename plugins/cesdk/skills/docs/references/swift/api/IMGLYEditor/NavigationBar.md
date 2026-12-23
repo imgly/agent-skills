@@ -92,6 +92,25 @@ The id of the [`export(action:label:isEnabled:isVisible:)`](../export(action:lab
 
 Creates a [`NavigationBar.Button`](../button.md) that performs an export action. `action`
 
+### Buttons.exportMenu(mimeTypes:isEnabled:isVisible:)
+
+```swift
+@MainActor static func exportMenu(mimeTypes: [MIMEType] = [.mp4, .gif], isEnabled: @escaping NavigationBar.Context.To<Bool> = {
+      !$0.state.isCreating && !$0.state.isExporting
+    }, isVisible: @escaping NavigationBar.Context.To<Bool> = {
+      if !$0.state.isCreating, let engine = $0.engine {
+        try $0.state.viewMode != .edit || (
+          engine.editor.getSettingBool("features/pageCarouselEnabled") ||
+            engine.scene.getPages().last == engine.scene.getCurrentPage()
+        )
+      } else {
+        true
+      }
+    }) -> some NavigationBar.Item
+```
+
+Creates a [`NavigationBar.Button`](../button.md) that lets the user pick the export format, such as MP4 or an animated GIF. `mimeTypes`
+
 ### Configuration.init(_:)
 
 ```swift
@@ -179,6 +198,14 @@ struct Context
 ```
 
 The context of navigation bar components.
+
+### NavigationBar.Custom
+
+```swift
+typealias Custom = EditorComponents.Custom
+```
+
+A custom item, such as a menu.
 
 ### NavigationBar.Item
 

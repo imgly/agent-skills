@@ -473,7 +473,9 @@ asset without it, with an unknown type, or with an id the source already lists. 
 values, such as `transition/push/direction`, in `payload.properties`. An apply writes them, and the source lists
 them as the defaults of the asset. A `custom-shader` asset holds its program in `meta.shaderProgram` as
 `JSON.stringify` of a `CustomShaderProgramDefinition`, and its id is the program id. The first apply in a scene
-registers the program, and a later apply reuses it. GLSL that does not compile fails at the apply.
+registers the program, and a later apply reuses it. GLSL that does not compile fails at the apply. A stored value
+for a parameter that the program does not have fails with `BLOCK.PROPERTY_NOT_FOUND`. A stored number outside the
+range of its parameter is limited to the range.
 ```javascript
 engine.asset.addAssetToSource('local-source', {
   id: 'asset-id',

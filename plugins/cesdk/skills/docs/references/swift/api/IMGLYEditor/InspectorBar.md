@@ -908,6 +908,7 @@ The id of the [`shape(action:title:icon:isEnabled:isVisible:)`](../shape(action:
     }, @ViewBuilder icon: @escaping InspectorBar.Context.To<some View> = { _ in Image.imgly.shape }, isEnabled: @escaping InspectorBar.Context.To<Bool> = { _ in true }, isVisible: @escaping InspectorBar.Context.To<Bool> = { context in
       try (context.selection.fillType != .image || context.selection.kind != "sticker") &&
         context.selection.kind != "animatedSticker" &&
+        context.selection.type != .text &&
         context.engine.block.isAllowedByScope(context.selection.block, key: "shape/change") &&
         context.engine.block.supportsShape(context.selection.block) &&
         [.star, .polygon, .rect].contains(

@@ -316,3 +316,11 @@ static var startExport: EditorEvents.Export.Start { get }
 ```
 
 Creates an [`EditorEvent`](../editorevent.md) to start the export process. This event triggers the [`onExport(_:)`](../editorconfiguration/builder/onexport(_:).md) callback.
+
+### startExport(mimeType:)
+
+```swift
+static func startExport(mimeType: MIMEType) -> Self
+```
+
+Creates an [`EditorEvent`](../editorevent.md) to start the export process in the format that the user picked, such as in an export menu. This event triggers the [`onExport(_:)`](../editorconfiguration/builder/onexport(_:).md) callback, which reads the format with [`requestedMIMEType(_:)`](../onexport/requestedmimetype(_:).md). `mimeType`

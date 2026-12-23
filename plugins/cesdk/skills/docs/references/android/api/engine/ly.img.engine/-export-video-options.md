@@ -96,7 +96,7 @@ The duration in seconds of the final video. Null exports the duration of the pag
 val exportAlpha: Boolean = false
 ```
 
-Keep the transparency of the page in the video, as a second stream. Only VideoCodec.VP8 and VideoCodec.VP9 in MimeType.WEBM keep it, and any other codec fails the export. The default value is false.
+Keep the transparency of the page in the video, as a second stream. Only VideoCodec.VP8 and VideoCodec.VP9 in MimeType.WEBM keep it, and any other codec fails the export. A GIF keeps 1-bit transparency; a GIF of a block that is not a page always keeps it. The default value is false.
 
 ### foregroundService
 
@@ -112,7 +112,7 @@ Runs the export in a foreground service with a progress notification, so that it
 val frameRate: Float? = null
 ```
 
-The target frame rate of the exported video in Hz, greater than 0 and at most 240. The default value is null: the video uses the scene's scene/frameRate, the frame that the preview motion blur shows, or 30 when that is not a positive number.
+The target frame rate of the exported video in Hz, greater than 0 and at most 240. The default value is null: the video uses the scene's scene/frameRate, the frame that the preview motion blur shows, or 30 when that is not a positive number. A GIF takes at most 50.
 
 ### h264Level
 

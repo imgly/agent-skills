@@ -10,6 +10,14 @@ object Companion
 
 ## Members
 
+### GIF
+
+```kotlin
+val GIF: ExportFormat
+```
+
+An animated GIF, which the engine encodes on every device. Export it with ly.img.engine.BlockApi.exportVideo.
+
 ### JPEG
 
 ```kotlin
