@@ -4,7 +4,7 @@
 - **Package:** `ly.img.engine`
 
 ```kotlin
-data class ExportVideoOptions(val h264Profile: Int = 77, val h264Level: Int = 52, val videoBitrate: Int = BITRATE_SYSTEM, val audioBitrate: Int = 0, val frameRate: Float? = null, val targetWidth: Float? = null, val targetHeight: Float? = null, val allowTextOverhang: Boolean = false, val videoCodec: VideoCodec = VideoCodec.AUTO, val audioCodec: AudioCodec = AudioCodec.AUTO, val exportAlpha: Boolean = false, val coverTimeOffset: Double? = null, val timeOffset: Double = 0.0, val duration: Double? = null, val av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, val foregroundService: ExportForegroundService? = null)
+data class ExportVideoOptions(val h264Profile: Int = 77, val h264Level: Int = 52, val videoBitrate: Int = BITRATE_SYSTEM, val audioBitrate: Int = 0, val frameRate: Float? = null, val targetWidth: Float? = null, val targetHeight: Float? = null, val allowTextOverhang: Boolean = false, val videoCodec: VideoCodec = VideoCodec.AUTO, val audioCodec: AudioCodec = AudioCodec.AUTO, val exportAlpha: Boolean = false, val coverTimeOffset: Double? = null, val timeOffset: Double = 0.0, val duration: Double? = null, val av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, val foregroundService: ExportForegroundService? = null, val fitSourceSet: Boolean = false)
 ```
 
 
@@ -29,10 +29,10 @@ constructor(h264Profile: Int, h264Level: Int, videoBitrate: Int, audioBitrate: I
 ```
 
 ```kotlin
-constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, foregroundService: ExportForegroundService? = null)
+constructor(h264Profile: Int = 77, h264Level: Int = 52, videoBitrate: Int = BITRATE_SYSTEM, audioBitrate: Int = 0, frameRate: Float? = null, targetWidth: Float? = null, targetHeight: Float? = null, allowTextOverhang: Boolean = false, videoCodec: VideoCodec = VideoCodec.AUTO, audioCodec: AudioCodec = AudioCodec.AUTO, exportAlpha: Boolean = false, coverTimeOffset: Double? = null, timeOffset: Double = 0.0, duration: Double? = null, av1EncodingMode: AV1EncodingMode = AV1EncodingMode.REALTIME, foregroundService: ExportForegroundService? = null, fitSourceSet: Boolean = false)
 ```
 
-The video export options with a strongly typed video bitrate. All parameters match the primary constructor, except that videoBitrate selects the bitrate as a VideoBitrate: VideoBitrate.System (the platform encoder uses the shared resolution/framerate default), VideoBitrate.Auto (the same bounded default across platforms) or VideoBitrate.Custom (an explicit bitrate in bits per second). The constructor without foregroundService. The JNI layer builds the options with it, and code compiled against the previous release calls it and its default arguments, so it keeps this signature and these defaults. It sets foregroundService to null.
+The video export options with a strongly typed video bitrate. All parameters match the primary constructor, except that videoBitrate selects the bitrate as a VideoBitrate: VideoBitrate.System (the platform encoder uses the shared resolution/framerate default), VideoBitrate.Auto (the same bounded default across platforms) or VideoBitrate.Custom (an explicit bitrate in bits per second). The constructor without foregroundService and fitSourceSet. Code compiled against the previous release calls it and its default arguments, so it keeps this signature and these defaults. It sets foregroundService to null and fitSourceSet to false.
 
 ### allowTextOverhang
 
@@ -72,7 +72,7 @@ How an AV1 export trades speed for quality. Other codecs ignore it. AV1EncodingM
 fun copy(h264Profile: Int = this.h264Profile, h264Level: Int = this.h264Level, videoBitrate: Int = this.videoBitrate, audioBitrate: Int = this.audioBitrate, frameRate: Float? = this.frameRate, targetWidth: Float? = this.targetWidth, targetHeight: Float? = this.targetHeight, allowTextOverhang: Boolean = this.allowTextOverhang, videoCodec: VideoCodec = this.videoCodec, audioCodec: AudioCodec = this.audioCodec, exportAlpha: Boolean = this.exportAlpha, coverTimeOffset: Double? = this.coverTimeOffset, timeOffset: Double = this.timeOffset, duration: Double? = this.duration, av1EncodingMode: AV1EncodingMode = this.av1EncodingMode): ExportVideoOptions
 ```
 
-The copy without foregroundService, so that code compiled against the previous release keeps linking. It keeps the foregroundService of these options.
+The copy without foregroundService and fitSourceSet, so that code compiled against the previous release keeps linking. It keeps the values that these options have for them.
 
 ### coverTimeOffset
 
@@ -97,6 +97,14 @@ val exportAlpha: Boolean = false
 ```
 
 Keep the transparency of the page in the video, as a second stream. Only VideoCodec.VP8 and VideoCodec.VP9 in MimeType.WEBM keep it, and any other codec fails the export. The default value is false.
+
+### fitSourceSet
+
+```kotlin
+val fitSourceSet: Boolean = false
+```
+
+If true, an image fill with a source set exports with the smallest source that covers the export size, or else the largest. The export then downloads the largest source only when it draws it. Applies to each image that a block draws, also with an effect. An image that a custom shader reads always draws the largest source. In a color-managed scene, an image without an embedded profile, such as a CMYK JPEG, exports in the colors of the source that it draws, unless the engine loaded the largest source before. The default value is false.
 
 ### foregroundService
 
