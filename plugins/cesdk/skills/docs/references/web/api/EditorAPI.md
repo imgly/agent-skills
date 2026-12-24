@@ -215,6 +215,8 @@ engine.editor.setEditMode('Crop');
 // With a base mode
 engine.editor.setEditMode('CustomMode', 'Crop');
 ```
+In "Brush", a pointer drag paints one brush stroke on the selected block, and the `brush/preset` setting picks
+what the stroke does. Leaving "Brush" during a drag keeps a stroke of 2 or more points and drops a shorter one.
 Note that on a block with a compound shape, "Vector" edits the path of the active subshape. Without one, it makes
 the first subshape that it can edit active. A subshape that is not a vector path becomes one in its place. A nested
 compound shape and a vector path with keyframes of its path are not edited. Neither is another subshape with keyframes
@@ -231,7 +233,7 @@ setEditMode(mode: EditMode, baseMode?: string): void
 ```
 
 **Parameters:**
-- `mode` - "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "Handles", "CornerPin" or a custom value.
+- `mode` - "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "Handles", "CornerPin", "Brush" or a custom value.
 - `baseMode` - Optional base mode from which the custom mode will inherit the settings.
 
 ### getEditMode()
@@ -243,7 +245,7 @@ Edit modes represent different tools or interaction states within the editor. Co
 getEditMode(): EditMode
 ```
 
-**Returns:** "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "Handles", "CornerPin" or a custom value.
+**Returns:** "Transform", "Crop", "Text", "Playback", "Trim", "Vector", "Handles", "CornerPin", "Brush" or a custom value.
 
 ### getCursorType()
 
@@ -1039,6 +1041,21 @@ Removes the most recent undo step if available.
 
 ```typescript
 removeUndoStep(): void
+```
+
+### cancelBrushSession()
+
+Revert every change since the Brush edit mode was entered, in one step, and drop the redo steps.
+Strokes, brush targets, property edits and undos of the session are all taken back, and a drag in progress is
+dropped. The mode stays on, and its session starts again from the reverted scene. Leaving the mode with
+`setEditMode` keeps the changes instead.
+```javascript
+  engine.editor.cancelBrushSession();
+  engine.editor.setEditMode('Transform');
+```
+
+```typescript
+cancelBrushSession(): void
 ```
 
 ### undo()
@@ -1891,12 +1908,10 @@ getMimeType(uri: string, options?: AbortOptions): Promise<string>
 
 Loads the face that `block.setFontRequest` would select, including the default fallback,
 without creating or changing a block. Pass the URI to `getFontMetrics` to measure the face.
-Replacing the typeface resolver cancels pending queries.
+Replacing the scene or the typeface resolver cancels pending queries.
 
 ```typescript
-resolveFontRequest(request: FontRequest, options?: {
-        abortSignal?: AbortSignal | null;
-    } | null): Promise<string>
+resolveFontRequest(request: FontRequest, options?: AbortOptions): Promise<string>
 ```
 
 **Parameters:**

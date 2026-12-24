@@ -1265,6 +1265,54 @@ case blockBlurUnknownType
 case blockBlurUnsupported
 ```
 
+### EngineErrorCode.blockBrushAdjustBlurUnsupported
+
+```swift
+case blockBrushAdjustBlurUnsupported
+```
+
+### EngineErrorCode.blockBrushAreaUnsupported
+
+```swift
+case blockBrushAreaUnsupported
+```
+
+### EngineErrorCode.blockBrushIndexOutOfRange
+
+```swift
+case blockBrushIndexOutOfRange
+```
+
+### EngineErrorCode.blockBrushInputPartUnknown
+
+```swift
+case blockBrushInputPartUnknown
+```
+
+### EngineErrorCode.blockBrushInvalidPoints
+
+```swift
+case blockBrushInvalidPoints
+```
+
+### EngineErrorCode.blockBrushNotABrushFill
+
+```swift
+case blockBrushNotABrushFill
+```
+
+### EngineErrorCode.blockBrushNotAStroke
+
+```swift
+case blockBrushNotAStroke
+```
+
+### EngineErrorCode.blockBrushStrokeAlreadyOwned
+
+```swift
+case blockBrushStrokeAlreadyOwned
+```
+
 ### EngineErrorCode.blockBufferAllocFailed
 
 ```swift
@@ -1611,6 +1659,12 @@ case blockFillAlreadyUsedByBlock
 
 ```swift
 case blockFillGetSolidColorWrongType
+```
+
+### EngineErrorCode.blockFillImagePointInvalid
+
+```swift
+case blockFillImagePointInvalid
 ```
 
 ### EngineErrorCode.blockFillMissing
@@ -2321,6 +2375,12 @@ case blockPathOperationFailed
 case blockPendingProgressInvalid
 ```
 
+### EngineErrorCode.blockPickPointOutside
+
+```swift
+case blockPickPointOutside
+```
+
 ### EngineErrorCode.blockPositionedByLayout
 
 ```swift
@@ -2475,6 +2535,12 @@ case blockScopePermissionDenied
 
 ```swift
 case blockScopesUnsupported
+```
+
+### EngineErrorCode.blockScreenPointOffBlock
+
+```swift
+case blockScreenPointOffBlock
 ```
 
 ### EngineErrorCode.blockSelectionDisabled
@@ -4323,6 +4389,12 @@ case editorBlockNoTrimSupport
 
 ```swift
 case editorBlockPlayedOnGroupClock
+```
+
+### EngineErrorCode.editorBrushSessionInactive
+
+```swift
+case editorBrushSessionInactive
 ```
 
 ### EngineErrorCode.editorCameraAnimationDurationInvalid
@@ -6813,6 +6885,12 @@ case scenePersistenceNoUrl
 
 ```swift
 case sceneTempFileCreateFailed
+```
+
+### EngineErrorCode.sceneUnsupportedFeature
+
+```swift
+case sceneUnsupportedFeature
 ```
 
 ### EngineErrorCode.sceneZipChunkWriteFailed

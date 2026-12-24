@@ -1,6 +1,6 @@
 # ly.img:engine Android API Catalog
 
-Complete catalog of 488 generated API digests.
+Complete catalog of 492 generated API digests.
 
 - [AV1EncodingMode](<../engine/ly.img.engine/-a-v1-encoding-mode.md>) — `ly.img.engine`
 - [AdjustCropToFillFrameOptions](<../engine/ly.img.engine/-adjust-crop-to-fill-frame-options.md>) — `ly.img.engine`
@@ -111,6 +111,9 @@ Complete catalog of 488 generated API digests.
 - [BlurType.Radial](<../engine/ly.img.engine/-blur-type/-radial.md>) — `ly.img.engine`
 - [BlurType.Uniform](<../engine/ly.img.engine/-blur-type/-uniform.md>) — `ly.img.engine`
 - [BooleanOperation](<../engine/ly.img.engine/-boolean-operation.md>) — `ly.img.engine`
+- [BrushInputPart](<../engine/ly.img.engine/-brush-input-part.md>) — `ly.img.engine`
+- [BrushPoint](<../engine/ly.img.engine/-brush-point.md>) — `ly.img.engine`
+- [BrushTarget](<../engine/ly.img.engine/-brush-target.md>) — `ly.img.engine`
 - [CMYKColor](<../engine/ly.img.engine/-c-m-y-k-color.md>) — `ly.img.engine`
 - [CMYKProfileInfo](<../engine/ly.img.engine/-c-m-y-k-profile-info.md>) — `ly.img.engine`
 - [CameraAnimation](<../engine/ly.img.engine/-camera-animation.md>) — `ly.img.engine`
@@ -247,6 +250,7 @@ Complete catalog of 488 generated API digests.
 - [FileSupportUse](<../engine/ly.img.engine/-file-support-use.md>) — `ly.img.engine`
 - [FillRule](<../engine/ly.img.engine/-fill-rule.md>) — `ly.img.engine`
 - [FillType](<../engine/ly.img.engine/-fill-type.md>) — `ly.img.engine`
+- [FillType.Brush](<../engine/ly.img.engine/-fill-type/-brush.md>) — `ly.img.engine`
 - [FillType.Color](<../engine/ly.img.engine/-fill-type/-color.md>) — `ly.img.engine`
 - [FillType.Companion](<../engine/ly.img.engine/-fill-type/-companion.md>) — `ly.img.engine`
 - [FillType.ConicalGradient](<../engine/ly.img.engine/-fill-type/-conical-gradient.md>) — `ly.img.engine`

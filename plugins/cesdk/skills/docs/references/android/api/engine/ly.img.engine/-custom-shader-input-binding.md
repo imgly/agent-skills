@@ -3,7 +3,7 @@
 - **Module:** `ly.img:engine`
 - **Package:** `ly.img.engine`
 
-An existing image fill, video fill or audio block bound to a named shader input.
+An existing image fill, video fill, brush fill or audio block bound to a named shader input.
 
 ```kotlin
 data class CustomShaderInputBinding(val name: String = "", val source: DesignBlock = -1)

@@ -207,7 +207,7 @@ Gets the resize anchor of the camera of a scene. `scene`
 func getCameraState(_ scene: DesignBlockID) throws -> CameraState
 ```
 
-Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area and the viewport size. `scene`
+Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area, the viewport size and the scrollable area. `scene`
 
 ### getCameraZoomClamp(_:)
 
@@ -455,7 +455,7 @@ Subscribe to changes to the active scene rendered by the engine.
 var onCameraChanged: AsyncStream<CameraState> { get }
 ```
 
-Subscribe to changes of the camera of the active scene. The event fires once per engine update in which the camera changed, in the update that draws the frame. A pan, a zoom, a viewport resize and a change of the safe area insets change the camera.
+Subscribe to changes of the camera of the active scene. The event fires once per engine update in which the camera changed, in the update that draws the frame. A pan, a zoom, a viewport resize and a change of the safe area insets change the camera. A change of the scrollable area fires it too.
 
 ### onCameraChangedPublisher
 
@@ -463,7 +463,7 @@ Subscribe to changes of the camera of the active scene. The event fires once per
 var onCameraChangedPublisher: AnyPublisher<CameraState, Never> { get }
 ```
 
-Subscribe to changes of the camera of the active scene. The event fires once per engine update in which the camera changed, in the update that draws the frame. A pan, a zoom, a viewport resize and a change of the safe area insets change the camera.
+Subscribe to changes of the camera of the active scene. The event fires once per engine update in which the camera changed, in the update that draws the frame. A pan, a zoom, a viewport resize and a change of the safe area insets change the camera. A change of the scrollable area fires it too.
 
 ### onCarouselPageChanged
 

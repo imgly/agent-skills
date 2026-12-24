@@ -224,6 +224,7 @@ Manage the complete lifecycle: create, find, duplicate, destroy, and serialize b
 Loads blocks from a serialized string.
 The blocks are not attached by default and won't be visible until attached to a page or the scene.
 The UUID of the loaded blocks is replaced with a new one. A damaged string, such as one with a missing key or a value of the wrong type, fails the load and adds no block.
+A block with a brush Mask target saves its matte source with it. The load returns only the given blocks, and appending or inserting a block attaches its source to the block's page.
 
 ```typescript
 loadFromString(content: string): Promise<DesignBlockId[]>
@@ -3190,19 +3191,22 @@ getMatte(id: DesignBlockId): BlockMatte | null
 **Parameters:**
 - `id` - The block to query. Graphic, text and group blocks are supported.
 
-**Returns:** The matte source and mode, or `null` when the block has no matte.
+**Returns:** The matte source, mode and whether the source stays visible, or `null` when the block has no matte.
 
 ### setMatte()
 
 Masks a block with the rendered alpha or luminance of another block, like a track matte.
-A block used as a matte source is not drawn on its own. If the source draws nothing, for example because it is
-hidden or outside its time range, an `'Alpha'` or `'Luma'` matte hides the block and an inverted matte shows it
-whole. SVG export does not apply mattes, so a matted block exports whole.
-Required scope: 'layer/clipping' on the block, and 'layer/visibility' on the source, which stops drawing on its
-own.
+A block used as a matte source is not drawn or hit on its own, unless `keepSourceVisible` is `true`. A source
+that one matte keeps visible and another does not is not drawn on its own. If the source draws nothing, for
+example because it is hidden or outside its time range, an `'Alpha'` or `'Luma'` matte hides the block and an
+inverted matte shows it whole. SVG export does not apply mattes, so a matted block exports whole.
+Required scope: 'layer/clipping' on the block, and 'layer/visibility' on the source when the source stops drawing
+on its own.
 
 ```typescript
-setMatte(id: DesignBlockId, source: DesignBlockId | null, mode?: MatteMode): void
+setMatte(id: DesignBlockId, source: DesignBlockId | null, mode?: MatteMode, options?: {
+        keepSourceVisible?: boolean;
+    }): void
 ```
 
 **Parameters:**
@@ -3211,6 +3215,9 @@ setMatte(id: DesignBlockId, source: DesignBlockId | null, mode?: MatteMode): voi
 same page as the block, or both must be on no page. It may not be the block itself, one of its parents, or a
 block that the block or one of its parents masks, or a block that contains such a block.
 - `mode` - The channel of the source that masks the block. Defaults to `'Alpha'`.
+- `options` - With `keepSourceVisible`, the source keeps drawing and being hit on its own, like the base of a
+Photoshop clipping group. The block then shows only where the source draws. A source with an opacity below 1
+fades itself and the blocks that it clips right above it as one group. Defaults to `false`.
 
 ### getFlipHorizontal()
 
@@ -4588,7 +4595,7 @@ Full-page blocks are resized to remain as full-page afterwards, while the blocks
 A page with page slices scales every page slice by one factor.
 Full-page blocks still fill the spread. Other content uses one scale factor.
 It stays relative to the center of its page slice.
-A page slice returns an error, because its page sets its size.
+A page slice returns an error. Use `resizePageSlicesContentAware` for it.
 A spread with a zero width or height returns an error.
 A page with page slices and its page slices change their size together. So the call fails while one of them has
 a locked transform or does not allow the scope 'layer/resize'.
@@ -4610,7 +4617,7 @@ resizeContentAware(ids: DesignBlockId[], width: number, height: number): void
 
 ### resizePageSlicesContentAware()
 
-Resizes each page slice of the given pages to a size, and scales the content of each page slice with it.
+Resizes the given page slices, or each page slice of the given pages, to a size, and scales their content with them.
 The content of each page slice scales with its own page slice, as for a fixed size page preset.
 A page without page slices takes the size, as for `resizeContentAware`.
 A width or height that is left out, or `null`, keeps the value of each page slice. So the page slices of a row
@@ -4618,12 +4625,17 @@ keep different widths, and those of a column different heights. With both left o
 Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a
 side left out, each of them scales its content by its own factor, also when their new sizes are equal.
 A hidden page slice takes the size too, and keeps its room in the page.
-A page slice returns an error, because its page sets its size. A block that is not a page returns an error.
+A single page slice takes the size too. The other page slices of its page then get only the side that they share.
+That is the height in a row and the width in a column. Their content scales with them. A listed page includes all
+its page slices. A block that is neither a page nor a page slice returns an error.
 A page with page slices and its page slices change their size together. So the call fails while one of them has
 a locked transform or does not allow the scope 'layer/resize'.
 ```javascript
 // Each page of the spread becomes 210 wide and keeps its height.
 engine.block.resizePageSlicesContentAware([spread], { width: 210 });
+// Only the first page of the spread becomes 210 wide.
+const [firstPage] = engine.block.getPageSlices(spread);
+engine.block.resizePageSlicesContentAware([firstPage], { width: 210 });
 ```
 Performs an internal update to lay out pending changes, also with the setting `features/implicitUpdatesEnabled`
 off. A block with no layout on a page that single page mode hides returns an error.
@@ -4636,7 +4648,7 @@ resizePageSlicesContentAware(ids: DesignBlockId[], size: {
 ```
 
 **Parameters:**
-- `ids` - The pages to resize.
+- `ids` - The pages or page slices to resize.
 - `size` - The new width and height of each page slice. Leave out a side to keep it.
 
 ### scale()
@@ -6548,6 +6560,293 @@ getTextTimings(id: DesignBlockId): TextTiming[]
 
 **Returns:** The ranges sorted by `from`, or an empty array for a text without timings.
 
+## Block Brush Strokes
+
+### createBrushStroke()
+
+Creates a new brush stroke block. Set its points with `setBrushStrokePoints` and add it to a brush fill with
+`appendBrushStroke` or `insertBrushStroke`.
+```javascript
+const fill = engine.block.createFill('brush');
+const stroke = engine.block.createBrushStroke();
+engine.block.setBrushStrokePoints(stroke, [{ x: 10, y: 10 }, { x: 200, y: 120 }]);
+engine.block.appendBrushStroke(fill, stroke);
+```
+
+```typescript
+createBrushStroke(): DesignBlockId
+```
+
+**Returns:** The handle of the new brush stroke.
+
+### supportsBrushStrokes()
+
+Checks whether a block supports brush strokes. Brush fills do.
+
+```typescript
+supportsBrushStrokes(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** True if the block supports brush strokes.
+
+### getBrushStrokes()
+
+Gets the brush strokes of a brush fill, in the order they are drawn.
+
+```typescript
+getBrushStrokes(id: DesignBlockId): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - The brush fill to query.
+
+**Returns:** The brush strokes of the fill.
+
+### getBrushReplayDuration()
+
+Gets how long a replay of a brush fill takes, in seconds of playback time.
+The replay walks the strokes at the times they were painted. Every gap, between strokes and between points,
+counts at most `fill/brush/replay/maxPause`, and the result is divided by `fill/brush/replay/speed`.
+
+```typescript
+getBrushReplayDuration(id: DesignBlockId): number
+```
+
+**Parameters:**
+- `id` - The brush fill to query.
+
+**Returns:** The duration in seconds, 0 without points.
+
+### insertBrushStroke()
+
+Inserts a brush stroke into a brush fill's strokes at a given index. Later strokes draw on top of earlier ones.
+A brush stroke belongs to one fill at a time. A stroke that already belongs to this fill moves to the index and
+keeps its identity. When the fill's resolution differs from 1024 x 1024, the points of a stroke set before the
+insert keep their position in px.
+Required scope: 'fill/change'
+
+```typescript
+insertBrushStroke(id: DesignBlockId, strokeId: DesignBlockId, index: number): void
+```
+
+**Parameters:**
+- `id` - The brush fill to update.
+- `strokeId` - The brush stroke to insert.
+- `index` - The index at which the brush stroke shall be inserted.
+
+### appendBrushStroke()
+
+Appends a brush stroke to a brush fill's strokes. A brush stroke belongs to one fill at a time.
+Required scope: 'fill/change'
+
+```typescript
+appendBrushStroke(id: DesignBlockId, strokeId: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The brush fill to update.
+- `strokeId` - The brush stroke to append.
+
+### removeBrushStroke()
+
+Removes the brush stroke at a given index from a brush fill and destroys it.
+Required scope: 'fill/change'
+
+```typescript
+removeBrushStroke(id: DesignBlockId, index: number): void
+```
+
+**Parameters:**
+- `id` - The brush fill to update.
+- `index` - The index of the brush stroke to remove.
+
+### setBrushStrokePoints()
+
+Sets the points of a brush stroke, in the content space of its fill. A position keeps 1/4096 of the fill's
+resolution, and a pressure keeps 1/255. A stroke without a fill stores its points against a resolution of
+1024 x 1024.
+
+```typescript
+setBrushStrokePoints(id: DesignBlockId, points: BrushPoint[]): void
+```
+
+**Parameters:**
+- `id` - The brush stroke to update.
+- `points` - The points in px. `pressure` is from 0 to 1 and defaults to 1. `t` is the time since the stroke
+started, in ms, and defaults to 0.
+
+### getBrushStrokePoints()
+
+Gets the points of a brush stroke, in the content space of its fill.
+
+```typescript
+getBrushStrokePoints(id: DesignBlockId): Required<BrushPoint>[]
+```
+
+**Parameters:**
+- `id` - The brush stroke to query.
+
+**Returns:** The points in px, with the pressure from 0 to 1 and the time since the stroke started in ms.
+
+## Block Brush
+
+### supportsBrushTarget()
+
+Checks whether a block supports a brush area.
+A graphic or a page with an image fill supports every area. A page with a color or gradient fill supports
+`Paint` and `Mask`. A graphic with a brush fill supports `Paint` and `Mask`, and one with a video fill `Paint`,
+`Mask` and `Adjust`. Other blocks support none.
+```javascript
+if (engine.block.supportsBrushTarget(photo, 'Retouch')) {
+  // Show the retouch tools.
+}
+```
+
+```typescript
+supportsBrushTarget(id: DesignBlockId, area: BrushArea): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+- `area` - The brush area.
+
+**Returns:** True if the block supports the area.
+
+### getBrushTarget()
+
+Gets the brush fill that holds the strokes of a brush area of a block.
+`Paint` and `Retouch` strokes belong to the block: they move, crop, duplicate and delete with it. A brush fill
+block paints into its own fill. `Mask` strokes are in the brush block that is the block's matte. On a page
+they belong to the page and erase its fill, not its children. `Adjust` strokes are the mask of one effect of the
+block, which then applies only where they cover it.
+```javascript
+const paint = engine.block.getBrushTarget(photo, 'Paint', { create: true });
+const blurMask = engine.block.getBrushTarget(photo, 'Adjust', { effect: 'blur', create: true });
+```
+
+```typescript
+getBrushTarget(id: DesignBlockId, area: BrushArea, options?: {
+        effect?: BrushTargetEffect;
+        create?: boolean;
+    }): DesignBlockId | null
+```
+
+**Parameters:**
+- `id` - The block.
+- `area` - The brush area.
+- `options` - `effect`: for `Adjust`, the effect type as `createEffect` takes it, or `'blur'` for the blur of
+the block. It can also be a preset: `'sharpen'`, `'dodge'`, `'burn'`, `'saturation'`, `'desaturation'` or
+`'temperature'`. Each preset makes an effect and a mask of its own.
+`create`: whether to make the target when the block has none. Defaults to false.
+A target made before the block's image has loaded gets a placeholder resolution. It takes the image size when the
+image loads, and its strokes keep their place on the frame. Read the resolution again before placing points.
+
+**Returns:** The brush fill, or null when the block has none and `create` is false.
+
+### listBrushTargets()
+
+Lists the brush targets that a block has: `Paint`, `Mask`, the `Adjust` targets in effect order and `Retouch`.
+
+```typescript
+listBrushTargets(id: DesignBlockId): BrushTarget[]
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The targets, empty for a block without any.
+
+### removeBrushTarget()
+
+Removes the brush target of an area from a block, with its strokes.
+`Mask` removes the matte and destroys its brush block, or on a page its strokes. `Adjust` removes the mask of the
+effect and keeps the effect. `Paint` on a brush fill block removes its strokes. A block without the target stays as
+it is.
+
+```typescript
+removeBrushTarget(id: DesignBlockId, area: BrushArea, options?: {
+        effect?: BrushTargetEffect;
+    }): void
+```
+
+**Parameters:**
+- `id` - The block.
+- `area` - The brush area.
+- `options` - `effect`: for `Adjust`, the effect type, or `'blur'`.
+
+### placeBrushResult()
+
+Places the result of an image pipeline above a block, without changing the block. The new graphic has the
+position, size, rotation, crop and fill mode of the block and an image fill of the URI. On a page, it lies on the
+page at its top left corner, under the page's children.
+The placement is one undo step of its own.
+
+```typescript
+placeBrushResult(id: DesignBlockId, uri: string): DesignBlockId
+```
+
+**Parameters:**
+- `id` - A graphic or a page with an image fill.
+- `uri` - The URI of the result image.
+
+**Returns:** The new block.
+
+### exportBrushInputs()
+
+Exports what an image pipeline needs from a block, as PNG images in one pixel grid: the fill space of the block's
+target of the area.
+- `paint`: the target's Paint-mode strokes on transparent.
+- `mask`: its coverage as grey on black. `dilate` grows it, then `feather` softens it.
+- `composite`: the block's image with its Retouch and Paint strokes, without effects.
+- `image`: the block's image.
+The call waits for the block's resources as an export does, and for the tip images and base mask of
+the target of `area`. It stops waiting after the setting `exportPendingTimeoutSeconds`, 60 s by default.
+A tip image that fails to load draws the round tip. A base mask that fails to load ends the call with the
+error of the target.
+```javascript
+const { mask, image } = await engine.block.exportBrushInputs(photo, {
+  area: 'Mask',
+  parts: ['mask', 'image'],
+  dilate: 4,
+  feather: 8
+});
+```
+
+```typescript
+exportBrushInputs(id: DesignBlockId, options: BrushInputsOptions): Promise<Partial<Record<BrushInputPart, Blob>>>
+```
+
+**Parameters:**
+- `id` - A block that supports the area.
+- `options` - The area (default `'Paint'`), the parts, the size (default: the fill resolution), the mask's
+`dilate` and `feather` radii in px of the fill (default 0), and an `abortSignal` that cancels the export.
+
+**Returns:** A promise that resolves with one PNG blob per requested part.
+
+### pickColor()
+
+Picks the colour that a block shows at a point: its fill with its brush strokes, effects and opacity. The block
+renders on its own, at one pixel per unit of its frame, so blocks above or below it do not count.
+The call renders the block as an export does, which can take as long as an export of the block.
+```javascript
+const color = await engine.block.pickColor(photo, 120, 80);
+engine.editor.setSettingColor('brush/color', color);
+```
+
+```typescript
+pickColor(id: DesignBlockId, x: number, y: number): Promise<RGBAColor>
+```
+
+**Parameters:**
+- `id` - The block to pick from.
+- `x` - The horizontal position in the block's frame, from 0 to its width.
+- `y` - The vertical position in the block's frame, from 0 to its height.
+
+**Returns:** A promise that resolves with the colour in sRGB, with the alpha where the block is transparent.
+
 ## Block Modifiers
 
 ### createModifier()
@@ -6723,6 +7022,52 @@ removeMask(id: DesignBlockId, index: number): void
 **Parameters:**
 - `id` - The block to remove the mask from.
 - `index` - The index of the mask.
+
+### getBlockPointAtScreenPoint()
+
+Maps a point on the screen into the local design units of a block, as the editor draws the block.
+Pass the result to `getFillImagePoint`, for example from a pointer event.
+The screen space is the one of `findBlocksAtScreenPoint`.
+Note that this runs an internal update that lays out pending changes, because the result depends on the
+laid-out frame.
+
+```typescript
+getBlockPointAtScreenPoint(id: DesignBlockId, x: number, y: number): {
+        x: number;
+        y: number;
+    }
+```
+
+**Parameters:**
+- `id` - The block whose plane the point maps onto.
+- `x` - The x coordinate of the point in screen space.
+- `y` - The y coordinate of the point in screen space.
+
+**Returns:** The point in the block's local design units. It can lie outside the block.
+
+### getFillImagePoint()
+
+Maps a point of a block to its position on the image of the block's image fill, through the crop.
+(0, 0) is the top left corner of the image and (1, 1) the bottom right corner. Multiply by the pixel size of the
+image to get the pixel, for example to send a clicked point to a segmentation service.
+Note that this runs an internal update that lays out pending changes, because the result depends on the
+laid-out frame.
+
+```typescript
+getFillImagePoint(id: DesignBlockId, point: {
+        x: number;
+        y: number;
+    }): {
+        x: number;
+        y: number;
+    }
+```
+
+**Parameters:**
+- `id` - A block with an image fill.
+- `point` - The point in the local design units of the block, as `getBlockPointAtScreenPoint` gives it.
+
+**Returns:** The position on the image. A point outside the image gives a value outside [0, 1].
 
 ## Block Blur
 

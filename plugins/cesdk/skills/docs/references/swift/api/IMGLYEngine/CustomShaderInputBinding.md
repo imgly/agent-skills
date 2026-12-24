@@ -3,7 +3,7 @@
 - **Module:** `IMGLYEngine`
 - **DocC identifier:** `/documentation/IMGLYEngine/CustomShaderInputBinding`
 
-An existing image fill, video fill or audio block bound to a named shader input.
+An existing image fill, video fill, brush fill or audio block bound to a named shader input.
 
 ```swift
 @objcMembers final class CustomShaderInputBinding

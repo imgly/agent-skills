@@ -6,7 +6,7 @@
 A block that masks another block, and the channel it masks with.
 
 ```kotlin
-data class BlockMatte(val source: DesignBlock, val mode: MatteMode)
+data class BlockMatte(val source: DesignBlock, val mode: MatteMode, val keepSourceVisible: Boolean = false)
 ```
 
 
@@ -15,8 +15,16 @@ data class BlockMatte(val source: DesignBlock, val mode: MatteMode)
 ### BlockMatte
 
 ```kotlin
-constructor(source: DesignBlock, mode: MatteMode)
+constructor(source: DesignBlock, mode: MatteMode, keepSourceVisible: Boolean = false)
 ```
+
+### keepSourceVisible
+
+```kotlin
+val keepSourceVisible: Boolean = false
+```
+
+Whether the source still draws and is hit on its own, like the base of a Photoshop clipping group.
 
 ### mode
 

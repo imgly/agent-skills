@@ -1080,7 +1080,8 @@ stopCameraAnimation(scene: DesignBlockId): void
 
 ### getCameraState()
 
-Gets the camera of the scene: its position, zoom level, scale, translation, visible area and viewport size.
+Gets the camera of the scene: its position, zoom level, scale, translation, visible area, viewport size and
+scrollable area.
 An overlay that draws on top of the canvas maps a scene point to the viewport with `scale` and `translation`.
 ```javascript
 const { scale, translation } = engine.scene.getCameraState(scene);
@@ -1119,7 +1120,8 @@ getScrollableRect(scene: DesignBlockId): XYWH | null
 **Parameters:**
 - `scene` - The scene, or a block in the scene.
 
-**Returns:** The x, y, width and height of the area in design units, or `null` without a camera position clamp.
+**Returns:** The x, y, width and height of the area in design units, or `null` without a camera position clamp or
+  when the clamp has an infinite padding.
 
 ### enableZoomAutoFit()
 
@@ -1541,7 +1543,7 @@ unstable_isCameraZoomClampingEnabled(blockOrScene?: number | null): boolean
 ### onCameraChanged()
 
 Subscribe to changes of the camera of the active scene: a pan, a zoom, a viewport resize or a change of the safe
-area insets.
+area insets. A change of the scrollable area counts too.
 The callback runs once per engine update in which the camera changed, after the camera moved and before the
 frame draws. It gets the same state as `getCameraState`.
 ```javascript

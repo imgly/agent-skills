@@ -11,13 +11,21 @@ struct BlockMatte
 
 ## Members
 
-### init(source:mode:)
+### init(source:mode:keepSourceVisible:)
 
 ```swift
-init(source: DesignBlockID, mode: MatteMode)
+init(source: DesignBlockID, mode: MatteMode, keepSourceVisible: Bool = false)
 ```
 
 Creates a matte description. `source`
+
+### keepSourceVisible
+
+```swift
+let keepSourceVisible: Bool
+```
+
+Whether the source still draws and is hit on its own, like the base of a Photoshop clipping group.
 
 ### mode
 

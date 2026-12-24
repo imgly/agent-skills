@@ -93,6 +93,14 @@ abstract fun alignVertically(blocks: List<DesignBlock>, alignment: VerticalBlock
 
 Align multiple blocks vertically within their bounding box or a single block to its parent. On a page with page slices, a single block aligns to the page slice that holds it. A block that crosses a fold or does not fit in its page slice aligns to the whole page. A block with spansPageSlices set also aligns to the whole page. Required scope: "layer/move"
 
+### appendBrushStroke
+
+```kotlin
+abstract fun appendBrushStroke(block: DesignBlock, strokeBlock: DesignBlock)
+```
+
+Appends a brush stroke to the strokes of a brush fill. A brush stroke belongs to one fill at a time. Required scope: "fill/change"
+
 ### appendChild
 
 ```kotlin
@@ -294,6 +302,14 @@ abstract fun createBlur(type: String): DesignBlock
 
 Create a new blur, fails if type is unknown or not a valid blur type.
 
+### createBrushStroke
+
+```kotlin
+abstract fun createBrushStroke(): DesignBlock
+```
+
+Create a new brush stroke. Set its points with setBrushStrokePoints and add it to a brush fill with appendBrushStroke or insertBrushStroke.
+
 ### createCaptionsFromURI
 
 ```kotlin
@@ -374,7 +390,7 @@ Creates an instance of a main component. Attach it with appendChild. An instance
 abstract fun createMask(): DesignBlock
 ```
 
-Create a new mask block. A mask cuts its block down to the area of the mask's shape. Give the mask a shape with setShape; a mask without a shape has no effect. The shape is evaluated in the frame of the block that the mask is attached to. The mask properties are mask/mode, mask/opacity, mask/feather, mask/expansion and mask/inverted.
+Create a new mask block. A mask cuts its block down to the area of the mask's shape. Give the mask a shape with setShape; a mask without a shape or mask/imageFileURI has no effect. The shape is evaluated in the frame of the block that the mask is attached to. The mask properties are mask/mode, mask/opacity, mask/feather, mask/expansion and mask/inverted.
 
 ### createModifier
 
@@ -521,6 +537,14 @@ abstract suspend fun exportAudio(blocks: List<DesignBlock>, mimeType: MimeType =
 ```
 
 Exports the audio of a design block as an audio file of the given mime type. A page mixes the audio of all its blocks, a track mixes its children, and an audio block or a block with a video fill exports its own audio. A scene exports its first page. Note: The export happens in a background thread and the Engine instance in the onPreExport lambda is a separate instance. Use it only until the suspending function resumes. Use this lambda to configure the background engine for export. Without a uriResolver, it holds only the buffers that the exported scene uses, so create any other buffer on it here. A later export of a scene without video or audio can reuse that engine with the resources it lo…
+
+### exportBrushInputs
+
+```kotlin
+abstract suspend fun exportBrushInputs(block: DesignBlock, area: String = "Paint", parts: List<BrushInputPart>, width: Float = 0.0f, height: Float = 0.0f, dilate: Float = 0.0f, feather: Float = 0.0f): Map<BrushInputPart, ByteBuffer>
+```
+
+Exports what an image pipeline needs from a block, as PNG images in one pixel grid: the fill space of the block's target of area. BrushInputPart.PAINT holds the Paint-mode strokes, BrushInputPart.MASK the coverage as grey on black, BrushInputPart.COMPOSITE the image with its Retouch and Paint strokes, BrushInputPart.IMAGE the image. The call waits for the block's resources as an export does, and for the tip images and base mask of the target of area. It stops waiting after the setting exportPendingTimeoutSeconds, 60 s by default. A tip image that fails to load draws the round tip. A base mask that fails to load ends the call with the error of the target.
 
 ### exportCaptions
 
@@ -924,6 +948,14 @@ abstract fun getBlendMode(block: DesignBlock): BlendMode
 
 Get the blend mode of the given design block.
 
+### getBlockPointAtScreenPoint
+
+```kotlin
+abstract fun getBlockPointAtScreenPoint(block: DesignBlock, x: Float, y: Float): PointF
+```
+
+Maps a point on the screen into the local design units of a block, as the editor draws the block. Pass the result to getFillImagePoint, for example from a touch event. The screen space is the one of findBlocksAtScreenPoint. Note that this call runs an internal update that lays out pending changes, because the result depends on the laid-out frame.
+
 ### getBlur
 
 ```kotlin
@@ -939,6 +971,38 @@ abstract fun getBoolean(block: DesignBlock, property: String): Boolean
 ```
 
 Get the value of a boolean property of the given design block.
+
+### getBrushReplayDuration
+
+```kotlin
+abstract fun getBrushReplayDuration(block: DesignBlock): Double
+```
+
+Get how long a replay of a brush fill takes, in seconds of playback time. Every gap, between strokes and between points, counts at most fill/brush/replay/maxPause, and the result is divided by fill/brush/replay/speed.
+
+### getBrushStrokePoints
+
+```kotlin
+abstract fun getBrushStrokePoints(block: DesignBlock): List<BrushPoint>
+```
+
+Get the points of a brush stroke, in the content space of its fill.
+
+### getBrushStrokes
+
+```kotlin
+abstract fun getBrushStrokes(block: DesignBlock): List<DesignBlock>
+```
+
+Get the brush strokes of a brush fill, in the order they are drawn.
+
+### getBrushTarget
+
+```kotlin
+abstract fun getBrushTarget(block: DesignBlock, area: String, effect: String = "", create: Boolean = false): DesignBlock?
+```
+
+Get the brush fill that holds the strokes of a brush area of a block. "Paint" and "Retouch" strokes belong to the block. A brush fill block paints into its own fill. "Mask" strokes are in the brush block that is the block's matte. On a page they belong to the page and erase its fill, not its children. "Adjust" strokes are the mask of one effect of the block.
 
 ### getChildren
 
@@ -1179,6 +1243,14 @@ abstract fun getEnum(block: DesignBlock, property: String): String
 ```
 
 Get the value of an enum property of the given design block.
+
+### getFillImagePoint
+
+```kotlin
+abstract fun getFillImagePoint(block: DesignBlock, point: PointF): PointF
+```
+
+Maps a point of a block to its position on the image of the block's image fill, through the crop. (0, 0) is the top left corner of the image and (1, 1) the bottom right corner. Multiply by the pixel size of the image to get the pixel, for example to send a tapped point to a segmentation service. Note that this call runs an internal update that lays out pending changes, because the result depends on the laid-out frame.
 
 ### getFillOverprint
 
@@ -2262,6 +2334,14 @@ abstract fun hasTransformAnchor(block: DesignBlock): Boolean
 
 Returns whether a block has its own anchor. Setting transform/anchor/x or transform/anchor/y, even to 0, or giving one of them keyframes, gives a block an anchor. A rotation keyframe track turns a block with an anchor around the anchor, and a block without one around its frame center, as setRotation does.
 
+### insertBrushStroke
+
+```kotlin
+abstract fun insertBrushStroke(block: DesignBlock, strokeBlock: DesignBlock, index: Int)
+```
+
+Inserts a brush stroke at the given index into the strokes of a brush fill. Later strokes draw on top of earlier ones. A brush stroke belongs to one fill at a time. A stroke that already belongs to this fill moves to the index and keeps its identity. When the fill's resolution differs from 1024 x 1024, the points of a stroke set before the insert keep their position in px. Required scope: "fill/change"
+
 ### insertChild
 
 ```kotlin
@@ -2719,6 +2799,14 @@ abstract fun linkTextBlocks(previous: DesignBlock, block: DesignBlock)
 
 Links an empty text block after another text block. The linked blocks show one text. The first linked block holds the text and its style. Text that does not fit into a block continues in the next linked block, also on another page. block must be empty. It is a text block with no links, or the empty first block of other linked blocks. In the second case, all of its linked blocks join, in their order. When previous already has a next block, block goes between previous and that block. The text flows into the changed blocks during the next update. The call adds no undo step.
 
+### listBrushTargets
+
+```kotlin
+abstract fun listBrushTargets(block: DesignBlock): List<BrushTarget>
+```
+
+List the brush targets that a block has: "Paint", "Mask", the "Adjust" targets in effect order and "Retouch".
+
 ### loadFromArchive
 
 ```kotlin
@@ -2733,7 +2821,7 @@ Loads existing blocks from an archive. The archiveUri should be that of a file p
 abstract suspend fun loadFromString(block: String): List<DesignBlock>
 ```
 
-Loads existing blocks from the given string. The blocks are not attached by default and won't be visible until attached to a page or the scene. The UUID of the loaded blocks is replaced with a new one. A damaged string, such as one with a missing key or a value of the wrong type, throws and adds no block.
+Loads existing blocks from the given string. The blocks are not attached by default and won't be visible until attached to a page or the scene. The UUID of the loaded blocks is replaced with a new one. A damaged string, such as one with a missing key or a value of the wrong type, throws and adds no block. A block with a brush Mask target saves its matte source with it. The load returns only the given blocks, and appending or inserting a block attaches its source to the block's page.
 
 ### loadFromURL
 
@@ -2839,6 +2927,22 @@ abstract fun onStateChanged(blocks: List<DesignBlock>): Flow<List<DesignBlock>>
 
 Subscribe to changes to the state of a block. Like getState, the state of a block is determined by the state of itself and its Shape, Fill and Effect block(s).
 
+### pickColor
+
+```kotlin
+abstract suspend fun pickColor(block: DesignBlock, x: Float, y: Float): Color
+```
+
+Picks the color that a block shows at a point: its fill with its brush strokes, effects and opacity. The block renders on its own, at one pixel per unit of its frame, so blocks above or below it do not count. The call renders the block as an export does, which can take as long as an export of the block.
+
+### placeBrushResult
+
+```kotlin
+abstract fun placeBrushResult(block: DesignBlock, uri: String): DesignBlock
+```
+
+Places the result of an image pipeline above a block, without changing the block. The new graphic has the position, size, rotation, crop and fill mode of the block and an image fill of the URI. On a page, it lies on the page at its top left corner, under the page's children. The placement is one undo step of its own. Required scope: "lifecycle/duplicate".
+
 ### referencesAnyVariables
 
 ```kotlin
@@ -2862,6 +2966,22 @@ abstract fun releaseCombination(block: DesignBlock, parts: List<DesignBlock>? = 
 ```
 
 Takes parts out of a combination and makes each a block again, where the part is on the canvas. Each part becomes the shape of a new block with the look of the combination. The new block takes the display names of the part: its name and its fallback-name metadata. That block is a graphic, or an exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part, such as a line, draws with a centre…
+
+### removeBrushStroke
+
+```kotlin
+abstract fun removeBrushStroke(block: DesignBlock, index: Int)
+```
+
+Removes the brush stroke at the given index from a brush fill and destroys it. Required scope: "fill/change"
+
+### removeBrushTarget
+
+```kotlin
+abstract fun removeBrushTarget(block: DesignBlock, area: String, effect: String = "")
+```
+
+Remove the brush target of an area from a block, with its strokes. "Mask" removes the matte and destroys its brush block, or on a page its strokes. "Adjust" removes the mask of the effect and keeps the effect.
 
 ### removeCustomShaderProgram
 
@@ -3085,7 +3205,7 @@ Resize all blocks to the given size. The content of the blocks is automatically 
 abstract fun resizePageSlicesContentAware(blocks: List<DesignBlock>, width: Float? = null, height: Float? = null)
 ```
 
-Resize each page slice of the given pages to a size, and scale the content of each page slice with it. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for resizeContentAware. Performs an internal update to lay out pending changes, also with the setting features/implicitUpdatesEnabled off. A block with no layout on a page that single page mode hides returns an error.
+Resize the given page slices, or each page slice of the given pages, to a size, and scale their content with them. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for resizeContentAware. Performs an internal update to lay out pending changes, also with the setting features/implicitUpdatesEnabled off. A block with no layout on a page that single page mode hides returns an error.
 
 ### resizeTableColumns
 
@@ -3320,6 +3440,14 @@ abstract fun setBoolean(blocks: List<DesignBlock>, property: String, value: Bool
 
 Set a boolean property of the given design block to the given value. On a linked text block, text/automaticFontSizeEnabled true fails with BLOCK.LINKED_TEXT_AUTOMATIC_FONT_SIZE. On a linked text block that has a next linked block, text/clipLinesOutsideOfFrame false fails with BLOCK.LINKED_TEXT_BLOCK_NOT_LAST.
 
+### setBrushStrokePoints
+
+```kotlin
+abstract fun setBrushStrokePoints(block: DesignBlock, points: List<BrushPoint>)
+```
+
+Sets the points of a brush stroke, in the content space of its fill. A position keeps 1/4096 of the fill's resolution, and a pressure keeps 1/255. A stroke without a fill stores its points against a resolution of 1024 x 1024.
+
 ### setCaptionStart
 
 ```kotlin
@@ -3498,7 +3626,7 @@ abstract fun setCustomShaderInputs(effect: DesignBlock, inputs: List<CustomShade
 abstract fun setCustomShaderInputs(blocks: List<DesignBlock>, inputs: List<CustomShaderInputBinding>)
 ```
 
-Replace the named inputs of a custom_shader effect or a custom-shader transition. For an effect, each source must identify an existing image fill, video fill or audio block. A transition takes image fills only. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets the feedback state of an effect. An effect takes at most one audio block. The shader reads its sound in iAudioLevel, iAudioSpectrum[32] and iAudioWaveform[64], before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it.
+Replace the named inputs of a custom_shader effect or a custom-shader transition. For an effect, each source must identify an existing image fill, video fill, brush fill or audio block. A transition takes image fills only. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets the feedback state of an effect. An effect takes at most one audio block. The shader reads its sound in iAudioLevel, iAudioSpectrum[32] and iAudioWaveform[64], before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it.
 
 ### setCustomShaderProgram
 
@@ -3903,10 +4031,10 @@ Set whether the block should start from the beginning again or stop.
 ### setMatte
 
 ```kotlin
-abstract fun setMatte(block: DesignBlock, source: DesignBlock?, mode: MatteMode = MatteMode.ALPHA)
+abstract fun setMatte(block: DesignBlock, source: DesignBlock?, mode: MatteMode = MatteMode.ALPHA, keepSourceVisible: Boolean = false)
 ```
 
-Mask a block with the rendered alpha or luminance of another block, like a track matte. A block used as a matte source is not drawn on its own. If the source draws nothing, for example because it is hidden or outside its time range, an alpha or luma matte hides the block and an inverted matte shows it whole. SVG export does not apply mattes, so a matted block exports whole. Required scope: "layer/clipping" on the block, and "layer/visibility" on the source, which stops drawing on its own.
+Mask a block with the rendered alpha or luminance of another block, like a track matte. A block used as a matte source is not drawn or hit on its own, unless keepSourceVisible is true. A source that one matte keeps visible and another does not is not drawn on its own. If the source draws nothing, for example because it is hidden or outside its time range, an alpha or luma matte hides the block and an inverted matte shows it whole. SVG export does not apply mattes, so a matted block exports whole. Required scope: "layer/clipping" on the block, and "layer/visibility" on the source when the source stops drawing on its own.
 
 ### setMetadata
 
@@ -4955,6 +5083,22 @@ abstract fun supportsBlur(block: DesignBlock): Boolean
 ```
 
 Checks whether the block supports blur.
+
+### supportsBrushStrokes
+
+```kotlin
+abstract fun supportsBrushStrokes(block: DesignBlock): Boolean
+```
+
+Queries whether the block supports brush strokes. Brush fills do.
+
+### supportsBrushTarget
+
+```kotlin
+abstract fun supportsBrushTarget(block: DesignBlock, area: String): Boolean
+```
+
+Check whether a block supports a brush area. A graphic or a page with an image fill supports every area. A page with a color or gradient fill supports "Paint" and "Mask". A graphic with a brush fill supports "Paint" and "Mask", and one with a video fill "Paint", "Mask" and "Adjust".
 
 ### supportsContentFillMode
 

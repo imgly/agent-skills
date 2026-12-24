@@ -1266,6 +1266,54 @@ const val BLOCK_BLUR_UNKNOWN_TYPE: String
 const val BLOCK_BLUR_UNSUPPORTED: String
 ```
 
+### BLOCK_BRUSH_ADJUST_BLUR_UNSUPPORTED
+
+```kotlin
+const val BLOCK_BRUSH_ADJUST_BLUR_UNSUPPORTED: String
+```
+
+### BLOCK_BRUSH_AREA_UNSUPPORTED
+
+```kotlin
+const val BLOCK_BRUSH_AREA_UNSUPPORTED: String
+```
+
+### BLOCK_BRUSH_INDEX_OUT_OF_RANGE
+
+```kotlin
+const val BLOCK_BRUSH_INDEX_OUT_OF_RANGE: String
+```
+
+### BLOCK_BRUSH_INPUT_PART_UNKNOWN
+
+```kotlin
+const val BLOCK_BRUSH_INPUT_PART_UNKNOWN: String
+```
+
+### BLOCK_BRUSH_INVALID_POINTS
+
+```kotlin
+const val BLOCK_BRUSH_INVALID_POINTS: String
+```
+
+### BLOCK_BRUSH_NOT_A_BRUSH_FILL
+
+```kotlin
+const val BLOCK_BRUSH_NOT_A_BRUSH_FILL: String
+```
+
+### BLOCK_BRUSH_NOT_A_STROKE
+
+```kotlin
+const val BLOCK_BRUSH_NOT_A_STROKE: String
+```
+
+### BLOCK_BRUSH_STROKE_ALREADY_OWNED
+
+```kotlin
+const val BLOCK_BRUSH_STROKE_ALREADY_OWNED: String
+```
+
 ### BLOCK_BUFFER_ALLOC_FAILED
 
 ```kotlin
@@ -1612,6 +1660,12 @@ const val BLOCK_FILL_ALREADY_USED_BY_BLOCK: String
 
 ```kotlin
 const val BLOCK_FILL_GET_SOLID_COLOR_WRONG_TYPE: String
+```
+
+### BLOCK_FILL_IMAGE_POINT_INVALID
+
+```kotlin
+const val BLOCK_FILL_IMAGE_POINT_INVALID: String
 ```
 
 ### BLOCK_FILL_MISSING
@@ -2322,6 +2376,12 @@ const val BLOCK_PATH_OPERATION_FAILED: String
 const val BLOCK_PENDING_PROGRESS_INVALID: String
 ```
 
+### BLOCK_PICK_POINT_OUTSIDE
+
+```kotlin
+const val BLOCK_PICK_POINT_OUTSIDE: String
+```
+
 ### BLOCK_POSITIONED_BY_LAYOUT
 
 ```kotlin
@@ -2476,6 +2536,12 @@ const val BLOCK_SCOPE_MIXED_VALUES: String
 
 ```kotlin
 const val BLOCK_SCOPE_PERMISSION_DENIED: String
+```
+
+### BLOCK_SCREEN_POINT_OFF_BLOCK
+
+```kotlin
+const val BLOCK_SCREEN_POINT_OFF_BLOCK: String
 ```
 
 ### BLOCK_SELECTION_DISABLED
@@ -4324,6 +4390,12 @@ const val EDITOR_BLOCK_NO_TRIM_SUPPORT: String
 
 ```kotlin
 const val EDITOR_BLOCK_PLAYED_ON_GROUP_CLOCK: String
+```
+
+### EDITOR_BRUSH_SESSION_INACTIVE
+
+```kotlin
+const val EDITOR_BRUSH_SESSION_INACTIVE: String
 ```
 
 ### EDITOR_CAMERA_ANIMATION_DURATION_INVALID
@@ -6814,6 +6886,12 @@ const val SCENE_PERSISTENCE_NO_URL: String
 
 ```kotlin
 const val SCENE_TEMP_FILE_CREATE_FAILED: String
+```
+
+### SCENE_UNSUPPORTED_FEATURE
+
+```kotlin
+const val SCENE_UNSUPPORTED_FEATURE: String
 ```
 
 ### SCENE_ZIP_CHUNK_WRITE_FAILED

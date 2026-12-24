@@ -11,10 +11,10 @@ struct CameraState
 
 ## Members
 
-### init(position:zoomLevel:scale:translation:visibleRect:viewportSize:)
+### init(position:zoomLevel:scale:translation:visibleRect:viewportSize:scrollableRect:)
 
 ```swift
-init(position: CGPoint, zoomLevel: Float, scale: Float, translation: CGPoint, visibleRect: CGRect, viewportSize: CGSize)
+init(position: CGPoint, zoomLevel: Float, scale: Float, translation: CGPoint, visibleRect: CGRect, viewportSize: CGSize, scrollableRect: CGRect? = nil)
 ```
 
 Creates a camera state.
@@ -34,6 +34,14 @@ var scale: Float
 ```
 
 The points per design unit. It maps a scene point to the view, and it is a zoom percentage only in a pixel scene: in a millimetre scene it counts points per millimetre. The camera is axis-aligned, so one scale serves both axes.
+
+### scrollableRect
+
+```swift
+var scrollableRect: CGRect?
+```
+
+The area that the visible area can move in, as `getScrollableRect` returns it, or `nil` when the scene has no position clamp. A change of it alone also emits `onCameraChanged`.
 
 ### translation
 

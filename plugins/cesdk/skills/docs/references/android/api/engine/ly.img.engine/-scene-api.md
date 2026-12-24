@@ -210,7 +210,7 @@ Gets the resize anchor of the camera of a scene.
 abstract fun getCameraState(scene: DesignBlock): CameraState
 ```
 
-Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area and the viewport size. Lengths are in dp, without the device pixel ratio. Note that the call runs an update when the layout is pending.
+Gets the camera of a scene: its position, zoom, the transform from scene to viewport, the visible area, the viewport size and the scrollable area. Lengths are in dp, without the device pixel ratio. Note that the call runs an update when the layout is pending.
 
 ### getCameraZoomClamp
 
@@ -431,7 +431,7 @@ Subscribe to changes to be called whenever the active scene changes. This may ha
 abstract fun onCameraChanged(): Flow<CameraState>
 ```
 
-Subscribe to changes to the camera: a pan, a zoom, a resize of the viewport or a change of the safe area insets. The flow emits once per engine update in which the camera changed, with the camera as getCameraState returns it.
+Subscribe to changes to the camera: a pan, a zoom, a resize of the viewport or a change of the safe area insets. A change of the scrollable area emits too. The flow emits once per engine update in which the camera changed, with the camera as getCameraState returns it.
 
 ### onCurrentPageChanged
 

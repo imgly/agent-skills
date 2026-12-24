@@ -62,6 +62,14 @@ abstract fun canUndo(): Boolean
 
 If an undo step is available.
 
+### cancelBrushSession
+
+```kotlin
+abstract fun cancelBrushSession()
+```
+
+Reverts every change since the Brush edit mode was entered, in one step, and drops the redo steps. Strokes, brush targets, property edits and undos of the session are all taken back, and a drag in progress is dropped. The mode stays on. Leaving the mode with setEditMode keeps the changes instead. Throws when the Brush edit mode is not on, or while an undo transaction is open.
+
 ### cancelInteraction
 
 ```kotlin
@@ -989,7 +997,7 @@ abstract fun setEditMode(editMode: String)
 abstract fun setEditMode(editMode: String, baseMode: String)
 ```
 
-Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. Note: The initial edit mode is "Transform". Note: On a block with a compound shape, "Vector" edits the path of the active subshape. Without one, it makes the first subshape that it can edit active. A subshape that is not a vector path becomes one in its place. A nested compound shape and a vector path with keyframes of its path are not edited. Neither is another subshape with keyframes or modifiers, or a block without the "shape/change" scope. Note: With draw mode turned on in another edit mode right before, "Vector" on a combination edits no part. The pen then draws a new block r…
+Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. Note: The initial edit mode is "Transform". In "Brush", a pointer drag paints one brush stroke on the selected block, and the brush/preset setting picks what the stroke does. Leaving "Brush" during a drag keeps a stroke of 2 or more points and drops a shorter one. Note: On a block with a compound shape, "Vector" edits the path of the active subshape. Without one, it makes the first subshape that it can edit active. A subshape that is not a vector path becomes one in its place. A nested compound shape and a vector path with keyframes of its path are not edited. Neither is another s…
 
 ### setGlobalScope
 

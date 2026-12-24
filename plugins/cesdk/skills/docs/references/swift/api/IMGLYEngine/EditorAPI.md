@@ -49,6 +49,14 @@ func beginUndoTransaction() throws
 
 Opens an undo transaction, so the edits of many calls and engine updates become one undo step. Undo steps that `addUndoStep` or an engine action requests wait until the outermost transaction ends. Transactions nest: only the outermost `endUndoTransaction` commits the step. `undo`, `redo` and `removeUndoStep` throw while a transaction is open, and `setActiveHistory(_:)` has no effect. `canUndo` and `canRedo` return false while a transaction is open. Close each transaction in a `defer` block, or the history takes no further steps.
 
+### cancelBrushSession()
+
+```swift
+func cancelBrushSession() throws
+```
+
+Reverts every change since the Brush edit mode was entered, in one step, and drops the redo steps. Strokes, brush targets, property edits and undos of the session are all taken back, and a drag in progress is dropped. The mode stays on. Leaving the mode with [`setEditMode(_:)`](./seteditmode(_:).md) keeps the changes instead.
+
 ### cancelInteraction()
 
 ```swift
@@ -1015,7 +1023,7 @@ Edit a gradient of the selected block with handles on the canvas, and enter the 
 func setEditMode(_ mode: EditMode)
 ```
 
-Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. `mode`
+Set the edit mode of the editor. An edit mode defines what type of content can currently be edited by the user. In [`EditMode.brush`](../editmode/brush.md), a pointer drag paints one brush stroke on the selected block, and the `brush/preset` setting picks what the stroke does. Leaving [`EditMode.brush`](../editmode/brush.md) during a drag keeps a stroke of 2 or more points and drops a shorter one. `mode`
 
 ### setGlobalScope(key:value:)
 

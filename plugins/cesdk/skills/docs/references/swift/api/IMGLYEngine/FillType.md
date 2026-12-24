@@ -9,6 +9,12 @@ enum FillType
 
 ## Members
 
+### FillType.brush
+
+```swift
+case brush
+```
+
 ### FillType.color
 
 ```swift

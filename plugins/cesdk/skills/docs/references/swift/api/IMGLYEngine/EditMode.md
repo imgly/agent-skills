@@ -9,6 +9,12 @@ enum EditMode
 
 ## Members
 
+### EditMode.brush
+
+```swift
+case brush
+```
+
 ### EditMode.cornerPin
 
 ```swift

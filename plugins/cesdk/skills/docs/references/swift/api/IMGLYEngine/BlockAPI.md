@@ -91,6 +91,14 @@ func alignVertically(_ ids: [DesignBlockID], alignment: VerticalBlockAlignment) 
 
 Align multiple blocks vertically within their bounding box or a single block to its parent. On a page with page slices, a single block aligns to the page slice that holds it. A block that crosses a fold or does not fit in its page slice aligns to the whole page. A block with `spansPageSlices` set also aligns to the whole page. Required scope: “layer/move” `ids`
 
+### appendBrushStroke(_:strokeID:)
+
+```swift
+func appendBrushStroke(_ id: DesignBlockID, strokeID: DesignBlockID) throws
+```
+
+Appends a brush stroke to the strokes of a brush fill. A brush stroke belongs to one fill at a time. Required scope: “fill/change” `id`
+
 ### appendChild(to:child:)
 
 ```swift
@@ -162,6 +170,46 @@ func awaitDrawn(_ id: DesignBlockID, isolation _: isolated (any Actor)? = #isola
 ```
 
 Waits until the canvas has drawn a block with all of its content. `id`
+
+### BlockAPI.BrushInputPart
+
+```swift
+enum BrushInputPart
+```
+
+A part of [`exportBrushInputs(_:area:parts:size:dilate:feather:isolation:)`](./exportbrushinputs(_:area:parts:size:dilate:feather:isolation:).md).
+
+### BrushInputPart.BlockAPI.BrushInputPart.composite
+
+```swift
+case composite
+```
+
+The block’s image with its Retouch and Paint strokes.
+
+### BrushInputPart.BlockAPI.BrushInputPart.image
+
+```swift
+case image
+```
+
+The block’s image.
+
+### BrushInputPart.BlockAPI.BrushInputPart.mask
+
+```swift
+case mask
+```
+
+The coverage of the area’s target as grey on black.
+
+### BrushInputPart.BlockAPI.BrushInputPart.paint
+
+```swift
+case paint
+```
+
+The Paint-mode strokes of the area’s target on transparent.
 
 ### BlockAPI.Worker
 
@@ -349,6 +397,14 @@ func createBlur(type: String) throws -> DesignBlockID
 
 Create a new blur, fails if type is unknown. `type`
 
+### createBrushStroke()
+
+```swift
+func createBrushStroke() throws -> DesignBlockID
+```
+
+Create a new brush stroke. Set its points with [`setBrushStrokePoints(_:points:)`](./setbrushstrokepoints(_:points:).md) and add it to a brush fill with [`appendBrushStroke(_:strokeID:)`](./appendbrushstroke(_:strokeid:).md) or [`insertBrushStroke(_:strokeID:index:)`](./insertbrushstroke(_:strokeid:index:).md). The created brush stroke’s handle.
+
 ### createCaptionsFromURI(_:isolation:)
 
 ```swift
@@ -453,7 +509,7 @@ Creates an instance of a main component. Attach it with `appendChild`. An instan
 func createMask() throws -> DesignBlockID
 ```
 
-Create a new mask. A mask cuts its block down to the area of the mask’s shape. Give the mask a shape with [`setShape(_:shape:)`](./setshape(_:shape:).md); a mask without a shape has no effect. The shape is evaluated in the frame of the block that the mask is attached to. The mask properties are `mask/mode`, `mask/opacity`, `mask/feather`, `mask/expansion` and `mask/inverted`. The created mask’s handle.
+Create a new mask. A mask cuts its block down to the area of the mask’s shape. Give the mask a shape with [`setShape(_:shape:)`](./setshape(_:shape:).md); a mask without a shape or `mask/imageFileURI` has no effect. The shape is evaluated in the frame of the block that the mask is attached to. The mask properties are `mask/mode`, `mask/opacity`, `mask/feather`, `mask/expansion` and `mask/inverted`. The created mask’s handle.
 
 ### createModifier(_:)
 
@@ -714,6 +770,14 @@ Exports multiple design blocks as audio files and returns a Combine publisher. A
 ```
 
 Exports a design block as an audio file and returns a Combine publisher. `id`
+
+### exportBrushInputs(_:area:parts:size:dilate:feather:isolation:)
+
+```swift
+func exportBrushInputs(_ id: DesignBlockID, area: String = "Paint", parts: [BlockAPI.BrushInputPart], size: CGSize? = nil, dilate: Float = 0, feather: Float = 0, isolation _: isolated (any Actor)? = #isolation) async throws -> [BlockAPI.BrushInputPart : Data]
+```
+
+Exports what an image pipeline needs from a block, as PNG images in one pixel grid: the fill space of the block’s target of `area`. `paint` holds the Paint-mode strokes, `mask` the coverage as grey on black, `composite` the image with its Retouch and Paint strokes, `image` the image. `id`
 
 ### exportCaptions(_:mimeType:)
 
@@ -1213,6 +1277,14 @@ func getBlendMode(_ id: DesignBlockID) throws -> BlendMode
 
 Get the blend mode of the given design block. `id`
 
+### getBlockPointAtScreenPoint(_:x:y:)
+
+```swift
+func getBlockPointAtScreenPoint(_ id: DesignBlockID, x: Float, y: Float) throws -> CGPoint
+```
+
+Maps a point on the screen into the local design units of a block, as the editor draws the block. Pass the result to [`getFillImagePoint(_:point:)`](./getfillimagepoint(_:point:).md), for example from a touch event. The screen space is the one of [`findBlocksAtScreenPoint(_:)`](./findblocksatscreenpoint(_:).md). `id`
+
 ### getBlur(_:)
 
 ```swift
@@ -1228,6 +1300,38 @@ func getBool(_ id: DesignBlockID, property: String) throws -> Bool
 ```
 
 Get the value of a bool property of the given design block. `id`
+
+### getBrushReplayDuration(_:)
+
+```swift
+func getBrushReplayDuration(_ id: DesignBlockID) throws -> Double
+```
+
+Get how long a replay of a brush fill takes, in seconds of playback time. Every gap, between strokes and between points, counts at most `fill/brush/replay/maxPause`, and the result is divided by `fill/brush/replay/speed`. `id`
+
+### getBrushStrokePoints(_:)
+
+```swift
+func getBrushStrokePoints(_ id: DesignBlockID) throws -> [BrushPoint]
+```
+
+Get the points of a brush stroke, in the content space of its fill. `id`
+
+### getBrushStrokes(_:)
+
+```swift
+func getBrushStrokes(_ id: DesignBlockID) throws -> [DesignBlockID]
+```
+
+Get the brush strokes of a brush fill, in the order they are drawn. `id`
+
+### getBrushTarget(_:area:effect:create:)
+
+```swift
+func getBrushTarget(_ id: DesignBlockID, area: String, effect: String = "", create: Bool = false) throws -> DesignBlockID?
+```
+
+Get the brush fill that holds the strokes of a brush area of a block. `"Paint"` and `"Retouch"` strokes belong to the block. A brush fill block paints into its own fill. `"Mask"` strokes are in the brush block that is the block’s matte. On a page they belong to the page and erase its fill, not its children. `"Adjust"` strokes are the mask of one effect of the block. `id`
 
 ### getChildren(_:)
 
@@ -1476,6 +1580,14 @@ func getFill(_ id: DesignBlockID) throws -> DesignBlockID?
 ```
 
 Returns the block containing the fill properties of the given block. For example, a graphic has no fill right after `create(.graphic)`, although `isFillEnabled(_:)` returns true. On a later linked block, the call reads the fill of the first linked block. `id`
+
+### getFillImagePoint(_:point:)
+
+```swift
+func getFillImagePoint(_ id: DesignBlockID, point: CGPoint) throws -> CGPoint
+```
+
+Maps a point of a block to its position on the image of the block’s image fill, through the crop. (0, 0) is the top left corner of the image and (1, 1) the bottom right corner. Multiply by the pixel size of the image to get the pixel, for example to send a tapped point to a segmentation service. `id`
 
 ### getFillOverprint(_:)
 
@@ -2557,6 +2669,20 @@ func hasTransformAnchor(_ id: DesignBlockID) throws -> Bool
 
 Returns whether a block has its own anchor. Setting `transform/anchor/x` or `transform/anchor/y`, even to 0, or giving one of them keyframes, gives a block an anchor. A `rotation` keyframe track turns a block with an anchor around the anchor, and a block without one around its frame center, as [`setRotation(_:radians:)`](./setrotation(_:radians:)-5zc4i.md) does. `id`
 
+### BrushInputPart.init(rawValue:)
+
+```swift
+init?(rawValue: String)
+```
+
+### insertBrushStroke(_:strokeID:index:)
+
+```swift
+func insertBrushStroke(_ id: DesignBlockID, strokeID: DesignBlockID, index: Int) throws
+```
+
+Inserts a brush stroke at the given index into the strokes of a brush fill. Later strokes draw on top of earlier ones. A brush stroke belongs to one fill at a time. A stroke that already belongs to this fill moves to the index and keeps its identity. When the fill’s resolution differs from 1024 x 1024, the points of a stroke set before the insert keep their position in px. Required scope: “fill/change” `id`
+
 ### insertChild(into:child:at:)
 
 ```swift
@@ -2981,13 +3107,21 @@ func linkTextBlocks(previous: DesignBlockID, block: DesignBlockID) throws
 
 Links an empty text block after another text block. The linked blocks show one text. `previous`
 
+### listBrushTargets(_:)
+
+```swift
+func listBrushTargets(_ id: DesignBlockID) throws -> [BrushTarget]
+```
+
+List the brush targets that a block has: `"Paint"`, `"Mask"`, the `"Adjust"` targets in effect order and `"Retouch"`. `id`
+
 ### load(from:isolation:)-1mwrm
 
 ```swift
 func load(from string: String, isolation _: isolated (any Actor)? = #isolation) async throws -> [DesignBlockID]
 ```
 
-Loads existing blocks from the given string. The blocks are not attached by default and won’t be visible until attached to a page or the scene. The UUID of the loaded blocks is replaced with a new one. A damaged string, such as one with a missing key or a value of the wrong type, throws and adds no block. `string`
+Loads existing blocks from the given string. The blocks are not attached by default and won’t be visible until attached to a page or the scene. The UUID of the loaded blocks is replaced with a new one. A damaged string, such as one with a missing key or a value of the wrong type, throws and adds no block. A block with a brush Mask target saves its matte source with it. The load returns only the given blocks, and appending or inserting a block attaches its source to the block’s page. `string`
 
 ### load(from:isolation:)-9g2s
 
@@ -3149,6 +3283,22 @@ func onStateChangedPublisher(_ ids: [DesignBlockID]) -> AnyPublisher<[DesignBloc
 
 Subscribe to changes to the state of a block. `ids`
 
+### pickColor(_:x:y:isolation:)
+
+```swift
+func pickColor(_ id: DesignBlockID, x: Float, y: Float, isolation _: isolated (any Actor)? = #isolation) async throws -> Color
+```
+
+Picks the color that a block shows at a point: its fill with its brush strokes, effects and opacity. The block renders on its own, at one pixel per unit of its frame, so blocks above or below it do not count. `id`
+
+### placeBrushResult(_:uri:)
+
+```swift
+@discardableResult func placeBrushResult(_ id: DesignBlockID, uri: URL) throws -> DesignBlockID
+```
+
+Places the result of an image pipeline above a block, without changing the block. The new graphic has the position, size, rotation, crop and fill mode of the block and an image fill of the URI. On a page, it lies on the page at its top left corner, under the page’s children. The placement is one undo step of its own. `id`
+
 ### referencesAnyVariables(_:)
 
 ```swift
@@ -3172,6 +3322,22 @@ func releaseCombination(_ id: DesignBlockID, parts: [DesignBlockID]? = nil) thro
 ```
 
 Takes parts out of a combination and makes each a block again, where the part is on the canvas. Each part becomes the shape of a new block with the look of the combination. The new block takes the display names of the part: its name and its `fallback-name` metadata. That block is a graphic, or an exclusion area for a combination of exclusion areas. The frame of the block takes the size that the part is drawn at. A part that moves with keyframes takes its place at the current time, and its shape loses the keyframes of that place. The part of a text stays the vector path of its letters, and the part of a line the vector path of its centre line. An open part, such as a line, draws with a centr…
+
+### removeBrushStroke(_:index:)
+
+```swift
+func removeBrushStroke(_ id: DesignBlockID, index: Int) throws
+```
+
+Removes the brush stroke at the given index from a brush fill and destroys it. Required scope: “fill/change” `id`
+
+### removeBrushTarget(_:area:effect:)
+
+```swift
+func removeBrushTarget(_ id: DesignBlockID, area: String, effect: String = "") throws
+```
+
+Remove the brush target of an area from a block, with its strokes. `"Mask"` removes the matte and destroys its brush block, or on a page its strokes. `"Adjust"` removes the mask of the effect and keeps the effect. `id`
 
 ### removeCustomShaderProgram(_:)
 
@@ -3427,7 +3593,7 @@ Removes all overrides of every instance of a list, all or nothing. Checks every 
 func resizeContentAware(_ ids: [DesignBlockID], width: Float, height: Float) throws
 ```
 
-Resize all blocks to the given size. The content of the blocks is automatically adjusted to fit the new dimensions. A page with page slices scales every page slice by one factor. Full-page blocks still fill the spread. Other content uses one scale factor. It stays relative to the center of its page slice. A page slice returns an error, because its page sets its size. A spread with a zero width or height returns an error. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. Required scope: “layer/resize” `ids`
+Resize all blocks to the given size. The content of the blocks is automatically adjusted to fit the new dimensions. A page with page slices scales every page slice by one factor. Full-page blocks still fill the spread. Other content uses one scale factor. It stays relative to the center of its page slice. A page slice returns an error. Use `resizePageSlicesContentAware` for it. A spread with a zero width or height returns an error. A page with page slices and its page slices change their size together. So the call fails while one of them has a locked transform or does not allow the scope “layer/resize”. Required scope: “layer/resize” `ids`
 
 ### resizePageSlicesContentAware(_:width:height:)
 
@@ -3435,7 +3601,7 @@ Resize all blocks to the given size. The content of the blocks is automatically 
 func resizePageSlicesContentAware(_ ids: [DesignBlockID], width: Float? = nil, height: Float? = nil) throws
 ```
 
-Resize each page slice of the given pages to a size, and scale the content of each page slice with it. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for `resizeContentAware`. A width or height of `nil` keeps the value of each page slice. So the page slices of a row keep different widths, and those of a column different heights. With both `nil`, nothing changes. Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a `nil` side, each of them scales its content by its own factor, also when their new sizes are equal. A hidden page slice takes th…
+Resize the given page slices, or each page slice of the given pages, to a size, and scale their content with them. The content of each page slice scales with its own page slice, as for a fixed size page preset. A page without page slices takes the size, as for `resizeContentAware`. A width or height of `nil` keeps the value of each page slice. So the page slices of a row keep different widths, and those of a column different heights. With both `nil`, nothing changes. Pages without page slices share one content scale when both sides are set, as for `resizeContentAware`. With a `nil` side, each of them scales its content by its own factor, also when their new sizes are equal. A hidden page sl…
 
 ### resizeTableColumns(_:startColumnIndex:columnCount:columnWidth:)
 
@@ -3711,6 +3877,14 @@ func setBool(_ id: DesignBlockID, property: String, value: Bool) throws
 
 Set a bool property of the given design block to the given value. On a linked text block, `text/automaticFontSizeEnabled` true fails with `BLOCK.LINKED_TEXT_AUTOMATIC_FONT_SIZE`. On a linked text block that has a next linked block, `text/clipLinesOutsideOfFrame` false fails with `BLOCK.LINKED_TEXT_BLOCK_NOT_LAST`. `id`
 
+### setBrushStrokePoints(_:points:)
+
+```swift
+func setBrushStrokePoints(_ id: DesignBlockID, points: [BrushPoint]) throws
+```
+
+Sets the points of a brush stroke, in the content space of its fill. A position keeps 1/4096 of the fill’s resolution, and a pressure keeps 1/255. A stroke without a fill stores its points against a resolution of 1024 x 1024. `id`
+
 ### setCaptionStart(_:timeOffset:)
 
 ```swift
@@ -3941,7 +4115,7 @@ Replaces the named inputs of every custom_shader effect or custom-shader transit
 func setCustomShaderInputs(_ block: DesignBlockID, inputs: [CustomShaderInputBinding]) throws
 ```
 
-Replace the named inputs of a custom_shader effect or a custom-shader transition. For an effect, each source must identify an existing image fill, video fill or audio block. A transition takes image fills only. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets the feedback state of an effect. An effect takes at most one audio block. The shader reads its sound in `iAudioLevel`, `iAudioSpectrum[32]` and `iAudioWaveform[64]`, before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it. `block`
+Replace the named inputs of a custom_shader effect or a custom-shader transition. For an effect, each source must identify an existing image fill, video fill, brush fill or audio block. A transition takes image fills only. Duplicate input names cause an error. A failed update preserves all previous bindings; a successful change resets the feedback state of an effect. An effect takes at most one audio block. The shader reads its sound in `iAudioLevel`, `iAudioSpectrum[32]` and `iAudioWaveform[64]`, before its volume, mute and fades. Without an audio block, these uniforms read the page as it plays. A texture channel that names the audio block causes an error when a pass reads it. `block`
 
 ### setCustomShaderProgram(_:id:)-2rnco
 
@@ -4463,13 +4637,13 @@ func setLooping(_ ids: [DesignBlockID], looping: Bool) throws
 
 Set whether the block should start from the beginning again or stop. Applies to every block of a list, all or nothing. Checks every block before the first change, so a block that fails leaves every block unchanged. A block that the list repeats is changed once. An empty list changes nothing. `ids`
 
-### setMatte(_:source:mode:)
+### setMatte(_:source:mode:keepSourceVisible:)
 
 ```swift
-func setMatte(_ id: DesignBlockID, source: DesignBlockID?, mode: MatteMode = .alpha) throws
+func setMatte(_ id: DesignBlockID, source: DesignBlockID?, mode: MatteMode = .alpha, keepSourceVisible: Bool = false) throws
 ```
 
-Mask a block with the rendered alpha or luminance of another block, like a track matte. A block used as a matte source is not drawn on its own. If the source draws nothing, for example because it is hidden or outside its time range, an alpha or luma matte hides the block and an inverted matte shows it whole. SVG export does not apply mattes, so a matted block exports whole. Required scope: “layer/clipping” on the block, and “layer/visibility” on the source, which stops drawing on its own. `id`
+Mask a block with the rendered alpha or luminance of another block, like a track matte. A block used as a matte source is not drawn or hit on its own, unless `keepSourceVisible` is `true`. A source that one matte keeps visible and another does not is not drawn on its own. If the source draws nothing, for example because it is hidden or outside its time range, an alpha or luma matte hides the block and an inverted matte shows it whole. SVG export does not apply mattes, so a matted block exports whole. Required scope: “layer/clipping” on the block, and “layer/visibility” on the source when the source stops drawing on its own. `id`
 
 ### setMetadata(_:key:value:)-56hez
 
@@ -5790,6 +5964,22 @@ func supportsBlurType(_ id: DesignBlockID, type: BlurType) throws -> Bool
 ```
 
 Checks whether the block accepts a blur of the given type. Every block that supports blur accepts every blur type. A group, a text and a caption blur their whole rendering. `id`
+
+### supportsBrushStrokes(_:)
+
+```swift
+func supportsBrushStrokes(_ id: DesignBlockID) throws -> Bool
+```
+
+Queries whether the block supports brush strokes. Brush fills do. `id`
+
+### supportsBrushTarget(_:area:)
+
+```swift
+func supportsBrushTarget(_ id: DesignBlockID, area: String) throws -> Bool
+```
+
+Check whether a block supports a brush area. A graphic or a page with an image fill supports every area. A page with a color or gradient fill supports `"Paint"` and `"Mask"`. A graphic with a brush fill supports `"Paint"` and `"Mask"`, and one with a video fill `"Paint"`, `"Mask"` and `"Adjust"`. `id`
 
 ### supportsContentFillMode(_:)
 
