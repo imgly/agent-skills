@@ -10,7 +10,8 @@ Subscribe to block lifecycle events.
 Events are bundled and delivered at the end of each engine update cycle for efficient processing.
 
 ```typescript
-subscribe(blocks: DesignBlockId[], callback: (events: BlockEvent[]) => void): (() => void)
+subscribe(blocks: DesignBlockId[],
+    callback: (events: BlockEvent[]) => void): () => void
 ```
 
 **Parameters:**
@@ -36,7 +37,8 @@ const unsubscribe = engine.event.subscribeChanges(
 ```
 
 ```typescript
-subscribeChanges(filter: BlockChangeFilter, callback: (batch: ChangeBatch) => void): (() => void)
+subscribeChanges(filter: BlockChangeFilter,
+    callback: (batch: ChangeBatch) => void): () => void
 ```
 
 **Parameters:**

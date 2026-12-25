@@ -17,7 +17,9 @@ replacement, supersedes pending loading. Other slots are independent. Undo and r
 change profiles.
 
 ```typescript
-setDocumentColorProfile(slot: ProfileSlot, uri: string, options?: AbortOptions): Promise<void>
+setDocumentColorProfile(slot: ProfileSlot,
+    uri: string,
+    options?: AbortOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -218,7 +220,9 @@ setBlackPointCompensationEnabled(enabled: boolean): void
 Load a scene from a scene string or from a URL to a scene or archive file.
 
 ```typescript
-load(source: string | URL, overrideEditorConfig?: boolean, waitForResources?: boolean): Promise<DesignBlockId>
+load(source: string | URL,
+    overrideEditorConfig?: boolean,
+    waitForResources?: boolean): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -234,7 +238,9 @@ Load the contents of a scene file.
 A damaged scene, such as one with a missing key or a value of the wrong type, fails the load. A damaged block fails it after the open scene is cleared, so load another scene after that error.
 
 ```typescript
-loadFromString(sceneContent: string, overrideEditorConfig?: boolean, waitForResources?: boolean): Promise<DesignBlockId>
+loadFromString(sceneContent: string,
+    overrideEditorConfig?: boolean,
+    waitForResources?: boolean): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -249,7 +255,9 @@ loadFromString(sceneContent: string, overrideEditorConfig?: boolean, waitForReso
 Load a scene from the URL to the scene file.
 
 ```typescript
-loadFromURL(url: string, overrideEditorConfig?: boolean, waitForResources?: boolean): Promise<DesignBlockId>
+loadFromURL(url: string,
+    overrideEditorConfig?: boolean,
+    waitForResources?: boolean): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -264,7 +272,9 @@ loadFromURL(url: string, overrideEditorConfig?: boolean, waitForResources?: bool
 Load a previously archived scene from the URL to the scene file.
 
 ```typescript
-loadFromArchiveURL(url: string, overrideEditorConfig?: boolean, waitForResources?: boolean): Promise<DesignBlockId>
+loadFromArchiveURL(url: string,
+    overrideEditorConfig?: boolean,
+    waitForResources?: boolean): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -297,14 +307,17 @@ compression `None`.
 
 ```typescript
 saveToString(options?: {
-        allowedResourceSchemes?: string[];
-        onDisallowedResourceScheme?: (url: string, dataHash: string) => Promise<string>;
-        compression?: {
-            format?: CompressionFormat;
-            level?: CompressionLevel;
-        };
-        abortSignal?: AbortSignal;
-    }): Promise<string>
+    allowedResourceSchemes?: string[];
+    onDisallowedResourceScheme?: (
+      url: string,
+      dataHash: string
+    ) => Promise<string>;
+    compression?: {
+      format?: CompressionFormat;
+      level?: CompressionLevel;
+    };
+    abortSignal?: AbortSignal;
+  }): Promise<string>
 ```
 
 **Parameters:**
@@ -388,7 +401,8 @@ const pxScene = engine.scene.create('Free', { designUnit: 'Pixel' });
 ```
 
 ```typescript
-create(sceneLayout?: SceneLayout, options?: CreateSceneOptions): DesignBlockId
+create(sceneLayout?: SceneLayout,
+    options?: CreateSceneOptions): DesignBlockId
 ```
 
 **Parameters:**
@@ -414,7 +428,13 @@ const scene = await engine.scene.createFromImage('https://img.ly/static/ubq_samp
 ```
 
 ```typescript
-createFromImage(url: string, dpi?: number, pixelScaleFactor?: number, sceneLayout?: SceneLayout, spacing?: number, spacingInScreenSpace?: boolean, options?: AbortOptions): Promise<DesignBlockId>
+createFromImage(url: string,
+    dpi?: number,
+    pixelScaleFactor?: number,
+    sceneLayout?: SceneLayout,
+    spacing?: number,
+    spacingInScreenSpace?: boolean,
+    options?: AbortOptions): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -659,7 +679,8 @@ engine.scene.setAutoLayout(null); // free placement
 ```
 
 ```typescript
-setAutoLayout(direction: SceneAutoLayoutDirection | null, id?: DesignBlockId): void
+setAutoLayout(direction: SceneAutoLayoutDirection | null,
+    id?: DesignBlockId): void
 ```
 
 **Parameters:**
@@ -734,7 +755,8 @@ const page = await engine.scene.insertPageTemplateFromString(
 ```
 
 ```typescript
-insertPageTemplateFromString(content: string, options?: PageTemplatePlacement | null): Promise<DesignBlockId>
+insertPageTemplateFromString(content: string,
+    options?: PageTemplatePlacement | null): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -759,7 +781,8 @@ const page = await engine.scene.insertPageTemplateFromURL(
 ```
 
 ```typescript
-insertPageTemplateFromURL(url: string, options?: (PageTemplatePlacement & AbortOptions) | null): Promise<DesignBlockId>
+insertPageTemplateFromURL(url: string,
+    options?: (PageTemplatePlacement & AbortOptions) | null): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -797,7 +820,8 @@ await engine.scene.mergeSceneFromString(outro);
 ```
 
 ```typescript
-mergeSceneFromString(content: string, options?: SceneMergePlacement | null): Promise<DesignBlockId[]>
+mergeSceneFromString(content: string,
+    options?: SceneMergePlacement | null): Promise<DesignBlockId[]>
 ```
 
 **Parameters:**
@@ -818,7 +842,8 @@ await engine.scene.mergeSceneFromURL('https://example.com/outro.scene');
 ```
 
 ```typescript
-mergeSceneFromURL(url: string, options?: (SceneMergePlacement & AbortOptions) | null): Promise<DesignBlockId[]>
+mergeSceneFromURL(url: string,
+    options?: (SceneMergePlacement & AbortOptions) | null): Promise<DesignBlockId[]>
 ```
 
 **Parameters:**
@@ -843,7 +868,8 @@ await engine.scene.applyPageTemplateFromString(page, template);
 ```
 
 ```typescript
-applyPageTemplateFromString(page: DesignBlockId, content: string): Promise<void>
+applyPageTemplateFromString(page: DesignBlockId,
+    content: string): Promise<void>
 ```
 
 **Parameters:**
@@ -863,7 +889,9 @@ await engine.scene.applyPageTemplateFromURL(page, 'https://example.com/page.bloc
 ```
 
 ```typescript
-applyPageTemplateFromURL(page: DesignBlockId, url: string, options?: AbortOptions): Promise<void>
+applyPageTemplateFromURL(page: DesignBlockId,
+    url: string,
+    options?: AbortOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -1020,7 +1048,11 @@ engine.scene.zoomToBlock(scene, 20.0, 20.0, 20.0, 20.0);
 ```
 
 ```typescript
-zoomToBlock(id: DesignBlockId, paddingLeft?: number, paddingTop?: number, paddingRight?: number, paddingBottom?: number): Promise<void>
+zoomToBlock(id: DesignBlockId,
+    paddingLeft?: number,
+    paddingTop?: number,
+    paddingRight?: number,
+    paddingBottom?: number): Promise<void>
 ```
 
 **Parameters:**
@@ -1054,7 +1086,9 @@ await engine.scene.setCameraView(scene, { position: { x: 540, y: 540 } });
 ```
 
 ```typescript
-setCameraView(scene: DesignBlockId, target: CameraTarget, options?: SetCameraViewOptions): Promise<CameraMoveResult>
+setCameraView(scene: DesignBlockId,
+    target: CameraTarget,
+    options?: SetCameraViewOptions): Promise<CameraMoveResult>
 ```
 
 **Parameters:**
@@ -1143,7 +1177,12 @@ engine.scene.enableZoomAutoFit(scene, 'Both', 20.0, 20.0, 20.0, 20.0);
 ```
 
 ```typescript
-enableZoomAutoFit(id: DesignBlockId | DesignBlockId[], axis: 'Both', paddingLeft?: number, paddingTop?: number, paddingRight?: number, paddingBottom?: number): void
+enableZoomAutoFit(id: DesignBlockId | DesignBlockId[],
+    axis: 'Both',
+    paddingLeft?: number,
+    paddingTop?: number,
+    paddingRight?: number,
+    paddingBottom?: number): void
 ```
 
 **Parameters:**
@@ -1202,7 +1241,8 @@ Note that in page carousel mode the engine owns the position clamp, so the
 call changes nothing.
 
 ```typescript
-setCameraPositionClamp(scene: DesignBlockId, clamp: CameraPositionClamp | null): void
+setCameraPositionClamp(scene: DesignBlockId,
+    clamp: CameraPositionClamp | null): void
 ```
 
 **Parameters:**
@@ -1397,7 +1437,10 @@ engine.scene.zoomAtViewportPoint(scene, 2, 100, 50);
 ```
 
 ```typescript
-zoomAtViewportPoint(scene: DesignBlockId, zoomLevel: number, x: number, y: number): void
+zoomAtViewportPoint(scene: DesignBlockId,
+    zoomLevel: number,
+    x: number,
+    y: number): void
 ```
 
 **Parameters:**
@@ -1416,7 +1459,8 @@ await engine.scene.zoomToBlocks([block1, block2], { padding: 20 });
 ```
 
 ```typescript
-zoomToBlocks(ids: DesignBlockId[], options?: Pick<ZoomOptions, 'padding'>): Promise<void>
+zoomToBlocks(ids: DesignBlockId[],
+    options?: Pick<ZoomOptions, 'padding'>): Promise<void>
 ```
 
 **Parameters:**
@@ -1442,7 +1486,15 @@ Without padding, this results in a tight clamp on the block. With padding, the p
 blocks is ensured to be visible.
 
 ```typescript
-unstable_enableCameraPositionClamping(ids: DesignBlockId[], paddingLeft?: number, paddingTop?: number, paddingRight?: number, paddingBottom?: number, scaledPaddingLeft?: number, scaledPaddingTop?: number, scaledPaddingRight?: number, scaledPaddingBottom?: number): void
+unstable_enableCameraPositionClamping(ids: DesignBlockId[],
+    paddingLeft?: number,
+    paddingTop?: number,
+    paddingRight?: number,
+    paddingBottom?: number,
+    scaledPaddingLeft?: number,
+    scaledPaddingTop?: number,
+    scaledPaddingRight?: number,
+    scaledPaddingBottom?: number): void
 ```
 
 **Parameters:**
@@ -1496,7 +1548,13 @@ engine.scene.unstable_enableCameraZoomClamping([page], 0.125, 8.0, 0.0, 0.0, 0.0
 ```
 
 ```typescript
-unstable_enableCameraZoomClamping(ids: DesignBlockId[], minZoomLimit?: number, maxZoomLimit?: number, paddingLeft?: number, paddingTop?: number, paddingRight?: number, paddingBottom?: number): void
+unstable_enableCameraZoomClamping(ids: DesignBlockId[],
+    minZoomLimit?: number,
+    maxZoomLimit?: number,
+    paddingLeft?: number,
+    paddingTop?: number,
+    paddingRight?: number,
+    paddingBottom?: number): void
 ```
 
 **Parameters:**
@@ -1554,7 +1612,7 @@ const unsubscribe = engine.scene.onCameraChanged((camera) => {
 ```
 
 ```typescript
-onCameraChanged(callback: (camera: CameraState) => void): (() => void)
+onCameraChanged(callback: (camera: CameraState) => void): () => void
 ```
 
 **Parameters:**
@@ -1573,7 +1631,7 @@ const unsubscribeZoomLevelChanged = engine.scene.onZoomLevelChanged(() => {
 ```
 
 ```typescript
-onZoomLevelChanged(callback: () => void): (() => void)
+onZoomLevelChanged(callback: () => void): () => void
 ```
 
 **Parameters:**
@@ -1591,7 +1649,7 @@ const unsubscribe = engine.scene.onActiveChanged(() => {
 ```
 
 ```typescript
-onActiveChanged(callback: () => void): (() => void)
+onActiveChanged(callback: () => void): () => void
 ```
 
 **Parameters:**
@@ -1615,7 +1673,7 @@ const unsubscribe = engine.scene.onCurrentPageChanged(() => {
 ```
 
 ```typescript
-onCurrentPageChanged(callback: () => void): (() => void)
+onCurrentPageChanged(callback: () => void): () => void
 ```
 
 **Parameters:**
@@ -1637,10 +1695,10 @@ const unsubscribe = engine.scene.onNewerFormat(({ kind, minReaderVersion, engine
 
 ```typescript
 onNewerFormat(callback: (event: {
-        kind: string;
-        minReaderVersion: string;
-        engineVersion: string;
-    }) => void): (() => void)
+      kind: string;
+      minReaderVersion: string;
+      engineVersion: string;
+    }) => void): () => void
 ```
 
 **Parameters:**

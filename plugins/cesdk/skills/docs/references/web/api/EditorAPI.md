@@ -2,8 +2,6 @@
 
 ## System Information
 
-Access memory usage, export limits, and system capabilities.
-
 ### getLicenseInfo()
 
 Describes the license that the engine runs with: its state, kind, expiry, platforms and features.
@@ -100,7 +98,7 @@ getMaxExportSize(): number
 Subscribe to editor state changes.
 
 ```typescript
-onStateChanged(callback: () => void): (() => void)
+onStateChanged(callback: () => void): () => void
 ```
 
 **Parameters:**
@@ -127,7 +125,7 @@ const unsubscribe = engine.editor.onHistoryUpdatedWithKind((kind) => {
 ```
 
 ```typescript
-onHistoryUpdatedWithKind(callback: (kind: HistoryUpdate) => void): (() => void)
+onHistoryUpdatedWithKind(callback: (kind: HistoryUpdate) => void): () => void
 ```
 
 **Parameters:**
@@ -168,7 +166,7 @@ const unsubscribe = engine.editor.onHistoryChanged(
 ```
 
 ```typescript
-onHistoryChanged(callback: (event: HistoryEvent) => void): (() => void)
+onHistoryChanged(callback: (event: HistoryEvent) => void): () => void
 ```
 
 **Parameters:**
@@ -181,7 +179,7 @@ onHistoryChanged(callback: (event: HistoryEvent) => void): (() => void)
 Subscribe to editor settings changes.
 
 ```typescript
-onSettingsChanged(callback: () => void): (() => void)
+onSettingsChanged(callback: () => void): () => void
 ```
 
 **Parameters:**
@@ -196,7 +194,7 @@ Allows reacting to role changes and updating engine settings accordingly.
 The callback is triggered immediately after role changes and default settings are applied.
 
 ```typescript
-onRoleChanged(callback: (role: RoleString) => void): (() => void)
+onRoleChanged(callback: (role: RoleString) => void): () => void
 ```
 
 **Parameters:**
@@ -257,7 +255,22 @@ engine does not return `Cell`. `Link` shows that a click adds a new linked text 
 click adds an item at the pointer, such as a stop on a gradient line.
 
 ```typescript
-getCursorType(): 'Arrow' | 'Move' | 'MoveNotPermitted' | 'Resize' | 'Rotate' | 'Text' | 'Cell' | 'Pen' | 'PenAdd' | 'PenRemove' | 'PenClose' | 'PenContinue' | 'Convert' | 'Link' | 'Pointer' | 'Add'
+getCursorType(): | 'Arrow'
+    | 'Move'
+    | 'MoveNotPermitted'
+    | 'Resize'
+    | 'Rotate'
+    | 'Text'
+    | 'Cell'
+    | 'Pen'
+    | 'PenAdd'
+    | 'PenRemove'
+    | 'PenClose'
+    | 'PenContinue'
+    | 'Convert'
+    | 'Link'
+    | 'Pointer'
+    | 'Add'
 ```
 
 **Returns:** The cursor type.
@@ -384,7 +397,8 @@ one other than BMP is rejected with `IMAGE_CODEC.BUILT_IN_FORMAT`. Registering a
 The codec's functions must move their work off the main thread, for example into a worker.
 
 ```typescript
-unstable_registerImageCodec(descriptor: ImageCodecDescriptor, codec: HostImageCodec): ImageCodecHandle
+unstable_registerImageCodec(descriptor: ImageCodecDescriptor,
+    codec: HostImageCodec): ImageCodecHandle
 ```
 
 **Parameters:**
@@ -413,7 +427,8 @@ disposed. The encoder's function must move its work off the main thread, for exa
 copy `raster.pixels` before its first `await`.
 
 ```typescript
-unstable_registerImageEncoder(descriptor: ImageEncoderDescriptor, encoder: HostImageEncoder): ImageEncoderHandle
+unstable_registerImageEncoder(descriptor: ImageEncoderDescriptor,
+    encoder: HostImageEncoder): ImageEncoderHandle
 ```
 
 **Parameters:**
@@ -442,7 +457,8 @@ names the codec that decodes it now. For bytes, pass at least the first 4096 byt
 extension and MIME type: without them a format without magic bytes (TGA) is not detected.
 
 ```typescript
-unstable_detectImageCodec(source: Uint8Array | string, options?: DetectImageCodecOptions): Promise<ImageCodecDetection | null>
+unstable_detectImageCodec(source: Uint8Array | string,
+    options?: DetectImageCodecOptions): Promise<ImageCodecDetection | null>
 ```
 
 **Parameters:**
@@ -495,7 +511,11 @@ the screen space of `findBlocksAtScreenPoint`: CSS pixels from the top left of t
 pending edits as an undo step first, so that `cancelInteraction` reverts only this interaction.
 
 ```typescript
-beginInteraction(kind: InteractionKind, handleX: number, handleY: number, x: number, y: number): void
+beginInteraction(kind: InteractionKind,
+    handleX: number,
+    handleY: number,
+    x: number,
+    y: number): void
 ```
 
 **Parameters:**
@@ -513,7 +533,9 @@ Move the pointer of the running interaction, as a pointer drag would, and apply 
 A selection change, a deleted block or an edit mode change cancels the interaction.
 
 ```typescript
-updateInteraction(x: number, y: number, modifiers?: InteractionModifiers | null): void
+updateInteraction(x: number,
+    y: number,
+    modifiers?: InteractionModifiers | null): void
 ```
 
 **Parameters:**
@@ -555,7 +577,10 @@ The first call starts the two-finger part and cancels the one-finger press, as a
 nothing until the next press. The next engine update applies the update.
 
 ```typescript
-updateGestureInteraction(x: number, y: number, scale: number, rotation: number): void
+updateGestureInteraction(x: number,
+    y: number,
+    scale: number,
+    rotation: number): void
 ```
 
 **Parameters:**
@@ -1043,21 +1068,6 @@ Removes the most recent undo step if available.
 removeUndoStep(): void
 ```
 
-### cancelBrushSession()
-
-Revert every change since the Brush edit mode was entered, in one step, and drop the redo steps.
-Strokes, brush targets, property edits and undos of the session are all taken back, and a drag in progress is
-dropped. The mode stays on, and its session starts again from the reverted scene. Leaving the mode with
-`setEditMode` keeps the changes instead.
-```javascript
-  engine.editor.cancelBrushSession();
-  engine.editor.setEditMode('Transform');
-```
-
-```typescript
-cancelBrushSession(): void
-```
-
 ### undo()
 
 Undo one step in the active history if an undo step is available.
@@ -1084,6 +1094,21 @@ engine.editor.redo();
 
 ```typescript
 redo(): void
+```
+
+### cancelBrushSession()
+
+Revert every change since the Brush edit mode was entered, in one step, and drop the redo steps.
+Strokes, brush targets, property edits and undos of the session are all taken back, and a drag in progress is
+dropped. The mode stays on, and its session starts again from the reverted scene. Leaving the mode with
+`setEditMode` keeps the changes instead.
+```javascript
+  engine.editor.cancelBrushSession();
+  engine.editor.setEditMode('Transform');
+```
+
+```typescript
+cancelBrushSession(): void
 ```
 
 ### canUndo()
@@ -1124,7 +1149,8 @@ Set a setting value using the unified API.
 The value type is automatically validated based on the key.
 
 ```typescript
-setSetting<K extends SettingKey>(keypath: OptionalPrefix<K>, value: SettingValueType<K>): void
+setSetting<K extends SettingKey>(keypath: OptionalPrefix<K>,
+    value: SettingValueType<K>): void
 ```
 
 **Parameters:**
@@ -1225,7 +1251,8 @@ getSettingFloat(keypath: SettingsFloat): number
 Set a double setting value without reducing its precision.
 
 ```typescript
-setSettingDouble(keypath: OptionalPrefix<SettingsDouble>, value: number): void
+setSettingDouble(keypath: OptionalPrefix<SettingsDouble>,
+    value: number): void
 ```
 
 **Parameters:**
@@ -1298,7 +1325,8 @@ getSettingColor(keypath: SettingsColor): Color
 Set an enum setting.
 
 ```typescript
-setSettingEnum<T extends keyof SettingEnumType>(keypath: T, value: SettingEnumType[T]): void
+setSettingEnum<T extends keyof SettingEnumType>(keypath: T,
+    value: SettingEnumType[T]): void
 ```
 
 **Parameters:**
@@ -1509,242 +1537,24 @@ getGlobalScope(key: Scope): 'Allow' | 'Deny' | 'Defer'
 
 **Returns:** `Allow`, `Deny`, or `Defer` indicating the scope's permission level.
 
-## Text
-
-### getHyphenationLanguages()
-
-Get the languages that text hyphenation has a dictionary for. A text block whose `text/hyphens` is `Auto`
-hyphenates by the dictionary of its `text/languageTag`.
-
-```typescript
-getHyphenationLanguages(): string[]
-```
-
-**Returns:** The BCP 47 language tags, lowercase and sorted, such as `de` and `en-us`.
-
-## Color Management
-
-### findAllSpotColors()
-
-Get all spot color names currently defined.
-
-```typescript
-findAllSpotColors(): string[]
-```
-
-**Returns:** The names of all defined spot colors.
-
-### getSpotColorRGBA()
-
-Queries the RGB representation set for a spot color.
-If the value of the queried spot color has not been set yet, returns the default RGB representation (of magenta).
-The alpha value is always 1.0.
-
-```typescript
-getSpotColorRGBA(name: string): RGBA
-```
-
-**Parameters:**
-- `name` - The name of a spot color.
-
-**Returns:** A result holding a float array of the four color components.
-
-### getSpotColorCMYK()
-
-Queries the CMYK representation set for a spot color.
-If the value of the queried spot color has not been set yet, returns the default CMYK representation (of magenta).
-
-```typescript
-getSpotColorCMYK(name: string): CMYK
-```
-
-**Parameters:**
-- `name` - The name of a spot color.
-
-**Returns:** A result holding a float array of the four color components.
-
-### setSpotColorRGB()
-
-Sets the RGB representation of a spot color.
-Use this function to both create a new spot color or update an existing spot color.
-
-```typescript
-setSpotColorRGB(name: string, r: number, g: number, b: number): void
-```
-
-**Parameters:**
-- `name` - The name of a spot color.
-- `r` - The red color component in the range of 0 to 1.
-- `g` - The green color component in the range of 0 to 1.
-- `b` - The blue color component in the range of 0 to 1.
-
-### setSpotColorCMYK()
-
-Sets the CMYK representation of a spot color.
-Use this function to both create a new spot color or update an existing spot color.
-
-```typescript
-setSpotColorCMYK(name: string, c: number, m: number, y: number, k: number): void
-```
-
-**Parameters:**
-- `name` - The name of a spot color.
-- `c` - The cyan color component in the range of 0 to 1.
-- `m` - The magenta color component in the range of 0 to 1.
-- `y` - The yellow color component in the range of 0 to 1.
-- `k` - The key color component in the range of 0 to 1.
-
-### removeSpotColor()
-
-Removes a spot color from the list of set spot colors.
-
-```typescript
-removeSpotColor(name: string): void
-```
-
-**Parameters:**
-- `name` - The name of a spot color.
-
-**Returns:** An empty result on success, an error otherwise.
-
-### setSpotColorForCutoutType()
-
-Set the spot color assign to a cutout type.
-All cutout blocks of the given type will be immediately assigned that spot color.
-
-```typescript
-setSpotColorForCutoutType(type: CutoutType, color: string): void
-```
-
-**Parameters:**
-- `type` - The cutout type.
-- `color` - The spot color name to assign.
-
-### getSpotColorForCutoutType()
-
-Get the name of the spot color assigned to a cutout type.
-
-```typescript
-getSpotColorForCutoutType(type: CutoutType): string
-```
-
-**Parameters:**
-- `type` - The cutout type.
-
-**Returns:** The color spot name.
-
-### setSoftProofEnabled()
-
-Turn soft proofing of the live canvas on or off.
-With proofing on, the artwork inside the visible page trims shows the colors of the output
-profile of {@link getSoftProofColorSpace}. Exports, thumbnails, bleed and editor decorations
-stay unproofed. The state is not saved with the scene, and undo does not change it. Creating
-or loading a scene, or applying a template, turns proofing off and sets the color space to CMYK.
-A {@link setActiveHistory} call that switches to another scene does the same
-by the next update.
-A change notifies the {@link onStateChanged} subscribers.
-```javascript
-engine.editor.setSoftProofColorSpace('CMYK');
-engine.editor.setSoftProofEnabled(true);
-```
-
-```typescript
-setSoftProofEnabled(enabled: boolean): void
-```
-
-**Parameters:**
-- `enabled` - Whether to proof the live canvas. Defaults to false.
-
-### isSoftProofEnabled()
-
-Check whether soft proofing of the live canvas is on.
-
-```typescript
-isSoftProofEnabled(): boolean
-```
-
-**Returns:** True when the live canvas is proofed.
-
-### setSoftProofColorSpace()
-
-Set the color space that soft proofing simulates.
-The proof uses the Output profile of that space, then its Default profile, then the fallback
-profile. The fallback of Gray is a built-in gamma 2.2 gray profile, which no export uses.
-Creating or loading a scene, or applying a template, sets the color space to CMYK.
-A {@link setActiveHistory} call that switches to another scene does the same
-by the next update.
-A change notifies the {@link onStateChanged} subscribers.
-
-```typescript
-setSoftProofColorSpace(colorSpace: SoftProofColorSpace): void
-```
-
-**Parameters:**
-- `colorSpace` - `'RGB'`, `'CMYK'` or `'Gray'`. Defaults to `'CMYK'`.
-
-### getSoftProofColorSpace()
-
-Get the color space that soft proofing simulates.
-
-```typescript
-getSoftProofColorSpace(): SoftProofColorSpace
-```
-
-**Returns:** `'RGB'`, `'CMYK'` or `'Gray'`.
-
-### convertColorToColorSpace()
-
-Converts a color to the given color space.
-In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK
-uses the document or fallback CMYK profile.
-While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`.
-Await {@link loadColorProfiles} first. RGB-to-CMYK conversion uses a simple formula
-if the profile only converts CMYK to RGB or cannot load.
-A Gray color converts its tinted gray through the Default Gray profile in Managed scenes.
-Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1.
-Pure black sRGB keeps its alpha as the tint instead, as in a conversion to CMYK.
-A Gray color converts to Gray unchanged, with its tint.
-A conversion from Gray to CMYK gives black ink only, `k = (1 - gray) * tint`, and reads no profile.
-While the Default Gray profile loads, a conversion of another color to Gray, or of a Gray color to sRGB, throws
-`COLOR.PROFILE_NOT_LOADED`.
-A conversion through RGB can lose gamut.
-
-```typescript
-convertColorToColorSpace(color: Color, colorSpace: 'sRGB'): RGBAColor
-```
-
-**Parameters:**
-- `color` - The color to convert.
-- `colorSpace` - The color space to convert to.
-
-**Returns:** The converted color.
-
-### loadCMYKProfile() *(deprecated)*
-
-Loads the CMYK profile used for managed color conversion and preview.
-The profile is a resource, and a resource takes several update cycles to arrive, so a
-conversion that needs it can fail right after the engine starts. Await this once and every later
-{@link convertColorToColorSpace} answers without handling `COLOR.PROFILE_NOT_LOADED`.
-Loads the profile the document names, otherwise the one the `fallbackCMYKProfileUri` setting
-names, which is the bundled default profile while that setting is unset. Call it again after
-changing either, so the new profile is loaded before the next conversion.
-```javascript
-await engine.editor.loadColorProfiles();
-const rgb = engine.editor.convertColorToColorSpace(cmyk, 'sRGB');
-```
-
-```typescript
-loadCMYKProfile(options?: AbortOptions): Promise<void>
-```
-
-**Parameters:**
-- `options` - An `abortSignal` that ends the wait. The download of the profile goes on, because the
-document keeps its profile loaded for its color conversions.
-
-**Returns:** A promise that resolves once the profile is loaded, and rejects with
-`COLOR.PROFILE_MISSING` when it cannot be read.
-
 ## Resource Management
+
+### resolveFontRequest()
+
+Loads the face that `block.setFontRequest` would select, including the default fallback,
+without creating or changing a block. Pass the URI to `getFontMetrics` to measure the face.
+Replacing the scene or the typeface resolver cancels pending queries.
+
+```typescript
+resolveFontRequest(request: FontRequest,
+    options?: AbortOptions): Promise<string>
+```
+
+**Parameters:**
+- `request` - The font identity accepted by `block.setFontRequest`.
+- `options` - An optional signal that cancels the query.
+
+**Returns:** The loaded font URI, including the selected font instance.
 
 ### createBuffer()
 
@@ -1904,22 +1714,6 @@ getMimeType(uri: string, options?: AbortOptions): Promise<string>
 
 **Returns:** Promise resolving to the resource's MIME type.
 
-### resolveFontRequest()
-
-Loads the face that `block.setFontRequest` would select, including the default fallback,
-without creating or changing a block. Pass the URI to `getFontMetrics` to measure the face.
-Replacing the scene or the typeface resolver cancels pending queries.
-
-```typescript
-resolveFontRequest(request: FontRequest, options?: AbortOptions): Promise<string>
-```
-
-**Parameters:**
-- `request` - The font identity accepted by `block.setFontRequest`.
-- `options` - An optional signal that cancels the query.
-
-**Returns:** The loaded font URI, including the selected font instance.
-
 ### getFontMetrics()
 
 Gets the font metrics for a given font file URI.
@@ -1935,7 +1729,8 @@ console.log(metrics.underlineOffset, metrics.underlineSize, metrics.strikeoutOff
 ```
 
 ```typescript
-getFontMetrics(fontFileUri: string, options?: AbortOptions): Promise<FontMetrics>
+getFontMetrics(fontFileUri: string,
+    options?: AbortOptions): Promise<FontMetrics>
 ```
 
 **Parameters:**
@@ -2016,7 +1811,9 @@ findAllResourceURIs(): string[]
 Provides the data of a resource at the given URL.
 
 ```typescript
-getResourceData(uri: string, chunkSize: number, onData: (result: Uint8Array) => boolean): void
+getResourceData(uri: string,
+    chunkSize: number,
+    onData: (result: Uint8Array) => boolean): void
 ```
 
 **Parameters:**
@@ -2037,8 +1834,10 @@ no longer brings back the old one. The relocation adds no undo step, and uncommi
 uncommitted. Without it, each undo and redo step keeps the URL it recorded.
 
 ```typescript
-relocateResource(currentUrl: string, relocatedUrl: string, options?: {
-        rewriteHistory?: boolean;
+relocateResource(currentUrl: string,
+    relocatedUrl: string,
+    options?: {
+      rewriteHistory?: boolean;
     } | null): void
 ```
 
@@ -2046,6 +1845,245 @@ relocateResource(currentUrl: string, relocatedUrl: string, options?: {
 - `currentUrl` - The current URL of the resource.
 - `relocatedUrl` - The new URL of the resource.
 - `options` - `rewriteHistory` moves the recorded undo history to the new URL too. Defaults to `false`.
+
+## Text
+
+### getHyphenationLanguages()
+
+Get the languages that text hyphenation has a dictionary for. A text block whose `text/hyphens` is `Auto`
+hyphenates by the dictionary of its `text/languageTag`.
+
+```typescript
+getHyphenationLanguages(): string[]
+```
+
+**Returns:** The BCP 47 language tags, lowercase and sorted, such as `de` and `en-us`.
+
+## Color Management
+
+### findAllSpotColors()
+
+Get all spot color names currently defined.
+
+```typescript
+findAllSpotColors(): string[]
+```
+
+**Returns:** The names of all defined spot colors.
+
+### getSpotColorRGBA()
+
+Queries the RGB representation set for a spot color.
+If the value of the queried spot color has not been set yet, returns the default RGB representation (of magenta).
+The alpha value is always 1.0.
+
+```typescript
+getSpotColorRGBA(name: string): RGBA
+```
+
+**Parameters:**
+- `name` - The name of a spot color.
+
+**Returns:** A result holding a float array of the four color components.
+
+### getSpotColorCMYK()
+
+Queries the CMYK representation set for a spot color.
+If the value of the queried spot color has not been set yet, returns the default CMYK representation (of magenta).
+
+```typescript
+getSpotColorCMYK(name: string): CMYK
+```
+
+**Parameters:**
+- `name` - The name of a spot color.
+
+**Returns:** A result holding a float array of the four color components.
+
+### setSpotColorRGB()
+
+Sets the RGB representation of a spot color.
+Use this function to both create a new spot color or update an existing spot color.
+
+```typescript
+setSpotColorRGB(name: string, r: number, g: number, b: number): void
+```
+
+**Parameters:**
+- `name` - The name of a spot color.
+- `r` - The red color component in the range of 0 to 1.
+- `g` - The green color component in the range of 0 to 1.
+- `b` - The blue color component in the range of 0 to 1.
+
+### setSpotColorCMYK()
+
+Sets the CMYK representation of a spot color.
+Use this function to both create a new spot color or update an existing spot color.
+
+```typescript
+setSpotColorCMYK(name: string,
+    c: number,
+    m: number,
+    y: number,
+    k: number): void
+```
+
+**Parameters:**
+- `name` - The name of a spot color.
+- `c` - The cyan color component in the range of 0 to 1.
+- `m` - The magenta color component in the range of 0 to 1.
+- `y` - The yellow color component in the range of 0 to 1.
+- `k` - The key color component in the range of 0 to 1.
+
+### removeSpotColor()
+
+Removes a spot color from the list of set spot colors.
+
+```typescript
+removeSpotColor(name: string): void
+```
+
+**Parameters:**
+- `name` - The name of a spot color.
+
+**Returns:** An empty result on success, an error otherwise.
+
+### setSpotColorForCutoutType()
+
+Set the spot color assign to a cutout type.
+All cutout blocks of the given type will be immediately assigned that spot color.
+
+```typescript
+setSpotColorForCutoutType(type: CutoutType, color: string): void
+```
+
+**Parameters:**
+- `type` - The cutout type.
+- `color` - The spot color name to assign.
+
+### getSpotColorForCutoutType()
+
+Get the name of the spot color assigned to a cutout type.
+
+```typescript
+getSpotColorForCutoutType(type: CutoutType): string
+```
+
+**Parameters:**
+- `type` - The cutout type.
+
+**Returns:** The color spot name.
+
+### setSoftProofEnabled()
+
+Turn soft proofing of the live canvas on or off.
+With proofing on, the artwork inside the visible page trims shows the colors of the output
+profile of {@link getSoftProofColorSpace}. Exports, thumbnails, bleed and editor decorations
+stay unproofed. The state is not saved with the scene, and undo does not change it. Creating
+or loading a scene, or applying a template, turns proofing off and sets the color space to CMYK.
+A {@link setActiveHistory} call that switches to another scene does the same
+by the next update.
+A change notifies the {@link onStateChanged} subscribers.
+```javascript
+engine.editor.setSoftProofColorSpace('CMYK');
+engine.editor.setSoftProofEnabled(true);
+```
+
+```typescript
+setSoftProofEnabled(enabled: boolean): void
+```
+
+**Parameters:**
+- `enabled` - Whether to proof the live canvas. Defaults to false.
+
+### isSoftProofEnabled()
+
+Check whether soft proofing of the live canvas is on.
+
+```typescript
+isSoftProofEnabled(): boolean
+```
+
+**Returns:** True when the live canvas is proofed.
+
+### setSoftProofColorSpace()
+
+Set the color space that soft proofing simulates.
+The proof uses the Output profile of that space, then its Default profile, then the fallback
+profile. The fallback of Gray is a built-in gamma 2.2 gray profile, which no export uses.
+Creating or loading a scene, or applying a template, sets the color space to CMYK.
+A {@link setActiveHistory} call that switches to another scene does the same
+by the next update.
+A change notifies the {@link onStateChanged} subscribers.
+
+```typescript
+setSoftProofColorSpace(colorSpace: SoftProofColorSpace): void
+```
+
+**Parameters:**
+- `colorSpace` - `'RGB'`, `'CMYK'` or `'Gray'`. Defaults to `'CMYK'`.
+
+### getSoftProofColorSpace()
+
+Get the color space that soft proofing simulates.
+
+```typescript
+getSoftProofColorSpace(): SoftProofColorSpace
+```
+
+**Returns:** `'RGB'`, `'CMYK'` or `'Gray'`.
+
+### convertColorToColorSpace()
+
+Converts a color to the given color space.
+In Managed scenes, converting sRGB colors or RGB-only spot approximations to CMYK
+uses the document or fallback CMYK profile.
+While the required profile loads from a URI, this conversion throws `COLOR.PROFILE_NOT_LOADED`.
+Await {@link loadColorProfiles} first. RGB-to-CMYK conversion uses a simple formula
+if the profile only converts CMYK to RGB or cannot load.
+A Gray color converts its tinted gray through the Default Gray profile in Managed scenes.
+Without that profile, the gray has the sRGB curve. A conversion to Gray drops the alpha and sets the tint to 1.
+Pure black sRGB keeps its alpha as the tint instead, as in a conversion to CMYK.
+A Gray color converts to Gray unchanged, with its tint.
+A conversion from Gray to CMYK gives black ink only, `k = (1 - gray) * tint`, and reads no profile.
+While the Default Gray profile loads, a conversion of another color to Gray, or of a Gray color to sRGB, throws
+`COLOR.PROFILE_NOT_LOADED`.
+A conversion through RGB can lose gamut.
+
+```typescript
+convertColorToColorSpace(color: Color, colorSpace: 'sRGB'): RGBAColor
+```
+
+**Parameters:**
+- `color` - The color to convert.
+- `colorSpace` - The color space to convert to.
+
+**Returns:** The converted color.
+
+### loadCMYKProfile() *(deprecated)*
+
+Loads the CMYK profile used for managed color conversion and preview.
+The profile is a resource, and a resource takes several update cycles to arrive, so a
+conversion that needs it can fail right after the engine starts. Await this once and every later
+{@link convertColorToColorSpace} answers without handling `COLOR.PROFILE_NOT_LOADED`.
+Loads the profile the document names, otherwise the one the `fallbackCMYKProfileUri` setting
+names, which is the bundled default profile while that setting is unset. Call it again after
+changing either, so the new profile is loaded before the next conversion.
+```javascript
+await engine.editor.loadColorProfiles();
+const rgb = engine.editor.convertColorToColorSpace(cmyk, 'sRGB');
+```
+
+```typescript
+loadCMYKProfile(options?: AbortOptions): Promise<void>
+```
+
+**Parameters:**
+- `options` - An `abortSignal` that ends the wait. The download of the profile goes on, because the
+document keeps its profile loaded for its color conversions.
+
+**Returns:** A promise that resolves once the profile is loaded, and rejects with
+`COLOR.PROFILE_MISSING` when it cannot be read.
 
 ## Viewport
 
@@ -2059,11 +2097,11 @@ Set to zero to disable (default state).
 
 ```typescript
 setSafeAreaInsets(insets: {
-        left?: number;
-        top?: number;
-        right?: number;
-        bottom?: number;
-    }): void
+    left?: number;
+    top?: number;
+    right?: number;
+    bottom?: number;
+  }): void
 ```
 
 **Parameters:**
@@ -2075,11 +2113,11 @@ Get the current global safe area insets configuration.
 
 ```typescript
 getSafeAreaInsets(): {
-        left: number;
-        top: number;
-        right: number;
-        bottom: number;
-    }
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  }
 ```
 
 **Returns:** The current inset values in CSS pixels (device-independent)

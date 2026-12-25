@@ -4,11 +4,15 @@ Core type definitions used throughout the CE.SDK API.
 
 ## Logger
 
-Types: LogLevel
+Types: LogLevel, Logger
 
 ## MimeType
 
 Types: ImageMimeType, AudioMimeType, VideoMimeType, ApplicationMimeType
+
+## Pageduration
+
+Types: PageDuration
 
 ## abortOptions
 
@@ -26,6 +30,10 @@ Types: AudioTrackInfo
 
 Types: DesignBlockTypeShorthand, DesignBlockTypeLonghand, DesignBlockType, ShapeTypeShorthand, ShapeTypeLonghand, ShapeType, FillTypeShorthand, FillTypeLonghand, FillType, EffectTypeShorthand, EffectTypeLonghand, EffectType, ModifierTypeShorthand, ModifierTypeLonghand, ModifierType, BlurTypeShorthand, BlurTypeLonghand, BlurType, AnimationTypeShorthand, AnimationTypeLonghand, AnimationType, TransitionTypeShorthand, TransitionTypeLonghand, TransitionType, ObjectTypeShorthand, ObjectTypeLonghand, ObjectType
 
+## browser
+
+Types: BrowserImageData, BrowserPixelSource
+
 ## canvas
 
 Types: OffscreenCanvas, Canvas
@@ -36,7 +44,7 @@ Types: EngineCapability, EngineCapabilityState
 
 ## color
 
-Types: HexColorString, PaletteColor, Color, ColorSpace, RGBColor, HSLColor, HSVColor, ColorNameObject, RGBAColor, CMYKColor, GrayColor, SpotColor, ColorInternal, GradientColorStop
+Types: HexColorString, PaletteColor, Color, ColorSpace, RGBColor, RGBAColor, CMYKColor, GrayColor, SpotColor, GradientColorStop
 
 ## cutout
 
@@ -44,7 +52,7 @@ Types: CutoutOperation
 
 ## engine
 
-Types: Vector, PathVertex, KeyframePathVertex, KeyframeValue, KeyframeEasing, Keyframe, HistoryId, HistoryUpdate, HistoryEventType, HistoryEvent, NumberRange, Vec2, Vec3, Size2, Range, ClampArgs, ClampCameraCommandResult, SandboxState, SandboxLimits, SandboxPolicy, SandboxModuleBinding, SandboxHostSettleBinding, SandboxHandleBinding, EmscriptenClassHandle, UBQError, UBQResult, MouseButtonEvent, MouseMoveEvent, DragInputEvent, MouseWheelEvent, KeyboardKeyEvent, ZoomAutoFitAxis, SceneAutoLayoutDirection, MatteMode, BlockMatte, EngineTouchEvent, TouchRotateEvent, TouchPanEvent, TouchPinchEvent, TrackingMetadata, EditMode
+Types: PathVertex, KeyframePathVertex, KeyframeValue, KeyframeEasing, Keyframe, HistoryId, HistoryUpdate, HistoryEventType, HistoryEvent, Vec2, Vec3, Size2, Range, SandboxState, SandboxLimits, SandboxPolicy, ZoomAutoFitAxis, SceneAutoLayoutDirection, MatteMode, BlockMatte, EditMode
 
 ## fontMetrics
 
@@ -60,7 +68,7 @@ Types: PageTemplatePlacement
 
 ## propertyTypes
 
-Types: BoolPropertyName, EnumPropertyName, FloatPropertyName, IntPropertyName, StringPropertyName, DoublePropertyName, Vec2PropertyName, ColorPropertyName, SourceSetPropertyName, BlendMode, HorizontalContentFillAlignment, ContentFillMode, VerticalContentFillAlignment, HeightMode, PositionXMode, PositionYMode, SceneAngleUnit, SceneAutoLayout, SceneColorConversionMode, SceneDesignUnit, SceneFontSizeUnit, SceneLayout, SceneMode, WidthMode, LayoutAlignCounter, LayoutAlignPrimary, LayoutMode, LayoutScaleContent, PageGuidesSource, PageMarginSource, PagePageSliceAxis, PageSafetySource, StrokeCap, StrokeCornerGeometry, StrokeDashEndCap, StrokeDashStartCap, StrokeEndCap, StrokePosition, StrokeStartCap, StrokeStyle, LayoutChildHeightSizing, LayoutChildHorizontalConstraint, LayoutChildVerticalConstraint, LayoutChildWidthSizing, PlaybackFadeInEasing, PlaybackFadeOutEasing, TextHorizontalAlignment, TextHyphens, TextVerticalAlignment, TextWarpStyle, TextWrapStyle, TextWritingMode, CutoutType, CaptionHorizontalAlignment, CaptionHyphens, CaptionVerticalAlignment, CaptionWarpStyle, CaptionWrapStyle, CaptionWritingMode, TableBorderStyle, AnimationEasing, TextAnimationWritingStyle, AnimationGrowDirection, AnimationWipeDirection, AnimationBaselineDirection, AnimationSpinDirection, AnimationSpinLoopDirection, AnimationJumpLoopDirection, AnimationTypewriterTextWritingStyle, AnimationBlockSwipeTextDirection, AnimationMergeTextDirection, AnimationKenBurnsDirection, TransitionCrossSpinDirection, TransitionPushDirection, TransitionSlideDirection, TransitionStackDirection, TransitionSpliceDirection, TransitionDiagonalSpliceDirection, TransitionColorWipeDirection, TransitionWipeDirection, TransitionChopCorner, TransitionChopDirection, TransitionGradientFadeDirection, TransitionTwoStripesDirection, BlurUniformMode, ModifierTrimMode, ModifierRepeaterComposite, ModifierOffsetJoin, ModifierZigzagPointType, EffectDisplacementMapHorizontalChannel, EffectDisplacementMapMapBehavior, EffectDisplacementMapVerticalChannel, EffectInvertChannel, EffectRadialWipeDirection, EffectShiftChannelsTakeAlphaFrom, EffectShiftChannelsTakeBlueFrom, EffectShiftChannelsTakeGreenFrom, EffectShiftChannelsTakeRedFrom, EffectStrokePaintStyle, EffectWaveWarpWaveType, FillImageTileMode, FillPixelStreamOrientation, ShapeVectorPathFillRule, ShapeCompoundFillRule, ShapeCompoundMode, MaskMode, TextAnimatorSelectorBasedOn, TextAnimatorSelectorShape, TextAnimatorSelectorTiming, TextAnimatorSelectorUnits, BrushStrokeBlendMode, BrushStrokeMode, BrushStrokePattern, BrushStrokeTiming, BrushStrokeTip, BrushStrokeTipColor, EnumValues, BlockEnumType
+Types: BoolPropertyName, EnumPropertyName, FloatPropertyName, IntPropertyName, StringPropertyName, DoublePropertyName, Vec2PropertyName, ColorPropertyName, SourceSetPropertyName, BlendMode, HorizontalContentFillAlignment, ContentFillMode, VerticalContentFillAlignment, HeightMode, PositionXMode, PositionYMode, SceneAngleUnit, SceneAutoLayout, SceneColorConversionMode, SceneDesignUnit, SceneFontSizeUnit, SceneLayout, SceneMode, WidthMode, LayoutAlignCounter, LayoutAlignPrimary, LayoutMode, LayoutScaleContent, PageGuidesSource, PageMarginSource, PagePageSliceAxis, PageSafetySource, StrokeCap, StrokeCornerGeometry, StrokeDashEndCap, StrokeDashStartCap, StrokeEndCap, StrokePosition, StrokeStartCap, StrokeStyle, LayoutChildHeightSizing, LayoutChildHorizontalConstraint, LayoutChildVerticalConstraint, LayoutChildWidthSizing, PlaybackFadeInEasing, PlaybackFadeOutEasing, TextHorizontalAlignment, TextHyphens, TextVerticalAlignment, TextWarpStyle, TextWrapStyle, TextWritingMode, CutoutType, CaptionHorizontalAlignment, CaptionHyphens, CaptionVerticalAlignment, CaptionWarpStyle, CaptionWrapStyle, CaptionWritingMode, TableBorderStyle, AnimationEasing, TextAnimationWritingStyle, AnimationGrowDirection, AnimationWipeDirection, AnimationBaselineDirection, AnimationSpinDirection, AnimationSpinLoopDirection, AnimationJumpLoopDirection, AnimationTypewriterTextWritingStyle, AnimationBlockSwipeTextDirection, AnimationMergeTextDirection, AnimationKenBurnsDirection, TransitionCrossSpinDirection, TransitionPushDirection, TransitionSlideDirection, TransitionStackDirection, TransitionSpliceDirection, TransitionDiagonalSpliceDirection, TransitionColorWipeDirection, TransitionWipeDirection, TransitionChopCorner, TransitionChopDirection, TransitionGradientFadeDirection, TransitionTwoStripesDirection, BlurUniformMode, ModifierTrimMode, ModifierRepeaterComposite, ModifierOffsetJoin, ModifierZigzagPointType, EffectDisplacementMapHorizontalChannel, EffectDisplacementMapMapBehavior, EffectDisplacementMapVerticalChannel, EffectInvertChannel, EffectRadialWipeDirection, EffectShiftChannelsTakeAlphaFrom, EffectShiftChannelsTakeBlueFrom, EffectShiftChannelsTakeGreenFrom, EffectShiftChannelsTakeRedFrom, EffectStrokePaintStyle, EffectWaveWarpWaveType, FillImageTileMode, FillPixelStreamOrientation, ShapeVectorPathFillRule, ShapeCompoundFillRule, ShapeCompoundMode, MaskMode, TextAnimatorSelectorBasedOn, TextAnimatorSelectorShape, TextAnimatorSelectorTiming, TextAnimatorSelectorUnits, BrushStrokeBlendMode, BrushStrokeMode, BrushStrokePattern, BrushStrokeTiming, BrushStrokeTip, BrushStrokeTipColor, BrushStrokeGrain, BrushStrokeTextureInput, EnumValues, BlockEnumType
 
 ## role
 

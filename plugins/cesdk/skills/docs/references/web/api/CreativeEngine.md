@@ -36,14 +36,16 @@ List the added plugins, in the order they were added.
 
 ```typescript
 getPlugins(): ReadonlyArray<{
-        name: string;
-        version: string;
-    }>
+    name: string;
+    version: string;
+  }>
 ```
 
 **Returns:** The name and version of each added plugin.
 
 ## Experimental Features
+
+Experimental APIs that may change or be removed in future versions.
 
 ### unstable_setVideoExportInactivityTimeout()
 
@@ -144,13 +146,18 @@ onFatalError(listener: (error: EngineError) => void): () => void
 Initialize a CreativeEngine with an optional configuration.
 
 ```typescript
-init<C extends Partial<Configuration>>(config?: C): Promise<CreativeEngine & (C extends {
+init<C extends Partial<Configuration>>(config?: C): Promise<
+    CreativeEngine &
+      (C extends {
         readonly canvas: any;
-    } ? {
-        readonly element: undefined;
-    } : {
-        readonly element: HTMLCreativeEngineCanvasElement;
-    })>
+      }
+        ? {
+            readonly element: undefined;
+          }
+        : {
+            readonly element: HTMLCreativeEngineCanvasElement;
+          })
+  >
 ```
 
 **Parameters:**
@@ -188,7 +195,8 @@ const [type, x] = engine.batch((batch) => {
 ```
 
 ```typescript
-batch<R>(build: (batch: BatchBuilder<Color>) => R, options?: BatchOptions): BatchValues<R>
+batch<R>(build: (batch: BatchBuilder<Color>) => R,
+    options?: BatchOptions): BatchValues<R>
 ```
 
 **Parameters:**
@@ -204,7 +212,8 @@ Each operation result becomes `{ status: 'fulfilled', value }` or `{ status: 're
 of `Promise.allSettled`, as single calls that each catch their error would give.
 
 ```typescript
-batchSettled<R>(build: (batch: BatchBuilder<Color>) => R, options?: BatchOptions): BatchSettledValues<R>
+batchSettled<R>(build: (batch: BatchBuilder<Color>) => R,
+    options?: BatchOptions): BatchSettledValues<R>
 ```
 
 **Parameters:**
@@ -230,7 +239,8 @@ move.dispose();
 ```
 
 ```typescript
-prepareBatch<R>(build: (batch: BatchBuilder<Color>, params: BatchParameters) => R, options?: BatchOptions): PreparedBatch<R>
+prepareBatch<R>(build: (batch: BatchBuilder<Color>, params: BatchParameters) => R,
+    options?: BatchOptions): PreparedBatch<R>
 ```
 
 **Parameters:**
@@ -255,12 +265,18 @@ Each source is created via `addLocalSource` and populated with the parsed assets
 assets, you may either exclude certain IDs via `excludeAssetSourceIds` or alter the sources after creation.
 
 ```typescript
-addDefaultAssetSources({ baseURL, excludeAssetSourceIds }?: {
-        /** The source of the asset definitions, must be absolute. Defaults to IMG.LY CDN. */
-        baseURL?: string;
-        /** A list of IDs, that will be ignored during load. */
-        excludeAssetSourceIds?: DefaultAssetSourceId[];
-    }): Promise<void>
+addDefaultAssetSources({
+    baseURL,
+    excludeAssetSourceIds
+  }?: {
+    /**
+     * The source of the asset definitions, must be absolute. Defaults to IMG.LY CDN.
+     */
+    baseURL?: string;
+
+    /** A list of IDs, that will be ignored during load. */
+    excludeAssetSourceIds?: DefaultAssetSourceId[];
+  }): Promise<void>
 ```
 
 **Parameters:**
@@ -281,16 +297,27 @@ Available demo asset sources:
 - `'ly.img.video.upload'` - Demo source to upload video assets
 
 ```typescript
-addDemoAssetSources({ baseURL, excludeAssetSourceIds, sceneMode, withUploadAssetSources }?: {
-        /** The source of the demo asset definitions, must be absolute. Defaults to IMG.LY CDN. */
-        baseURL?: string;
-        /** A list of IDs, that will be ignored during load */
-        excludeAssetSourceIds?: DemoAssetSourceId[];
-        /** @deprecated Since v1.72. Scene mode no longer affects which asset sources are loaded. */
-        sceneMode?: SceneMode;
-        /** If 'true' asset sources for uploads are added (default false) */
-        withUploadAssetSources?: boolean;
-    }): Promise<void>
+addDemoAssetSources({
+    baseURL,
+    excludeAssetSourceIds,
+    sceneMode,
+    withUploadAssetSources
+  }?: {
+    /**
+     * The source of the demo asset definitions, must be absolute. Defaults to IMG.LY CDN.
+     */
+    baseURL?: string;
+
+    /** A list of IDs, that will be ignored during load */
+    excludeAssetSourceIds?: DemoAssetSourceId[];
+    /**
+     * @deprecated Since v1.72. Scene mode no longer affects which asset sources are loaded.
+     */
+    sceneMode?: SceneMode;
+
+    /** If 'true' asset sources for uploads are added (default false) */
+    withUploadAssetSources?: boolean;
+  }): Promise<void>
 ```
 
 **Parameters:**

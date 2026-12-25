@@ -16,7 +16,12 @@ the middleware received, so writes to it reach the outer middlewares. Only the `
 the call to `engine.asset.apply` stops the apply.
 
 ```typescript
-registerApplyMiddleware(middleware: (sourceId: string, assetResult: AssetResult, apply: AssetAPI['apply'], context: ApplyAssetOptions) => Promise<DesignBlockId | undefined>): () => void
+registerApplyMiddleware(middleware: (
+      sourceId: string,
+      assetResult: AssetResult,
+      apply: AssetAPI['apply'],
+      context: ApplyAssetOptions
+    ) => Promise<DesignBlockId | undefined>): () => void
 ```
 
 **Parameters:**
@@ -31,7 +36,12 @@ The middleware function receives the source ID, asset result, target block, and 
 It can perform custom logic before, after, or instead of the default block asset application.
 
 ```typescript
-registerApplyToBlockMiddleware(middleware: (sourceId: string, assetResult: AssetResult, block: DesignBlockId, applyToBlock: AssetAPI['applyToBlock']) => Promise<void>): () => void
+registerApplyToBlockMiddleware(middleware: (
+      sourceId: string,
+      assetResult: AssetResult,
+      block: DesignBlockId,
+      applyToBlock: AssetAPI['applyToBlock']
+    ) => Promise<void>): () => void
 ```
 
 **Parameters:**
@@ -47,7 +57,9 @@ The behavior can be customized by providing an `applyAsset` function when regist
 or by passing context options to guide middleware behavior.
 
 ```typescript
-apply(sourceId: string, assetResult: AssetResult, options?: ApplyAssetOptions): Promise<DesignBlockId | undefined>
+apply(sourceId: string,
+    assetResult: AssetResult,
+    options?: ApplyAssetOptions): Promise<DesignBlockId | undefined>
 ```
 
 **Parameters:**
@@ -72,7 +84,9 @@ height. A style that any of its linked text blocks locks, through a scope or a v
 on every linked block.
 
 ```typescript
-applyToBlock(sourceId: string, assetResult: AssetResult, block: DesignBlockId): Promise<void>
+applyToBlock(sourceId: string,
+    assetResult: AssetResult,
+    block: DesignBlockId): Promise<void>
 ```
 
 **Parameters:**
@@ -95,7 +109,9 @@ if (asset.payload && asset.payload.properties) {
 ```
 
 ```typescript
-applyProperty(sourceId: string, assetResult: AssetResult, property: AssetProperty): Promise<void>
+applyProperty(sourceId: string,
+    assetResult: AssetResult,
+    property: AssetProperty): Promise<void>
 ```
 
 **Parameters:**
@@ -132,7 +148,8 @@ engine.asset.addSource({
 ```
 
 ```typescript
-defaultApplyAsset(assetResult: AssetResult, options?: DefaultApplyAssetOptions): Promise<DesignBlockId | undefined>
+defaultApplyAsset(assetResult: AssetResult,
+    options?: DefaultApplyAssetOptions): Promise<DesignBlockId | undefined>
 ```
 
 **Parameters:**
@@ -180,7 +197,8 @@ height. A style that any of its linked text blocks locks, through a scope or a v
 on every linked block.
 
 ```typescript
-defaultApplyAssetToBlock(assetResult: AssetResult, block: DesignBlockId): Promise<void>
+defaultApplyAssetToBlock(assetResult: AssetResult,
+    block: DesignBlockId): Promise<void>
 ```
 
 **Parameters:**
@@ -232,7 +250,15 @@ engine.asset.addLocalSource('local-source');
 ```
 
 ```typescript
-addLocalSource(id: string, supportedMimeTypes?: string[], applyAsset?: (asset: CompleteAssetResult) => Promise<DesignBlockId | undefined>, applyAssetToBlock?: (asset: CompleteAssetResult, block: DesignBlockId) => Promise<void>): void
+addLocalSource(id: string,
+    supportedMimeTypes?: string[],
+    applyAsset?: (
+      asset: CompleteAssetResult
+    ) => Promise<DesignBlockId | undefined>,
+    applyAssetToBlock?: (
+      asset: CompleteAssetResult,
+      block: DesignBlockId
+    ) => Promise<void>): void
 ```
 
 **Parameters:**
@@ -252,8 +278,10 @@ Optionally, you can provide a `basePath` for resolving relative URLs and additio
 matching using `*`. If multiple patterns are provided, an asset is included if it matches ANY of the patterns.
 
 ```typescript
-addLocalAssetSourceFromJSONString(contentJSON: string, basePath?: string, options?: {
-        matcher?: string[];
+addLocalAssetSourceFromJSONString(contentJSON: string,
+    basePath?: string,
+    options?: {
+      matcher?: string[];
     }): Promise<string>
 ```
 
@@ -276,9 +304,10 @@ Note: The parent directory of the content.json URI will be used as the base path
 relative URLs in the asset definitions (e.g., `{{base_url}}` placeholders).
 
 ```typescript
-addLocalAssetSourceFromJSONURI(contentURI: string, options?: {
-        matcher?: string[];
-        abortSignal?: AbortSignal;
+addLocalAssetSourceFromJSONURI(contentURI: string,
+    options?: {
+      matcher?: string[];
+      abortSignal?: AbortSignal;
     }): Promise<string>
 ```
 
@@ -335,7 +364,8 @@ const asset = result.assets[0];
 ```
 
 ```typescript
-findAssets(sourceId: string, query: AssetQueryData): Promise<AssetsQueryResult<CompleteAssetResult>>
+findAssets(sourceId: string,
+    query: AssetQueryData): Promise<AssetsQueryResult<CompleteAssetResult>>
 ```
 
 **Parameters:**
@@ -354,7 +384,9 @@ const asset = await engine.asset.fetchAsset('asset-source-id', 'asset-id', {
 ```
 
 ```typescript
-fetchAsset(sourceId: string, assetId: string, params?: Pick<AssetQueryData, 'locale'>): Promise<CompleteAssetResult | null>
+fetchAsset(sourceId: string,
+    assetId: string,
+    params?: Pick<AssetQueryData, 'locale'>): Promise<CompleteAssetResult | null>
 ```
 
 **Parameters:**
@@ -408,10 +440,11 @@ const credits = engine.asset.getCredits('asset-source-id');
 ```
 
 ```typescript
-getCredits(sourceId: string): {
+getCredits(sourceId: string): | {
         name: string;
         url: string | undefined;
-    } | undefined
+      }
+    | undefined
 ```
 
 **Parameters:**
@@ -427,10 +460,11 @@ const license = engine.asset.getLicense('asset-source-id');
 ```
 
 ```typescript
-getLicense(sourceId: string): {
+getLicense(sourceId: string): | {
         name: string;
         url: string | undefined;
-    } | undefined
+      }
+    | undefined
 ```
 
 **Parameters:**
@@ -542,7 +576,7 @@ engine.asset.onAssetSourceAdded((sourceID) => {
 ```
 
 ```typescript
-onAssetSourceAdded(callback: (sourceID: string) => void): (() => void)
+onAssetSourceAdded(callback: (sourceID: string) => void): () => void
 ```
 
 **Parameters:**
@@ -560,7 +594,7 @@ engine.asset.onAssetSourceRemoved((sourceID) => {
 ```
 
 ```typescript
-onAssetSourceRemoved(callback: (sourceID: string) => void): (() => void)
+onAssetSourceRemoved(callback: (sourceID: string) => void): () => void
 ```
 
 **Parameters:**
@@ -578,7 +612,7 @@ engine.asset.onAssetSourceUpdated((sourceID) => {
 ```
 
 ```typescript
-onAssetSourceUpdated(callback: (sourceID: string) => void): (() => void)
+onAssetSourceUpdated(callback: (sourceID: string) => void): () => void
 ```
 
 **Parameters:**

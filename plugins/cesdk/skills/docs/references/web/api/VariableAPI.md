@@ -379,7 +379,9 @@ A new key must not be empty, start or end with whitespace, contain `{{` or `}}`,
 `scene_root` and keys that start with `ubq.`.
 
 ```typescript
-setTypeface(key: string, typeface: Typeface, options?: VariableOptions | null): void
+setTypeface(key: string,
+    typeface: Typeface,
+    options?: VariableOptions | null): void
 ```
 
 **Parameters:**

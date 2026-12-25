@@ -978,7 +978,7 @@ Get the value of a boolean property of the given design block.
 abstract fun getBrushReplayDuration(block: DesignBlock): Double
 ```
 
-Get how long a replay of a brush fill takes, in seconds of playback time. Every gap, between strokes and between points, counts at most fill/brush/replay/maxPause, and the result is divided by fill/brush/replay/speed.
+Get how long a replay of a brush fill takes, in seconds of playback time. The strokes show one after the other, each at its brush_stroke/startTime or when the stroke before it ends, if that is later. The pauses between points, and the pause before a stroke with Recorded timing, count at most fill/brush/replay/maxPause. The result is divided by fill/brush/replay/speed.
 
 ### getBrushStrokePoints
 

@@ -61,7 +61,9 @@ A page with `playback/coverTimeEnabled` set exports at its `playback/coverTime`,
 does not change. An export of a scene shows each page at its own time.
 
 ```typescript
-exportToStream(handle: DesignBlockId, writable: WritableStream<Uint8Array>, options?: ExportOptions): Promise<void>
+exportToStream(handle: DesignBlockId,
+    writable: WritableStream<Uint8Array>,
+    options?: ExportOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -104,7 +106,11 @@ does not change.
 An export of a scene shows each page at its own time.
 
 ```typescript
-exportWithColorMask(handle: DesignBlockId, maskColorR: number, maskColorG: number, maskColorB: number, options?: ExportOptions): Promise<Blob[]>
+exportWithColorMask(handle: DesignBlockId,
+    maskColorR: number,
+    maskColorG: number,
+    maskColorB: number,
+    options?: ExportOptions): Promise<Blob[]>
 ```
 
 **Parameters:**
@@ -122,7 +128,8 @@ mask export reports no progress.
 Exports a design block as a video file.
 
 ```typescript
-exportVideo(handle: DesignBlockId, options?: VideoExportOptions): Promise<Blob>
+exportVideo(handle: DesignBlockId,
+    options?: VideoExportOptions): Promise<Blob>
 ```
 
 **Parameters:**
@@ -146,7 +153,9 @@ does. A WebM is a live WebM: it has no duration and no cues, so a player seeks i
 frame renders while `writable` has no room, so a slow writer slows the export instead of filling the memory.
 
 ```typescript
-exportVideoToStream(handle: DesignBlockId, writable: WritableStream<Uint8Array>, options?: VideoExportOptions): Promise<void>
+exportVideoToStream(handle: DesignBlockId,
+    writable: WritableStream<Uint8Array>,
+    options?: VideoExportOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -163,7 +172,8 @@ The stream is closed when the export succeeds and aborted when it fails. Drop wh
 Exports a design block as an audio file.
 
 ```typescript
-exportAudio(handle: DesignBlockId, options?: AudioExportOptions): Promise<Blob>
+exportAudio(handle: DesignBlockId,
+    options?: AudioExportOptions): Promise<Blob>
 ```
 
 **Parameters:**
@@ -205,7 +215,8 @@ reflected in the returned palette. Fully or mostly transparent pixels are exclud
 from the analysis.
 
 ```typescript
-getDominantColors(handle: DesignBlockId, options?: DominantColorsOptions): Promise<DominantColor[]>
+getDominantColors(handle: DesignBlockId,
+    options?: DominantColorsOptions): Promise<DominantColor[]>
 ```
 
 **Parameters:**
@@ -243,7 +254,8 @@ The blocks are not attached by default and won't be visible until attached to a 
 The UUID of the loaded blocks is replaced with a new one.
 
 ```typescript
-loadFromArchiveURL(url: string, options?: AbortOptions): Promise<DesignBlockId[]>
+loadFromArchiveURL(url: string,
+    options?: AbortOptions): Promise<DesignBlockId[]>
 ```
 
 **Parameters:**
@@ -291,7 +303,13 @@ A block that a page slice owns is saved with its Percent position and size in de
 The copy does not follow the size of its page.
 
 ```typescript
-saveToString(blocks: DesignBlockId[], allowedResourceSchemes?: string[], onDisallowedResourceScheme?: (url: string, dataHash: string) => Promise<string>, options?: AbortOptions): Promise<string>
+saveToString(blocks: DesignBlockId[],
+    allowedResourceSchemes?: string[],
+    onDisallowedResourceScheme?: (
+      url: string,
+      dataHash: string
+    ) => Promise<string>,
+    options?: AbortOptions): Promise<string>
 ```
 
 **Parameters:**
@@ -411,7 +429,8 @@ const group = await engine.block.convertSVGFillToBlocks(sticker);
 ```
 
 ```typescript
-convertSVGFillToBlocks(id: DesignBlockId, options?: AbortOptions): Promise<DesignBlockId>
+convertSVGFillToBlocks(id: DesignBlockId,
+    options?: AbortOptions): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -472,7 +491,8 @@ A page slice also loads the resources of the blocks that it owns on its page. Th
 Pass an empty array to load resources for every block currently known to the engine.
 
 ```typescript
-forceLoadResources(ids: DesignBlockId[], options?: AbortOptions): Promise<void>
+forceLoadResources(ids: DesignBlockId[],
+    options?: AbortOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -588,7 +608,8 @@ engine.block.setContentFillHorizontalAlignment(image, 'Left');
 ```
 
 ```typescript
-setContentFillHorizontalAlignment(id: DesignBlockId, alignment: HorizontalContentFillAlignment): void
+setContentFillHorizontalAlignment(id: DesignBlockId,
+    alignment: HorizontalContentFillAlignment): void
 ```
 
 **Parameters:**
@@ -621,7 +642,8 @@ engine.block.setContentFillVerticalAlignment(image, 'Top');
 ```
 
 ```typescript
-setContentFillVerticalAlignment(id: DesignBlockId, alignment: VerticalContentFillAlignment): void
+setContentFillVerticalAlignment(id: DesignBlockId,
+    alignment: VerticalContentFillAlignment): void
 ```
 
 **Parameters:**
@@ -655,7 +677,9 @@ engine.block.setGradientColorStops(gradientFill, 'fill/gradient/colors', [
 ```
 
 ```typescript
-setGradientColorStops(id: DesignBlockId, property: string, colors: GradientColorStop[]): void
+setGradientColorStops(id: DesignBlockId,
+    property: string,
+    colors: GradientColorStop[]): void
 ```
 
 **Parameters:**
@@ -671,7 +695,8 @@ engine.block.getGradientColorStops(gradientFill, 'fill/gradient/colors');
 ```
 
 ```typescript
-getGradientColorStops(id: DesignBlockId, property: string): GradientColorStop[]
+getGradientColorStops(id: DesignBlockId,
+    property: string): GradientColorStop[]
 ```
 
 **Parameters:**
@@ -710,7 +735,9 @@ engine.block.setSourceSet(imageFill, 'fill/image/sourceSet', [{
 ```
 
 ```typescript
-setSourceSet(id: DesignBlockId, property: SourceSetPropertyName, sourceSet: Source[]): void
+setSourceSet(id: DesignBlockId,
+    property: SourceSetPropertyName,
+    sourceSet: Source[]): void
 ```
 
 **Parameters:**
@@ -727,7 +754,10 @@ await engine.block.addImageFileURIToSourceSet(imageFill, 'fill/image/sourceSet',
 ```
 
 ```typescript
-addImageFileURIToSourceSet(id: DesignBlockId, property: SourceSetPropertyName, uri: string, options?: AbortOptions): Promise<void>
+addImageFileURIToSourceSet(id: DesignBlockId,
+    property: SourceSetPropertyName,
+    uri: string,
+    options?: AbortOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -748,7 +778,10 @@ await engine.block.addVideoFileURIToSourceSet(videoFill, 'fill/video/sourceSet',
 ```
 
 ```typescript
-addVideoFileURIToSourceSet(id: DesignBlockId, property: SourceSetPropertyName, uri: string, options?: AbortOptions): Promise<void>
+addVideoFileURIToSourceSet(id: DesignBlockId,
+    property: SourceSetPropertyName,
+    uri: string,
+    options?: AbortOptions): Promise<void>
 ```
 
 **Parameters:**
@@ -887,7 +920,11 @@ Sets the solid fill color of a block.
 On a later linked block, the call changes the fill of the first linked block. It needs the scope on both blocks.
 
 ```typescript
-setFillSolidColor(id: DesignBlockId, r: number, g: number, b: number, a?: number): void
+setFillSolidColor(id: DesignBlockId,
+    r: number,
+    g: number,
+    b: number,
+    a?: number): void
 ```
 
 **Parameters:**
@@ -936,7 +973,8 @@ warning. When the image bytes are in a buffer, a load gives the image that color
 keeps its definition. So restore the buffers of a scene string before you load it.
 
 ```typescript
-unstable_setImportedImageDefinition(id: DesignBlockId, definition: ImportedImageDefinitionInput): void
+unstable_setImportedImageDefinition(id: DesignBlockId,
+    definition: ImportedImageDefinitionInput): void
 ```
 
 **Parameters:**
@@ -1025,7 +1063,9 @@ complete, `unstable_isAVResourceLoaded` returns false, `forceLoadAVResource` wai
 pending once it is in the scene.
 
 ```typescript
-createAudioFromVideo(videoFillBlock: DesignBlockId, trackIndex: number, options?: AudioFromVideoOptions): DesignBlockId
+createAudioFromVideo(videoFillBlock: DesignBlockId,
+    trackIndex: number,
+    options?: AudioFromVideoOptions): DesignBlockId
 ```
 
 **Parameters:**
@@ -1050,7 +1090,8 @@ const audioBlocks = engine.block.createAudiosFromVideo(videoFillBlock, { keepTri
 Note: The audio blocks can still load after this call returns, as with `createAudioFromVideo`.
 
 ```typescript
-createAudiosFromVideo(videoFillBlock: DesignBlockId, options?: AudioFromVideoOptions): DesignBlockId[]
+createAudiosFromVideo(videoFillBlock: DesignBlockId,
+    options?: AudioFromVideoOptions): DesignBlockId[]
 ```
 
 **Parameters:**
@@ -1075,7 +1116,8 @@ const [audioBlock] = engine.block.separateAudio(videoBlock, { trackIndex: 0, par
 Note: The audio blocks can still load after this call returns, as with `createAudioFromVideo`.
 
 ```typescript
-separateAudio(block: DesignBlockId, options?: SeparateAudioOptions): DesignBlockId[]
+separateAudio(block: DesignBlockId,
+    options?: SeparateAudioOptions): DesignBlockId[]
 ```
 
 **Parameters:**
@@ -1120,7 +1162,8 @@ Manage time-based media like video and audio, including playback, timing, and co
 Creates new caption blocks from an SRT or VTT file URI.
 
 ```typescript
-createCaptionsFromURI(uri: string, options?: AbortOptions): Promise<DesignBlockId[]>
+createCaptionsFromURI(uri: string,
+    options?: AbortOptions): Promise<DesignBlockId[]>
 ```
 
 **Parameters:**
@@ -1384,7 +1427,9 @@ const second = engine.block.splitCaption(caption, 12);
 ```
 
 ```typescript
-splitCaption(id: DesignBlockId, textIndex: number, options?: SplitCaptionOptions): DesignBlockId
+splitCaption(id: DesignBlockId,
+    textIndex: number,
+    options?: SplitCaptionOptions): DesignBlockId
 ```
 
 **Parameters:**
@@ -1409,7 +1454,9 @@ const second = engine.block.splitCaptionAtTime(caption, 1.5);
 ```
 
 ```typescript
-splitCaptionAtTime(id: DesignBlockId, atTime: number, options?: SplitCaptionOptions): DesignBlockId
+splitCaptionAtTime(id: DesignBlockId,
+    atTime: number,
+    options?: SplitCaptionOptions): DesignBlockId
 ```
 
 **Parameters:**
@@ -1431,7 +1478,8 @@ const { caption: merged, textIndex } = engine.block.mergeCaptionWithPrevious(cap
 ```
 
 ```typescript
-mergeCaptionWithPrevious(id: DesignBlockId, options?: MergeCaptionOptions): CaptionMerge
+mergeCaptionWithPrevious(id: DesignBlockId,
+    options?: MergeCaptionOptions): CaptionMerge
 ```
 
 **Parameters:**
@@ -1686,7 +1734,9 @@ Sets an audio fade-in for a block. The audio ramps up from silence to the
 block's volume over the given duration at the start of the block.
 
 ```typescript
-setAudioFadeIn(id: DesignBlockId, duration: number, easing?: AnimationEasing): void
+setAudioFadeIn(id: DesignBlockId,
+    duration: number,
+    easing?: AnimationEasing): void
 ```
 
 **Parameters:**
@@ -1700,7 +1750,9 @@ Sets an audio fade-out for a block. The audio ramps down from the block's
 volume to silence over the given duration at the end of the block.
 
 ```typescript
-setAudioFadeOut(id: DesignBlockId, duration: number, easing?: AnimationEasing): void
+setAudioFadeOut(id: DesignBlockId,
+    duration: number,
+    easing?: AnimationEasing): void
 ```
 
 **Parameters:**
@@ -1833,7 +1885,12 @@ scene without the state that the thumbnail renders with. For an argument that th
 rejects, `onFrame` runs before the call returns.
 
 ```typescript
-generateVideoThumbnailSequence(id: DesignBlockId, thumbnailHeight: number, timeBegin: number, timeEnd: number, numberOfFrames: number, onFrame: (frameIndex: number, result: ImageData | Error) => void): () => void
+generateVideoThumbnailSequence(id: DesignBlockId,
+    thumbnailHeight: number,
+    timeBegin: number,
+    timeEnd: number,
+    numberOfFrames: number,
+    onFrame: (frameIndex: number, result: BrowserImageData | Error) => void): () => void
 ```
 
 **Parameters:**
@@ -1860,7 +1917,13 @@ Note: A chunk arrives at the end of an engine update, and no chunk arrives after
 an argument that this call rejects, `onChunk` runs before the call returns.
 
 ```typescript
-generateAudioThumbnailSequence(id: DesignBlockId, samplesPerChunk: number, timeBegin: number, timeEnd: number, numberOfSamples: number, numberOfChannels: number, onChunk: (chunkIndex: number, result: Float32Array | Error) => void): () => void
+generateAudioThumbnailSequence(id: DesignBlockId,
+    samplesPerChunk: number,
+    timeBegin: number,
+    timeEnd: number,
+    numberOfSamples: number,
+    numberOfChannels: number,
+    onChunk: (chunkIndex: number, result: Float32Array | Error) => void): () => void
 ```
 
 **Parameters:**
@@ -1879,7 +1942,7 @@ generateAudioThumbnailSequence(id: DesignBlockId, samplesPerChunk: number, timeB
 Updates a pixel stream fill block with a new pixel buffer.
 
 ```typescript
-setNativePixelBuffer(id: number, buffer: HTMLCanvasElement | HTMLVideoElement): void
+setNativePixelBuffer(id: number, buffer: BrowserPixelSource): void
 ```
 
 **Parameters:**
@@ -2236,7 +2299,7 @@ counts as a change. See `getActiveSubshape`. A change of the selected ruler guid
 `engine.guide.getSelected`.
 
 ```typescript
-onSelectionChanged(callback: () => void): (() => void)
+onSelectionChanged(callback: () => void): () => void
 ```
 
 **Parameters:**
@@ -2249,7 +2312,7 @@ onSelectionChanged(callback: () => void): (() => void)
 Subscribes to block click events.
 
 ```typescript
-onClicked(callback: (id: DesignBlockId) => void): (() => void)
+onClicked(callback: (id: DesignBlockId) => void): () => void
 ```
 
 **Parameters:**
@@ -2272,7 +2335,7 @@ const unsubscribe = engine.block.onClickedWithCount((id, clickCount) => {
 ```
 
 ```typescript
-onClickedWithCount(callback: (id: DesignBlockId, clickCount: number) => void): (() => void)
+onClickedWithCount(callback: (id: DesignBlockId, clickCount: number) => void): () => void
 ```
 
 **Parameters:**
@@ -2298,7 +2361,7 @@ const unsubscribe = engine.block.onClickConfirmed((id, clickCount) => {
 ```
 
 ```typescript
-onClickConfirmed(callback: (id: DesignBlockId, clickCount: number) => void): (() => void)
+onClickConfirmed(callback: (id: DesignBlockId, clickCount: number) => void): () => void
 ```
 
 **Parameters:**
@@ -2317,7 +2380,8 @@ const unsubscribe = engine.block.onStateChanged([], (blocks) => {
 ```
 
 ```typescript
-onStateChanged(ids: DesignBlockId[], callback: (ids: DesignBlockId[]) => void): (() => void)
+onStateChanged(ids: DesignBlockId[],
+    callback: (ids: DesignBlockId[]) => void): () => void
 ```
 
 **Parameters:**
@@ -2488,7 +2552,9 @@ const combination = engine.block.combine([rect, ellipse], 'Union', { editable: t
 ```
 
 ```typescript
-combine(ids: DesignBlockId[], op: BooleanOperation, options?: CombineOptions): DesignBlockId
+combine(ids: DesignBlockId[],
+    op: BooleanOperation,
+    options?: CombineOptions): DesignBlockId
 ```
 
 **Parameters:**
@@ -2567,7 +2633,8 @@ const blocks = engine.block.releaseCombination(combination);
 ```
 
 ```typescript
-releaseCombination(id: DesignBlockId, parts?: DesignBlockId[] | null): DesignBlockId[]
+releaseCombination(id: DesignBlockId,
+    parts?: DesignBlockId[] | null): DesignBlockId[]
 ```
 
 **Parameters:**
@@ -2844,7 +2911,9 @@ A shape has one owner, so the subshape is detached from its previous block or co
 Line shapes cannot be subshapes. The call fails when the shape tree would nest more than 128 shapes.
 
 ```typescript
-insertSubshape(id: DesignBlockId, subshapeId: DesignBlockId, index: number): void
+insertSubshape(id: DesignBlockId,
+    subshapeId: DesignBlockId,
+    index: number): void
 ```
 
 **Parameters:**
@@ -3046,7 +3115,9 @@ combineAsVariants(components: DesignBlockId[]): DesignBlockId
 Sets the value of a variant property on a main component.
 
 ```typescript
-setVariantProperty(component: DesignBlockId, name: string, value: string): void
+setVariantProperty(component: DesignBlockId,
+    name: string,
+    value: string): void
 ```
 
 **Parameters:**
@@ -3086,7 +3157,9 @@ findAllVariantProperties(component: DesignBlockId): string[]
 Switches an instance to the variant with this property value. Overrides stay, and layers match by name.
 
 ```typescript
-setInstanceVariant(instance: DesignBlockId, name: string, value: string): void
+setInstanceVariant(instance: DesignBlockId,
+    name: string,
+    value: string): void
 ```
 
 **Parameters:**
@@ -3099,7 +3172,10 @@ setInstanceVariant(instance: DesignBlockId, name: string, value: string): void
 Publishes a property of a block inside a main component under a name that instances can set.
 
 ```typescript
-addComponentProperty(component: DesignBlockId, name: string, target: DesignBlockId, property: string): void
+addComponentProperty(component: DesignBlockId,
+    name: string,
+    target: DesignBlockId,
+    property: string): void
 ```
 
 **Parameters:**
@@ -3126,7 +3202,9 @@ findAllComponentProperties(component: DesignBlockId): string[]
 Sets a published property on an instance as text. This is an override.
 
 ```typescript
-setComponentProperty(instance: DesignBlockId, name: string, value: string): void
+setComponentProperty(instance: DesignBlockId,
+    name: string,
+    value: string): void
 ```
 
 **Parameters:**
@@ -3204,9 +3282,10 @@ Required scope: 'layer/clipping' on the block, and 'layer/visibility' on the sou
 on its own.
 
 ```typescript
-setMatte(id: DesignBlockId, source: DesignBlockId | null, mode?: MatteMode, options?: {
-        keepSourceVisible?: boolean;
-    }): void
+setMatte(id: DesignBlockId,
+    source: DesignBlockId | null,
+    mode?: MatteMode,
+    options?: { keepSourceVisible?: boolean }): void
 ```
 
 **Parameters:**
@@ -3449,7 +3528,10 @@ for `position` or 'layer/rotate' for `rotation`. A `transform/scale/x` or `trans
 scale with another sign than the static scale also needs 'layer/flip'.
 
 ```typescript
-setKeyframes(id: DesignBlockId, property: string, keyframes: Keyframe[], mode?: TrackMode): void
+setKeyframes(id: DesignBlockId,
+    property: string,
+    keyframes: Keyframe[],
+    mode?: TrackMode): void
 ```
 
 **Parameters:**
@@ -3500,7 +3582,9 @@ track also moves a block without an anchor, so that it turns around its frame ce
 move is not included either.
 
 ```typescript
-getAnimatedValue(id: DesignBlockId, property: string, time: number): KeyframeValue
+getAnimatedValue(id: DesignBlockId,
+    property: string,
+    time: number): KeyframeValue
 ```
 
 **Parameters:**
@@ -3733,6 +3817,424 @@ getOutAnimation(id: DesignBlockId): DesignBlockId | null
 - `id` - The block whose "out" animation should be queried.
 
 **Returns:** The "out" animation of the block, or `null` if unset.
+
+## Block Brush Strokes
+
+### createBrushStroke()
+
+Creates a new brush stroke block. Set its points with `setBrushStrokePoints` and add it to a brush fill with
+`appendBrushStroke` or `insertBrushStroke`.
+```javascript
+const fill = engine.block.createFill('brush');
+const stroke = engine.block.createBrushStroke();
+engine.block.setBrushStrokePoints(stroke, [{ x: 10, y: 10 }, { x: 200, y: 120 }]);
+engine.block.appendBrushStroke(fill, stroke);
+```
+
+```typescript
+createBrushStroke(): DesignBlockId
+```
+
+**Returns:** The handle of the new brush stroke.
+
+### supportsBrushStrokes()
+
+Checks whether a block supports brush strokes. Brush fills do.
+
+```typescript
+supportsBrushStrokes(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** True if the block supports brush strokes.
+
+### getBrushStrokes()
+
+Gets the brush strokes of a brush fill, in the order they are drawn.
+
+```typescript
+getBrushStrokes(id: DesignBlockId): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - The brush fill to query.
+
+**Returns:** The brush strokes of the fill.
+
+### getBrushReplayDuration()
+
+Gets how long a replay of a brush fill takes, in seconds of playback time.
+The strokes show one after the other, each at its `brush_stroke/startTime` or when the stroke before it ends, if
+that is later. The pauses between points, and the pause before a stroke with `Recorded` timing, count at most
+`fill/brush/replay/maxPause`. The result is divided by `fill/brush/replay/speed`.
+
+```typescript
+getBrushReplayDuration(id: DesignBlockId): number
+```
+
+**Parameters:**
+- `id` - The brush fill to query.
+
+**Returns:** The duration in seconds, 0 without points.
+
+### insertBrushStroke()
+
+Inserts a brush stroke into a brush fill's strokes at a given index. Later strokes draw on top of earlier ones.
+A brush stroke belongs to one fill at a time. A stroke that already belongs to this fill moves to the index and
+keeps its identity. When the fill's resolution differs from 1024 x 1024, the points of a stroke set before the
+insert keep their position in px.
+Required scope: 'fill/change'
+
+```typescript
+insertBrushStroke(id: DesignBlockId,
+    strokeId: DesignBlockId,
+    index: number): void
+```
+
+**Parameters:**
+- `id` - The brush fill to update.
+- `strokeId` - The brush stroke to insert.
+- `index` - The index at which the brush stroke shall be inserted.
+
+### appendBrushStroke()
+
+Appends a brush stroke to a brush fill's strokes. A brush stroke belongs to one fill at a time.
+Required scope: 'fill/change'
+
+```typescript
+appendBrushStroke(id: DesignBlockId, strokeId: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The brush fill to update.
+- `strokeId` - The brush stroke to append.
+
+### removeBrushStroke()
+
+Removes the brush stroke at a given index from a brush fill and destroys it.
+Required scope: 'fill/change'
+
+```typescript
+removeBrushStroke(id: DesignBlockId, index: number): void
+```
+
+**Parameters:**
+- `id` - The brush fill to update.
+- `index` - The index of the brush stroke to remove.
+
+### setBrushStrokePoints()
+
+Sets the points of a brush stroke, in the content space of its fill. A position keeps 1/4096 of the fill's
+resolution, and a pressure keeps 1/255. A stroke without a fill stores its points against a resolution of
+1024 x 1024.
+
+```typescript
+setBrushStrokePoints(id: DesignBlockId, points: BrushPoint[]): void
+```
+
+**Parameters:**
+- `id` - The brush stroke to update.
+- `points` - The points in px. `pressure` is from 0 to 1 and defaults to 1. `t` is the time since the stroke
+started, in ms, and defaults to 0.
+
+### getBrushStrokePoints()
+
+Gets the points of a brush stroke, in the content space of its fill.
+
+```typescript
+getBrushStrokePoints(id: DesignBlockId): Required<BrushPoint>[]
+```
+
+**Parameters:**
+- `id` - The brush stroke to query.
+
+**Returns:** The points in px, with the pressure from 0 to 1 and the time since the stroke started in ms.
+
+## Block Brush
+
+### supportsBrushTarget()
+
+Checks whether a block supports a brush area.
+A graphic or a page with an image fill supports every area. A page with a color or gradient fill supports
+`Paint` and `Mask`. A graphic with a brush fill supports `Paint` and `Mask`, and one with a video fill `Paint`,
+`Mask` and `Adjust`. Other blocks support none.
+```javascript
+if (engine.block.supportsBrushTarget(photo, 'Retouch')) {
+  // Show the retouch tools.
+}
+```
+
+```typescript
+supportsBrushTarget(id: DesignBlockId, area: BrushArea): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+- `area` - The brush area.
+
+**Returns:** True if the block supports the area.
+
+### getBrushTarget()
+
+Gets the brush fill that holds the strokes of a brush area of a block.
+`Paint` and `Retouch` strokes belong to the block: they move, crop, duplicate and delete with it. A brush fill
+block paints into its own fill. `Mask` strokes are in the brush block that is the block's matte. On a page
+they belong to the page and erase its fill, not its children. `Adjust` strokes are the mask of one effect of the
+block, which then applies only where they cover it.
+```javascript
+const paint = engine.block.getBrushTarget(photo, 'Paint', { create: true });
+const blurMask = engine.block.getBrushTarget(photo, 'Adjust', { effect: 'blur', create: true });
+```
+
+```typescript
+getBrushTarget(id: DesignBlockId,
+    area: BrushArea,
+    options?: { effect?: BrushTargetEffect; create?: boolean }): DesignBlockId | null
+```
+
+**Parameters:**
+- `id` - The block.
+- `area` - The brush area.
+- `options` - `effect`: for `Adjust`, the effect type as `createEffect` takes it, or `'blur'` for the blur of
+the block. It can also be a preset: `'sharpen'`, `'dodge'`, `'burn'`, `'saturation'`, `'desaturation'` or
+`'temperature'`. Each preset makes an effect and a mask of its own.
+`create`: whether to make the target when the block has none. Defaults to false.
+A target made before the block's image has loaded gets a placeholder resolution. It takes the image size when the
+image loads, and its strokes keep their place on the frame. Read the resolution again before placing points.
+
+**Returns:** The brush fill, or null when the block has none and `create` is false.
+
+### listBrushTargets()
+
+Lists the brush targets that a block has: `Paint`, `Mask`, the `Adjust` targets in effect order and `Retouch`.
+
+```typescript
+listBrushTargets(id: DesignBlockId): BrushTarget[]
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The targets, empty for a block without any.
+
+### removeBrushTarget()
+
+Removes the brush target of an area from a block, with its strokes.
+`Mask` removes the matte and destroys its brush block, or on a page its strokes. `Adjust` removes the mask of the
+effect and keeps the effect. `Paint` on a brush fill block removes its strokes. A block without the target stays as
+it is.
+
+```typescript
+removeBrushTarget(id: DesignBlockId,
+    area: BrushArea,
+    options?: { effect?: BrushTargetEffect }): void
+```
+
+**Parameters:**
+- `id` - The block.
+- `area` - The brush area.
+- `options` - `effect`: for `Adjust`, the effect type, or `'blur'`.
+
+### placeBrushResult()
+
+Places the result of an image pipeline above a block, without changing the block. The new graphic has the
+position, size, rotation, crop and fill mode of the block and an image fill of the URI. On a page, it lies on the
+page at its top left corner, under the page's children.
+The placement is one undo step of its own.
+
+```typescript
+placeBrushResult(id: DesignBlockId, uri: string): DesignBlockId
+```
+
+**Parameters:**
+- `id` - A graphic or a page with an image fill.
+- `uri` - The URI of the result image.
+
+**Returns:** The new block.
+
+### exportBrushInputs()
+
+Exports what an image pipeline needs from a block, as PNG images in one pixel grid: the fill space of the block's
+target of the area.
+- `paint`: the target's Paint-mode strokes on transparent.
+- `mask`: its coverage as grey on black. `dilate` grows it, then `feather` softens it.
+- `composite`: the block's image with its Retouch and Paint strokes, without effects.
+- `image`: the block's image.
+The call waits for the block's resources as an export does, and for the tip images and base mask of
+the target of `area`. It stops waiting after the setting `exportPendingTimeoutSeconds`, 60 s by default.
+A tip image that fails to load draws the round tip. A base mask that fails to load ends the call with the
+error of the target.
+```javascript
+const { mask, image } = await engine.block.exportBrushInputs(photo, {
+  area: 'Mask',
+  parts: ['mask', 'image'],
+  dilate: 4,
+  feather: 8
+});
+```
+
+```typescript
+exportBrushInputs(id: DesignBlockId,
+    options: BrushInputsOptions): Promise<Partial<Record<BrushInputPart, Blob>>>
+```
+
+**Parameters:**
+- `id` - A block that supports the area.
+- `options` - The area (default `'Paint'`), the parts, the size (default: the fill resolution), the mask's
+`dilate` and `feather` radii in px of the fill (default 0), and an `abortSignal` that cancels the export.
+
+**Returns:** A promise that resolves with one PNG blob per requested part.
+
+### pickColor()
+
+Picks the colour that a block shows at a point: its fill with its brush strokes, effects and opacity. The block
+renders on its own, at one pixel per unit of its frame, so blocks above or below it do not count.
+The call renders the block as an export does, which can take as long as an export of the block.
+```javascript
+const color = await engine.block.pickColor(photo, 120, 80);
+engine.editor.setSettingColor('brush/color', color);
+```
+
+```typescript
+pickColor(id: DesignBlockId, x: number, y: number): Promise<RGBAColor>
+```
+
+**Parameters:**
+- `id` - The block to pick from.
+- `x` - The horizontal position in the block's frame, from 0 to its width.
+- `y` - The vertical position in the block's frame, from 0 to its height.
+
+**Returns:** A promise that resolves with the colour in sRGB, with the alpha where the block is transparent.
+
+## Block Masks
+
+Cut blocks down to the shapes of their masks.
+
+### getBlockPointAtScreenPoint()
+
+Maps a point on the screen into the local design units of a block, as the editor draws the block.
+Pass the result to `getFillImagePoint`, for example from a pointer event.
+The screen space is the one of `findBlocksAtScreenPoint`.
+Note that this runs an internal update that lays out pending changes, because the result depends on the
+laid-out frame.
+
+```typescript
+getBlockPointAtScreenPoint(id: DesignBlockId,
+    x: number,
+    y: number): { x: number; y: number }
+```
+
+**Parameters:**
+- `id` - The block whose plane the point maps onto.
+- `x` - The x coordinate of the point in screen space.
+- `y` - The y coordinate of the point in screen space.
+
+**Returns:** The point in the block's local design units. It can lie outside the block.
+
+### getFillImagePoint()
+
+Maps a point of a block to its position on the image of the block's image fill, through the crop.
+(0, 0) is the top left corner of the image and (1, 1) the bottom right corner. Multiply by the pixel size of the
+image to get the pixel, for example to send a clicked point to a segmentation service.
+Note that this runs an internal update that lays out pending changes, because the result depends on the
+laid-out frame.
+
+```typescript
+getFillImagePoint(id: DesignBlockId,
+    point: { x: number; y: number }): { x: number; y: number }
+```
+
+**Parameters:**
+- `id` - A block with an image fill.
+- `point` - The point in the local design units of the block, as `getBlockPointAtScreenPoint` gives it.
+
+**Returns:** The position on the image. A point outside the image gives a value outside [0, 1].
+
+### createMask()
+
+Creates a new mask block.
+A mask cuts its block down to the area of the mask's shape. Give the mask a shape with `setShape`; a mask
+without a shape has no effect. The shape is evaluated in the frame of the block that the mask is attached to.
+The mask properties are `mask/mode`, `mask/opacity`, `mask/feather`, `mask/expansion` and `mask/inverted`.
+```javascript
+const mask = engine.block.createMask();
+engine.block.setShape(mask, engine.block.createShape('ellipse'));
+engine.block.appendMask(block, mask);
+```
+
+```typescript
+createMask(): DesignBlockId
+```
+
+**Returns:** The created mask's handle.
+
+### supportsMasks()
+
+Checks if a block supports masks. Graphic, text and group blocks do.
+
+```typescript
+supportsMasks(id: DesignBlockId): boolean
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** True, if the block supports masks, false otherwise.
+
+### getMasks()
+
+Gets the masks of a block, in the order in which they combine.
+
+```typescript
+getMasks(id: DesignBlockId): DesignBlockId[]
+```
+
+**Parameters:**
+- `id` - The block to query.
+
+**Returns:** The masks of the block.
+
+### insertMask()
+
+Inserts a mask into a block's masks at a given index.
+Required scope: 'layer/clipping'
+
+```typescript
+insertMask(id: DesignBlockId, maskId: DesignBlockId, index: number): void
+```
+
+**Parameters:**
+- `id` - The block to mask.
+- `maskId` - The mask to insert. A mask can be used by more than one block.
+- `index` - The index in the range [0, number of masks]. The masks combine in the order of their indices.
+
+### appendMask()
+
+Appends a mask to a block's masks.
+Required scope: 'layer/clipping'
+
+```typescript
+appendMask(id: DesignBlockId, maskId: DesignBlockId): void
+```
+
+**Parameters:**
+- `id` - The block to mask.
+- `maskId` - The mask to append. A mask can be used by more than one block.
+
+### removeMask()
+
+Removes the mask at the given index from a block's masks. The mask block is not destroyed.
+Required scope: 'layer/clipping'
+
+```typescript
+removeMask(id: DesignBlockId, index: number): void
+```
+
+**Parameters:**
+- `id` - The block to remove the mask from.
+- `index` - The index of the mask.
 
 ## Block Layout
 
@@ -4487,7 +4989,11 @@ const anchor = engine.block.addScreenAnchor(page, 0.5, 1, 0, 8);
 ```
 
 ```typescript
-addScreenAnchor(id: DesignBlockId, x: number, y: number, offsetX?: number | null, offsetY?: number | null): ScreenAnchor
+addScreenAnchor(id: DesignBlockId,
+    x: number,
+    y: number,
+    offsetX?: number | null,
+    offsetY?: number | null): ScreenAnchor
 ```
 
 **Parameters:**
@@ -4524,7 +5030,8 @@ A block that crosses a fold or does not fit in its page slice aligns to the whol
 A block with `spansPageSlices` set also aligns to the whole page.
 
 ```typescript
-alignHorizontally(ids: DesignBlockId[], horizontalBlockAlignment: TextHorizontalAlignment): void
+alignHorizontally(ids: DesignBlockId[],
+    horizontalBlockAlignment: TextHorizontalAlignment): void
 ```
 
 **Parameters:**
@@ -4540,7 +5047,8 @@ A block that crosses a fold or does not fit in its page slice aligns to the whol
 A block with `spansPageSlices` set also aligns to the whole page.
 
 ```typescript
-alignVertically(ids: DesignBlockId[], verticalBlockAlignment: TextVerticalAlignment): void
+alignVertically(ids: DesignBlockId[],
+    verticalBlockAlignment: TextVerticalAlignment): void
 ```
 
 **Parameters:**
@@ -4641,9 +5149,10 @@ Performs an internal update to lay out pending changes, also with the setting `f
 off. A block with no layout on a page that single page mode hides returns an error.
 
 ```typescript
-resizePageSlicesContentAware(ids: DesignBlockId[], size: {
-        width?: number | null;
-        height?: number | null;
+resizePageSlicesContentAware(ids: DesignBlockId[],
+    size: {
+      width?: number | null;
+      height?: number | null;
     }): void
 ```
 
@@ -4670,7 +5179,10 @@ A page with page slices and its page slices change their size together. So the c
 a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
-scale(id: DesignBlockId, scale: number, anchorX?: number, anchorY?: number): void
+scale(id: DesignBlockId,
+    scale: number,
+    anchorX?: number,
+    anchorY?: number): void
 ```
 
 **Parameters:**
@@ -4695,9 +5207,12 @@ A page with page slices and its page slices change their size together. So the c
 a locked transform or does not allow the scope 'layer/resize'.
 
 ```typescript
-setSize(id: DesignBlockId, width: number, height: number, options?: {
-        maintainCrop?: boolean;
-        sizeMode?: SizeMode;
+setSize(id: DesignBlockId,
+    width: number,
+    height: number,
+    options?: {
+      maintainCrop?: boolean;
+      sizeMode?: SizeMode;
     }): void
 ```
 
@@ -4719,8 +5234,11 @@ setSize(id: DesignBlockId, width: number, height: number, options?: {
 Update a block's position.
 
 ```typescript
-setPosition(id: DesignBlockId, x: number, y: number, options?: {
-        positionMode?: PositionMode;
+setPosition(id: DesignBlockId,
+    x: number,
+    y: number,
+    options?: {
+      positionMode?: PositionMode;
     }): void
 ```
 
@@ -4754,7 +5272,10 @@ Adds a video block to the current scene page. The video will be positioned and s
 according to the provided parameters. Timeline and animation effects can be applied.
 
 ```typescript
-addVideo(url: string, width: number, height: number, options?: AddVideoOptions): Promise<DesignBlockId>
+addVideo(url: string,
+    width: number,
+    height: number,
+    options?: AddVideoOptions): Promise<DesignBlockId>
 ```
 
 **Parameters:**
@@ -5010,7 +5531,9 @@ getColumnCount(table: DesignBlockId): number
 Returns the cell’s content block. A covered coordinate resolves to the merged cell’s anchor.
 
 ```typescript
-getTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number): DesignBlockId
+getTableCell(table: DesignBlockId,
+    rowIndex: number,
+    columnIndex: number): DesignBlockId
 ```
 
 **Parameters:**
@@ -5023,7 +5546,9 @@ getTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number): Desig
 Returns the row span of the cell, including from a covered coordinate.
 
 ```typescript
-getTableCellRowSpan(table: DesignBlockId, rowIndex: number, columnIndex: number): number
+getTableCellRowSpan(table: DesignBlockId,
+    rowIndex: number,
+    columnIndex: number): number
 ```
 
 **Parameters:**
@@ -5036,7 +5561,9 @@ getTableCellRowSpan(table: DesignBlockId, rowIndex: number, columnIndex: number)
 Returns the column span of the cell, including from a covered coordinate.
 
 ```typescript
-getTableCellColumnSpan(table: DesignBlockId, rowIndex: number, columnIndex: number): number
+getTableCellColumnSpan(table: DesignBlockId,
+    rowIndex: number,
+    columnIndex: number): number
 ```
 
 **Parameters:**
@@ -5050,7 +5577,9 @@ Inserts rows before the given zero-based boundary. The last boundary appends.
 New cells start empty and inherit styles from the previous row, or the next row when inserted at the start.
 
 ```typescript
-insertTableRows(table: DesignBlockId, atRowIndex: number, rowCount: number): void
+insertTableRows(table: DesignBlockId,
+    atRowIndex: number,
+    rowCount: number): void
 ```
 
 **Parameters:**
@@ -5076,7 +5605,9 @@ appendTableRows(table: DesignBlockId, rowCount: number): void
 Deletes consecutive rows starting at the given zero-based index.
 
 ```typescript
-deleteTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number): void
+deleteTableRows(table: DesignBlockId,
+    startRowIndex: number,
+    rowCount: number): void
 ```
 
 **Parameters:**
@@ -5089,7 +5620,10 @@ deleteTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number): 
 Moves consecutive rows. The zero-based destination is measured after removing the moved rows.
 
 ```typescript
-moveTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number, destinationRowIndex: number): void
+moveTableRows(table: DesignBlockId,
+    startRowIndex: number,
+    rowCount: number,
+    destinationRowIndex: number): void
 ```
 
 **Parameters:**
@@ -5103,7 +5637,10 @@ moveTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number, des
 Sets the minimum height in design units. Rows can still grow to fit their content.
 
 ```typescript
-resizeTableRows(table: DesignBlockId, startRowIndex: number, rowCount: number, minRowHeight: number): void
+resizeTableRows(table: DesignBlockId,
+    startRowIndex: number,
+    rowCount: number,
+    minRowHeight: number): void
 ```
 
 **Parameters:**
@@ -5119,7 +5656,9 @@ New cells start empty and inherit styles from the previous column,
 or the next column when inserted at the start.
 
 ```typescript
-insertTableColumns(table: DesignBlockId, atColumnIndex: number, columnCount: number): void
+insertTableColumns(table: DesignBlockId,
+    atColumnIndex: number,
+    columnCount: number): void
 ```
 
 **Parameters:**
@@ -5145,7 +5684,9 @@ appendTableColumns(table: DesignBlockId, columnCount: number): void
 Deletes consecutive columns starting at the given zero-based index.
 
 ```typescript
-deleteTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: number): void
+deleteTableColumns(table: DesignBlockId,
+    startColumnIndex: number,
+    columnCount: number): void
 ```
 
 **Parameters:**
@@ -5158,7 +5699,10 @@ deleteTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: 
 Moves consecutive columns. The zero-based destination is measured after removing the moved columns.
 
 ```typescript
-moveTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: number, destinationColumnIndex: number): void
+moveTableColumns(table: DesignBlockId,
+    startColumnIndex: number,
+    columnCount: number,
+    destinationColumnIndex: number): void
 ```
 
 **Parameters:**
@@ -5172,7 +5716,10 @@ moveTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: nu
 Sets the exact width in design units.
 
 ```typescript
-resizeTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: number, columnWidth: number): void
+resizeTableColumns(table: DesignBlockId,
+    startColumnIndex: number,
+    columnCount: number,
+    columnWidth: number): void
 ```
 
 **Parameters:**
@@ -5186,7 +5733,11 @@ resizeTableColumns(table: DesignBlockId, startColumnIndex: number, columnCount: 
 Merges a rectangle of complete cells. Start indices are zero-based and end indices are exclusive.
 
 ```typescript
-mergeTableCells(table: DesignBlockId, startRowIndex: number, startColumnIndex: number, endRowIndexExclusive: number, endColumnIndexExclusive: number): void
+mergeTableCells(table: DesignBlockId,
+    startRowIndex: number,
+    startColumnIndex: number,
+    endRowIndexExclusive: number,
+    endColumnIndexExclusive: number): void
 ```
 
 **Parameters:**
@@ -5201,7 +5752,9 @@ mergeTableCells(table: DesignBlockId, startRowIndex: number, startColumnIndex: n
 Restores the constituent cells of a merged cell. A covered coordinate resolves to the same merged cell.
 
 ```typescript
-unmergeTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number): void
+unmergeTableCell(table: DesignBlockId,
+    rowIndex: number,
+    columnIndex: number): void
 ```
 
 **Parameters:**
@@ -5214,7 +5767,11 @@ unmergeTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number): v
 Splits the cell at a zero-based coordinate into parts along the `row` or `column` axis.
 
 ```typescript
-splitTableCell(table: DesignBlockId, rowIndex: number, columnIndex: number, axis: 'row' | 'column', partCount: number): void
+splitTableCell(table: DesignBlockId,
+    rowIndex: number,
+    columnIndex: number,
+    axis: 'row' | 'column',
+    partCount: number): void
 ```
 
 **Parameters:**
@@ -5357,7 +5914,8 @@ engine.block.getBindableVariableType(text, 'text/text'); // null
 ```
 
 ```typescript
-getBindableVariableType(id: DesignBlockId, property: string): VariableType | null
+getBindableVariableType(id: DesignBlockId,
+    property: string): VariableType | null
 ```
 
 **Parameters:**
@@ -5413,7 +5971,8 @@ if (lock != null) {
 ```
 
 ```typescript
-unstable_findLockingVariableBinding(id: DesignBlockId, edit: BlockEdit): VariableBinding | null
+unstable_findLockingVariableBinding(id: DesignBlockId,
+    edit: BlockEdit): VariableBinding | null
 ```
 
 **Parameters:**
@@ -5478,7 +6037,8 @@ engine.block.setFloat(blocks, 'opacity', 0.5);
 ```
 
 ```typescript
-findBlocksWithProperty(ids: DesignBlockId[], property: string): DesignBlockId[]
+findBlocksWithProperty(ids: DesignBlockId[],
+    property: string): DesignBlockId[]
 ```
 
 **Parameters:**
@@ -5655,7 +6215,9 @@ engine.block.setDouble(audio, 'playback/duration', 1.0);
 ```
 
 ```typescript
-setDouble(id: DesignBlockId, property: DoublePropertyName, value: number): void
+setDouble(id: DesignBlockId,
+    property: DoublePropertyName,
+    value: number): void
 ```
 
 **Parameters:**
@@ -5724,7 +6286,9 @@ engine.block.setString(imageFill, 'fill/image/imageFileURI', 'https://example.co
 ```
 
 ```typescript
-setString(id: DesignBlockId, property: StringPropertyName, value: string): void
+setString(id: DesignBlockId,
+    property: StringPropertyName,
+    value: string): void
 ```
 
 **Parameters:**
@@ -5798,7 +6362,9 @@ With API scope enforcement enabled, changing `page/pageSliceAxis` requires `laye
 of its page slices.
 
 ```typescript
-setEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T, value: BlockEnumType[T]): void
+setEnum<T extends keyof BlockEnumType>(id: DesignBlockId,
+    property: T,
+    value: BlockEnumType[T]): void
 ```
 
 **Parameters:**
@@ -5815,7 +6381,8 @@ engine.block.getEnum(text, 'text/verticalAlignment');
 ```
 
 ```typescript
-getEnum<T extends keyof BlockEnumType>(id: DesignBlockId, property: T): BlockEnumType[T]
+getEnum<T extends keyof BlockEnumType>(id: DesignBlockId,
+    property: T): BlockEnumType[T]
 ```
 
 **Parameters:**
@@ -5847,7 +6414,7 @@ const unsubscribe = engine.block.onScreenAnchorsChanged((updates) => {
 ```
 
 ```typescript
-onScreenAnchorsChanged(callback: (updates: ScreenAnchorUpdate[]) => void): (() => void)
+onScreenAnchorsChanged(callback: (updates: ScreenAnchorUpdate[]) => void): () => void
 ```
 
 **Parameters:**
@@ -5864,7 +6431,11 @@ Scopes, pages, groups and the selectable flags apply as for a marquee. The scree
 `findBlocksAtScreenPoint`.
 
 ```typescript
-selectBlocksInScreenRect(x: number, y: number, width: number, height: number, addToSelection?: boolean): DesignBlockId[]
+selectBlocksInScreenRect(x: number,
+    y: number,
+    width: number,
+    height: number,
+    addToSelection?: boolean): DesignBlockId[]
 ```
 
 **Parameters:**
@@ -6148,7 +6719,8 @@ engine.block.adjustCropToFillFrame(image, { keepScale: true });
 ```
 
 ```typescript
-adjustCropToFillFrame(id: DesignBlockId, options?: number | AdjustCropToFillFrameOptions): number
+adjustCropToFillFrame(id: DesignBlockId,
+    options?: number | AdjustCropToFillFrameOptions): number
 ```
 
 **Parameters:**
@@ -6266,7 +6838,8 @@ Checks every block before the first change, so a block that fails leaves every b
 list repeats is changed once. An empty list changes nothing.
 
 ```typescript
-setCustomShaderInputs(blocks: DesignBlockId[], inputs: CustomShaderInputBinding[]): void
+setCustomShaderInputs(blocks: DesignBlockId[],
+    inputs: CustomShaderInputBinding[]): void
 ```
 
 **Parameters:**
@@ -6474,7 +7047,9 @@ at a time.
 Required scope: 'appearance/animation'
 
 ```typescript
-insertTextAnimator(id: DesignBlockId, animatorId: DesignBlockId, index: number): void
+insertTextAnimator(id: DesignBlockId,
+    animatorId: DesignBlockId,
+    index: number): void
 ```
 
 **Parameters:**
@@ -6560,293 +7135,6 @@ getTextTimings(id: DesignBlockId): TextTiming[]
 
 **Returns:** The ranges sorted by `from`, or an empty array for a text without timings.
 
-## Block Brush Strokes
-
-### createBrushStroke()
-
-Creates a new brush stroke block. Set its points with `setBrushStrokePoints` and add it to a brush fill with
-`appendBrushStroke` or `insertBrushStroke`.
-```javascript
-const fill = engine.block.createFill('brush');
-const stroke = engine.block.createBrushStroke();
-engine.block.setBrushStrokePoints(stroke, [{ x: 10, y: 10 }, { x: 200, y: 120 }]);
-engine.block.appendBrushStroke(fill, stroke);
-```
-
-```typescript
-createBrushStroke(): DesignBlockId
-```
-
-**Returns:** The handle of the new brush stroke.
-
-### supportsBrushStrokes()
-
-Checks whether a block supports brush strokes. Brush fills do.
-
-```typescript
-supportsBrushStrokes(id: DesignBlockId): boolean
-```
-
-**Parameters:**
-- `id` - The block to query.
-
-**Returns:** True if the block supports brush strokes.
-
-### getBrushStrokes()
-
-Gets the brush strokes of a brush fill, in the order they are drawn.
-
-```typescript
-getBrushStrokes(id: DesignBlockId): DesignBlockId[]
-```
-
-**Parameters:**
-- `id` - The brush fill to query.
-
-**Returns:** The brush strokes of the fill.
-
-### getBrushReplayDuration()
-
-Gets how long a replay of a brush fill takes, in seconds of playback time.
-The replay walks the strokes at the times they were painted. Every gap, between strokes and between points,
-counts at most `fill/brush/replay/maxPause`, and the result is divided by `fill/brush/replay/speed`.
-
-```typescript
-getBrushReplayDuration(id: DesignBlockId): number
-```
-
-**Parameters:**
-- `id` - The brush fill to query.
-
-**Returns:** The duration in seconds, 0 without points.
-
-### insertBrushStroke()
-
-Inserts a brush stroke into a brush fill's strokes at a given index. Later strokes draw on top of earlier ones.
-A brush stroke belongs to one fill at a time. A stroke that already belongs to this fill moves to the index and
-keeps its identity. When the fill's resolution differs from 1024 x 1024, the points of a stroke set before the
-insert keep their position in px.
-Required scope: 'fill/change'
-
-```typescript
-insertBrushStroke(id: DesignBlockId, strokeId: DesignBlockId, index: number): void
-```
-
-**Parameters:**
-- `id` - The brush fill to update.
-- `strokeId` - The brush stroke to insert.
-- `index` - The index at which the brush stroke shall be inserted.
-
-### appendBrushStroke()
-
-Appends a brush stroke to a brush fill's strokes. A brush stroke belongs to one fill at a time.
-Required scope: 'fill/change'
-
-```typescript
-appendBrushStroke(id: DesignBlockId, strokeId: DesignBlockId): void
-```
-
-**Parameters:**
-- `id` - The brush fill to update.
-- `strokeId` - The brush stroke to append.
-
-### removeBrushStroke()
-
-Removes the brush stroke at a given index from a brush fill and destroys it.
-Required scope: 'fill/change'
-
-```typescript
-removeBrushStroke(id: DesignBlockId, index: number): void
-```
-
-**Parameters:**
-- `id` - The brush fill to update.
-- `index` - The index of the brush stroke to remove.
-
-### setBrushStrokePoints()
-
-Sets the points of a brush stroke, in the content space of its fill. A position keeps 1/4096 of the fill's
-resolution, and a pressure keeps 1/255. A stroke without a fill stores its points against a resolution of
-1024 x 1024.
-
-```typescript
-setBrushStrokePoints(id: DesignBlockId, points: BrushPoint[]): void
-```
-
-**Parameters:**
-- `id` - The brush stroke to update.
-- `points` - The points in px. `pressure` is from 0 to 1 and defaults to 1. `t` is the time since the stroke
-started, in ms, and defaults to 0.
-
-### getBrushStrokePoints()
-
-Gets the points of a brush stroke, in the content space of its fill.
-
-```typescript
-getBrushStrokePoints(id: DesignBlockId): Required<BrushPoint>[]
-```
-
-**Parameters:**
-- `id` - The brush stroke to query.
-
-**Returns:** The points in px, with the pressure from 0 to 1 and the time since the stroke started in ms.
-
-## Block Brush
-
-### supportsBrushTarget()
-
-Checks whether a block supports a brush area.
-A graphic or a page with an image fill supports every area. A page with a color or gradient fill supports
-`Paint` and `Mask`. A graphic with a brush fill supports `Paint` and `Mask`, and one with a video fill `Paint`,
-`Mask` and `Adjust`. Other blocks support none.
-```javascript
-if (engine.block.supportsBrushTarget(photo, 'Retouch')) {
-  // Show the retouch tools.
-}
-```
-
-```typescript
-supportsBrushTarget(id: DesignBlockId, area: BrushArea): boolean
-```
-
-**Parameters:**
-- `id` - The block to query.
-- `area` - The brush area.
-
-**Returns:** True if the block supports the area.
-
-### getBrushTarget()
-
-Gets the brush fill that holds the strokes of a brush area of a block.
-`Paint` and `Retouch` strokes belong to the block: they move, crop, duplicate and delete with it. A brush fill
-block paints into its own fill. `Mask` strokes are in the brush block that is the block's matte. On a page
-they belong to the page and erase its fill, not its children. `Adjust` strokes are the mask of one effect of the
-block, which then applies only where they cover it.
-```javascript
-const paint = engine.block.getBrushTarget(photo, 'Paint', { create: true });
-const blurMask = engine.block.getBrushTarget(photo, 'Adjust', { effect: 'blur', create: true });
-```
-
-```typescript
-getBrushTarget(id: DesignBlockId, area: BrushArea, options?: {
-        effect?: BrushTargetEffect;
-        create?: boolean;
-    }): DesignBlockId | null
-```
-
-**Parameters:**
-- `id` - The block.
-- `area` - The brush area.
-- `options` - `effect`: for `Adjust`, the effect type as `createEffect` takes it, or `'blur'` for the blur of
-the block. It can also be a preset: `'sharpen'`, `'dodge'`, `'burn'`, `'saturation'`, `'desaturation'` or
-`'temperature'`. Each preset makes an effect and a mask of its own.
-`create`: whether to make the target when the block has none. Defaults to false.
-A target made before the block's image has loaded gets a placeholder resolution. It takes the image size when the
-image loads, and its strokes keep their place on the frame. Read the resolution again before placing points.
-
-**Returns:** The brush fill, or null when the block has none and `create` is false.
-
-### listBrushTargets()
-
-Lists the brush targets that a block has: `Paint`, `Mask`, the `Adjust` targets in effect order and `Retouch`.
-
-```typescript
-listBrushTargets(id: DesignBlockId): BrushTarget[]
-```
-
-**Parameters:**
-- `id` - The block to query.
-
-**Returns:** The targets, empty for a block without any.
-
-### removeBrushTarget()
-
-Removes the brush target of an area from a block, with its strokes.
-`Mask` removes the matte and destroys its brush block, or on a page its strokes. `Adjust` removes the mask of the
-effect and keeps the effect. `Paint` on a brush fill block removes its strokes. A block without the target stays as
-it is.
-
-```typescript
-removeBrushTarget(id: DesignBlockId, area: BrushArea, options?: {
-        effect?: BrushTargetEffect;
-    }): void
-```
-
-**Parameters:**
-- `id` - The block.
-- `area` - The brush area.
-- `options` - `effect`: for `Adjust`, the effect type, or `'blur'`.
-
-### placeBrushResult()
-
-Places the result of an image pipeline above a block, without changing the block. The new graphic has the
-position, size, rotation, crop and fill mode of the block and an image fill of the URI. On a page, it lies on the
-page at its top left corner, under the page's children.
-The placement is one undo step of its own.
-
-```typescript
-placeBrushResult(id: DesignBlockId, uri: string): DesignBlockId
-```
-
-**Parameters:**
-- `id` - A graphic or a page with an image fill.
-- `uri` - The URI of the result image.
-
-**Returns:** The new block.
-
-### exportBrushInputs()
-
-Exports what an image pipeline needs from a block, as PNG images in one pixel grid: the fill space of the block's
-target of the area.
-- `paint`: the target's Paint-mode strokes on transparent.
-- `mask`: its coverage as grey on black. `dilate` grows it, then `feather` softens it.
-- `composite`: the block's image with its Retouch and Paint strokes, without effects.
-- `image`: the block's image.
-The call waits for the block's resources as an export does, and for the tip images and base mask of
-the target of `area`. It stops waiting after the setting `exportPendingTimeoutSeconds`, 60 s by default.
-A tip image that fails to load draws the round tip. A base mask that fails to load ends the call with the
-error of the target.
-```javascript
-const { mask, image } = await engine.block.exportBrushInputs(photo, {
-  area: 'Mask',
-  parts: ['mask', 'image'],
-  dilate: 4,
-  feather: 8
-});
-```
-
-```typescript
-exportBrushInputs(id: DesignBlockId, options: BrushInputsOptions): Promise<Partial<Record<BrushInputPart, Blob>>>
-```
-
-**Parameters:**
-- `id` - A block that supports the area.
-- `options` - The area (default `'Paint'`), the parts, the size (default: the fill resolution), the mask's
-`dilate` and `feather` radii in px of the fill (default 0), and an `abortSignal` that cancels the export.
-
-**Returns:** A promise that resolves with one PNG blob per requested part.
-
-### pickColor()
-
-Picks the colour that a block shows at a point: its fill with its brush strokes, effects and opacity. The block
-renders on its own, at one pixel per unit of its frame, so blocks above or below it do not count.
-The call renders the block as an export does, which can take as long as an export of the block.
-```javascript
-const color = await engine.block.pickColor(photo, 120, 80);
-engine.editor.setSettingColor('brush/color', color);
-```
-
-```typescript
-pickColor(id: DesignBlockId, x: number, y: number): Promise<RGBAColor>
-```
-
-**Parameters:**
-- `id` - The block to pick from.
-- `x` - The horizontal position in the block's frame, from 0 to its width.
-- `y` - The vertical position in the block's frame, from 0 to its height.
-
-**Returns:** A promise that resolves with the colour in sRGB, with the alpha where the block is transparent.
-
 ## Block Modifiers
 
 ### createModifier()
@@ -6901,7 +7189,9 @@ Inserts a modifier into a shape's modifier list at a given index.
 Required scope: 'shape/change' on every block that uses the shape.
 
 ```typescript
-insertModifier(id: DesignBlockId, modifierId: DesignBlockId, index: number): void
+insertModifier(id: DesignBlockId,
+    modifierId: DesignBlockId,
+    index: number): void
 ```
 
 **Parameters:**
@@ -6934,140 +7224,6 @@ removeModifier(id: DesignBlockId, index: number): void
 **Parameters:**
 - `id` - The shape to update.
 - `index` - The index of the modifier to remove.
-
-## Block Masks
-
-Cut blocks down to the shapes of their masks.
-
-### createMask()
-
-Creates a new mask block.
-A mask cuts its block down to the area of the mask's shape. Give the mask a shape with `setShape`; a mask
-without a shape has no effect. The shape is evaluated in the frame of the block that the mask is attached to.
-The mask properties are `mask/mode`, `mask/opacity`, `mask/feather`, `mask/expansion` and `mask/inverted`.
-```javascript
-const mask = engine.block.createMask();
-engine.block.setShape(mask, engine.block.createShape('ellipse'));
-engine.block.appendMask(block, mask);
-```
-
-```typescript
-createMask(): DesignBlockId
-```
-
-**Returns:** The created mask's handle.
-
-### supportsMasks()
-
-Checks if a block supports masks. Graphic, text and group blocks do.
-
-```typescript
-supportsMasks(id: DesignBlockId): boolean
-```
-
-**Parameters:**
-- `id` - The block to query.
-
-**Returns:** True, if the block supports masks, false otherwise.
-
-### getMasks()
-
-Gets the masks of a block, in the order in which they combine.
-
-```typescript
-getMasks(id: DesignBlockId): DesignBlockId[]
-```
-
-**Parameters:**
-- `id` - The block to query.
-
-**Returns:** The masks of the block.
-
-### insertMask()
-
-Inserts a mask into a block's masks at a given index.
-Required scope: 'layer/clipping'
-
-```typescript
-insertMask(id: DesignBlockId, maskId: DesignBlockId, index: number): void
-```
-
-**Parameters:**
-- `id` - The block to mask.
-- `maskId` - The mask to insert. A mask can be used by more than one block.
-- `index` - The index in the range [0, number of masks]. The masks combine in the order of their indices.
-
-### appendMask()
-
-Appends a mask to a block's masks.
-Required scope: 'layer/clipping'
-
-```typescript
-appendMask(id: DesignBlockId, maskId: DesignBlockId): void
-```
-
-**Parameters:**
-- `id` - The block to mask.
-- `maskId` - The mask to append. A mask can be used by more than one block.
-
-### removeMask()
-
-Removes the mask at the given index from a block's masks. The mask block is not destroyed.
-Required scope: 'layer/clipping'
-
-```typescript
-removeMask(id: DesignBlockId, index: number): void
-```
-
-**Parameters:**
-- `id` - The block to remove the mask from.
-- `index` - The index of the mask.
-
-### getBlockPointAtScreenPoint()
-
-Maps a point on the screen into the local design units of a block, as the editor draws the block.
-Pass the result to `getFillImagePoint`, for example from a pointer event.
-The screen space is the one of `findBlocksAtScreenPoint`.
-Note that this runs an internal update that lays out pending changes, because the result depends on the
-laid-out frame.
-
-```typescript
-getBlockPointAtScreenPoint(id: DesignBlockId, x: number, y: number): {
-        x: number;
-        y: number;
-    }
-```
-
-**Parameters:**
-- `id` - The block whose plane the point maps onto.
-- `x` - The x coordinate of the point in screen space.
-- `y` - The y coordinate of the point in screen space.
-
-**Returns:** The point in the block's local design units. It can lie outside the block.
-
-### getFillImagePoint()
-
-Maps a point of a block to its position on the image of the block's image fill, through the crop.
-(0, 0) is the top left corner of the image and (1, 1) the bottom right corner. Multiply by the pixel size of the
-image to get the pixel, for example to send a clicked point to a segmentation service.
-Note that this runs an internal update that lays out pending changes, because the result depends on the
-laid-out frame.
-
-```typescript
-getFillImagePoint(id: DesignBlockId, point: {
-        x: number;
-        y: number;
-    }): {
-        x: number;
-        y: number;
-    }
-```
-
-**Parameters:**
-- `id` - A block with an image fill.
-- `point` - The point in the local design units of the block, as `getBlockPointAtScreenPoint` gives it.
-
-**Returns:** The position on the image. A point outside the image gives a value outside [0, 1].
 
 ## Block Blur
 
@@ -7381,7 +7537,8 @@ getStrokePosition(id: DesignBlockId): StrokePosition
 Sets the stroke corner geometry of a block.
 
 ```typescript
-setStrokeCornerGeometry(id: DesignBlockId, cornerGeometry: StrokeCornerGeometry): void
+setStrokeCornerGeometry(id: DesignBlockId,
+    cornerGeometry: StrokeCornerGeometry): void
 ```
 
 **Parameters:**
@@ -7808,7 +7965,10 @@ The path is derived from either existing vector paths or by vectorizing the bloc
 Performs an internal update to lay out pending changes, as the overload with options does.
 
 ```typescript
-createCutoutFromBlocks(ids: DesignBlockId[], vectorizeDistanceThreshold?: number, simplifyDistanceThreshold?: number, useExistingShapeInformation?: boolean): DesignBlockId
+createCutoutFromBlocks(ids: DesignBlockId[],
+    vectorizeDistanceThreshold?: number,
+    simplifyDistanceThreshold?: number,
+    useExistingShapeInformation?: boolean): DesignBlockId
 ```
 
 **Parameters:**
@@ -7837,7 +7997,8 @@ createCutoutFromPath(path: string): DesignBlockId
 Creates a new cutout block by performing a boolean operation on existing cutout blocks.
 
 ```typescript
-createCutoutFromOperation(ids: DesignBlockId[], op: CutoutOperation): DesignBlockId
+createCutoutFromOperation(ids: DesignBlockId[],
+    op: CutoutOperation): DesignBlockId
 ```
 
 **Parameters:**
@@ -7857,7 +8018,10 @@ engine.block.replaceText(text, 'Alex', 6, 11);
 ```
 
 ```typescript
-replaceText(id: DesignBlockId, text: string, from?: number, to?: number): void
+replaceText(id: DesignBlockId,
+    text: string,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -7919,7 +8083,10 @@ document.addEventListener('paste', (event) => {
 ```
 
 ```typescript
-replaceTextWithHTML(id: DesignBlockId, html: string, from?: number, to?: number): void
+replaceTextWithHTML(id: DesignBlockId,
+    html: string,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -7954,7 +8121,10 @@ engine.block.setTextColor(text, { r: 0.0, g: 0.0, b: 0.0, a: 1.0 }, 1, 4);
 ```
 
 ```typescript
-setTextColor(id: DesignBlockId, color: Color, from?: number, to?: number): void
+setTextColor(id: DesignBlockId,
+    color: Color,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -7996,7 +8166,10 @@ engine.block.setTextBackgroundColor(text, { r: 1.0, g: 1.0, b: 0.0, a: 1.0 }, 1,
 ```
 
 ```typescript
-setTextBackgroundColor(id: DesignBlockId, color: Color, from?: number, to?: number): void
+setTextBackgroundColor(id: DesignBlockId,
+    color: Color,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8015,7 +8188,9 @@ const backgroundColorsInRange = engine.block.getTextBackgroundColors(text, 2, 5)
 ```
 
 ```typescript
-getTextBackgroundColors(id: DesignBlockId, from?: number, to?: number): Array<Color>
+getTextBackgroundColors(id: DesignBlockId,
+    from?: number,
+    to?: number): Array<Color>
 ```
 
 **Parameters:**
@@ -8037,7 +8212,10 @@ engine.block.setTextBackgroundColorEnabled(text, false, 1, 4);
 ```
 
 ```typescript
-setTextBackgroundColorEnabled(id: DesignBlockId, enabled: boolean, from?: number, to?: number): void
+setTextBackgroundColorEnabled(id: DesignBlockId,
+    enabled: boolean,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8055,7 +8233,9 @@ const backgroundStatesInRange = engine.block.getTextBackgroundColorEnabled(text,
 ```
 
 ```typescript
-getTextBackgroundColorEnabled(id: DesignBlockId, from?: number, to?: number): Array<boolean>
+getTextBackgroundColorEnabled(id: DesignBlockId,
+    from?: number,
+    to?: number): Array<boolean>
 ```
 
 **Parameters:**
@@ -8079,7 +8259,10 @@ engine.block.setTextStrokeEnabled(text, true, 1, 4);
 ```
 
 ```typescript
-setTextStrokeEnabled(id: DesignBlockId, enabled: boolean, from?: number, to?: number): void
+setTextStrokeEnabled(id: DesignBlockId,
+    enabled: boolean,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8097,7 +8280,9 @@ const strokeStatesInRange = engine.block.getTextStrokeEnabled(text, 2, 5);
 ```
 
 ```typescript
-getTextStrokeEnabled(id: DesignBlockId, from?: number, to?: number): Array<boolean>
+getTextStrokeEnabled(id: DesignBlockId,
+    from?: number,
+    to?: number): Array<boolean>
 ```
 
 **Parameters:**
@@ -8122,7 +8307,10 @@ engine.block.setTextStrokeColor(text, { r: 1.0, g: 0.0, b: 0.0, a: 1.0 }, 1, 4);
 ```
 
 ```typescript
-setTextStrokeColor(id: DesignBlockId, color: Color, from?: number, to?: number): void
+setTextStrokeColor(id: DesignBlockId,
+    color: Color,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8140,7 +8328,9 @@ const strokeColorsInRange = engine.block.getTextStrokeColors(text, 2, 5);
 ```
 
 ```typescript
-getTextStrokeColors(id: DesignBlockId, from?: number, to?: number): Array<Color>
+getTextStrokeColors(id: DesignBlockId,
+    from?: number,
+    to?: number): Array<Color>
 ```
 
 **Parameters:**
@@ -8163,7 +8353,10 @@ engine.block.setTextStrokeWidth(text, 2.0, 1, 4);
 ```
 
 ```typescript
-setTextStrokeWidth(id: DesignBlockId, width: number, from?: number, to?: number): void
+setTextStrokeWidth(id: DesignBlockId,
+    width: number,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8181,7 +8374,9 @@ const strokeWidthsInRange = engine.block.getTextStrokeWidths(text, 2, 5);
 ```
 
 ```typescript
-getTextStrokeWidths(id: DesignBlockId, from?: number, to?: number): Array<number>
+getTextStrokeWidths(id: DesignBlockId,
+    from?: number,
+    to?: number): Array<number>
 ```
 
 **Parameters:**
@@ -8199,7 +8394,10 @@ engine.block.setTextFontWeight(text, 'bold', 0, 5);
 ```
 
 ```typescript
-setTextFontWeight(id: DesignBlockId, fontWeight: FontWeight, from?: number, to?: number): void
+setTextFontWeight(id: DesignBlockId,
+    fontWeight: FontWeight,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8216,7 +8414,9 @@ const fontWeights = engine.block.getTextFontWeights(text, 0, 6);
 ```
 
 ```typescript
-getTextFontWeights(id: DesignBlockId, from?: number, to?: number): FontWeight[]
+getTextFontWeights(id: DesignBlockId,
+    from?: number,
+    to?: number): FontWeight[]
 ```
 
 **Parameters:**
@@ -8238,7 +8438,9 @@ engine.block.setTextFontSize(text, 24, { unit: 'Point', from: 0, to: 10 });
 ```
 
 ```typescript
-setTextFontSize(id: DesignBlockId, fontSize: number, options?: TextFontSizeOptions): void
+setTextFontSize(id: DesignBlockId,
+    fontSize: number,
+    options?: TextFontSizeOptions): void
 ```
 
 **Parameters:**
@@ -8277,7 +8479,10 @@ engine.block.setTextFontStyle(text, 'italic', 0, 5);
 ```
 
 ```typescript
-setTextFontStyle(id: DesignBlockId, fontStyle: FontStyle, from?: number, to?: number): void
+setTextFontStyle(id: DesignBlockId,
+    fontStyle: FontStyle,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8297,7 +8502,11 @@ engine.block.setTextFontWeightAndStyle(text, 'bold', 'italic', 0, 5);
 ```
 
 ```typescript
-setTextFontWeightAndStyle(id: DesignBlockId, fontWeight: FontWeight, fontStyle: FontStyle, from?: number, to?: number): void
+setTextFontWeightAndStyle(id: DesignBlockId,
+    fontWeight: FontWeight,
+    fontStyle: FontStyle,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8351,7 +8560,10 @@ engine.block.setTextCase(text, 'Titlecase');
 ```
 
 ```typescript
-setTextCase(id: DesignBlockId, textCase: TextCase, from?: number, to?: number): void
+setTextCase(id: DesignBlockId,
+    textCase: TextCase,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8369,7 +8581,9 @@ const scriptStyles = engine.block.getTextScriptStyles(text);
 ```
 
 ```typescript
-getTextScriptStyles(id: DesignBlockId, from?: number, to?: number): ScriptStyle[]
+getTextScriptStyles(id: DesignBlockId,
+    from?: number,
+    to?: number): ScriptStyle[]
 ```
 
 **Parameters:**
@@ -8390,7 +8604,10 @@ engine.block.setTextScriptStyle(text, 'Superscript');
 ```
 
 ```typescript
-setTextScriptStyle(id: DesignBlockId, scriptStyle: ScriptStyle, from?: number, to?: number): void
+setTextScriptStyle(id: DesignBlockId,
+    scriptStyle: ScriptStyle,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8410,7 +8627,9 @@ const decorations = engine.block.getTextDecorations(text);
 ```
 
 ```typescript
-getTextDecorations(id: DesignBlockId, from?: number, to?: number): TextDecorationConfig[]
+getTextDecorations(id: DesignBlockId,
+    from?: number,
+    to?: number): TextDecorationConfig[]
 ```
 
 **Parameters:**
@@ -8433,7 +8652,10 @@ engine.block.setTextDecoration(text, { lines: ['None'] }); // Remove decorations
 ```
 
 ```typescript
-setTextDecoration(id: DesignBlockId, config: TextDecorationConfig, from?: number, to?: number): void
+setTextDecoration(id: DesignBlockId,
+    config: TextDecorationConfig,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8454,7 +8676,10 @@ engine.block.setTextKerning(text, 0); // reset to no extra offset
 ```
 
 ```typescript
-setTextKerning(id: DesignBlockId, kerning: number, from?: number, to?: number): void
+setTextKerning(id: DesignBlockId,
+    kerning: number,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8491,7 +8716,10 @@ engine.block.setTextHorizontalScale(text, 1); // draw the glyphs as designed
 ```
 
 ```typescript
-setTextHorizontalScale(id: DesignBlockId, scale: number, from?: number, to?: number): void
+setTextHorizontalScale(id: DesignBlockId,
+    scale: number,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8508,7 +8736,9 @@ const scales = engine.block.getTextHorizontalScales(text); // e.g. [1] or [2, 1]
 ```
 
 ```typescript
-getTextHorizontalScales(id: DesignBlockId, from?: number, to?: number): number[]
+getTextHorizontalScales(id: DesignBlockId,
+    from?: number,
+    to?: number): number[]
 ```
 
 **Parameters:**
@@ -8531,7 +8761,10 @@ engine.block.setTextOpenTypeFeatures(text, []); // remove all features
 ```
 
 ```typescript
-setTextOpenTypeFeatures(id: DesignBlockId, features: OpenTypeFeature[], from?: number, to?: number): void
+setTextOpenTypeFeatures(id: DesignBlockId,
+    features: OpenTypeFeature[],
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8550,7 +8783,9 @@ const features = engine.block.getTextOpenTypeFeatures(text); // e.g. [[]] or [[{
 ```
 
 ```typescript
-getTextOpenTypeFeatures(id: DesignBlockId, from?: number, to?: number): OpenTypeFeature[][]
+getTextOpenTypeFeatures(id: DesignBlockId,
+    from?: number,
+    to?: number): OpenTypeFeature[][]
 ```
 
 **Parameters:**
@@ -8577,7 +8812,10 @@ engine.block.setTextVariationAxes(text, []); // remove all axis values
 ```
 
 ```typescript
-setTextVariationAxes(id: DesignBlockId, axes: VariationAxisValue[], from?: number, to?: number): void
+setTextVariationAxes(id: DesignBlockId,
+    axes: VariationAxisValue[],
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8595,7 +8833,9 @@ const axes = engine.block.getTextVariationAxes(text); // e.g. [[]] or [[{ tag: '
 ```
 
 ```typescript
-getTextVariationAxes(id: DesignBlockId, from?: number, to?: number): VariationAxisValue[][]
+getTextVariationAxes(id: DesignBlockId,
+    from?: number,
+    to?: number): VariationAxisValue[][]
 ```
 
 **Parameters:**
@@ -8617,7 +8857,10 @@ engine.block.setTextBaselineShift(text, 0); // back on the baseline
 ```
 
 ```typescript
-setTextBaselineShift(id: DesignBlockId, baselineShift: number, from?: number, to?: number): void
+setTextBaselineShift(id: DesignBlockId,
+    baselineShift: number,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8634,7 +8877,9 @@ const shifts = engine.block.getTextBaselineShifts(text); // e.g. [0] or [4, 0]
 ```
 
 ```typescript
-getTextBaselineShifts(id: DesignBlockId, from?: number, to?: number): number[]
+getTextBaselineShifts(id: DesignBlockId,
+    from?: number,
+    to?: number): number[]
 ```
 
 **Parameters:**
@@ -8655,7 +8900,9 @@ engine.block.toggleTextDecorationUnderline(text);
 ```
 
 ```typescript
-toggleTextDecorationUnderline(id: DesignBlockId, from?: number, to?: number): void
+toggleTextDecorationUnderline(id: DesignBlockId,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8674,7 +8921,9 @@ engine.block.toggleTextDecorationStrikethrough(text);
 ```
 
 ```typescript
-toggleTextDecorationStrikethrough(id: DesignBlockId, from?: number, to?: number): void
+toggleTextDecorationStrikethrough(id: DesignBlockId,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8693,7 +8942,9 @@ engine.block.toggleTextDecorationOverline(text);
 ```
 
 ```typescript
-toggleTextDecorationOverline(id: DesignBlockId, from?: number, to?: number): void
+toggleTextDecorationOverline(id: DesignBlockId,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -8712,7 +8963,8 @@ const blockAlignment = engine.block.getTextHorizontalAlignment(text); // paragra
 ```
 
 ```typescript
-getTextHorizontalAlignment(id: DesignBlockId, paragraphIndex?: number): TextHorizontalAlignment | undefined
+getTextHorizontalAlignment(id: DesignBlockId,
+    paragraphIndex?: number): TextHorizontalAlignment | undefined
 ```
 
 **Parameters:**
@@ -8734,7 +8986,9 @@ engine.block.setTextHorizontalAlignment(text, 'Justify'); // stretch every line 
 ```
 
 ```typescript
-setTextHorizontalAlignment(id: DesignBlockId, alignment: TextHorizontalAlignment | undefined, paragraphIndex?: number): void
+setTextHorizontalAlignment(id: DesignBlockId,
+    alignment: TextHorizontalAlignment | undefined,
+    paragraphIndex?: number): void
 ```
 
 **Parameters:**
@@ -8773,7 +9027,10 @@ engine.block.setTextListStyle(text, 'Ordered', 0, 2);
 ```
 
 ```typescript
-setTextListStyle(id: DesignBlockId, listStyle: ListStyle, paragraphIndex?: number, listLevel?: number): void
+setTextListStyle(id: DesignBlockId,
+    listStyle: ListStyle,
+    paragraphIndex?: number,
+    listLevel?: number): void
 ```
 
 **Parameters:**
@@ -8811,7 +9068,9 @@ engine.block.setTextListLevel(text, 2, 0);
 ```
 
 ```typescript
-setTextListLevel(id: DesignBlockId, listLevel: number, paragraphIndex?: number): void
+setTextListLevel(id: DesignBlockId,
+    listLevel: number,
+    paragraphIndex?: number): void
 ```
 
 **Parameters:**
@@ -8834,7 +9093,9 @@ const indices = engine.block.getTextParagraphIndices(text, from, to);
 ```
 
 ```typescript
-getTextParagraphIndices(id: DesignBlockId, from?: number, to?: number): number[]
+getTextParagraphIndices(id: DesignBlockId,
+    from?: number,
+    to?: number): number[]
 ```
 
 **Parameters:**
@@ -8856,7 +9117,9 @@ The call fails with `BLOCK.PROPERTY_BOUND` while the line height of the block is
 variable.
 
 ```typescript
-setTextLineHeight(id: DesignBlockId, lineHeight: number | null, paragraphIndex?: number): void
+setTextLineHeight(id: DesignBlockId,
+    lineHeight: number | null,
+    paragraphIndex?: number): void
 ```
 
 **Parameters:**
@@ -9004,7 +9267,10 @@ engine.block.setTypeface(text, typeface, 2, 5);
 ```
 
 ```typescript
-setTypeface(id: DesignBlockId, typeface: Typeface, from?: number, to?: number): void
+setTypeface(id: DesignBlockId,
+    typeface: Typeface,
+    from?: number,
+    to?: number): void
 ```
 
 **Parameters:**
@@ -9225,7 +9491,8 @@ const lineBoundingBox = engine.block.getTextVisibleLineGlobalBoundingBoxXYWH(tex
 ```
 
 ```typescript
-getTextVisibleLineGlobalBoundingBoxXYWH(id: DesignBlockId, lineIndex: number): XYWH
+getTextVisibleLineGlobalBoundingBoxXYWH(id: DesignBlockId,
+    lineIndex: number): XYWH
 ```
 
 **Parameters:**
@@ -9256,7 +9523,9 @@ One entry per grapheme in [from, to). Non-printable graphemes get a zero-rect.
 Coordinates are in global scene space.
 
 ```typescript
-getTextCharacterInkBoxes(id: DesignBlockId, from?: number, to?: number): CharacterInkBox[]
+getTextCharacterInkBoxes(id: DesignBlockId,
+    from?: number,
+    to?: number): CharacterInkBox[]
 ```
 
 **Parameters:**
@@ -9683,7 +9952,8 @@ engine.block.setPlaceholderControlsOverlayEnabled(block, true);
 ```
 
 ```typescript
-setPlaceholderControlsOverlayEnabled(id: DesignBlockId, enabled: boolean): void
+setPlaceholderControlsOverlayEnabled(id: DesignBlockId,
+    enabled: boolean): void
 ```
 
 **Parameters:**
@@ -9714,7 +9984,8 @@ engine.block.setPlaceholderControlsButtonEnabled(block, true);
 ```
 
 ```typescript
-setPlaceholderControlsButtonEnabled(id: DesignBlockId, enabled: boolean): void
+setPlaceholderControlsButtonEnabled(id: DesignBlockId,
+    enabled: boolean): void
 ```
 
 **Parameters:**
@@ -9898,7 +10169,9 @@ const duplicate = engine.block.split(video, 10.0);
 ```
 
 ```typescript
-split(id: DesignBlockId, atTime: number, options?: SplitOptions): DesignBlockId
+split(id: DesignBlockId,
+    atTime: number,
+    options?: SplitOptions): DesignBlockId
 ```
 
 **Parameters:**
