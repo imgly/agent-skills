@@ -16,7 +16,7 @@ argument-hint: "[feature or task]"
 
 ## Version Notice
 
-> CE.SDK `1.90.0-nightly.20261225` · generated `2026-12-24` · plugin `imgly-sdk`
+> CE.SDK `1.90.0-nightly.20261226` · generated `2026-12-25` · plugin `imgly-sdk`
 > · canonical update source `imgly/agent-skills`.
 >
 > If this bundle is over six weeks old, or the user asks about updates, follow
